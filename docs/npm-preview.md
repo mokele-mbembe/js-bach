@@ -124,6 +124,21 @@ Transposition selects the destination MIDI key, then the temperament determines 
 - **Werckmeister III** narrows the fifths C–G, G–D, D–A, and B–F♯ by one quarter of the Pythagorean comma. The remaining fifths are pure. [Werckmeister's 1691 table, reproduced in *Rosetta Revisited*](https://www.physinfo.org/annexes/rosetta.pdf#page=4)
 - **Kirnberger III** uses the modern equal division of the syntonic comma across C–G, G–D, D–A, and A–E, giving a pure C–E. The F♯–C♯ fifth absorbs the schisma and the remaining fifths are pure. [Kirnberger's letter to Forkel](https://harpsichords.pbworks.com/f/K_III.html) · [Full transcription](https://harpsichords.pbworks.com/f/Kirn_1871.html)
 
+### Instruments
+
+The development player supports `instrument: "triangle" | "harpsichord"`. The triangle wave is the default. The harpsichord uses a synthesized harmonic waveform, a short attack, and a two-stage decay that damps at note release. Each note uses one Web Audio oscillator. [Web Audio PeriodicWave](https://www.w3.org/TR/webaudio/#PeriodicWave)
+
+```js
+await play("bwv848", {
+  movement: "fugue",
+  instrument: "harpsichord",
+  temperament: "werckmeister-iii",
+  a4: 415,
+});
+```
+
+The instrument uses the selected tuning and transposition with the same note timings and voice mixer. In the demo, switching instruments resumes from the current position. Seeking into a held note starts a new pluck for its remaining duration.
+
 ## Rebuild and licenses
 
 The TypeScript source, build scripts, and original score files are in `source/`. To rebuild from source, run `npm ci` and `npm run pack:preview` in that directory.

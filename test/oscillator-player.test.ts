@@ -5,10 +5,12 @@ import { playPerformance, type PlayOptions, type ScheduledNote } from "../src/os
 class FakeGain {
   output?: FakeGain | FakeStereoPanner;
   readonly targets: [value: number, time: number][] = [];
+  readonly automation: { kind: "set" | "linear" | "exponential"; value: number; time: number }[] = [];
   readonly gain = {
     value: 1,
-    setValueAtTime() {},
-    linearRampToValueAtTime() {},
+    setValueAtTime: (value: number, time: number) => this.automation.push({ kind: "set", value, time }),
+    linearRampToValueAtTime: (value: number, time: number) => this.automation.push({ kind: "linear", value, time }),
+    exponentialRampToValueAtTime: (value: number, time: number) => this.automation.push({ kind: "exponential", value, time }),
     setTargetAtTime: (value: number, time: number) => this.targets.push([value, time]),
   };
 
@@ -28,14 +30,25 @@ class FakeStereoPanner {
   disconnect(): void { this.output = undefined; }
 }
 
+interface FakePeriodicWave {
+  real: Float32Array;
+  imag: Float32Array;
+}
+
 class FakeOscillator extends EventTarget {
   output?: FakeGain;
   onset?: number;
+  type = "sine";
+  wave?: FakePeriodicWave;
   readonly stops: number[] = [];
   readonly frequency = { value: 0 };
 
   connect(output: FakeGain): void { this.output = output; }
   disconnect(): void { this.output = undefined; }
+  setPeriodicWave(wave: FakePeriodicWave): void {
+    this.wave = wave;
+    this.type = "custom";
+  }
   start(time: number): void { this.onset = time; }
   stop(time: number): void { this.stops.push(time); }
 }
@@ -44,6 +57,7 @@ function fakeAudio({ stereo = false } = {}) {
   const oscillators: FakeOscillator[] = [];
   const gains: FakeGain[] = [];
   const panners: FakeStereoPanner[] = [];
+  const waves: FakePeriodicWave[] = [];
   const context = {
     currentTime: 0,
     destination: new FakeGain(),
@@ -57,6 +71,11 @@ function fakeAudio({ stereo = false } = {}) {
       oscillators.push(oscillator);
       return oscillator;
     },
+    createPeriodicWave(real: Float32Array, imag: Float32Array) {
+      const wave = { real, imag };
+      waves.push(wave);
+      return wave;
+    },
     ...(stereo && {
       createStereoPanner() {
         const node = new FakeStereoPanner();
@@ -65,7 +84,7 @@ function fakeAudio({ stereo = false } = {}) {
       },
     }),
   };
-  return { context, audio: context as unknown as AudioContext, oscillators, gains, panners };
+  return { context, audio: context as unknown as AudioContext, oscillators, gains, panners, waves };
 }
 
 test("mutes sustaining and scheduled notes through their shared voice gain", (t) => {
@@ -354,7 +373,7 @@ test("validates pan and keeps voice gain controls when stereo panning is unavail
 test("rejects invalid playback options before creating an audio graph", (t) => {
   t.mock.timers.enable({ apis: ["setInterval"] });
   const setInterval = t.mock.method(globalThis, "setInterval");
-  const { audio, gains, oscillators, panners } = fakeAudio({ stereo: true });
+  const { audio, gains, oscillators, panners, waves } = fakeAudio({ stereo: true });
   const performance = { durationSeconds: 2, notes: [] };
   const invalidOptions: unknown[] = [
     { pan: { bass: 0 } },
@@ -364,6 +383,7 @@ test("rejects invalid playback options before creating an audio graph", (t) => {
     ...[-13, 13, 0.5, NaN, -Infinity, Infinity].map((transpose) => ({ transpose })),
     ...["meantone", "__proto__", null].map((temperament) => ({ temperament })),
     ...[414, 442, "440", NaN, Infinity].map((a4) => ({ a4 })),
+    ...["piano", "__proto__", null].map((instrument) => ({ instrument })),
   ];
   for (const options of invalidOptions) {
     assert.throws(() => playPerformance(audio, performance, () => {}, ["alto"], options as PlayOptions), RangeError);
@@ -372,6 +392,7 @@ test("rejects invalid playback options before creating an audio graph", (t) => {
   assert.deepEqual(gains, []);
   assert.deepEqual(panners, []);
   assert.deepEqual(oscillators, []);
+  assert.deepEqual(waves, []);
 });
 
 test("defaults to equal temperament at A4 = 440 and accepts A4 = 415 independently", (t) => {
@@ -388,6 +409,77 @@ test("defaults to equal temperament at A4 = 440 and accepts A4 = 415 independent
     } finally {
       playback.stop();
     }
+  }
+});
+
+test("keeps triangle as the default and reuses the harpsichord wave within an audio context", (t) => {
+  t.mock.timers.enable({ apis: ["setInterval"] });
+  const { audio, oscillators, waves } = fakeAudio();
+  const performance = {
+    durationSeconds: 1,
+    notes: [60, 64].map((midiPitch) => ({ midiPitch, startSeconds: 0, endSeconds: 1, voice: "1" })),
+  };
+  playPerformance(audio, performance, () => {}).stop();
+  assert.deepEqual(oscillators.map(({ type }) => type), ["triangle", "triangle"]);
+  assert.equal(waves.length, 0);
+
+  const harpsichord = { instrument: "harpsichord" } as const;
+  playPerformance(audio, performance, () => {}, undefined, harpsichord).stop();
+  playPerformance(audio, performance, () => {}, undefined, harpsichord).stop();
+  assert.equal(waves.length, 1);
+  assert.equal(waves[0].real[0], 0);
+  assert.equal(waves[0].imag[0], 0);
+  assert.ok(waves[0].imag.slice(2).some((harmonic) => harmonic !== 0));
+  assert.equal(oscillators.length, 6);
+  for (const oscillator of oscillators.slice(2)) {
+    assert.equal(oscillator.wave, waves[0]);
+    assert.equal(oscillator.type, "custom");
+  }
+
+  const other = fakeAudio();
+  playPerformance(other.audio, performance, () => {}, undefined, harpsichord).stop();
+  assert.equal(other.waves.length, 1);
+  assert.notEqual(other.waves[0], waves[0]);
+  assert.equal(other.oscillators[0].wave, other.waves[0]);
+});
+
+test("a harpsichord seek replucks the tuned destination note and damps it at the scheduled release", (t) => {
+  t.mock.timers.enable({ apis: ["setInterval"] });
+  const { audio, context, oscillators } = fakeAudio();
+  const carryIn = { midiPitch: 61, startSeconds: 127.1875, endSeconds: 127.65625, voice: "2", voiceId: "alto" };
+  const seek = 127.55;
+  const tempoRate = 1.5;
+  const scheduled: ScheduledNote[] = [];
+  const playback = playPerformance(audio, { durationSeconds: 128, notes: [carryIn] }, () => {}, ["alto"], {
+    instrument: "harpsichord", temperament: "werckmeister-iii", a4: 415, transpose: 11,
+    startSeconds: seek, tempoRate, onNote: (note) => scheduled.push(note),
+  });
+  try {
+    context.currentTime = 0.025;
+    t.mock.timers.tick(25);
+    const onset = 0.05;
+    const release = onset + (carryIn.endSeconds - seek) / tempoRate;
+    assert.equal(playback.position(), seek);
+    assert.deepEqual(scheduled, [{ midiPitch: 72, startSeconds: carryIn.startSeconds, endSeconds: carryIn.endSeconds,
+      voiceId: "alto", scoreVoice: "2", audioStartTime: onset, audioEndTime: release }]);
+    assert.equal(oscillators.length, 1);
+    const [oscillator] = oscillators;
+    assert.equal(oscillator.type, "custom");
+    assert.ok(Math.abs(oscillator.frequency.value - 496.876166) < 1e-6);
+    assert.equal(oscillator.onset, onset);
+    assert.deepEqual(oscillator.stops, [release]);
+
+    const automation = oscillator.output!.automation;
+    assert.deepEqual(automation[0], { kind: "set", value: 0, time: onset });
+    assert.deepEqual(automation.at(-1), { kind: "linear", value: 0, time: release });
+    const attack = automation[1];
+    assert.ok(attack.value > 0 && attack.time > onset && attack.time <= onset + 0.003);
+    assert.ok(automation.slice(2, -1).some(({ value }) => value > 0 && value < attack.value));
+    assert.ok(automation.every(({ time }, index) => time >= onset && time <= release
+      && (index === 0 || time >= automation[index - 1].time)));
+    assert.equal(carryIn.midiPitch, 61);
+  } finally {
+    playback.stop();
   }
 });
 

@@ -13,6 +13,7 @@ const seekTempoRate = 1.5;
 const seekTranspose = 5;
 
 interface OscillatorStart {
+  type: OscillatorType;
   frequency: number;
   onset: number;
   scheduledAt: number;
@@ -77,7 +78,7 @@ function checkConsumerImport(packageRoot: string): string {
     }]);
   `], { cwd, stdio: "inherit" });
   writeFileSync(join(cwd, "consumer.ts"), `
-    import { play, stop, getVoices, getPerformance, type MixedPlayback, type PlayOptions, type Playback, type PerformanceTimeline, type ScheduledNote, type Temperament, type Voice } from ${JSON.stringify(packageName)};
+    import { play, stop, getVoices, getPerformance, type Instrument, type MixedPlayback, type PlayOptions, type Playback, type PerformanceTimeline, type ScheduledNote, type Temperament, type Voice } from ${JSON.stringify(packageName)};
     const muted: readonly string[] = ["Bass"];
     const onNote = (note: ScheduledNote) => {
       const voiceId: string | null = note.voiceId;
@@ -90,9 +91,10 @@ function checkConsumerImport(packageRoot: string): string {
     };
     const pan: Readonly<Record<string, number>> = { Bass: 0.5 };
     const temperament: Temperament = "werckmeister-iii";
+    const instrument: Instrument = "harpsichord";
     const options: PlayOptions = {
       movement: "fugue", voice: "Bass", muted, onNote, pan, startSeconds: 0.125, tempoRate: 1.5, transpose: 5,
-      temperament, a4: 415,
+      temperament, a4: 415, instrument,
     };
     const playback: Promise<MixedPlayback> = play("bwv846", options);
     void playback.then(handle => { handle.position(); handle.stop(); });
@@ -175,6 +177,56 @@ async function checkRenderedPanLevels(page: Page): Promise<void> {
   });
 }
 
+async function checkRenderedInstruments(page: Page): Promise<void> {
+  const { triangle, harpsichord } = await page.evaluate(async () => {
+    const url = new URL("./dist/src/oscillator-player.js", location.href).href;
+    const { playPerformance } = await import(url) as typeof import("../src/oscillator-player.js");
+    const sampleRate = 48_000;
+    const performance = { durationSeconds: 0.8, notes: [
+      { midiPitch: 69, voice: "1", startSeconds: 0, endSeconds: 0.8 },
+    ] };
+    const rms = (samples: Float32Array) =>
+      Math.sqrt(samples.reduce((sum, sample) => sum + sample ** 2, 0) / samples.length);
+
+    async function render(instrument: "triangle" | "harpsichord") {
+      const context = new OfflineAudioContext(1, sampleRate, sampleRate);
+      const playback = playPerformance(context as unknown as AudioContext, performance, () => {}, undefined, { instrument });
+      try {
+        const samples = (await context.startRendering()).getChannelData(0);
+        // The oscillator starts at 50 ms. Use a 50 ms window with an integer number of A4 cycles.
+        const early = samples.subarray(sampleRate * 0.07, sampleRate * 0.12);
+        const partial = (frequency: number) => {
+          let real = 0;
+          let imaginary = 0;
+          for (const [index, sample] of early.entries()) {
+            const angle = 2 * Math.PI * frequency * index / sampleRate;
+            real += sample * Math.cos(angle);
+            imaginary += sample * Math.sin(angle);
+          }
+          return Math.hypot(real, imaginary);
+        };
+        const earlyLevel = rms(early);
+        return {
+          earlyLevel,
+          secondHarmonic: partial(880) / partial(440),
+          lateToEarly: rms(samples.subarray(sampleRate * 0.41, sampleRate * 0.46)) / earlyLevel,
+          afterRelease: rms(samples.subarray(sampleRate * 0.9)),
+        };
+      } finally {
+        playback.stop();
+      }
+    }
+
+    return { triangle: await render("triangle"), harpsichord: await render("harpsichord") };
+  });
+  assert.ok(triangle.earlyLevel > 0.003 && harpsichord.earlyLevel > 0.003, "Both instruments must render an audible attack");
+  assert.ok(triangle.secondHarmonic < 0.02, "Triangle should retain its odd-harmonic spectrum");
+  assert.ok(harpsichord.secondHarmonic > 0.1, "The synthesized pluck should add a distinct second harmonic");
+  assert.ok(Math.abs(triangle.lateToEarly - 1) < 0.02, "Triangle should retain its sustained output");
+  assert.ok(harpsichord.lateToEarly < 0.5, "The synthesized pluck should decay during a held note");
+  assert.ok(harpsichord.afterRelease < 1e-6, "The synthesized pluck must finish at the scheduled release");
+}
+
 export async function checkBrowserApi(browser: Browser, address: string, packageRoot: string): Promise<void> {
   const entry = checkConsumerImport(packageRoot);
   const page = await browser.newPage();
@@ -215,7 +267,8 @@ export async function checkBrowserApi(browser: Browser, address: string, package
         const voiceGain = voice instanceof GainNode ? voice.gain.value : undefined;
         const voicePan = panner instanceof StereoPannerNode ? panner.pan.value : undefined;
         if (panner instanceof StereoPannerNode) audio.readPan = () => panner.pan.value;
-        const started = { frequency: this.frequency.value, onset: when, scheduledAt: this.context.currentTime, voiceGain, voicePan };
+        const started = { type: this.type, frequency: this.frequency.value, onset: when,
+          scheduledAt: this.context.currentTime, voiceGain, voicePan };
         starts.set(this, started);
         audio.starts.push(started);
       };
@@ -241,7 +294,7 @@ export async function checkBrowserApi(browser: Browser, address: string, package
         return;
       }
       await route.fulfill({ contentType: "text/html", body: `<!doctype html>
-        <button id="prelude">Prelude</button><button id="kirnberger">Kirnberger III prelude</button>
+        <button id="prelude">Prelude</button><button id="kirnberger">Kirnberger III harpsichord</button>
         <button id="bass">Bass</button><button id="slow">Slow</button>
         <button id="scheduled">Schedule and stop</button><button id="invalid-mute">Check invalid mute</button>
         <button id="seek">Seek with tempo and transposition</button><button id="invalid-mix">Check invalid playback options</button>
@@ -273,7 +326,9 @@ export async function checkBrowserApi(browser: Browser, address: string, package
             };
           }
           bind("prelude", () => play("bwv846"), stop);
-          bind("kirnberger", () => play("bwv846", { startSeconds: 0.25, temperament: "kirnberger-iii", a4: 415 }), stop);
+          bind("kirnberger", () => play("bwv846", {
+            startSeconds: 0.25, temperament: "kirnberger-iii", a4: 415, instrument: "harpsichord",
+          }), stop);
           bind("bass", () => play("bwv846", { movement: "fugue", voice: "Bass" }), handle => {
             handle.setVoiceMuted("Bass", true);
             handle.setVoiceMuted("bass", false);
@@ -314,7 +369,7 @@ export async function checkBrowserApi(browser: Browser, address: string, package
             let handle;
             await new Promise((resolve, reject) => {
               play("bwv846", { ...options, startSeconds, tempoRate: ${seekTempoRate}, transpose: ${seekTranspose},
-                temperament: "werckmeister-iii", pan: { Bass: -0.75 }, onNote(note) {
+                temperament: "werckmeister-iii", instrument: "harpsichord", pan: { Bass: -0.75 }, onNote(note) {
                 audio.notes.push(note);
                 if (audio.notes.length === 1) {
                   try { handle.setVoicePan("bass", 0.5); resolve(); }
@@ -340,6 +395,7 @@ export async function checkBrowserApi(browser: Browser, address: string, package
               await expectRangeError(() => play("bwv846", { ...options, transpose }));
             }
             await expectRangeError(() => play("bwv846", { ...options, temperament: "meantone" }));
+            await expectRangeError(() => play("bwv846", { ...options, instrument: "piano" }));
             for (const a4 of [442, Infinity, "415"]) {
               await expectRangeError(() => play("bwv846", { ...options, a4 }));
             }
@@ -382,20 +438,22 @@ export async function checkBrowserApi(browser: Browser, address: string, package
 
     await page.locator("#prelude").click();
     await waitForStatus("Started prelude");
-    const defaultC4 = await page.evaluate(() => window.jsBachApiAudio.starts[0]?.frequency);
-    assert.ok(defaultC4 && Math.abs(defaultC4 - 440 * 2 ** (-9 / 12)) < 0.001,
+    const defaultC4 = await page.evaluate(() => window.jsBachApiAudio.starts[0]);
+    assert.ok(defaultC4 && Math.abs(defaultC4.frequency - 440 * 2 ** (-9 / 12)) < 0.001,
       "The prelude should default to 12-TET at A4 = 440 Hz");
+    assert.equal(defaultC4.type, "triangle", "The prelude should still default to a triangle oscillator");
     assert.deepEqual(movements, ["bwv846-prelude.playback.json"]);
     assert.ok(await page.evaluate(() => window.jsBachApiAudio.truncated > 0), "stop() should stop scheduled oscillators");
 
     await page.evaluate(() => { window.jsBachApiAudio.starts = []; });
     await page.locator("#kirnberger").click();
     await waitForStatus("Started kirnberger");
-    const [c4, e4] = await page.evaluate(() => window.jsBachApiAudio.starts.map(({ frequency }) => frequency));
+    const [c4, e4] = await page.evaluate(() => window.jsBachApiAudio.starts);
     // C to A spans three fifths at one quarter syntonic comma each. C to E is pure.
     const kirnbergerC4 = 415 * (16 / 27) * (81 / 80) ** (3 / 4);
-    assert.ok(Math.abs(c4 - kirnbergerC4) < 0.001, "Kirnberger III C4 should use A4 = 415 Hz");
-    assert.ok(Math.abs(e4 - kirnbergerC4 * 5 / 4) < 0.001, "Kirnberger III should sound a pure C4–E4 third");
+    assert.ok(Math.abs(c4.frequency - kirnbergerC4) < 0.001, "Kirnberger III C4 should use A4 = 415 Hz");
+    assert.ok(Math.abs(e4.frequency - kirnbergerC4 * 5 / 4) < 0.001, "Kirnberger III should sound a pure C4–E4 third");
+    assert.deepEqual([c4.type, e4.type], ["custom", "custom"], "The prelude should use the synthesized pluck");
     assert.deepEqual(movements, ["bwv846-prelude.playback.json"]);
 
     await page.evaluate(() => { window.jsBachApiAudio.pitches = []; window.jsBachApiAudio.truncated = 0; });
@@ -460,6 +518,7 @@ export async function checkBrowserApi(browser: Browser, address: string, package
     const werckmeisterF3 = 440 * (32 / 81) * pythagoreanComma ** (3 / 4);
     assert.ok(Math.abs(seek.oscillator.frequency - werckmeisterF3) < 0.001,
       "Werckmeister III should tune the transposed F3 at the default A4 = 440 Hz");
+    assert.equal(seek.oscillator.type, "custom", "The transposed F3 should retain the harpsichord timbre");
     assert.equal(seekOnset, seek.oscillator.onset);
     assert.equal(seekEnd, seek.oscillator.end);
     const seekAnchor = seekEnd - (seekEvent.endSeconds - seek.start) / seekTempoRate;
@@ -503,6 +562,7 @@ export async function checkBrowserApi(browser: Browser, address: string, package
     assert.equal(await page.evaluate(() => window.jsBachApiAudio.pitches.length), played, "A canceled import started playback");
     assert.deepEqual(movements, ["bwv846-prelude.playback.json", "bwv846-fugue.playback.json", "bwv847-prelude.playback.json"]);
     await checkRenderedPanLevels(page);
+    await checkRenderedInstruments(page);
   } finally {
     releaseSlow();
     await page.close();

@@ -233,6 +233,7 @@ try {
       "Offline Chromium rendering confirmed that centered pan and the no-panner fallback match the direct output level, and that hard pan isolates the intended channel at constant stereo power.", "",
       "Chromium checked that tempo changes scale the audio clock while seeking, note callbacks, and the Canvas playhead retain their movement positions. The transposed oscillator and highlighted pitch were checked for BWV 848's cross-voice tie.", "",
       "Chromium measured oscillator frequencies for BWV 846 in equal temperament and Kirnberger III, and for the transposed BWV 848 tie in Werckmeister III. The tests exercised both A4 reference pitches.", "",
+      "Offline Chromium rendering checked the harpsichord's harmonics, decay and damping against the triangle preset. The BWV 846 and 848 checks also covered the selected instrument with tuning, transposition and seeking.", "",
     ].join("\n");
     writeFileSync(join(dirname(metadata), "size-report.md"), report);
     if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, report);
