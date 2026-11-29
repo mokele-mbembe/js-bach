@@ -28,7 +28,8 @@ const rateInput = element<HTMLInputElement>("#tempo-rate");
 const transposeInput = element<HTMLInputElement>("#transpose");
 const temperamentInput = element<HTMLSelectElement>("#temperament");
 const a4Input = element<HTMLSelectElement>("#a4");
-const playbackOptionInputs = [rateInput, transposeInput, temperamentInput, a4Input];
+const instrumentInput = element<HTMLSelectElement>("#instrument");
+const playbackOptionInputs = [rateInput, transposeInput, temperamentInput, a4Input, instrumentInput];
 const status = element("#status");
 const progress = element<HTMLProgressElement>("#progress");
 const elapsed = element("#elapsed");
@@ -249,6 +250,7 @@ function readPlaybackOptions() {
     transpose: transposeInput.valueAsNumber,
     temperament: temperamentInput.value as NonNullable<PlayOptions["temperament"]>,
     a4: Number(a4Input.value) as NonNullable<PlayOptions["a4"]>,
+    instrument: instrumentInput.value as NonNullable<PlayOptions["instrument"]>,
   };
 }
 
@@ -292,7 +294,8 @@ function updatePlaybackOptions(): void {
   if (!playbackOptionsAreValid()) return;
   const next = readPlaybackOptions();
   if (next.tempoRate === playbackOptions.tempoRate && next.transpose === playbackOptions.transpose
-    && next.temperament === playbackOptions.temperament && next.a4 === playbackOptions.a4) return;
+    && next.temperament === playbackOptions.temperament && next.a4 === playbackOptions.a4
+    && next.instrument === playbackOptions.instrument) return;
   playbackOptions = next;
   polyphony?.setTranspose(next.transpose);
   if (!stop.disabled) seek(playback?.position() ?? startSeconds);

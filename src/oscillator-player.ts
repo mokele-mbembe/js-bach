@@ -10,6 +10,20 @@ const NOTE_PEAK_GAIN = 0.18;
 const PURE_FIFTH_CENTS = 1200 * Math.log2(3 / 2);
 const PYTHAGOREAN_COMMA = 12 * PURE_FIFTH_CENTS - 7 * 1200;
 const SYNTONIC_COMMA = 1200 * Math.log2(81 / 80);
+const harpsichordWaves = new WeakMap<BaseAudioContext, PeriodicWave>();
+
+function harpsichordWave(context: BaseAudioContext): PeriodicWave {
+  const cached = harpsichordWaves.get(context);
+  if (cached) return cached;
+  const harmonics = new Float32Array(25);
+  for (let partial = 1; partial < harmonics.length; partial++) {
+    // A pluck a seventh of the way along the string, with extra high-frequency rolloff.
+    harmonics[partial] = Math.sin(Math.PI * partial / 7) / (partial * (1 + partial / 6));
+  }
+  const wave = context.createPeriodicWave(new Float32Array(harmonics.length), harmonics);
+  harpsichordWaves.set(context, wave);
+  return wave;
+}
 
 function fifthOffsets(comma: number, narrowed: readonly number[], schismaFrom?: number): number[] {
   const offsets: number[] = [];
@@ -34,6 +48,7 @@ const temperamentOffsets = {
 };
 
 export type Temperament = keyof typeof temperamentOffsets;
+export type Instrument = "triangle" | "harpsichord";
 
 export interface Playback {
   position(): number;
@@ -69,6 +84,8 @@ export interface PlayOptions {
   temperament?: Temperament;
   /** Reference frequency for MIDI 69 (A4), in Hz. Defaults to 440. */
   a4?: 415 | 440;
+  /** Oscillator timbre. Defaults to the triangle wave. */
+  instrument?: Instrument;
   /** Called within the 150 ms lookahead, including for muted notes. A rejected callback stops playback. */
   onNote?: (note: ScheduledNote) => void;
 }
@@ -101,7 +118,7 @@ export function playPerformance(
   voiceIds?: readonly string[],
   {
     muted, pan, startSeconds: seek = 0, tempoRate = 1, transpose = 0,
-    temperament = "12-tet", a4 = 440, onNote,
+    temperament = "12-tet", a4 = 440, instrument = "triangle", onNote,
   }: PlayOptions = {},
 ): Playback | MixedPlayback {
   if (!Number.isFinite(seek) || seek < 0 || seek > performance.durationSeconds) {
@@ -117,6 +134,9 @@ export function playPerformance(
     throw new RangeError("Unknown temperament. Choose 12-tet, werckmeister-iii, or kirnberger-iii.");
   }
   if (a4 !== 415 && a4 !== 440) throw new RangeError("a4 must be 415 or 440 Hz.");
+  if (instrument !== "triangle" && instrument !== "harpsichord") {
+    throw new RangeError("instrument must be triangle or harpsichord.");
+  }
   const offsets = temperamentOffsets[temperament];
   const ids = new Set(voiceIds);
   const initiallyMuted = new Set(muted);
@@ -130,6 +150,7 @@ export function playPerformance(
     validateVoicePan(value);
   }
 
+  const wave = instrument === "harpsichord" ? harpsichordWave(context) : undefined;
   const master = context.createGain();
   master.gain.value = 0.6;
   master.connect(context.destination);
@@ -183,7 +204,8 @@ export function playPerformance(
   function schedule(pitch: number, onset: number, end: number, output: GainNode, peak: number): void {
     const oscillator = context.createOscillator();
     const envelope = context.createGain();
-    oscillator.type = "triangle";
+    if (wave) oscillator.setPeriodicWave(wave);
+    else oscillator.type = "triangle";
     const pitchClass = (pitch % 12 + 12) % 12;
     const cents = offsets?.[pitchClass] ?? 0;
     oscillator.frequency.value = a4 * 2 ** ((pitch - 69 + cents / 100) / 12);
@@ -191,9 +213,21 @@ export function playPerformance(
     envelope.connect(output);
 
     const quarterDuration = (end - onset) / 4;
+    const attackEnd = onset + Math.min(wave ? 0.003 : 0.008, quarterDuration);
+    const releaseStart = end - Math.min(wave ? 0.016 : 0.018, quarterDuration);
     envelope.gain.setValueAtTime(0, onset);
-    envelope.gain.linearRampToValueAtTime(peak, onset + Math.min(0.008, quarterDuration));
-    envelope.gain.setValueAtTime(peak, end - Math.min(0.018, quarterDuration));
+    envelope.gain.linearRampToValueAtTime(peak, attackEnd);
+    if (wave) {
+      // Let the pluck decay into a quieter ring, then damp it at the written release.
+      const hold = releaseStart - attackEnd;
+      const pluckDuration = Math.min(0.11, hold / 2);
+      const ringLevel = peak * Math.exp(-pluckDuration / 0.07);
+      const releaseLevel = Math.max(peak * 0.0001, ringLevel * Math.exp(-(hold - pluckDuration) / 0.75));
+      envelope.gain.exponentialRampToValueAtTime(ringLevel, attackEnd + pluckDuration);
+      envelope.gain.exponentialRampToValueAtTime(releaseLevel, releaseStart);
+    } else {
+      envelope.gain.setValueAtTime(peak, releaseStart);
+    }
     envelope.gain.linearRampToValueAtTime(0, end);
 
     active.set(oscillator, onset);

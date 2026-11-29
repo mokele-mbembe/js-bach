@@ -62,6 +62,8 @@ Use **Tempo** and **Transpose** in the demo to change the speed and sounding pit
 
 The development player adds **Temperament** and **Concert pitch (A4)** controls. Compare twelve-tone equal temperament, Werckmeister III, and Kirnberger III at 415 or 440 Hz. Equal temperament at A4 = 440 Hz is the default. [Historical temperaments](docs/npm-preview.md#historical-temperaments)
 
+Choose **Harpsichord** in the demo or pass `instrument: "harpsichord"` to `play()` for zero-sample plucked-string synthesis. The triangle wave remains the default. [Instruments](docs/npm-preview.md#instruments)
+
 ## Pack the npm preview
 
 Run `npm run pack:preview` to build and write the installable tarball to `dist/npm/`. The tarball includes the player, one generated corpus, the corresponding source, and per-movement license notices. After installing the tarball, run `npm exec -- js-bach` from the installation directory. [Installed preview guide](docs/npm-preview.md)
