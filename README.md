@@ -28,7 +28,7 @@ The **Verify corpus** workflow builds and tests the static demo from the verifie
 
 ## Play from a browser app
 
-The `0.1.4` npm preview includes a browser ESM entry with TypeScript declarations. Install `@mokele-mbembe/js-bach@preview` in your browser app and call `play` from a user interaction.
+The `0.1.5` npm preview includes a browser ESM entry with TypeScript declarations. Install `@mokele-mbembe/js-bach@preview` in your browser app and call `play` from a user interaction.
 
 ```js
 import { play, stop } from "@mokele-mbembe/js-bach";
@@ -60,7 +60,7 @@ Use `play("bwv846", { movement: "fugue", startSeconds: 20, pan: { Alto: -0.6, ba
 
 Use **Tempo** and **Transpose** in the demo to change the speed and sounding pitch during playback. The browser API accepts the same settings when starting playback, for example `play("bwv848", { movement: "fugue", tempoRate: 1.5, transpose: 2 })`. Seek and note positions stay on the movement timeline. [Tempo and transposition](docs/npm-preview.md#tempo-and-transposition)
 
-The development player adds **Temperament** and **Concert pitch (A4)** controls. Compare twelve-tone equal temperament, Werckmeister III, and Kirnberger III at 415 or 440 Hz. Equal temperament at A4 = 440 Hz is the default. [Historical temperaments](docs/npm-preview.md#historical-temperaments)
+Use the **Temperament** and **Concert pitch (A4)** controls to compare twelve-tone equal temperament, Werckmeister III, and Kirnberger III at 415 or 440 Hz. Equal temperament at A4 = 440 Hz is the default. [Historical temperaments](docs/npm-preview.md#historical-temperaments)
 
 Choose **Harpsichord** in the demo or pass `instrument: "harpsichord"` to `play()` for zero-sample plucked-string synthesis. The triangle wave remains the default. [Instruments](docs/npm-preview.md#instruments)
 

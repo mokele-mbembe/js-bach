@@ -73,7 +73,7 @@ Scheduling continues while a callback promise is pending. A synchronous throw or
 
 ### Seek and stereo pan
 
-The `0.1.4` preview adds `startSeconds`, `pan`, and `setVoicePan`. From a click handler, start anywhere on the movement timeline and set initial pan by voice ID or display name.
+The `0.1.4` preview introduced `startSeconds`, `pan`, and `setVoicePan`. From a click handler, start anywhere on the movement timeline and set initial pan by voice ID or display name.
 
 ```js
 const playback = await play("bwv846", {
@@ -91,7 +91,7 @@ Pan ranges from `-1` (left) to `1` (right) with `0` at center. Unspecified voice
 
 ### Tempo and transposition
 
-The `0.1.4` preview supports `tempoRate` from `0.5` through `2` and integer `transpose` values from `-12` through `12` semitones. The defaults are `1` and `0`. Invalid values raise `RangeError`.
+Since `0.1.4`, `tempoRate` accepts values from `0.5` through `2`, and `transpose` accepts integer values from `-12` through `12` semitones. The defaults are `1` and `0`. Invalid values raise `RangeError`.
 
 ```js
 const playback = await play("bwv848", {
@@ -108,7 +108,7 @@ In the demo, changing speed or pitch during play resumes from the current positi
 
 ### Historical temperaments
 
-The development player supports `temperament: "12-tet" | "werckmeister-iii" | "kirnberger-iii"` and `a4: 415 | 440` in Hz. The defaults are `"12-tet"` and `440`. A4 is MIDI note 69 in every preset. Invalid settings raise `RangeError`.
+The `0.1.5` preview adds `temperament: "12-tet" | "werckmeister-iii" | "kirnberger-iii"` and `a4: 415 | 440` in Hz. The defaults are `"12-tet"` and `440`. A4 is MIDI note 69 in every preset. Invalid settings raise `RangeError`.
 
 ```js
 await play("bwv848", {
@@ -126,7 +126,7 @@ Transposition selects the destination MIDI key, then the temperament determines 
 
 ### Instruments
 
-The development player supports `instrument: "triangle" | "harpsichord"`. The triangle wave is the default. The harpsichord uses a synthesized harmonic waveform, a short attack, and a two-stage decay that damps at note release. Each note uses one Web Audio oscillator. [Web Audio PeriodicWave](https://www.w3.org/TR/webaudio/#PeriodicWave)
+The `0.1.5` preview adds `instrument: "triangle" | "harpsichord"`. The triangle wave is the default. The harpsichord uses a synthesized harmonic waveform, a short attack, and a two-stage decay that damps at note release. Each note uses one Web Audio oscillator. [Web Audio PeriodicWave](https://www.w3.org/TR/webaudio/#PeriodicWave)
 
 ```js
 await play("bwv848", {
