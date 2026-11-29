@@ -60,6 +60,8 @@ Use `play("bwv846", { movement: "fugue", startSeconds: 20, pan: { Alto: -0.6, ba
 
 Use **Tempo** and **Transpose** in the demo to change the speed and sounding pitch during playback. The browser API accepts the same settings when starting playback, for example `play("bwv848", { movement: "fugue", tempoRate: 1.5, transpose: 2 })`. Seek and note positions stay on the movement timeline. [Tempo and transposition](docs/npm-preview.md#tempo-and-transposition)
 
+The development player adds **Temperament** and **Concert pitch (A4)** controls. Compare twelve-tone equal temperament, Werckmeister III, and Kirnberger III at 415 or 440 Hz. Equal temperament at A4 = 440 Hz is the default. [Historical temperaments](docs/npm-preview.md#historical-temperaments)
+
 ## Pack the npm preview
 
 Run `npm run pack:preview` to build and write the installable tarball to `dist/npm/`. The tarball includes the player, one generated corpus, the corresponding source, and per-movement license notices. After installing the tarball, run `npm exec -- js-bach` from the installation directory. [Installed preview guide](docs/npm-preview.md)

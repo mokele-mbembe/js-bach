@@ -106,6 +106,24 @@ const playback = await play("bwv848", {
 
 In the demo, changing speed or pitch during play resumes from the current position with the same mute and pan settings. The piano roll shows the sounding pitches on the original time scale.
 
+### Historical temperaments
+
+The development player supports `temperament: "12-tet" | "werckmeister-iii" | "kirnberger-iii"` and `a4: 415 | 440` in Hz. The defaults are `"12-tet"` and `440`. A4 is MIDI note 69 in every preset. Invalid settings raise `RangeError`.
+
+```js
+await play("bwv848", {
+  movement: "fugue",
+  temperament: "werckmeister-iii",
+  a4: 415,
+  transpose: 2,
+});
+```
+
+Transposition selects the destination MIDI key, then the temperament determines that key's frequency. The roll and `onNote.midiPitch` use the transposed key number. In the demo, changing the temperament or A4 resumes playback from the current position with the same voice mixer settings.
+
+- **Werckmeister III** narrows the fifths C–G, G–D, D–A, and B–F♯ by one quarter of the Pythagorean comma. The remaining fifths are pure. [Werckmeister's 1691 table, reproduced in *Rosetta Revisited*](https://www.physinfo.org/annexes/rosetta.pdf#page=4)
+- **Kirnberger III** uses the modern equal division of the syntonic comma across C–G, G–D, D–A, and A–E, giving a pure C–E. The F♯–C♯ fifth absorbs the schisma and the remaining fifths are pure. [Kirnberger's letter to Forkel](https://harpsichords.pbworks.com/f/K_III.html) · [Full transcription](https://harpsichords.pbworks.com/f/Kirn_1871.html)
+
 ## Rebuild and licenses
 
 The TypeScript source, build scripts, and original score files are in `source/`. To rebuild from source, run `npm ci` and `npm run pack:preview` in that directory.
