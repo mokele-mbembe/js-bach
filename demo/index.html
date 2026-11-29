@@ -37,6 +37,21 @@
         <div class="playback-options">
           <label>Tempo (×) <input id="tempo-rate" type="number" min="0.5" max="2" step="0.05" value="1" required></label>
           <label>Transpose (semitones) <input id="transpose" type="number" min="-12" max="12" step="1" value="0" required></label>
+          <div class="playback-option">
+            <label for="temperament">Temperament</label>
+            <select id="temperament" required>
+              <option value="12-tet">Equal temperament</option>
+              <option value="werckmeister-iii">Werckmeister III</option>
+              <option value="kirnberger-iii">Kirnberger III</option>
+            </select>
+          </div>
+          <div class="playback-option">
+            <label for="a4">Concert pitch (A4)</label>
+            <select id="a4" required>
+              <option value="440">440 Hz</option>
+              <option value="415">415 Hz</option>
+            </select>
+          </div>
         </div>
 
         <div class="timeline">

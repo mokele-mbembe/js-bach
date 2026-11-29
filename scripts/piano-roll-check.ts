@@ -13,6 +13,7 @@ interface RollFill {
 interface ScheduledOscillator {
   id: number;
   pitch: number;
+  frequency: number;
   bus: number | null;
   gain?: number;
   start: number;
@@ -225,6 +226,7 @@ export async function checkPianoRoll(browser: Browser, address: string): Promise
         const scheduled = {
           id: probe.oscillators.length,
           pitch: Math.round(69 + 12 * Math.log2(this.frequency.value / 440)),
+          frequency: this.frequency.value,
           bus: voice instanceof GainNode ? busId(voice.gain) : null,
           gain: voice instanceof GainNode ? voice.gain.value : undefined,
           start: when,
@@ -360,6 +362,13 @@ export async function checkPianoRoll(browser: Browser, address: string): Promise
     const beforeTranspose = await page.evaluate(() => window.jsBachRollProbe.oscillators.length);
     await changeSetting("#transpose", transpose);
     assert.equal(await position(), beforeTransform, "Changing pitch should preserve the current movement position");
+    assert.ok(await page.evaluate(() => window.jsBachRollProbe.oscillators.length) > beforeTranspose,
+      "Live transposition should schedule replacement oscillators");
+    await page.locator("#temperament").selectOption("werckmeister-iii");
+    assert.equal(await position(), beforeTransform, "Changing temperament should preserve the current movement position");
+    const beforeReference = await page.evaluate(() => window.jsBachRollProbe.oscillators.length);
+    await page.locator("#a4").selectOption("415");
+    assert.equal(await position(), beforeTransform, "Changing A4 should preserve the current movement position");
 
     // Widen the roll for this check so one click pixel is shorter than the end of the tie after score voice 6 enters.
     const originalViewport = page.viewportSize()!;
@@ -367,19 +376,22 @@ export async function checkPianoRoll(browser: Browser, address: string): Promise
     await page.setViewportSize({ width: 2200, height: originalViewport.height });
     await page.waitForFunction(() => document.querySelector<HTMLCanvasElement>("#polyphony canvas")!.width > 2000);
     const beforeJump = await page.evaluate(() => window.jsBachRollProbe.oscillators.length);
-    assert.ok(beforeJump > beforeTranspose, "Live transposition should schedule replacement oscillators");
+    assert.ok(beforeJump > beforeReference, "Changing A4 during playback should schedule replacement oscillators");
     const jumped = await clickRollTime(page, 127.58);
     assert.ok(jumped > 127.5 && jumped < 127.65625, "The click should seek into the tie after its score-voice handoff");
     await page.getByText("Playing Fugue", { exact: true }).waitFor();
-    const restarted = await page.evaluate(({ beforeJump, beforeTranspose }) => {
+    const restarted = await page.evaluate(({ beforeJump, beforeReference }) => {
       const { oscillators, initialPans } = window.jsBachRollProbe;
-      return { notes: oscillators.slice(beforeJump), previous: oscillators.slice(beforeTranspose, beforeJump), pans: initialPans.slice(-3) };
-    }, { beforeJump, beforeTranspose });
+      return { notes: oscillators.slice(beforeJump), previous: oscillators.slice(beforeReference, beforeJump), pans: initialPans.slice(-3) };
+    }, { beforeJump, beforeReference });
     assert.deepEqual(restarted.pans, [-1, 0, 1], "Seeking should preserve spread on the replacement buses");
     assert.ok(restarted.previous.some(({ stops }) => stops.length > 1), "Seeking should stop the old playback");
-    const resumedTie = restarted.notes.find(({ pitch, stops, start }) =>
-      pitch === 61 + transpose && Math.abs(stops[0] - start - (127.65625 - jumped) / tempoRate) < 1e-7);
-    assert.ok(resumedTie, "The transposed tie must play for the remaining score duration scaled by tempo");
+    // In Werckmeister III, C to A spans three fifths narrowed by a quarter Pythagorean comma each.
+    const pythagoreanComma = (3 / 2) ** 12 / 2 ** 7;
+    const werckmeisterC5 = 415 * (32 / 27) * pythagoreanComma ** (3 / 4);
+    const resumedTie = restarted.notes.find(({ frequency, stops, start }) =>
+      Math.abs(frequency - werckmeisterC5) < 0.001 && Math.abs(stops[0] - start - (127.65625 - jumped) / tempoRate) < 1e-7);
+    assert.ok(resumedTie, "The tie should play as a Werckmeister III C5 at A4 = 415 Hz for the scaled remaining duration");
     assert.equal(resumedTie.gain, 0, "The replacement Alto bus must start muted");
     assert.ok(await panel.getByRole("checkbox", { name: "Mute Alto" }).isChecked());
     const tiePosition = Math.min(jumped + 0.03, (jumped + 127.65625) / 2);
@@ -408,6 +420,8 @@ export async function checkPianoRoll(browser: Browser, address: string): Promise
     await stop();
     await changeSetting("#tempo-rate", 1);
     await changeSetting("#transpose", 0);
+    await page.locator("#temperament").selectOption("12-tet");
+    await page.locator("#a4").selectOption("440");
     await widened.evaluate((style) => style.parentNode?.removeChild(style));
     await page.setViewportSize(originalViewport);
 

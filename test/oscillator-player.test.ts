@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { playPerformance, type ScheduledNote } from "../src/oscillator-player.js";
+import { playPerformance, type PlayOptions, type ScheduledNote } from "../src/oscillator-player.js";
 
 class FakeGain {
   output?: FakeGain | FakeStereoPanner;
@@ -356,21 +356,74 @@ test("rejects invalid playback options before creating an audio graph", (t) => {
   const setInterval = t.mock.method(globalThis, "setInterval");
   const { audio, gains, oscillators, panners } = fakeAudio({ stereo: true });
   const performance = { durationSeconds: 2, notes: [] };
-  const invalidOptions = [
+  const invalidOptions: unknown[] = [
     { pan: { bass: 0 } },
     ...[-1.01, 1.01, NaN, -Infinity, Infinity].map((alto) => ({ pan: { alto } })),
     ...[-0.01, 2.01, NaN, -Infinity, Infinity].map((startSeconds) => ({ startSeconds })),
     ...[-1, 0, 0.49, 2.01, NaN, -Infinity, Infinity].map((tempoRate) => ({ tempoRate })),
     ...[-13, 13, 0.5, NaN, -Infinity, Infinity].map((transpose) => ({ transpose })),
+    ...["meantone", "__proto__", null].map((temperament) => ({ temperament })),
+    ...[414, 442, "440", NaN, Infinity].map((a4) => ({ a4 })),
   ];
   for (const options of invalidOptions) {
-    assert.throws(() => playPerformance(audio, performance, () => {}, ["alto"], options), RangeError);
+    assert.throws(() => playPerformance(audio, performance, () => {}, ["alto"], options as PlayOptions), RangeError);
   }
   assert.equal(setInterval.mock.callCount(), 0);
   assert.deepEqual(gains, []);
   assert.deepEqual(panners, []);
   assert.deepEqual(oscillators, []);
 });
+
+test("defaults to equal temperament at A4 = 440 and accepts A4 = 415 independently", (t) => {
+  t.mock.timers.enable({ apis: ["setInterval"] });
+  const performance = {
+    durationSeconds: 1,
+    notes: [60, 69].map((midiPitch) => ({ midiPitch, startSeconds: 0, endSeconds: 1, voice: "1" })),
+  };
+  for (const { options, a4 } of [{ options: {}, a4: 440 }, { options: { a4: 415 }, a4: 415 }] as const) {
+    const { audio, oscillators } = fakeAudio();
+    const playback = playPerformance(audio, performance, () => {}, undefined, options);
+    try {
+      assert.deepEqual(oscillators.map(({ frequency }) => frequency.value), [a4 * 2 ** (-9 / 12), a4]);
+    } finally {
+      playback.stop();
+    }
+  }
+});
+
+for (const { temperament, comma, narrowed, schismaFrom } of [
+  { temperament: "werckmeister-iii", comma: 531441 / 524288, narrowed: [0, 2, 7, 11] },
+  { temperament: "kirnberger-iii", comma: 81 / 80, narrowed: [0, 2, 7, 9], schismaFrom: 6 },
+] as const) {
+  test(`${temperament} uses the specified fifths and A4 reference after transposition`, (t) => {
+    t.mock.timers.enable({ apis: ["setInterval"] });
+    const { audio, oscillators } = fakeAudio();
+    const notes = Array.from({ length: 22 }, (_, index) => ({
+      midiPitch: 57 + index, startSeconds: 0, endSeconds: 1, voice: "1",
+    }));
+    const playback = playPerformance(audio, { durationSeconds: 1, notes }, () => {}, undefined,
+      { temperament, a4: 415, transpose: 3 });
+    try {
+      const frequencies = oscillators.map(({ frequency }) => frequency.value);
+      assert.equal(frequencies.length, notes.length);
+      assert.equal(frequencies[9], 415, "The transposed A4 must use the selected reference exactly");
+      assert.equal(frequencies[21], 830, "A5 must be one pure octave above A4");
+      for (let pitchClass = 0; pitchClass < 12; pitchClass++) {
+        const actual = frequencies[pitchClass + 7] / frequencies[pitchClass];
+        let expected = 3 / 2;
+        if ((narrowed as readonly number[]).includes(pitchClass)) expected /= comma ** 0.25;
+        if (pitchClass === schismaFrom) expected /= 32805 / 32768;
+        assert.ok(Math.abs(actual - expected) < 1e-12, `Fifth above pitch class ${pitchClass}: ${actual}`);
+      }
+      if (temperament === "kirnberger-iii") {
+        assert.ok(Math.abs(frequencies[4] / frequencies[0] - 5 / 4) < 1e-12, "C–E must be a pure major third");
+      }
+      assert.equal(notes[0].midiPitch, 57);
+    } finally {
+      playback.stop();
+    }
+  });
+}
 
 test("seeks through a sustained note and preserves the performance and audio clocks", (t) => {
   t.mock.timers.enable({ apis: ["setInterval"] });

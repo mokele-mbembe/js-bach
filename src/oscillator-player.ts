@@ -7,6 +7,33 @@ const STOP_FADE_SECONDS = 0.012;
 const VOICE_GAIN_TIME_CONSTANT = 0.003;
 const VOICE_PAN_TIME_CONSTANT = 0.01;
 const NOTE_PEAK_GAIN = 0.18;
+const PURE_FIFTH_CENTS = 1200 * Math.log2(3 / 2);
+const PYTHAGOREAN_COMMA = 12 * PURE_FIFTH_CENTS - 7 * 1200;
+const SYNTONIC_COMMA = 1200 * Math.log2(81 / 80);
+
+function fifthOffsets(comma: number, narrowed: readonly number[], schismaFrom?: number): number[] {
+  const offsets: number[] = [];
+  let cents = 0;
+  for (let step = 0; step < 12; step++) {
+    const pitchClass = step * 7 % 12;
+    offsets[pitchClass] = cents;
+    cents += PURE_FIFTH_CENTS - 700;
+    if (narrowed.includes(pitchClass)) cents -= comma / 4;
+    if (pitchClass === schismaFrom) cents -= PYTHAGOREAN_COMMA - SYNTONIC_COMMA;
+  }
+  // Use A as the common frequency reference across all temperaments.
+  return offsets.map((offset) => offset - offsets[9]);
+}
+
+const temperamentOffsets = {
+  "12-tet": undefined,
+  // Narrow the fifths above C, G, D and B.
+  "werckmeister-iii": fifthOffsets(PYTHAGOREAN_COMMA, [0, 7, 2, 11]),
+  // Narrow the fifths above C, G, D and A, with the residual schisma at F♯–C♯.
+  "kirnberger-iii": fifthOffsets(SYNTONIC_COMMA, [0, 7, 2, 9], 6),
+};
+
+export type Temperament = keyof typeof temperamentOffsets;
 
 export interface Playback {
   position(): number;
@@ -20,7 +47,7 @@ export interface MixedPlayback extends Playback {
   setVoicePan(voice: string, pan: number): void;
 }
 
-/** A note on the selected performance's timeline with its sounding pitch and scheduled AudioContext times. */
+/** A note on the selected performance's timeline with its transposed MIDI key and scheduled AudioContext times. */
 export interface ScheduledNote extends PerformanceEvent {
   /** Audio clock onset. After a seek, a sustained note starts at the new playback origin. */
   readonly audioStartTime: number;
@@ -38,6 +65,10 @@ export interface PlayOptions {
   tempoRate?: number;
   /** Signed semitone shift from -12 to 12. Defaults to 0. */
   transpose?: number;
+  /** The temperament applied to pitches after transposition. Defaults to twelve-tone equal temperament. */
+  temperament?: Temperament;
+  /** Reference frequency for MIDI 69 (A4), in Hz. Defaults to 440. */
+  a4?: 415 | 440;
   /** Called within the 150 ms lookahead, including for muted notes. A rejected callback stops playback. */
   onNote?: (note: ScheduledNote) => void;
 }
@@ -68,7 +99,10 @@ export function playPerformance(
   performance: Performance,
   onEnded: () => void,
   voiceIds?: readonly string[],
-  { muted, pan, startSeconds: seek = 0, tempoRate = 1, transpose = 0, onNote }: PlayOptions = {},
+  {
+    muted, pan, startSeconds: seek = 0, tempoRate = 1, transpose = 0,
+    temperament = "12-tet", a4 = 440, onNote,
+  }: PlayOptions = {},
 ): Playback | MixedPlayback {
   if (!Number.isFinite(seek) || seek < 0 || seek > performance.durationSeconds) {
     throw new RangeError(`startSeconds must be between 0 and ${performance.durationSeconds}.`);
@@ -79,6 +113,11 @@ export function playPerformance(
   if (!Number.isInteger(transpose) || transpose < -12 || transpose > 12) {
     throw new RangeError("transpose must be an integer between -12 and 12.");
   }
+  if (typeof temperament !== "string" || !Object.hasOwn(temperamentOffsets, temperament)) {
+    throw new RangeError("Unknown temperament. Choose 12-tet, werckmeister-iii, or kirnberger-iii.");
+  }
+  if (a4 !== 415 && a4 !== 440) throw new RangeError("a4 must be 415 or 440 Hz.");
+  const offsets = temperamentOffsets[temperament];
   const ids = new Set(voiceIds);
   const initiallyMuted = new Set(muted);
   const initialPan = new Map(Object.entries(pan ?? {}));
@@ -145,7 +184,9 @@ export function playPerformance(
     const oscillator = context.createOscillator();
     const envelope = context.createGain();
     oscillator.type = "triangle";
-    oscillator.frequency.value = 440 * 2 ** ((pitch - 69) / 12);
+    const pitchClass = (pitch % 12 + 12) % 12;
+    const cents = offsets?.[pitchClass] ?? 0;
+    oscillator.frequency.value = a4 * 2 ** ((pitch - 69 + cents / 100) / 12);
     oscillator.connect(envelope);
     envelope.connect(output);
 

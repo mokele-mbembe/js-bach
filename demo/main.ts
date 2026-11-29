@@ -1,4 +1,4 @@
-import { playPerformance, type MixedPlayback } from "../src/oscillator-player.js";
+import { playPerformance, type MixedPlayback, type PlayOptions } from "../src/oscillator-player.js";
 import type { Performance } from "../src/performance.js";
 import { decodePlayback, describeVoices, soloMusicalVoice, type PlaybackAsset } from "../src/playback-asset.js";
 import type { createPolyphony } from "./polyphony.js";
@@ -26,6 +26,9 @@ const stop = element<HTMLButtonElement>("#stop");
 const retry = element<HTMLButtonElement>("#retry");
 const rateInput = element<HTMLInputElement>("#tempo-rate");
 const transposeInput = element<HTMLInputElement>("#transpose");
+const temperamentInput = element<HTMLSelectElement>("#temperament");
+const a4Input = element<HTMLSelectElement>("#a4");
+const playbackOptionInputs = [rateInput, transposeInput, temperamentInput, a4Input];
 const status = element("#status");
 const progress = element<HTMLProgressElement>("#progress");
 const elapsed = element("#elapsed");
@@ -50,8 +53,7 @@ let audio: AudioContext | undefined;
 let playback: MixedPlayback | undefined;
 let polyphony: ReturnType<typeof createPolyphony> | undefined;
 let startSeconds = 0;
-let tempoRate = rateInput.valueAsNumber;
-let transpose = transposeInput.valueAsNumber;
+let playbackOptions = readPlaybackOptions();
 let attempt = 0;
 let frame = 0;
 
@@ -238,7 +240,16 @@ function updateProgress(): void {
 }
 
 function playbackOptionsAreValid(): boolean {
-  return rateInput.reportValidity() && transposeInput.reportValidity();
+  return playbackOptionInputs.every((input) => input.reportValidity());
+}
+
+function readPlaybackOptions() {
+  return {
+    tempoRate: rateInput.valueAsNumber,
+    transpose: transposeInput.valueAsNumber,
+    temperament: temperamentInput.value as NonNullable<PlayOptions["temperament"]>,
+    a4: Number(a4Input.value) as NonNullable<PlayOptions["a4"]>,
+  };
 }
 
 async function startPlayback(position?: number): Promise<void> {
@@ -261,7 +272,7 @@ async function startPlayback(position?: number): Promise<void> {
     };
     const mixer = polyphonyPanel.hidden ? undefined : polyphony;
     playback = playPerformance(audio, performance, onEnded, mixer?.voiceIds ?? [], {
-      muted: mixer && [...mixer.muted], pan: mixer?.pan, startSeconds, tempoRate, transpose,
+      ...playbackOptions, muted: mixer && [...mixer.muted], pan: mixer?.pan, startSeconds,
     });
     setTransport(true, `Playing ${label}`);
     updateProgress();
@@ -279,17 +290,15 @@ function seek(seconds: number): void {
 
 function updatePlaybackOptions(): void {
   if (!playbackOptionsAreValid()) return;
-  const rate = rateInput.valueAsNumber;
-  const semitones = transposeInput.valueAsNumber;
-  if (rate === tempoRate && semitones === transpose) return;
-  tempoRate = rate;
-  transpose = semitones;
-  polyphony?.setTranspose(transpose);
+  const next = readPlaybackOptions();
+  if (next.tempoRate === playbackOptions.tempoRate && next.transpose === playbackOptions.transpose
+    && next.temperament === playbackOptions.temperament && next.a4 === playbackOptions.a4) return;
+  playbackOptions = next;
+  polyphony?.setTranspose(next.transpose);
   if (!stop.disabled) seek(playback?.position() ?? startSeconds);
 }
 
-rateInput.addEventListener("change", updatePlaybackOptions);
-transposeInput.addEventListener("change", updatePlaybackOptions);
+for (const input of playbackOptionInputs) input.addEventListener("change", updatePlaybackOptions);
 play.addEventListener("click", () => { void startPlayback(); });
 stop.addEventListener("click", () => {
   stopPlayback();
@@ -366,7 +375,7 @@ async function loadSelection(): Promise<void> {
           pan: (id, pan) => playback?.setVoicePan(id, pan),
           seek,
         });
-        polyphony?.setTranspose(transpose);
+        polyphony?.setTranspose(playbackOptions.transpose);
       }
       polyphony?.show(movement.performance, movement.asset);
     }
