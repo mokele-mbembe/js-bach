@@ -1,0 +1,80 @@
+{
+  "bwv": "885",
+  "key": "G minor",
+  "composer": "Johann Sebastian Bach",
+  "collection": "The Well-Tempered Clavier, Book II",
+  "movements": [
+    {
+      "kind": "prelude",
+      "score": {
+        "file": "prelude.mxl",
+        "edition": "PDMX",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/7/38/QmPqwVCCsXUFkNJZFLBWE4t1cAUD2S3Gy27R2uWAJEdjn4.mxl",
+        "pdmxMetadata": "metadata/2/131080.json",
+        "upstream": "https://musescore.com/user/13172/scores/131080",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "sha256": "9a47589daea37e0c5ca167c0f50d4e43024b9729b6eaa9f428e42c83844967e5",
+        "editionNotes": "The MuseScore export labels its playback instrument Harp and preserves both keyboard staves and the written key. Both files encode two notes at each of 10 same-pitch simultaneous onsets."
+      },
+      "referenceMidi": {
+        "file": "prelude.reference.mid",
+        "edition": "PDMX v9, MuseScore 131080",
+        "typesetter": "verits99",
+        "sourceEdition": "BWV 885 The Well-Tempered Clavier Part II Praeludium XVI",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/7/38/QmPqwVCCsXUFkNJZFLBWE4t1cAUD2S3Gy27R2uWAJEdjn4.mid",
+        "pdmxMetadata": "metadata/2/131080.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "486d129877ad42be686ad3b0561f21dc0eb91672860b5bffdcd32f912ce0c85b"
+      },
+      "title": "Prelude in G minor",
+      "id": "bwv885-prelude",
+      "expected": {
+        "measures": 21,
+        "attacks": 526
+      }
+    },
+    {
+      "kind": "fugue",
+      "score": {
+        "file": "fugue.mxl",
+        "edition": "PDMX",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/4/42/QmesPHbVH5fNHfrU1N521jMD7h5tGXHyF7kCaHksH2oQXL.mxl",
+        "pdmxMetadata": "metadata/3/131081.json",
+        "upstream": "https://musescore.com/user/13172/scores/131081",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "sha256": "05a15d2c9f00588f5f549fc8ffead49c0aeab5ed2bddec53e53ae140dad1a44a",
+        "editionNotes": "The MuseScore export labels its playback instrument Harp and preserves both keyboard staves and the written key. Both files encode two notes at each of 14 same-pitch simultaneous onsets."
+      },
+      "referenceMidi": {
+        "file": "fugue.reference.mid",
+        "edition": "PDMX v9, MuseScore 131081",
+        "typesetter": "verits99",
+        "sourceEdition": "BWV 885 The Well-Tempered Clavier Part II Fuga XVI",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/4/42/QmesPHbVH5fNHfrU1N521jMD7h5tGXHyF7kCaHksH2oQXL.mid",
+        "pdmxMetadata": "metadata/3/131081.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "66834b1ffd9f57602a78677e0e6d7134918d8c4e604f78e178d3af8164ad11f5"
+      },
+      "title": "Fugue in G minor",
+      "id": "bwv885-fugue",
+      "expected": {
+        "measures": 84,
+        "attacks": 1650
+      }
+    }
+  ]
+}

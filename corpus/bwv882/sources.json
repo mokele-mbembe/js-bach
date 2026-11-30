@@ -1,0 +1,165 @@
+{
+  "bwv": "882",
+  "key": "F-sharp major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "The Well-Tempered Clavier, Book II",
+  "movements": [
+    {
+      "kind": "prelude",
+      "score": {
+        "file": "prelude.mxl",
+        "edition": "PDMX",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/10/34/QmSNno83SXtWvfhuy3HWcFczqP5EvH9fG5vt1CQQqLhj3M.mxl",
+        "pdmxMetadata": "metadata/6/131074.json",
+        "upstream": "https://musescore.com/user/13172/scores/131074",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "sha256": "f433c114b00ece035e1246a329258533e3821193d63703a2fa573d64da287f37",
+        "editionNotes": "The MuseScore export labels its playback instrument Harp. Its MIDI plays the five written grace notes on the beat in measures 1, 15, 41, 43, and 44. The principal starts half a quarter note later, with a full quarter-note delay in measure 1. It starts the written C-double-sharp5 in measure 44 and six E-sharp5 attacks in measure 67 nine ticks early at 480 ticks per quarter. Both files retain two notes at each of three same-pitch simultaneous onsets. The written attacks agree with both combined editions in PDMX."
+      },
+      "referenceMidi": {
+        "file": "prelude.reference.mid",
+        "edition": "PDMX v9, MuseScore 131074",
+        "typesetter": "verits99",
+        "sourceEdition": "BWV 882 The Well-Tempered Clavier Part II Praeludium XIII",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/10/34/QmSNno83SXtWvfhuy3HWcFczqP5EvH9fG5vt1CQQqLhj3M.mid",
+        "pdmxMetadata": "metadata/6/131074.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "da4423f44b7adf084d6e9b258ec8546b13d96890284a5f47e8593035b0508665"
+      },
+      "title": "Prelude in F-sharp major",
+      "id": "bwv882-prelude",
+      "expected": {
+        "measures": 75,
+        "attacks": 1392,
+        "graceNotes": 5,
+        "midiOnlyAttacks": [
+          {
+            "tick": 480,
+            "midiPitch": 68
+          },
+          {
+            "tick": 20160,
+            "midiPitch": 73
+          },
+          {
+            "tick": 58560,
+            "midiPitch": 63
+          },
+          {
+            "tick": 60480,
+            "midiPitch": 75
+          },
+          {
+            "tick": 61920,
+            "midiPitch": 82
+          }
+        ],
+        "shiftedMidiAttacks": [
+          {
+            "scoreTick": 48,
+            "midiTick": 960,
+            "midiPitch": 66
+          },
+          {
+            "scoreTick": 2016,
+            "midiTick": 20400,
+            "midiPitch": 72
+          },
+          {
+            "scoreTick": 5856,
+            "midiTick": 58800,
+            "midiPitch": 62
+          },
+          {
+            "scoreTick": 6048,
+            "midiTick": 60720,
+            "midiPitch": 74
+          },
+          {
+            "scoreTick": 6192,
+            "midiTick": 62160,
+            "midiPitch": 80
+          },
+          {
+            "scoreTick": 6246,
+            "midiTick": 62451,
+            "midiPitch": 74
+          },
+          {
+            "scoreTick": 9558,
+            "midiTick": 95571,
+            "midiPitch": 77
+          },
+          {
+            "scoreTick": 9570,
+            "midiTick": 95691,
+            "midiPitch": 77
+          },
+          {
+            "scoreTick": 9582,
+            "midiTick": 95811,
+            "midiPitch": 77
+          },
+          {
+            "scoreTick": 9594,
+            "midiTick": 95931,
+            "midiPitch": 77
+          },
+          {
+            "scoreTick": 9606,
+            "midiTick": 96051,
+            "midiPitch": 77
+          },
+          {
+            "scoreTick": 9618,
+            "midiTick": 96171,
+            "midiPitch": 77
+          }
+        ]
+      }
+    },
+    {
+      "kind": "fugue",
+      "score": {
+        "file": "fugue.mxl",
+        "edition": "PDMX",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/3/2/Qmd3kZhVzMcgDjf26ezerwnLBHzLero8EEU4YibVwJL9o6.mxl",
+        "pdmxMetadata": "metadata/7/131075.json",
+        "upstream": "https://musescore.com/user/13172/scores/131075",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "sha256": "95f605416ce179a53ac72be5fa139a5987d851d5dc13df8b8ec6ecbf93b419cb",
+        "editionNotes": "The MuseScore export labels its playback instrument Harp. The two-quarter pickup is measure 0. The written attacks agree with both combined editions in PDMX after removing their three-quarter inter-movement rest. Both files retain two notes at each of five same-pitch simultaneous onsets."
+      },
+      "referenceMidi": {
+        "file": "fugue.reference.mid",
+        "edition": "PDMX v9, MuseScore 131075",
+        "typesetter": "verits99",
+        "sourceEdition": "BWV 882 The Well-Tempered Clavier Part II Fuga XIII",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/3/2/Qmd3kZhVzMcgDjf26ezerwnLBHzLero8EEU4YibVwJL9o6.mid",
+        "pdmxMetadata": "metadata/7/131075.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "919f78ac15efd97fa0eacfd94b2a339101242c45df62da60a58e5641db12e7b3"
+      },
+      "title": "Fugue in F-sharp major",
+      "id": "bwv882-fugue",
+      "expected": {
+        "measures": 85,
+        "attacks": 1363
+      }
+    }
+  ]
+}
