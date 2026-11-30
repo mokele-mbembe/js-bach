@@ -1,0 +1,80 @@
+{
+  "bwv": "878",
+  "key": "E major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "The Well-Tempered Clavier, Book II",
+  "movements": [
+    {
+      "kind": "prelude",
+      "score": {
+        "file": "prelude.mxl",
+        "edition": "PDMX",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/2/12/QmcBjF9Q8N3dQUwRPF2k9FqRmkV8AHwzgN5uYkHFA3TePs.mxl",
+        "pdmxMetadata": "metadata/8/131065.json",
+        "upstream": "https://musescore.com/user/13172/scores/131065",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "sha256": "8b03d15fe5e74e9cf452f964cb4b9f7aa346e0eb8b2baa9b3cc5a46882f6763a",
+        "editionNotes": "The MuseScore export labels its playback instrument Harp. It writes out both repeated sections, with 24 and 30 measures per pass, for 108 measures in both archived files. Eight same-pitch simultaneous onsets retain both notes in MusicXML and MIDI."
+      },
+      "referenceMidi": {
+        "file": "prelude.reference.mid",
+        "edition": "PDMX v9, MuseScore 131065",
+        "typesetter": "verits99",
+        "sourceEdition": "BWV 878 The Well-Tempered Clavier Part II Praeludium IX",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/2/12/QmcBjF9Q8N3dQUwRPF2k9FqRmkV8AHwzgN5uYkHFA3TePs.mid",
+        "pdmxMetadata": "metadata/8/131065.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "93140522f38a4e8c7f2740909d10eb22bfeef8d335e2325b97898dade0319050"
+      },
+      "title": "Prelude in E major",
+      "id": "bwv878-prelude",
+      "expected": {
+        "measures": 108,
+        "attacks": 1876
+      }
+    },
+    {
+      "kind": "fugue",
+      "score": {
+        "file": "fugue.mxl",
+        "edition": "PDMX",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/6/33/QmNncKCuHQTtWRzZgDTGwA1FDvTuU3GaT1rxVRCd5Wui4Q.mxl",
+        "pdmxMetadata": "metadata/9/131066.json",
+        "upstream": "https://musescore.com/user/13172/scores/131066",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "sha256": "df7c93be1b627d09e3a8e7b91e9ebfb01c0e34c7f5cb4f1e9384dbf4a9e4fffb",
+        "editionNotes": "The MuseScore export labels its playback instrument Harp and preserves both keyboard staves and the written key. Seven same-pitch simultaneous onsets retain both notes in MusicXML and MIDI."
+      },
+      "referenceMidi": {
+        "file": "fugue.reference.mid",
+        "edition": "PDMX v9, MuseScore 131066",
+        "typesetter": "verits99",
+        "sourceEdition": "BWV 878 The Well-Tempered Clavier Part II Fuga IX",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/6/33/QmNncKCuHQTtWRzZgDTGwA1FDvTuU3GaT1rxVRCd5Wui4Q.mid",
+        "pdmxMetadata": "metadata/9/131066.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "72733a281f739949fd60b70de20e6092a8973b61e3a5a4ceee1aa4bfa5c15a08"
+      },
+      "title": "Fugue in E major",
+      "id": "bwv878-fugue",
+      "expected": {
+        "measures": 43,
+        "attacks": 759
+      }
+    }
+  ]
+}

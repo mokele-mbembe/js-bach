@@ -1,0 +1,80 @@
+{
+  "bwv": "879",
+  "key": "E minor",
+  "composer": "Johann Sebastian Bach",
+  "collection": "The Well-Tempered Clavier, Book II",
+  "movements": [
+    {
+      "kind": "prelude",
+      "score": {
+        "file": "prelude.mxl",
+        "edition": "PDMX",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/15/53/QmXX3myyCDPBpB6dLb9HWh3oFiRZ6RT2JUvNn1V5kxGqUG.mxl",
+        "pdmxMetadata": "metadata/0/131067.json",
+        "upstream": "https://musescore.com/user/13172/scores/131067",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "sha256": "c3deb05459ee758845bdf3da64bb1f1a6d3f7164018db67dedbdde8966637643",
+        "editionNotes": "The MuseScore export labels its playback instrument Harp. It writes out both repeated sections for 216 measures. Measures 48 and 96 preserve the distinct first and second endings of the opening section."
+      },
+      "referenceMidi": {
+        "file": "prelude.reference.mid",
+        "edition": "PDMX v9, MuseScore 131067",
+        "typesetter": "verits99",
+        "sourceEdition": "BWV 879 The Well-Tempered Clavier Part II Praeludium X",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/15/53/QmXX3myyCDPBpB6dLb9HWh3oFiRZ6RT2JUvNn1V5kxGqUG.mid",
+        "pdmxMetadata": "metadata/0/131067.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "f522d6227804eb9af6db23c141460c9db2d1df854883e6d1c7065e532647fb15"
+      },
+      "title": "Prelude in E minor",
+      "id": "bwv879-prelude",
+      "expected": {
+        "measures": 216,
+        "attacks": 2361
+      }
+    },
+    {
+      "kind": "fugue",
+      "score": {
+        "file": "fugue.mxl",
+        "edition": "PDMX",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/11/0/QmT1ZwuDnKEK6zfx9WB9GbUUqke3YDnpxjayVwCPhpWm6n.mxl",
+        "pdmxMetadata": "metadata/1/131068.json",
+        "upstream": "https://musescore.com/user/13172/scores/131068",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "sha256": "509a4fb8baa0736a2b665a320e889f6dae486b1fbd3ad42003a35129dab1f5e5",
+        "editionNotes": "The MuseScore export labels its playback instrument Harp. The implicit pickup is measure 0, followed by 86 numbered measures. Ten same-pitch simultaneous onsets retain both notes in MusicXML and MIDI."
+      },
+      "referenceMidi": {
+        "file": "fugue.reference.mid",
+        "edition": "PDMX v9, MuseScore 131068",
+        "typesetter": "verits99",
+        "sourceEdition": "BWV 879 The Well-Tempered Clavier Part II Fuga X",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/11/0/QmT1ZwuDnKEK6zfx9WB9GbUUqke3YDnpxjayVwCPhpWm6n.mid",
+        "pdmxMetadata": "metadata/1/131068.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "087b9e06a47dad7504b8bc9139823682440c60634395913d278fd4f13fb21b04"
+      },
+      "title": "Fugue in E minor",
+      "id": "bwv879-fugue",
+      "expected": {
+        "measures": 87,
+        "attacks": 1472
+      }
+    }
+  ]
+}

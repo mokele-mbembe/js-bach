@@ -1,0 +1,80 @@
+{
+  "bwv": "881",
+  "key": "F minor",
+  "composer": "Johann Sebastian Bach",
+  "collection": "The Well-Tempered Clavier, Book II",
+  "movements": [
+    {
+      "kind": "prelude",
+      "score": {
+        "file": "prelude.mxl",
+        "edition": "PDMX",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/15/26/QmXjRRKcNoVp6CUqYuwqU3C6JWjwgE6ewmKqPkF4LVtDAu.mxl",
+        "pdmxMetadata": "metadata/4/131072.json",
+        "upstream": "https://musescore.com/user/13172/scores/131072",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "sha256": "3f251749e11a8a8e97b914f1414b9a3f4fdc3685f3c84746b877f41aa807ee50",
+        "editionNotes": "The MuseScore export labels its playback instrument Harp and preserves both keyboard staves, the written key, and the pickup numbered 0. Both files encode two notes at each of 20 same-pitch simultaneous onsets."
+      },
+      "referenceMidi": {
+        "file": "prelude.reference.mid",
+        "edition": "PDMX v9, MuseScore 131072",
+        "typesetter": "verits99",
+        "sourceEdition": "BWV 881 The Well-Tempered Clavier Part II Praeludium XII",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/15/26/QmXjRRKcNoVp6CUqYuwqU3C6JWjwgE6ewmKqPkF4LVtDAu.mid",
+        "pdmxMetadata": "metadata/4/131072.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "b7b4707bf27d78ea2e10966f29a71ddc00c742f920e6dbec290d152dfba29921"
+      },
+      "title": "Prelude in F minor",
+      "id": "bwv881-prelude",
+      "expected": {
+        "measures": 141,
+        "attacks": 1496
+      }
+    },
+    {
+      "kind": "fugue",
+      "score": {
+        "file": "fugue.mxl",
+        "edition": "PDMX",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/5/3/Qmf4t3CBv9m19sHXeCeJbxE4jm5sXyyCA3Vyuqfi9t1GDt.mxl",
+        "pdmxMetadata": "metadata/5/131073.json",
+        "upstream": "https://musescore.com/user/13172/scores/131073",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "sha256": "8279f93e42a33a4a1daf80681ff1147334c4c6bb6198f9cb15b25f8deb30a9e5",
+        "editionNotes": "The MuseScore export labels its playback instrument Harp and preserves both keyboard staves, the written key, and the pickup numbered 0. Both files encode two notes at one same-pitch simultaneous onset."
+      },
+      "referenceMidi": {
+        "file": "fugue.reference.mid",
+        "edition": "PDMX v9, MuseScore 131073",
+        "typesetter": "verits99",
+        "sourceEdition": "BWV 881 The Well-Tempered Clavier Part II Fuga XII",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/5/3/Qmf4t3CBv9m19sHXeCeJbxE4jm5sXyyCA3Vyuqfi9t1GDt.mid",
+        "pdmxMetadata": "metadata/5/131073.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "ecf0421dd8038ce9e829cb37dd46e0e4b86d3aefccf062db127354d36d0068cb"
+      },
+      "title": "Fugue in F minor",
+      "id": "bwv881-fugue",
+      "expected": {
+        "measures": 86,
+        "attacks": 1127
+      }
+    }
+  ]
+}
