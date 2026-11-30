@@ -1,0 +1,87 @@
+{
+  "bwv": "880",
+  "key": "F major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "The Well-Tempered Clavier, Book II",
+  "movements": [
+    {
+      "kind": "prelude",
+      "score": {
+        "file": "prelude.mxl",
+        "edition": "PDMX",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/7/25/QmPiikw9YUCvRnrr8XwHg2nyqdkLQ4PgMUodkEWp5CH8VQ.mxl",
+        "pdmxMetadata": "metadata/2/131069.json",
+        "upstream": "https://musescore.com/user/13172/scores/131069",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "sha256": "dca50e5e2b9c801aa418f0edc082b10e5850c488c1a3d6ed70a26299e38a3a02",
+        "editionNotes": "The MuseScore export labels its playback instrument Harp and preserves both keyboard staves and the written key. Its MIDI includes the written on-beat B-flat4 grace note in measure 66 (tick 187200 at 480 ticks per quarter). Both files encode two notes at each of 10 same-pitch simultaneous onsets."
+      },
+      "referenceMidi": {
+        "file": "prelude.reference.mid",
+        "edition": "PDMX v9, MuseScore 131069",
+        "typesetter": "verits99",
+        "sourceEdition": "BWV 880 The Well-Tempered Clavier Part II Praeludium XI",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/7/25/QmPiikw9YUCvRnrr8XwHg2nyqdkLQ4PgMUodkEWp5CH8VQ.mid",
+        "pdmxMetadata": "metadata/2/131069.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "bfe2fba94307f78f3d7f34673f5507d4f9335f28385df37d99c57d88d84d7dd2"
+      },
+      "title": "Prelude in F major",
+      "id": "bwv880-prelude",
+      "expected": {
+        "measures": 72,
+        "attacks": 1236,
+        "graceNotes": 1,
+        "midiOnlyAttacks": [
+          {
+            "tick": 187200,
+            "midiPitch": 70
+          }
+        ]
+      }
+    },
+    {
+      "kind": "fugue",
+      "score": {
+        "file": "fugue.mxl",
+        "edition": "PDMX",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/9/17/QmRen943FBEj5aT4Wzh6QHpPm48hQYHmDuW679yaHFfR4w.mxl",
+        "pdmxMetadata": "metadata/3/131071.json",
+        "upstream": "https://musescore.com/user/13172/scores/131071",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "sha256": "997085e9b7a6948d48c4771dc45e11f073f4f898d6ab4497f14807287b78f8df",
+        "editionNotes": "The MuseScore export labels its playback instrument Harp and preserves both keyboard staves and the written key. Both files encode two notes at each of 5 same-pitch simultaneous onsets."
+      },
+      "referenceMidi": {
+        "file": "fugue.reference.mid",
+        "edition": "PDMX v9, MuseScore 131071",
+        "typesetter": "verits99",
+        "sourceEdition": "BWV 880 The Well-Tempered Clavier Part II Fuga XI",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/9/17/QmRen943FBEj5aT4Wzh6QHpPm48hQYHmDuW679yaHFfR4w.mid",
+        "pdmxMetadata": "metadata/3/131071.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "5b103ca2520f633bbf787a3c6475f4b0454c146507abc4c3224d0309b15aa1d2"
+      },
+      "title": "Fugue in F major",
+      "id": "bwv880-fugue",
+      "expected": {
+        "measures": 99,
+        "attacks": 974
+      }
+    }
+  ]
+}
