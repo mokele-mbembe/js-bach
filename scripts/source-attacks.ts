@@ -12,12 +12,19 @@ export interface MidiReferenceTiming {
   repeatMode?: "performed" | "written";
 }
 
+export interface ShiftedMidiAttack {
+  scoreTick: number;
+  midiTick: number;
+  midiPitch: number;
+}
+
 function readReference(data: Uint8Array, [startTick, endTick]: [number, number] = [0, Infinity]) {
   const midi = parseMidi(data);
   const ticksPerQuarter = midi.header.ticksPerBeat;
   assert.ok(ticksPerQuarter, "Expected a MIDI reference with quarter-note timing");
 
   const attacks = new Map<string, Attack>();
+  const attackCounts = new Map<string, number>();
   const holds = new Map<number, { start: number; end: number }[]>();
   const redundantNoteOffs: (Attack & { track: number; channel: number })[] = [];
   let end = 0;
@@ -33,7 +40,9 @@ function readReference(data: Uint8Array, [startTick, endTick]: [number, number] 
       if (event.type === "noteOn" && event.velocity > 0) {
         if (startTick <= tick && tick < endTick) {
           const attack = { tick: tick - startTick, midiPitch };
-          attacks.set(attackKey(attack), attack);
+          const onset = attackKey(attack);
+          attacks.set(onset, attack);
+          attackCounts.set(onset, (attackCounts.get(onset) ?? 0) + 1);
         }
         const starts = active.get(key) ?? [];
         starts.push(tick);
@@ -55,7 +64,7 @@ function readReference(data: Uint8Array, [startTick, endTick]: [number, number] 
     assert.ok([...active.values()].every((starts) => starts.length === 0), "Unclosed note in MIDI reference");
     end = Math.max(end, tick);
   }
-  return { attacks, holds, ticksPerQuarter, startTick, end, redundantNoteOffs };
+  return { attacks, attackCounts, holds, ticksPerQuarter, startTick, end, redundantNoteOffs };
 }
 
 export function compareSourceAttacks(writtenScore: ScoreIR, midi: Uint8Array, { tickRange, repeatMode = "performed" }: MidiReferenceTiming = {}) {
@@ -65,11 +74,46 @@ export function compareSourceAttacks(writtenScore: ScoreIR, midi: Uint8Array, { 
   const toMidiTick = (tick: number) => tick * reference.ticksPerQuarter / comparisonScore.ticksPerQuarter;
   const attacks = getScoreAttacks(comparisonScore);
   const midiGrid = attacks.map(({ tick, midiPitch }) => ({ tick: toMidiTick(tick), midiPitch, scoreTick: tick }));
+  const scoreAttackCounts = new Map<string, number>();
+  for (const measure of comparisonScore.measures) {
+    for (const note of measure.events) {
+      if (note.kind !== "note" || note.tieStop || note.grace) continue;
+      const key = attackKey({ tick: toMidiTick(measure.startTick + note.offsetTicks), midiPitch: midiPitch(note.pitch) });
+      scoreAttackCounts.set(key, (scoreAttackCounts.get(key) ?? 0) + 1);
+    }
+  }
   const scoreKeys = new Set(midiGrid.map(attackKey));
   const scoreOnly = midiGrid.filter((attack) => !reference.attacks.has(attackKey(attack)));
   const midiOnly = [...reference.attacks.values()].filter((attack) => !scoreKeys.has(attackKey(attack)))
     .sort((a, b) => a.tick - b.tick || a.midiPitch - b.midiPitch);
-  return { performedScore, comparisonScore, reference, toMidiTick, attacks, midiGrid, scoreOnly, midiOnly };
+  return { performedScore, comparisonScore, reference, toMidiTick, attacks, midiGrid, scoreOnly, midiOnly, scoreAttackCounts };
+}
+
+export function reconcileShiftedMidiAttacks(
+  { scoreOnly, midiOnly, scoreAttackCounts, reference, toMidiTick }: ReturnType<typeof compareSourceAttacks>,
+  shifts: readonly ShiftedMidiAttack[] = [],
+) {
+  const remainingScoreOnly = new Map(scoreOnly.map((attack) => [attackKey(attack), attack]));
+  const remainingMidiOnly = new Map(midiOnly.map((attack) => [attackKey(attack), attack]));
+  if (shifts.length === 0) return { remainingScoreOnly, remainingMidiOnly };
+
+  const remainingScoreCounts = new Map(scoreAttackCounts);
+  const remainingMidiCounts = new Map(reference.attackCounts);
+  for (const { scoreTick, midiTick, midiPitch } of shifts) {
+    const written = attackKey({ tick: toMidiTick(scoreTick), midiPitch });
+    const performed = attackKey({ tick: midiTick, midiPitch });
+    const scoreCount = remainingScoreCounts.get(written) ?? 0;
+    const exactMidiCount = reference.attackCounts.get(written) ?? 0;
+    const midiCount = remainingMidiCounts.get(performed) ?? 0;
+    // Reserve the written and MIDI notes that already agree at the original onset.
+    assert.ok(scoreCount > exactMidiCount, `Missing surplus written attack for shift ${written} to ${performed}`);
+    assert.ok(remainingMidiOnly.has(performed) && midiCount > 0, `Missing MIDI-only attack for shift ${written} to ${performed}`);
+    remainingScoreCounts.set(written, scoreCount - 1);
+    remainingMidiCounts.set(performed, midiCount - 1);
+    if (scoreCount - 1 === exactMidiCount) remainingScoreOnly.delete(written);
+    if (midiCount === 1) remainingMidiOnly.delete(performed);
+  }
+  return { remainingScoreOnly, remainingMidiOnly };
 }
 
 export function describeMidiDifferences(score: ScoreIR, toMidiTick: (tick: number) => number, midiOnly: Attack[]) {

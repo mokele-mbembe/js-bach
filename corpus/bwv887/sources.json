@@ -1,0 +1,475 @@
+{
+  "bwv": "887",
+  "key": "G-sharp minor",
+  "composer": "Johann Sebastian Bach",
+  "collection": "The Well-Tempered Clavier, Book II",
+  "movements": [
+    {
+      "kind": "prelude",
+      "score": {
+        "file": "combined.mxl",
+        "edition": "PDMX",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/9/13/QmRcLtUr268QwzfzgzhscYEZvWfZCAN8nLoZD4Q5E6kgT4.mxl",
+        "pdmxMetadata": "metadata/5/1198336.json",
+        "upstream": "https://musescore.com/user/13172/scores/1198336",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "sha256": "101471aa913c336d985597588f2e9baf5532aac0c031fe1886d96c55b4f8872d",
+        "editionNotes": "The harpsichord combined edition writes out both repeated sections of the prelude (24 and 26 measures per pass) and retains the score and MIDI through measure 100. Both combined editions retain single attacks at six positions doubled in the separate prelude export: G-sharp4 in measures 1, 3, 25, and 27, and D-sharp5 in measures 18 and 42. The MIDI plays 40 written grace notes before their principal notes, each delayed by 240 ticks at 480 ticks per quarter. Both files retain two notes at four simultaneous same-pitch onsets.",
+        "measureRange": [
+          0,
+          100
+        ]
+      },
+      "referenceMidi": {
+        "file": "combined.reference.mid",
+        "edition": "PDMX v9, MuseScore 1198336",
+        "typesetter": "verits99",
+        "sourceEdition": "BWV 887: The Well-tempered Clavier Book II - XVIII (A = 415 Hz) - Harpsichord sound",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/9/13/QmRcLtUr268QwzfzgzhscYEZvWfZCAN8nLoZD4Q5E6kgT4.mid",
+        "pdmxMetadata": "metadata/5/1198336.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "00c8a4cbf117bc9602e5bb415fb604a3c467db3c2f24924c4aa8fbec6e544199",
+        "tickRange": [
+          0,
+          192000
+        ]
+      },
+      "title": "Prelude in G-sharp minor",
+      "id": "bwv887-prelude",
+      "expected": {
+        "measures": 100,
+        "attacks": 2564,
+        "graceNotes": 40,
+        "midiOnlyAttacks": [
+          {
+            "tick": 2400,
+            "midiPitch": 68
+          },
+          {
+            "tick": 2400,
+            "midiPitch": 71
+          },
+          {
+            "tick": 3360,
+            "midiPitch": 68
+          },
+          {
+            "tick": 3360,
+            "midiPitch": 71
+          },
+          {
+            "tick": 6240,
+            "midiPitch": 71
+          },
+          {
+            "tick": 6240,
+            "midiPitch": 80
+          },
+          {
+            "tick": 7200,
+            "midiPitch": 71
+          },
+          {
+            "tick": 7200,
+            "midiPitch": 80
+          },
+          {
+            "tick": 31200,
+            "midiPitch": 75
+          },
+          {
+            "tick": 31200,
+            "midiPitch": 78
+          },
+          {
+            "tick": 32160,
+            "midiPitch": 75
+          },
+          {
+            "tick": 32160,
+            "midiPitch": 78
+          },
+          {
+            "tick": 48480,
+            "midiPitch": 68
+          },
+          {
+            "tick": 48480,
+            "midiPitch": 71
+          },
+          {
+            "tick": 49440,
+            "midiPitch": 68
+          },
+          {
+            "tick": 49440,
+            "midiPitch": 71
+          },
+          {
+            "tick": 52320,
+            "midiPitch": 71
+          },
+          {
+            "tick": 52320,
+            "midiPitch": 80
+          },
+          {
+            "tick": 53280,
+            "midiPitch": 71
+          },
+          {
+            "tick": 53280,
+            "midiPitch": 80
+          },
+          {
+            "tick": 77280,
+            "midiPitch": 75
+          },
+          {
+            "tick": 77280,
+            "midiPitch": 78
+          },
+          {
+            "tick": 78240,
+            "midiPitch": 75
+          },
+          {
+            "tick": 78240,
+            "midiPitch": 78
+          },
+          {
+            "tick": 104160,
+            "midiPitch": 61
+          },
+          {
+            "tick": 104160,
+            "midiPitch": 69
+          },
+          {
+            "tick": 105120,
+            "midiPitch": 61
+          },
+          {
+            "tick": 105120,
+            "midiPitch": 69
+          },
+          {
+            "tick": 125280,
+            "midiPitch": 71
+          },
+          {
+            "tick": 125280,
+            "midiPitch": 80
+          },
+          {
+            "tick": 126240,
+            "midiPitch": 71
+          },
+          {
+            "tick": 126240,
+            "midiPitch": 80
+          },
+          {
+            "tick": 154080,
+            "midiPitch": 61
+          },
+          {
+            "tick": 154080,
+            "midiPitch": 69
+          },
+          {
+            "tick": 155040,
+            "midiPitch": 61
+          },
+          {
+            "tick": 155040,
+            "midiPitch": 69
+          },
+          {
+            "tick": 175200,
+            "midiPitch": 71
+          },
+          {
+            "tick": 175200,
+            "midiPitch": 80
+          },
+          {
+            "tick": 176160,
+            "midiPitch": 71
+          },
+          {
+            "tick": 176160,
+            "midiPitch": 80
+          }
+        ],
+        "shiftedMidiAttacks": [
+          {
+            "scoreTick": 40,
+            "midiTick": 2640,
+            "midiPitch": 70
+          },
+          {
+            "scoreTick": 40,
+            "midiTick": 2640,
+            "midiPitch": 73
+          },
+          {
+            "scoreTick": 56,
+            "midiTick": 3600,
+            "midiPitch": 67
+          },
+          {
+            "scoreTick": 56,
+            "midiTick": 3600,
+            "midiPitch": 70
+          },
+          {
+            "scoreTick": 104,
+            "midiTick": 6480,
+            "midiPitch": 73
+          },
+          {
+            "scoreTick": 104,
+            "midiTick": 6480,
+            "midiPitch": 82
+          },
+          {
+            "scoreTick": 120,
+            "midiTick": 7440,
+            "midiPitch": 70
+          },
+          {
+            "scoreTick": 120,
+            "midiTick": 7440,
+            "midiPitch": 79
+          },
+          {
+            "scoreTick": 520,
+            "midiTick": 31440,
+            "midiPitch": 77
+          },
+          {
+            "scoreTick": 520,
+            "midiTick": 31440,
+            "midiPitch": 80
+          },
+          {
+            "scoreTick": 536,
+            "midiTick": 32400,
+            "midiPitch": 74
+          },
+          {
+            "scoreTick": 536,
+            "midiTick": 32400,
+            "midiPitch": 77
+          },
+          {
+            "scoreTick": 808,
+            "midiTick": 48720,
+            "midiPitch": 70
+          },
+          {
+            "scoreTick": 808,
+            "midiTick": 48720,
+            "midiPitch": 73
+          },
+          {
+            "scoreTick": 824,
+            "midiTick": 49680,
+            "midiPitch": 67
+          },
+          {
+            "scoreTick": 824,
+            "midiTick": 49680,
+            "midiPitch": 70
+          },
+          {
+            "scoreTick": 872,
+            "midiTick": 52560,
+            "midiPitch": 73
+          },
+          {
+            "scoreTick": 872,
+            "midiTick": 52560,
+            "midiPitch": 82
+          },
+          {
+            "scoreTick": 888,
+            "midiTick": 53520,
+            "midiPitch": 70
+          },
+          {
+            "scoreTick": 888,
+            "midiTick": 53520,
+            "midiPitch": 79
+          },
+          {
+            "scoreTick": 1288,
+            "midiTick": 77520,
+            "midiPitch": 77
+          },
+          {
+            "scoreTick": 1288,
+            "midiTick": 77520,
+            "midiPitch": 80
+          },
+          {
+            "scoreTick": 1304,
+            "midiTick": 78480,
+            "midiPitch": 74
+          },
+          {
+            "scoreTick": 1304,
+            "midiTick": 78480,
+            "midiPitch": 77
+          },
+          {
+            "scoreTick": 1736,
+            "midiTick": 104400,
+            "midiPitch": 62
+          },
+          {
+            "scoreTick": 1736,
+            "midiTick": 104400,
+            "midiPitch": 71
+          },
+          {
+            "scoreTick": 1752,
+            "midiTick": 105360,
+            "midiPitch": 59
+          },
+          {
+            "scoreTick": 1752,
+            "midiTick": 105360,
+            "midiPitch": 68
+          },
+          {
+            "scoreTick": 2088,
+            "midiTick": 125520,
+            "midiPitch": 73
+          },
+          {
+            "scoreTick": 2088,
+            "midiTick": 125520,
+            "midiPitch": 82
+          },
+          {
+            "scoreTick": 2104,
+            "midiTick": 126480,
+            "midiPitch": 70
+          },
+          {
+            "scoreTick": 2104,
+            "midiTick": 126480,
+            "midiPitch": 79
+          },
+          {
+            "scoreTick": 2568,
+            "midiTick": 154320,
+            "midiPitch": 62
+          },
+          {
+            "scoreTick": 2568,
+            "midiTick": 154320,
+            "midiPitch": 71
+          },
+          {
+            "scoreTick": 2584,
+            "midiTick": 155280,
+            "midiPitch": 59
+          },
+          {
+            "scoreTick": 2584,
+            "midiTick": 155280,
+            "midiPitch": 68
+          },
+          {
+            "scoreTick": 2920,
+            "midiTick": 175440,
+            "midiPitch": 73
+          },
+          {
+            "scoreTick": 2920,
+            "midiTick": 175440,
+            "midiPitch": 82
+          },
+          {
+            "scoreTick": 2936,
+            "midiTick": 176400,
+            "midiPitch": 70
+          },
+          {
+            "scoreTick": 2936,
+            "midiTick": 176400,
+            "midiPitch": 79
+          }
+        ]
+      }
+    },
+    {
+      "kind": "fugue",
+      "score": {
+        "file": "combined.mxl",
+        "edition": "PDMX",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/9/13/QmRcLtUr268QwzfzgzhscYEZvWfZCAN8nLoZD4Q5E6kgT4.mxl",
+        "pdmxMetadata": "metadata/5/1198336.json",
+        "upstream": "https://musescore.com/user/13172/scores/1198336",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "sha256": "101471aa913c336d985597588f2e9baf5532aac0c031fe1886d96c55b4f8872d",
+        "editionNotes": "The harpsichord combined edition preserves score measures 102 through 244. A full rest in measure 101 separates the movements. The MIDI plays the written D-sharp4 grace note on the beat in measure 243 (measure 142 in the separate edition, tick 397680 at 480 ticks per quarter), delaying the C-sharp4 principal by 120 ticks. The written attacks agree with the separate fugue edition and the other PDMX combined edition. Both files retain two notes at six simultaneous same-pitch onsets.",
+        "measureRange": [
+          101,
+          244
+        ]
+      },
+      "referenceMidi": {
+        "file": "combined.reference.mid",
+        "edition": "PDMX v9, MuseScore 1198336",
+        "typesetter": "verits99",
+        "sourceEdition": "BWV 887: The Well-tempered Clavier Book II - XVIII (A = 415 Hz) - Harpsichord sound",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/9/13/QmRcLtUr268QwzfzgzhscYEZvWfZCAN8nLoZD4Q5E6kgT4.mid",
+        "pdmxMetadata": "metadata/5/1198336.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "00c8a4cbf117bc9602e5bb415fb604a3c467db3c2f24924c4aa8fbec6e544199",
+        "tickRange": [
+          193920,
+          399840
+        ]
+      },
+      "title": "Fugue in G-sharp minor",
+      "id": "bwv887-fugue",
+      "expected": {
+        "measures": 143,
+        "attacks": 1593,
+        "graceNotes": 1,
+        "midiOnlyAttacks": [
+          {
+            "tick": 203760,
+            "midiPitch": 75
+          }
+        ],
+        "shiftedMidiAttacks": [
+          {
+            "scoreTick": 3396,
+            "midiTick": 203880,
+            "midiPitch": 73
+          }
+        ]
+      }
+    }
+  ]
+}

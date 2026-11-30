@@ -1,0 +1,91 @@
+{
+  "bwv": "886",
+  "key": "A-flat major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "The Well-Tempered Clavier, Book II",
+  "movements": [
+    {
+      "kind": "prelude",
+      "score": {
+        "file": "prelude.mxl",
+        "edition": "PDMX",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/17/38/QmZqmMtoBPHt9hqNBNJCAeoir31AZYNRoYbvNiDFcTgvFn.mxl",
+        "pdmxMetadata": "metadata/4/131082.json",
+        "upstream": "https://musescore.com/user/13172/scores/131082",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "sha256": "1025bf6e2d2f0c7ee432fda6f25d74e020f830f115795076656bc103b9a585e3",
+        "editionNotes": "The MuseScore export labels its playback instrument Harp. The MIDI plays the written A-flat4 and F5 grace notes on the beat in measure 75 (ticks 106560 and 107520 at 480 ticks per quarter). Both files retain two notes at eight simultaneous same-pitch onsets. Both combined editions in PDMX preserve the written attacks, including these grace notes."
+      },
+      "referenceMidi": {
+        "file": "prelude.reference.mid",
+        "edition": "PDMX v9, MuseScore 131082",
+        "typesetter": "verits99",
+        "sourceEdition": "BWV 886 The Well-Tempered Clavier Part II Praeludium XVII",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/17/38/QmZqmMtoBPHt9hqNBNJCAeoir31AZYNRoYbvNiDFcTgvFn.mid",
+        "pdmxMetadata": "metadata/4/131082.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "bfa349fef8ee713c4df7060fa28a3994199a9ea6d5a9e91c1cb10b204114699c"
+      },
+      "title": "Prelude in A-flat major",
+      "id": "bwv886-prelude",
+      "expected": {
+        "measures": 77,
+        "attacks": 1591,
+        "graceNotes": 2,
+        "midiOnlyAttacks": [
+          {
+            "tick": 106560,
+            "midiPitch": 68
+          },
+          {
+            "tick": 107520,
+            "midiPitch": 77
+          }
+        ]
+      }
+    },
+    {
+      "kind": "fugue",
+      "score": {
+        "file": "fugue.mxl",
+        "edition": "PDMX",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/6/35/QmNoGa3hs6hK44ccFUXPNZDaM9BHzaewcRnqoD1AvSD7k6.mxl",
+        "pdmxMetadata": "metadata/5/131083.json",
+        "upstream": "https://musescore.com/user/13172/scores/131083",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "sha256": "e3848f8572455717fcd72e01edc23bd3ae36047f2e0f88e757b17041fd526ca8",
+        "editionNotes": "The MuseScore export labels its playback instrument Harp. Both files retain two notes at eight simultaneous same-pitch onsets. The written attacks agree with both combined editions in PDMX."
+      },
+      "referenceMidi": {
+        "file": "fugue.reference.mid",
+        "edition": "PDMX v9, MuseScore 131083",
+        "typesetter": "verits99",
+        "sourceEdition": "BWV 886 The Well-Tempered Clavier Part II Fuga XVII",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/6/35/QmNoGa3hs6hK44ccFUXPNZDaM9BHzaewcRnqoD1AvSD7k6.mid",
+        "pdmxMetadata": "metadata/5/131083.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "c62c9d7a914df1300413a55d2b7d7b00d94c6ae73cbe62310e6dca645cb0ee68"
+      },
+      "title": "Fugue in A-flat major",
+      "id": "bwv886-fugue",
+      "expected": {
+        "measures": 50,
+        "attacks": 1343
+      }
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "bwv": "888",
+  "key": "A major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "The Well-Tempered Clavier, Book II",
+  "movements": [
+    {
+      "kind": "prelude",
+      "score": {
+        "file": "prelude.mxl",
+        "edition": "PDMX",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/4/41/QmeRL2GfNmhavvAtVZUe21QaKyE8GKdWM9VRwNNEeENdZV.mxl",
+        "pdmxMetadata": "metadata/8/131086.json",
+        "upstream": "https://musescore.com/user/13172/scores/131086",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "sha256": "8308b3ceedceb651749a17e5326468f950340c4e7e3c54500ae64395568a3e2f",
+        "editionNotes": "The MuseScore export labels its playback instrument Harp and preserves both keyboard staves and the written key. The written attacks, including the on-beat A4 grace in measure 19, agree with both combined PDMX editions. The MIDI plays the grace at tick 51840 (480 ticks per quarter). Both files retain two notes at one simultaneous same-pitch onset."
+      },
+      "referenceMidi": {
+        "file": "prelude.reference.mid",
+        "edition": "PDMX v9, MuseScore 131086",
+        "typesetter": "verits99",
+        "sourceEdition": "BWV 888 The Well-Tempered Clavier Part II Praeludium XIX",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/4/41/QmeRL2GfNmhavvAtVZUe21QaKyE8GKdWM9VRwNNEeENdZV.mid",
+        "pdmxMetadata": "metadata/8/131086.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "5a0d61992ceb951d243a3b1eb9686a2606c3be796efbd2f14cf38cbb80ebb425"
+      },
+      "title": "Prelude in A major",
+      "id": "bwv888-prelude",
+      "expected": {
+        "measures": 33,
+        "attacks": 695,
+        "graceNotes": 1,
+        "midiOnlyAttacks": [
+          {
+            "tick": 51840,
+            "midiPitch": 69
+          }
+        ]
+      }
+    },
+    {
+      "kind": "fugue",
+      "score": {
+        "file": "fugue.mxl",
+        "edition": "PDMX",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/4/8/Qme9nmhbC4RnVY5dTzuhtSSYM1E795Ucbt8jPUiAxSvXdj.mxl",
+        "pdmxMetadata": "metadata/9/131087.json",
+        "upstream": "https://musescore.com/user/13172/scores/131087",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "sha256": "e6de2c707f05eb54e5d5d4a609c8f1cf49492b380d57af9a129ec1cfcc60e2b7",
+        "editionNotes": "The MuseScore export labels its playback instrument Harp and preserves both keyboard staves and the written key. The written attacks agree with both combined PDMX editions after excluding their inter-movement resting measure."
+      },
+      "referenceMidi": {
+        "file": "fugue.reference.mid",
+        "edition": "PDMX v9, MuseScore 131087",
+        "typesetter": "verits99",
+        "sourceEdition": "BWV 888 The Well-Tempered Clavier Part II Fuga XIX",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/4/8/Qme9nmhbC4RnVY5dTzuhtSSYM1E795Ucbt8jPUiAxSvXdj.mid",
+        "pdmxMetadata": "metadata/9/131087.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "708cf97581a2d85fcefda2d9be40ed256e492960f4b4bd14279d8fad097bf1a6"
+      },
+      "title": "Fugue in A major",
+      "id": "bwv888-fugue",
+      "expected": {
+        "measures": 29,
+        "attacks": 759
+      }
+    }
+  ]
+}
