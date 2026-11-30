@@ -1,0 +1,103 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { DOMParser } from "@xmldom/xmldom";
+import { movements, readCorpusFile } from "../scripts/corpus.js";
+import { importMusicXml, importMxl } from "../src/import-mxl.js";
+import { createSourceFeatureInventory, type SourceFeatureDisposition, type SourceFeatureReport } from "../src/source-features.js";
+
+test("source feature evidence applies to individual fields and counts unread occurrences", () => {
+  const root = new DOMParser().parseFromString(`
+    <score-partwise version="4.0">
+      <part id="P1"><measure number="17">
+        <note dynamics="80" default-x="1" attack="2" print-object="no" vendor-attr="x">
+          <pitch><step>C</step><vendor-data/></pitch>
+        </note>
+        <note dynamics="70" default-x="2"/>
+        <print new-system="yes"><vendor-layout/></print>
+      </measure></part>
+    </score-partwise>`, "application/xml").documentElement;
+  assert.ok(root);
+  const inventory = createSourceFeatureInventory(root);
+  const [first] = Array.from(root.getElementsByTagName("note"));
+  inventory.retain(root, ["version"]);
+  inventory.retain(first, ["dynamics"]);
+  const { features } = inventory.report();
+  const measure = "/score-partwise/part/measure";
+  const note = `${measure}/note`;
+  const entries = (path: string) => features.filter((feature) => feature.path === path);
+  const expected = (path: string) => entries(path).map(({ disposition, count }) => ({ disposition, count }));
+
+  assert.deepEqual(expected("/score-partwise/@version"), [{ disposition: "retained", count: 1 }]);
+  assert.deepEqual(expected(note), [{ disposition: "retained", count: 1 }, { disposition: "unreviewed", count: 1 }]);
+  assert.deepEqual(expected(`${note}/@dynamics`), [{ disposition: "deferred", count: 1 }, { disposition: "retained", count: 1 }]);
+  assert.deepEqual(expected(`${note}/@default-x`), [{ disposition: "layout-drop", count: 2 }]);
+  assert.deepEqual(expected(`${measure}/print/@new-system`), [{ disposition: "layout-drop", count: 1 }]);
+  assert.deepEqual(expected(`${note}/@attack`), [{ disposition: "deferred", count: 1 }]);
+  assert.deepEqual(expected(`${note}/@print-object`), [{ disposition: "deferred", count: 1 }]);
+  assert.deepEqual(expected(`${note}/@vendor-attr`), [{ disposition: "unreviewed", count: 1 }]);
+  assert.deepEqual(expected(`${note}/pitch/vendor-data`), [{ disposition: "unreviewed", count: 1 }]);
+  assert.deepEqual(expected(`${measure}/print/vendor-layout`), [{ disposition: "unreviewed", count: 1 }]);
+  assert.deepEqual(entries(`${note}/pitch/vendor-data`)[0].example, { partId: "P1", measureNumber: "17" });
+  assert.ok(entries(`${note}/@attack`)[0].reason);
+});
+
+test("source feature reporting does not inherit retention from a parsed note or notation", () => {
+  const xml = `<score-partwise version="4.0"><part id="P1"><measure number="3">
+    <attributes><divisions>1</divisions></attributes>
+    <note custom-timing="1"><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration>
+      <notations><ornaments><trill-mark placement="above"><custom-playback/></trill-mark></ornaments></notations>
+    </note>
+  </measure></part></score-partwise>`;
+  let report: SourceFeatureReport | undefined;
+  const score = importMusicXml(xml, { onSourceFeatures: (inventory) => { report = inventory; } });
+  assert.deepEqual(score, importMusicXml(xml));
+  assert.ok(report);
+  const root = "/score-partwise/part/measure/note";
+  const dispositions = new Map(report.features.map(({ path, disposition }) => [path, disposition]));
+  assert.equal(dispositions.get(`${root}/@custom-timing`), "unreviewed");
+  assert.equal(dispositions.get(`${root}/pitch/step`), "retained");
+  assert.equal(dispositions.get(`${root}/notations/ornaments/trill-mark/@placement`), "retained");
+  assert.equal(dispositions.get(`${root}/notations/ornaments/trill-mark/custom-playback`), "unreviewed");
+});
+
+test("every checked-in corpus source feature has reader evidence or a reviewed disposition", () => {
+  const scores = new Map(movements.map(({ score }) => [score.url.href, score]));
+  const unreviewed = new Map<string, { first: string; count: number }>();
+  const dispositions = new Map<string, Set<SourceFeatureDisposition>>();
+
+  for (const score of scores.values()) {
+    let report: SourceFeatureReport | undefined;
+    importMxl(readCorpusFile(score), { onSourceFeatures: (inventory) => { report = inventory; } });
+    assert.ok(report?.features.length, `Missing source inventory for ${score.url.pathname}`);
+
+    for (const { path, disposition, count, example } of report.features) {
+      const statuses = dispositions.get(path) ?? new Set();
+      statuses.add(disposition);
+      dispositions.set(path, statuses);
+      if (disposition === "unreviewed") {
+        const existing = unreviewed.get(path);
+        if (existing) existing.count += count;
+        else {
+          const location = example.measureNumber === undefined ? "" : `, measure ${example.measureNumber}`;
+          unreviewed.set(path, { first: `${score.url.pathname}${location}`, count });
+        }
+      }
+    }
+  }
+
+  assert.equal(unreviewed.size, 0, Array.from(unreviewed, ([path, { first, count }]) =>
+    `${path} (${count} occurrences, first in ${first})`).join("\n"));
+
+  assert.deepEqual(dispositions.get("/score-partwise/@version"), new Set(["deferred"]));
+  const measure = "/score-partwise/part/measure";
+  for (const field of [
+    "@implicit", "attributes/key/fifths", "attributes/time/beats", "attributes/clef/sign", "attributes/staves", "note/type",
+    "note/dot", "note/chord", "note/time-modification/actual-notes", "note/notations/fermata/@type",
+    "note/notations/ornaments/inverted-mordent/@long",
+  ]) {
+    assert.deepEqual(dispositions.get(`${measure}/${field}`), new Set(["retained"]), field);
+  }
+  assert.deepEqual(dispositions.get(`${measure}/note/notations`), new Set(["retained", "deferred"]));
+  assert.deepEqual(dispositions.get(`${measure}/note/@dynamics`), new Set(["deferred"]));
+  assert.deepEqual(dispositions.get(`${measure}/print/system-layout/system-distance`), new Set(["layout-drop"]));
+});

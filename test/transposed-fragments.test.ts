@@ -49,7 +49,7 @@ test("the Fugue reuses nonoverlapping transposed fragments and expands field for
   assert.ok(crossesBarline);
 });
 
-test("matching respects enharmonic spelling and keeps interleaved rests and staff changes", () => {
+test("matching respects spelling and keeps interleaved rests, staff changes and written durations", () => {
   const pitches: WrittenPitch[][] = [
     [{ step: "C", octave: 4, alter: 1 }, { step: "D", octave: 4, alter: 0 }, { step: "E", octave: 4, alter: 0 }, { step: "F", octave: 4, alter: 1 }],
     [{ step: "G", octave: 4, alter: 1 }, { step: "A", octave: 4, alter: 0 }, { step: "B", octave: 4, alter: 0 }, { step: "C", octave: 5, alter: 1 }],
@@ -64,6 +64,7 @@ test("matching respects enharmonic spelling and keeps interleaved rests and staf
         ...pitches.flatMap((voicePitches, voice) => voicePitches.slice(2 * measure, 2 * measure + 2).map((pitch, offsetTicks): NoteEvent => ({
           kind: "note", pitch, offsetTicks, voice: String(voice), staff: 1 + voice + measure,
           durationTicks: 1, tieStart: false, tieStop: false, notations: [],
+          noteValue: { type: "eighth", dots: 1 }, timeModification: { actualNotes: 3, normalNotes: 2 },
         }))),
       ],
     })),

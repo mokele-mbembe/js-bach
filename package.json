@@ -18,6 +18,7 @@
     "audit:sources": "npm run build && node dist/scripts/audit-sources.js",
     "audit:voices": "npm run build && node dist/scripts/audit-voices.js",
     "check:corpus": "npm run build && node dist/scripts/check-corpus.js",
+    "baseline:semantic": "npm run build && node dist/scripts/semantic-baseline.js",
     "test": "npm run build && node --test \"dist/test/*.test.js\"",
     "verify": "npm test && node dist/scripts/build-corpus.js --fresh",
     "verify:cached": "npm test && node dist/scripts/build-corpus.js --cache-dir dist/transposition-cache",

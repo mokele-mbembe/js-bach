@@ -54,6 +54,13 @@ jobs:
       - name: Verify corpus with a fresh search
         if: env.REUSE_TRANSPOSITION_CACHE != 'true'
         run: npm run verify
+      - name: Verify the semantic and legacy playback baselines
+        run: node dist/scripts/semantic-baseline.js --check-playback
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: semantic-baseline
+          path: dist/semantic-baseline.json
+          if-no-files-found: error
       - name: Locate the published Brotli report
         id: corpus
         run: echo "report=dist/corpus/builds/$(cat dist/corpus/current)/compression.md" >> "$GITHUB_OUTPUT"

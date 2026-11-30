@@ -12,12 +12,36 @@ export interface NotationMark {
   text: string;
 }
 
+/** Written attributes at a measure-relative tick. Omitted attributes inherit. */
+export interface ScoreAttributeChange {
+  offsetTicks: number;
+  staves?: number;
+  keys?: { staff?: number; fifths: number; mode?: string }[];
+  meters?: { staff?: number; groups: { beats: number[]; beatType: number }[] }[];
+  clefs?: { staff?: number; sign: string; line?: number; octaveChange?: number }[];
+}
+
+export interface WrittenNoteValue {
+  type?: string;
+  dots?: number;
+}
+
+/** The written tuplet ratio, independent of the already resolved durationTicks. */
+export interface TimeModification {
+  actualNotes: number;
+  normalNotes: number;
+  normalType?: string;
+  normalDots?: number;
+}
+
 interface TimedEvent {
   offsetTicks: number;
   durationTicks: number;
   voice: string;
   staff: number;
   notations: NotationMark[];
+  noteValue?: WrittenNoteValue;
+  timeModification?: TimeModification;
 }
 
 export interface NoteEvent extends TimedEvent {
@@ -25,6 +49,7 @@ export interface NoteEvent extends TimedEvent {
   pitch: WrittenPitch;
   tieStart: boolean;
   tieStop: boolean;
+  chord?: true;
   grace?: { type?: string; attributes: Record<string, string> };
 }
 
@@ -38,6 +63,14 @@ export interface MeasureIR {
   durationTicks: number;
   repeatStart?: true;
   repeatEnd?: number;
+  implicit?: boolean;
+  attributeChanges?: ScoreAttributeChange[];
+  /** Fermatas attached to barlines. Note/rest fermatas live in event notations. */
+  barlineFermatas?: {
+    offsetTicks: number;
+    location: "left" | "middle" | "right";
+    mark: NotationMark;
+  }[];
   events: (NoteEvent | RestEvent)[];
 }
 

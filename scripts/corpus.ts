@@ -112,8 +112,11 @@ export function readCorpusFile({ url, sha256 }: CorpusFile & { url: URL }): Buff
   return data;
 }
 
-export function readMovementScore({ bwv, id, title, composer, score: input, noteErrata }: (typeof movements)[number]): ScoreIR {
-  const original = importMxl(readCorpusFile(input));
+export function readMovementScore(
+  { bwv, id, title, composer, score: input, noteErrata }: (typeof movements)[number],
+  options?: Parameters<typeof importMxl>[1],
+): ScoreIR {
+  const original = importMxl(readCorpusFile(input), options);
   // The manifest uses zero-based, half-open measure indices for a combined score.
   const movement = input.measureRange ? sliceScore(original, input.measureRange, id) : original;
   const score = applyNoteErrata(movement, id, noteErrata);
