@@ -25,14 +25,14 @@ function harpsichordWave(context: BaseAudioContext): PeriodicWave {
   return wave;
 }
 
-function fifthOffsets(comma: number, narrowed: readonly number[], schismaFrom?: number): number[] {
+function fifthOffsets(narrowingCents: number, narrowed: readonly number[], schismaFrom?: number): number[] {
   const offsets: number[] = [];
   let cents = 0;
   for (let step = 0; step < 12; step++) {
     const pitchClass = step * 7 % 12;
     offsets[pitchClass] = cents;
     cents += PURE_FIFTH_CENTS - 700;
-    if (narrowed.includes(pitchClass)) cents -= comma / 4;
+    if (narrowed.includes(pitchClass)) cents -= narrowingCents;
     if (pitchClass === schismaFrom) cents -= PYTHAGOREAN_COMMA - SYNTONIC_COMMA;
   }
   // Use A as the common frequency reference across all temperaments.
@@ -42,9 +42,11 @@ function fifthOffsets(comma: number, narrowed: readonly number[], schismaFrom?: 
 const temperamentOffsets = {
   "12-tet": undefined,
   // Narrow the fifths above C, G, D and B.
-  "werckmeister-iii": fifthOffsets(PYTHAGOREAN_COMMA, [0, 7, 2, 11]),
+  "werckmeister-iii": fifthOffsets(PYTHAGOREAN_COMMA / 4, [0, 7, 2, 11]),
   // Narrow the fifths above C, G, D and A, with the residual schisma at F♯–C♯.
-  "kirnberger-iii": fifthOffsets(SYNTONIC_COMMA, [0, 7, 2, 9], 6),
+  "kirnberger-iii": fifthOffsets(SYNTONIC_COMMA / 4, [0, 7, 2, 9], 6),
+  // Narrow the six consecutive fifths from F–C through E–B.
+  vallotti: fifthOffsets(PYTHAGOREAN_COMMA / 6, [5, 0, 7, 2, 9, 4]),
 };
 
 export type Temperament = keyof typeof temperamentOffsets;
@@ -131,7 +133,7 @@ export function playPerformance(
     throw new RangeError("transpose must be an integer between -12 and 12.");
   }
   if (typeof temperament !== "string" || !Object.hasOwn(temperamentOffsets, temperament)) {
-    throw new RangeError("Unknown temperament. Choose 12-tet, werckmeister-iii, or kirnberger-iii.");
+    throw new RangeError(`Unknown temperament. Choose one of ${Object.keys(temperamentOffsets).join(", ")}.`);
   }
   if (a4 !== 415 && a4 !== 440) throw new RangeError("a4 must be 415 or 440 Hz.");
   if (instrument !== "triangle" && instrument !== "harpsichord") {
@@ -204,27 +206,49 @@ export function playPerformance(
   function schedule(pitch: number, onset: number, end: number, output: GainNode, peak: number): void {
     const oscillator = context.createOscillator();
     const envelope = context.createGain();
+    const filter = wave ? context.createBiquadFilter?.() : undefined;
     if (wave) oscillator.setPeriodicWave(wave);
     else oscillator.type = "triangle";
     const pitchClass = (pitch % 12 + 12) % 12;
     const cents = offsets?.[pitchClass] ?? 0;
-    oscillator.frequency.value = a4 * 2 ** ((pitch - 69 + cents / 100) / 12);
-    oscillator.connect(envelope);
-    envelope.connect(output);
+    const frequency = a4 * 2 ** ((pitch - 69 + cents / 100) / 12);
+    oscillator.frequency.value = frequency;
 
     const quarterDuration = (end - onset) / 4;
     const attackEnd = onset + Math.min(wave ? 0.003 : 0.008, quarterDuration);
     const releaseStart = end - Math.min(wave ? 0.016 : 0.018, quarterDuration);
+    if (filter) {
+      const nyquist = context.sampleRate / 2;
+      filter.type = "lowpass";
+      // Keep the cutoff from boosting partials as it sweeps past them.
+      filter.Q.value = -3;
+      filter.frequency.setValueAtTime(Math.min(nyquist, 16 * frequency), onset);
+      filter.frequency.exponentialRampToValueAtTime(
+        Math.min(nyquist, 2.25 * frequency), Math.min(onset + 0.18, releaseStart),
+      );
+      filter.connect(envelope);
+    }
+    oscillator.connect(filter ?? envelope);
+    envelope.connect(output);
     envelope.gain.setValueAtTime(0, onset);
     envelope.gain.linearRampToValueAtTime(peak, attackEnd);
     if (wave) {
       // Let the pluck decay into a quieter ring, then damp it at the written release.
       const hold = releaseStart - attackEnd;
       const pluckDuration = Math.min(0.11, hold / 2);
+      const ringStart = attackEnd + pluckDuration;
       const ringLevel = peak * Math.exp(-pluckDuration / 0.07);
-      const releaseLevel = Math.max(peak * 0.0001, ringLevel * Math.exp(-(hold - pluckDuration) / 0.75));
-      envelope.gain.exponentialRampToValueAtTime(ringLevel, attackEnd + pluckDuration);
-      envelope.gain.exponentialRampToValueAtTime(releaseLevel, releaseStart);
+      const ringTime = 0.75 * 2 ** ((60 - pitch) / 36);
+      const floor = peak * 0.0001;
+      const floorTime = ringStart + ringTime * Math.log(ringLevel / floor);
+      envelope.gain.exponentialRampToValueAtTime(ringLevel, ringStart);
+      if (floorTime < releaseStart) {
+        envelope.gain.exponentialRampToValueAtTime(floor, floorTime);
+        envelope.gain.setValueAtTime(floor, releaseStart);
+      } else {
+        const releaseLevel = ringLevel * Math.exp(-(hold - pluckDuration) / ringTime);
+        envelope.gain.exponentialRampToValueAtTime(Math.max(floor, releaseLevel), releaseStart);
+      }
     } else {
       envelope.gain.setValueAtTime(peak, releaseStart);
     }
@@ -234,6 +258,7 @@ export function playPerformance(
     oscillator.addEventListener("ended", () => {
       active.delete(oscillator);
       oscillator.disconnect();
+      filter?.disconnect();
       envelope.disconnect();
       if (stopped && active.size === 0) disconnect();
     }, { once: true });

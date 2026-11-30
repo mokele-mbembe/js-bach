@@ -108,7 +108,7 @@ In the demo, changing speed or pitch during play resumes from the current positi
 
 ### Historical temperaments
 
-The `0.1.5` preview adds `temperament: "12-tet" | "werckmeister-iii" | "kirnberger-iii"` and `a4: 415 | 440` in Hz. The defaults are `"12-tet"` and `440`. A4 is MIDI note 69 in every preset. Invalid settings raise `RangeError`.
+The `0.1.5` preview adds `temperament: "12-tet" | "werckmeister-iii" | "kirnberger-iii"` and `a4: 415 | 440` in Hz. The source build also accepts `temperament: "vallotti"`. The defaults are `"12-tet"` and `440`. A4 is MIDI note 69 in every preset. Invalid settings raise `RangeError`.
 
 ```js
 await play("bwv848", {
@@ -123,10 +123,13 @@ Transposition selects the destination MIDI key, then the temperament determines 
 
 - **Werckmeister III** narrows the fifths C–G, G–D, D–A, and B–F♯ by one quarter of the Pythagorean comma. The remaining fifths are pure. [Werckmeister's 1691 table, reproduced in *Rosetta Revisited*](https://www.physinfo.org/annexes/rosetta.pdf#page=4)
 - **Kirnberger III** uses the modern equal division of the syntonic comma across C–G, G–D, D–A, and A–E, giving a pure C–E. The F♯–C♯ fifth absorbs the schisma and the remaining fifths are pure. [Kirnberger's letter to Forkel](https://harpsichords.pbworks.com/f/K_III.html) · [Full transcription](https://harpsichords.pbworks.com/f/Kirn_1871.html)
+- **Vallotti** follows the modern recipe for the six-fifth chain described in Book II, chapter IV of Vallotti's treatise. It narrows each fifth along F–C–G–D–A–E–B by one sixth of the Pythagorean comma and leaves the other six fifths pure. [Vallotti's treatise](https://it.scribd.com/document/693453148/Trattato-Della-Moderna-Musica) · [Scala's Vallotti recipe](https://www.huygens-fokker.org/scala/help.htm#:~:text=For%20example%20to%20get%20a%20Vallotti%20temperament)
 
 ### Instruments
 
 The `0.1.5` preview adds `instrument: "triangle" | "harpsichord"`. The triangle wave is the default. The harpsichord uses a synthesized harmonic waveform, a short attack, and a two-stage decay that damps at note release. Each note uses one Web Audio oscillator. [Web Audio PeriodicWave](https://www.w3.org/TR/webaudio/#PeriodicWave)
+
+In the source build, a Web Audio low-pass filter keeps the pluck bright at the attack and softens its overtones as it rings. Low notes ring longer than high notes. [Web Audio BiquadFilterNode](https://www.w3.org/TR/webaudio/#BiquadFilterNode)
 
 ```js
 await play("bwv848", {

@@ -222,7 +222,8 @@ export async function checkPianoRoll(browser: Browser, address: string): Promise
       const start = OscillatorNode.prototype.start;
       OscillatorNode.prototype.start = function (when = 0) {
         start.call(this, when);
-        const envelope = outputs.get(this);
+        const next = outputs.get(this);
+        const envelope = next instanceof BiquadFilterNode ? outputs.get(next) : next;
         const voice = envelope && outputs.get(envelope);
         const scheduled = {
           id: probe.oscillators.length,
@@ -368,7 +369,7 @@ export async function checkPianoRoll(browser: Browser, address: string): Promise
     assert.equal(await position(), beforeTransform, "Changing pitch should preserve the current movement position");
     assert.ok(await page.evaluate(() => window.jsBachRollProbe.oscillators.length) > beforeTranspose,
       "Live transposition should schedule replacement oscillators");
-    await page.locator("#temperament").selectOption("werckmeister-iii");
+    await page.locator("#temperament").selectOption("vallotti");
     assert.equal(await position(), beforeTransform, "Changing temperament should preserve the current movement position");
     const beforeReference = await page.evaluate(() => window.jsBachRollProbe.oscillators.length);
     await page.locator("#a4").selectOption("415");
@@ -395,12 +396,12 @@ export async function checkPianoRoll(browser: Browser, address: string): Promise
     }, { beforeJump, beforeInstrument });
     assert.deepEqual(restarted.pans, [-1, 0, 1], "Seeking should preserve spread on the replacement buses");
     assert.ok(restarted.previous.some(({ stops }) => stops.length > 1), "Seeking should stop the old playback");
-    // In Werckmeister III, C to A spans three fifths narrowed by a quarter Pythagorean comma each.
+    // In Vallotti, C to A spans three fifths narrowed by a sixth of a Pythagorean comma each.
     const pythagoreanComma = (3 / 2) ** 12 / 2 ** 7;
-    const werckmeisterC5 = 415 * (32 / 27) * pythagoreanComma ** (3 / 4);
+    const vallottiC5 = 415 * (32 / 27) * pythagoreanComma ** (3 / 6);
     const resumedTies = restarted.notes.filter(({ frequency, stops, start }) =>
-      Math.abs(frequency - werckmeisterC5) < 0.001 && Math.abs(stops[0] - start - (127.65625 - jumped) / tempoRate) < 1e-7);
-    assert.equal(resumedTies.length, 1, "The tie should play once as a Werckmeister III C5 at A4 = 415 Hz for the scaled duration");
+      Math.abs(frequency - vallottiC5) < 0.001 && Math.abs(stops[0] - start - (127.65625 - jumped) / tempoRate) < 1e-7);
+    assert.equal(resumedTies.length, 1, "The tie should play once as a Vallotti C5 at A4 = 415 Hz for the scaled duration");
     const [resumedTie] = resumedTies;
     assert.equal(resumedTie.type, "custom", "Seeking must retain the harpsichord timbre");
     assert.equal(resumedTie.gain, 0, "The replacement Alto bus must start muted");
