@@ -51,8 +51,9 @@ function checkConsumerImport(packageRoot: string): string {
   execFileSync(process.execPath, ["--input-type=module", "--eval", `
     import assert from "node:assert/strict";
     Object.defineProperty(globalThis, "AudioContext", { get() { throw new Error("Touched Web Audio during import"); } });
-    const { play, stop, getVoices, getPerformance } = await import(${JSON.stringify(packageName)});
+    const { play, signature, stop, getVoices, getPerformance } = await import(${JSON.stringify(packageName)});
     assert.equal(typeof play, "function");
+    assert.equal(typeof signature, "function");
     assert.equal(typeof stop, "function");
     const options = { movement: "fugue" };
     const voices = await getVoices("BWV846", options);
@@ -80,7 +81,7 @@ function checkConsumerImport(packageRoot: string): string {
     }]);
   `], { cwd, stdio: "inherit" });
   writeFileSync(join(cwd, "consumer.ts"), `
-    import { play, stop, getVoices, getPerformance, type Instrument, type MixedPlayback, type PlayOptions, type Playback, type PerformanceTimeline, type ScheduledNote, type Temperament, type Voice } from ${JSON.stringify(packageName)};
+    import { play, signature, stop, getVoices, getPerformance, type Instrument, type MixedPlayback, type PlayOptions, type Playback, type PerformanceTimeline, type ScheduledNote, type Temperament, type Voice } from ${JSON.stringify(packageName)};
     const muted: readonly string[] = ["Bass"];
     const onNote = (note: ScheduledNote) => {
       const voiceId: string | null = note.voiceId;
@@ -102,6 +103,8 @@ function checkConsumerImport(packageRoot: string): string {
     void playback.then(handle => { handle.position(); handle.stop(); });
     void playback.then(handle => { handle.setVoiceMuted("Bass", true); handle.setVoicePan("bass", -1); });
     const plainPlayback: Promise<Playback> = playback;
+    const motif: Promise<Playback> = signature();
+    void motif.then(handle => { handle.position(); handle.stop(); });
     const groups: Promise<readonly Voice[]> = getVoices("bwv846", options);
     const timeline: Promise<PerformanceTimeline> = getPerformance("bwv846", options);
     void timeline.then(({ notes }) => {
@@ -377,6 +380,7 @@ export async function checkBrowserApi(browser: Browser, address: string, package
         return;
       }
       await route.fulfill({ contentType: "text/html", body: `<!doctype html>
+        <button id="signature">B–A–C–H</button><button id="stop-signature">Play and stop B–A–C–H</button>
         <button id="prelude">Prelude</button><button id="kirnberger">Kirnberger III harpsichord</button>
         <button id="vallotti">Vallotti harpsichord</button>
         <button id="bass">Bass</button><button id="slow">Slow</button>
@@ -386,7 +390,7 @@ export async function checkBrowserApi(browser: Browser, address: string, package
         <button id="inspect">Inspect fugue</button><button id="stop">Stop</button><output id="status"></output>
         <script type="importmap">${JSON.stringify({ imports: { [packageName]: entry } })}</script>
         <script type="module">
-          import { play, stop, getVoices, getPerformance } from ${JSON.stringify(packageName)};
+          import { play, signature, stop, getVoices, getPerformance } from ${JSON.stringify(packageName)};
           const element = id => document.getElementById(id);
           const status = element("status");
           const audio = window.jsBachApiAudio;
@@ -409,6 +413,8 @@ export async function checkBrowserApi(browser: Browser, address: string, package
               catch (error) { status.textContent = error.name; }
             };
           }
+          bind("signature", signature);
+          bind("stop-signature", signature, stop);
           bind("prelude", () => play("bwv846"), stop);
           bind("kirnberger", () => play("bwv846", {
             startSeconds: 0.25, temperament: "kirnberger-iii", a4: 415, instrument: "harpsichord",
@@ -522,6 +528,45 @@ export async function checkBrowserApi(browser: Browser, address: string, package
     await waitForStatus("Ready");
     assert.equal(await page.evaluate(() => window.jsBachApiAudio.contexts), 0, "Import created an AudioContext");
     assert.deepEqual(movements, [], "Import loaded playback data");
+
+    await page.locator("#signature").click();
+    await waitForStatus("Started signature");
+    await page.waitForFunction(() => {
+      const { starts, clock } = window.jsBachApiAudio;
+      const end = starts[3]?.end;
+      return end !== undefined && clock() >= end;
+    });
+    const motif = await page.evaluate(() => {
+      const { pitches, starts } = window.jsBachApiAudio;
+      return { pitches, starts };
+    });
+    assert.deepEqual(motif.pitches, [70, 69, 72, 71], "B–A–C–H should play B♭4, A4, C5 and B♮4 in order");
+    for (const [index, note] of motif.starts.entries()) {
+      const expected = 440 * 2 ** ((motif.pitches[index] - 69) / 12);
+      assert.ok(Math.abs(note.frequency - expected) < 0.001 && note.type === "triangle" && !note.filtered,
+        "The signature should use the default synthesized triangle and tuning");
+      assert.ok(note.end !== undefined && note.end > note.onset, "Every signature note must have a positive duration");
+      if (index > 0) assert.ok(note.onset >= motif.starts[index - 1].end!, "Signature notes should sound in sequence");
+    }
+
+    await page.evaluate(() => {
+      window.jsBachApiAudio.pitches = [];
+      window.jsBachApiAudio.starts = [];
+      window.jsBachApiAudio.truncated = 0;
+    });
+    await page.locator("#stop-signature").click();
+    await waitForStatus("Started stop-signature");
+    const canceledOnset = await page.evaluate(() => window.jsBachApiAudio.starts[0].onset);
+    await page.waitForFunction((end) => window.jsBachApiAudio.clock() >= end,
+      canceledOnset + motif.starts[3].end! - motif.starts[0].onset);
+    assert.deepEqual(await page.evaluate(() => window.jsBachApiAudio.pitches), [70], "stop() should prevent the remaining motif notes");
+    assert.equal(await page.evaluate(() => window.jsBachApiAudio.truncated), 1, "stop() should truncate the first motif oscillator");
+    assert.deepEqual(movements, [], "Playing the signature should require no movement payload");
+    await page.evaluate(() => {
+      window.jsBachApiAudio.pitches = [];
+      window.jsBachApiAudio.starts = [];
+      window.jsBachApiAudio.truncated = 0;
+    });
 
     await page.locator("#prelude").click();
     await waitForStatus("Started prelude");

@@ -95,7 +95,7 @@ try {
     "const movements = new Map([",
     ...browserMovements,
     "]);",
-    "export const { play, stop, getVoices, getPerformance } = createBrowserPlayer((id) => movements.get(id));",
+    "export const { play, signature, stop, getVoices, getPerformance } = createBrowserPlayer((id) => movements.get(id));",
     "",
   ].join("\n"));
   writeFileSync(join(stage, browserTypes), [
@@ -103,6 +103,7 @@ try {
     `export type { BrowserPlayer, Instrument, MovementOptions, PlayOptions, ScheduledNote, PerformanceEvent, PerformanceTimeline, Temperament, Voice } from "./src/browser-player.js";`,
     `export type { Playback, MixedPlayback } from "./src/oscillator-player.js";`,
     `export declare const play: BrowserPlayer["play"];`,
+    `export declare const signature: BrowserPlayer["signature"];`,
     `export declare const stop: BrowserPlayer["stop"];`,
     `export declare const getVoices: BrowserPlayer["getVoices"];`,
     `export declare const getPerformance: BrowserPlayer["getPerformance"];`,

@@ -3,6 +3,13 @@ A verified, music-aware compiler and JavaScript runtime for the works of J.S. Ba
 
 [Listen online](https://mokele-mbembe.github.io/js-bach/)
 
+In a browser app using a package built from this source, attach the B–A–C–H motif to a button.
+
+```js
+import { signature } from "@mokele-mbembe/js-bach";
+document.querySelector("button").onclick = () => signature();
+```
+
 ## Play BWV 846–877
 
 With Node.js 22 or later, install the dependencies and start the local demo.

@@ -33,6 +33,8 @@ document.querySelector("#bach-stop").addEventListener("click", stop);
 
 Call `play` directly from a user gesture so the browser can start Web Audio. The default movement is the prelude. Pass `{ movement: "fugue" }` for the fugue or `{ movement: "fugue", voice: "Alto" }` to solo the alto in BWV 846. `play` resolves to a handle with `position()` in seconds and `stop()` for that playback. Starting another movement replaces the current playback. Calling the exported `stop()` also cancels pending playback. If a start is canceled or superseded, its promise rejects with `AbortError`.
 
+The source-built package also exports `signature()`. Call it from a click or key handler to play B♭–A–C–B♮ with the default triangle oscillator. It takes no arguments and resolves to a `Playback` handle. It shares playback and `stop()` with `play()`, and requires no score or audio files.
+
 ### Programmable voices
 
 The `0.1.3` preview introduced two read-only queries. Both work without Web Audio and load only the requested movement. `getVoices` returns the verified musical voice IDs and names in your installed corpus. The current repository includes verified groups for the fugues BWV 846–849 and BWV 855. A solo can use either form, such as `"alto"` or `"Alto"`. `getPerformance` returns `durationSeconds` and note events with `startSeconds`, `endSeconds`, `midiPitch`, `voiceId`, and `scoreVoice`. Times are seconds from the beginning of the full movement, including written repeats and tied durations. `scoreVoice` is the source label at the attack and can appear under different `voiceId` values in different measures. Movements without verified groups return an empty voice list and `null` for each note’s `voiceId`.
