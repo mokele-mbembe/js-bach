@@ -1,6 +1,6 @@
 # js-bach npm preview
 
-A preview built from this repository includes all 48 works and 96 movements of The Well-Tempered Clavier, Book I (BWV 846–869) and Book II (BWV 870–893). The local player requires Node.js 22 or later and a browser with Web Audio.
+The `0.3.0` preview includes all 48 works and 96 movements of The Well-Tempered Clavier, Book I (BWV 846–869) and Book II (BWV 870–893). The local player requires Node.js 22 or later and a browser with Web Audio.
 
 The BWV 889 and 891 fugues include import-time note corrections documented in their bundled source manifests. The BWV 889 correction restores a separate C3 attack in measure 23. The BWV 891 correction restores three onset positions in measure 51 and the A♭4 tie into measure 52. The original MusicXML and reference MIDI are included under `source/corpus/`.
 
@@ -35,7 +35,7 @@ document.querySelector("#bach-stop").addEventListener("click", stop);
 
 Call `play` directly from a user gesture so the browser can start Web Audio. The default movement is the prelude. Pass `{ movement: "fugue" }` for the fugue or `{ movement: "fugue", voice: "Alto" }` to solo the alto in BWV 846. `play` resolves to a handle with `position()` in seconds and `stop()` for that playback. Starting another movement replaces the current playback. Calling the exported `stop()` also cancels pending playback. If a start is canceled or superseded, its promise rejects with `AbortError`.
 
-The `0.2.0` preview adds `signature()`. Call it from a click or key handler to play B♭4–A4–C5–B♮4 with the default triangle oscillator. It takes no arguments and resolves to a `Playback` handle. It shares playback and `stop()` with `play()`, and requires no score or audio files.
+Call `signature()` from a click or key handler to play B♭4–A4–C5–B♮4 with the default triangle oscillator. It takes no arguments and resolves to a `Playback` handle. It shares playback and `stop()` with `play()`, and requires no score or audio files.
 
 ### Programmable voices
 
@@ -112,13 +112,13 @@ In the demo, changing speed or pitch during play resumes from the current positi
 
 ### Practice with the piano roll
 
-In the `0.2.0` demo's all-voices piano roll, choose a listed subject or answer to jump to its exact entrance. To repeat a passage, move the playhead to the start and choose **Set A**, then move it to a later position and choose **Set B**. Turn on **Loop A–B**. Both markers use the full movement's seconds at the original tempo.
+In the demo's all-voices piano roll, choose a listed subject or answer to jump to its exact entrance. To repeat a passage, move the playhead to the start and choose **Set A**, then move it to a later position and choose **Set B**. Turn on **Loop A–B**. Both markers use the full movement's seconds at the original tempo.
 
 Each pass ends at B and restarts at A with the current tempo, transpose, mute and pan. Notes already sounding at A resume for their remaining time. Each restart uses the player's short audio scheduling lead. Seeking outside the range turns looping off and keeps the markers. Changing movements clears both markers.
 
 ### Historical temperaments
 
-The `0.1.5` preview introduced `temperament: "12-tet" | "werckmeister-iii" | "kirnberger-iii"` and `a4: 415 | 440` in Hz. The `0.2.0` preview adds `temperament: "vallotti"`. The defaults are `"12-tet"` and `440`. A4 is MIDI note 69 in every preset. Invalid settings raise `RangeError`.
+The available `temperament` settings are `"12-tet"`, `"werckmeister-iii"`, `"kirnberger-iii"`, and `"vallotti"`. Set `a4` to `415` or `440` Hz. The defaults are `"12-tet"` and `440`. A4 is MIDI note 69 in every preset. Invalid settings raise `RangeError`.
 
 ```js
 await play("bwv848", {
@@ -139,7 +139,7 @@ Transposition selects the destination MIDI key, then the temperament determines 
 
 The `0.1.5` preview introduced `instrument: "triangle" | "harpsichord"`. The triangle wave is the default. The harpsichord uses a synthesized harmonic waveform, a short attack, and a two-stage decay that damps at note release. Each note uses one Web Audio oscillator. [Web Audio PeriodicWave](https://www.w3.org/TR/webaudio/#PeriodicWave)
 
-In `0.2.0`, a Web Audio low-pass filter keeps the pluck bright at the attack and softens its overtones as it rings. Low notes ring longer than high notes. [Web Audio BiquadFilterNode](https://www.w3.org/TR/webaudio/#BiquadFilterNode)
+A Web Audio low-pass filter keeps the pluck bright at the attack and softens its overtones as it rings. Low notes ring longer than high notes. [Web Audio BiquadFilterNode](https://www.w3.org/TR/webaudio/#BiquadFilterNode)
 
 ```js
 await play("bwv848", {
