@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { importMxl } from "../src/import-mxl.js";
 import { toPerformance, type Performance, type ResolveVoice } from "../src/performance.js";
 import { describeVoices } from "../src/playback-asset.js";
-import { midiPitch, type Attack, type ScoreIR } from "../src/score-ir.js";
+import { midiPitch, type Attack, type NoteEvent, type ScoreIR } from "../src/score-ir.js";
 import { sliceScore } from "./score-slice.js";
 import type { MidiReferenceTiming, ShiftedMidiAttack } from "./source-attacks.js";
 
@@ -29,12 +29,20 @@ interface VoiceOverride {
   voiceId: string;
 }
 
-export interface NoteOverride {
+interface NoteLocation {
   measure: string;
   offsetTicks: number;
   scoreVoice: string;
   midiPitch: number;
+}
+
+export interface NoteOverride extends NoteLocation {
   voiceId: string;
+}
+
+interface NoteErratum extends NoteLocation {
+  expected: Pick<NoteEvent, "durationTicks" | "tieStart" | "tieStop">;
+  replace: Partial<Pick<NoteEvent, "offsetTicks" | "tieStart" | "tieStop">>;
 }
 
 interface MovementSource {
@@ -45,6 +53,7 @@ interface MovementSource {
   voices?: VoiceGroup[];
   voiceOverrides?: VoiceOverride[];
   noteOverrides?: NoteOverride[];
+  noteErrata?: NoteErratum[];
   score: CorpusFile & { upstream?: string; measureRange?: [start: number, end: number] };
   referenceMidi: CorpusFile & MidiReferenceTiming & { typesetter: string; engraving?: string };
   expected: {
@@ -103,15 +112,61 @@ export function readCorpusFile({ url, sha256 }: CorpusFile & { url: URL }): Buff
   return data;
 }
 
-export function readMovementScore({ bwv, id, title, composer, score: input }: (typeof movements)[number]): ScoreIR {
+export function readMovementScore({ bwv, id, title, composer, score: input, noteErrata }: (typeof movements)[number]): ScoreIR {
   const original = importMxl(readCorpusFile(input));
   // The manifest uses zero-based, half-open measure indices for a combined score.
-  const score = input.measureRange ? sliceScore(original, input.measureRange, id) : original;
+  const movement = input.measureRange ? sliceScore(original, input.measureRange, id) : original;
+  const score = applyNoteErrata(movement, id, noteErrata);
   return {
     ...score,
     workNumber: score.workNumber ?? `BWV ${bwv}`,
     title: input.measureRange ? title : score.title ?? title,
     composer: score.composer ?? composer,
+  };
+}
+
+function meteredNotesAt(score: ScoreIR, { measure: number, offsetTicks, scoreVoice, midiPitch: pitch }: NoteLocation) {
+  return score.measures.filter((measure) => measure.number === number).flatMap((measure) =>
+    measure.events.flatMap((note) =>
+      note.kind === "note" && !note.grace && note.durationTicks > 0 && note.voice === scoreVoice &&
+        note.offsetTicks === offsetTicks && midiPitch(note.pitch) === pitch ? [{ measure, note }] : [],
+    ),
+  );
+}
+
+export function applyNoteErrata(score: ScoreIR, id: string, errata: readonly NoteErratum[] = []): ScoreIR {
+  assert.ok(Array.isArray(errata), `${id} note errata must be a list`);
+  if (errata.length === 0) return score;
+
+  // Resolve all anchors against the imported notes before applying any replacements.
+  const replacements = new Map<NoteEvent, NoteEvent>();
+  for (const erratum of errata) {
+    const { measure: number, offsetTicks, scoreVoice, midiPitch: pitch, expected, replace } = erratum;
+    const location = `${id} note erratum in measure ${number}, offset ${offsetTicks}, score voice ${scoreVoice}, MIDI pitch ${pitch}`;
+    const matches = meteredNotesAt(score, erratum);
+    assert.equal(matches.length, 1, `${location} matched ${matches.length} non-grace metered note segments, expected 1`);
+    const [{ measure, note }] = matches;
+    assert.ok(!replacements.has(note), `Duplicate ${location}`);
+    const { durationTicks, tieStart, tieStop } = note;
+    assert.deepEqual({ durationTicks, tieStart, tieStop }, expected, `${location} did not match the expected original fields`);
+
+    const fields = Object.keys(replace ?? {});
+    assert.ok(fields.length > 0 && fields.every((field) => field === "offsetTicks" || field === "tieStart" || field === "tieStop"),
+      `${location} must replace only offsetTicks, tieStart or tieStop`);
+    const corrected = { ...note, ...replace };
+    assert.ok(Number.isSafeInteger(corrected.offsetTicks) && corrected.offsetTicks >= 0 &&
+      corrected.offsetTicks + durationTicks <= measure.durationTicks, `${location} has a replacement outside the measure`);
+    assert.ok(typeof corrected.tieStart === "boolean" && typeof corrected.tieStop === "boolean", `${location} requires boolean tie flags`);
+    assert.ok(corrected.offsetTicks !== offsetTicks || corrected.tieStart !== tieStart || corrected.tieStop !== tieStop,
+      `${location} does not change the note`);
+    replacements.set(note, corrected);
+  }
+
+  return {
+    ...score,
+    measures: score.measures.map((measure) => ({
+      ...measure, events: measure.events.map((event) => event.kind === "note" ? replacements.get(event) ?? event : event),
+    })),
   };
 }
 
@@ -157,10 +212,7 @@ export function resolveVoiceForMovement(
     const key = noteOverrideKey(measure, offsetTicks, scoreVoice, pitch);
     const location = `measure ${measure}, offset ${offsetTicks}, score voice ${scoreVoice}, MIDI pitch ${pitch}`;
     assert.ok(!noteVoices.has(key), `${id} has duplicate note override in ${location}`);
-    const matches = score.measures.filter(({ number }) => number === measure).flatMap(({ events }) => events.filter((event) =>
-      event.kind === "note" && !event.grace && event.durationTicks > 0 && event.voice === scoreVoice &&
-      event.offsetTicks === offsetTicks && midiPitch(event.pitch) === pitch,
-    ));
+    const matches = meteredNotesAt(score, { measure, offsetTicks, scoreVoice, midiPitch: pitch });
     assert.equal(matches.length, 1, `${id} note override in ${location} matched ${matches.length} non-grace metered note segments, expected 1`);
     noteVoices.set(key, voiceId);
   }

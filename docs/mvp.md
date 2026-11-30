@@ -69,4 +69,10 @@ BWV 884 和 886–888 采用 PDMX v9 中 verits99 的 CC0 1.0 同源 MusicXML �
 
 BWV 890、892、893 沿用 PDMX v9 中 verits99 的 CC0 1.0 同源谱。BWV 890 前奏曲保留上游写出的两段反复，两个乐章的起音均与同版 MIDI 完全吻合。BWV 892 前奏曲及 BWV 893 两个乐章的清单记录了倚音和对应的 MIDI 主音偏移。BWV 893 按乐章划分羽管键琴合卷，保留原始 MusicXML 和 MIDI。汇总表与 demo 已覆盖 92 个乐章。 [BWV 890 来源清单](../corpus/bwv890/sources.json) · [BWV 892 来源清单](../corpus/bwv892/sources.json) · [BWV 893 来源清单](../corpus/bwv893/sources.json)
 
-BWV 889 复查了 PDMX v9 全量索引、Noctave 巴赫目录和 Mutopia 总目录，仍未找到可再分发且能通过编译的同源替代文件。BWV 891 赋格分谱第 51–52 小节的降 A4 延音首段结束后，隔了一个八分音符才开始次段，两份合卷也有同样的间隔。两个作品均待上游勘误或替代谱源。 [PDMX v9](https://zenodo.org/records/15571083) · [Noctave 巴赫目录](https://noctavepiano.com/en/free-library/composers/johann-sebastian-bach/) · [Mutopia 总目录](https://www.mutopiaproject.org/piece-list.html)
+BWV 889 复查了 PDMX v9 全量索引、Noctave 巴赫目录和 Mutopia 总目录，未找到可再分发且能通过编译的同源替代文件。BWV 891 赋格分谱第 51–52 小节的降 A4 延音首段结束后，隔了一个八分音符才开始次段，两份合卷也有同样的间隔。两首作品留到下一批处理。 [PDMX v9](https://zenodo.org/records/15571083) · [Noctave 巴赫目录](https://noctavepiano.com/en/free-library/composers/johann-sebastian-bach/) · [Mutopia 总目录](https://www.mutopiaproject.org/piece-list.html)
+
+BWV 889 与 891 收录 verits99 的 CC0 1.0 同源 MusicXML 和 MIDI。导入器先核对原始文件 SHA-256，再按清单中的 `noteErrata` 定位音段。每条规则必须唯一命中一个非倚音音段，并核对原始时值和延音标记。修正后的 Score IR 继续通过严格的延音编译。曲库现已收齐第一卷 BWV 846–869 和第二卷 BWV 870–893，共 48 首、96 个乐章。
+
+BWV 889 赋格第 23 小节清除隔着 B2 的两个 C3 上的延音标记，保留分谱写出的装饰音节奏。PDMX 原 MIDI 的第一个 C3 在 tick 43680 起音、43797 释放，省略了 tick 43800 的第二个 C3（480 PPQ）。清单精确记录这处缺失。Snortum 的 MIDI 用交替的六十四分音符演奏装饰音，并在折算后的 tick 43800 重新起奏 C3。 [BWV 889 来源清单](../corpus/bwv889/sources.json) · [Snortum MIDI](https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/fugue-20-bwv-889.midi)
+
+BWV 891 赋格第 51 小节的 MusicXML 有一处多余的游标回退，导致声部 2 的 D♭4、B♭4、A♭4 各提前半拍。勘误将三个音段的偏移从 4、12、36 调为 8、16、40（每拍 8 ticks），保留时值和第 51–52 小节的 A♭4 延音。PDMX 原 MIDI 的 A♭4 在 tick 146160 起音、146879 释放（480 PPQ），清单锁定三个原 MIDI 起音和它们对应的修正谱面位置。 [BWV 891 来源清单](../corpus/bwv891/sources.json) · [Snortum 对照谱](https://github.com/ksnortum/bach-well-tempered-2/blob/27f5de1/includes/fugue-22-bwv-891-parts.ily#L224-L228)

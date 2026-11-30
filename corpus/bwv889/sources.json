@@ -1,0 +1,116 @@
+{
+  "bwv": "889",
+  "key": "A minor",
+  "composer": "Johann Sebastian Bach",
+  "collection": "The Well-Tempered Clavier, Book II",
+  "movements": [
+    {
+      "kind": "prelude",
+      "score": {
+        "file": "prelude.mxl",
+        "edition": "PDMX",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/7/36/QmPphEScdBgcDamwXMweY4x91TFYnhZ2PEYxsgof4AqdJ3.mxl",
+        "pdmxMetadata": "metadata/0/131088.json",
+        "upstream": "https://musescore.com/user/13172/scores/131088",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "sha256": "9cbb8ac48c5467074bcacc723ff774536cbc6c572697e81e34f23e4959e63129",
+        "editionNotes": "The MuseScore export labels its playback instrument Harp and preserves both keyboard staves and the written key. The written attacks agree with both combined PDMX editions."
+      },
+      "referenceMidi": {
+        "file": "prelude.reference.mid",
+        "edition": "PDMX v9, MuseScore 131088",
+        "typesetter": "verits99",
+        "sourceEdition": "BWV 889 The Well-Tempered Clavier Part II Praeludium XX",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/7/36/QmPphEScdBgcDamwXMweY4x91TFYnhZ2PEYxsgof4AqdJ3.mid",
+        "pdmxMetadata": "metadata/0/131088.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "a22a1cc9647f8e5ca925ba656887daafef16781c7b6e557907df38897da47ee7"
+      },
+      "title": "Prelude in A minor",
+      "id": "bwv889-prelude",
+      "expected": {
+        "measures": 64,
+        "attacks": 1574
+      }
+    },
+    {
+      "kind": "fugue",
+      "score": {
+        "file": "fugue.mxl",
+        "edition": "PDMX",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/1/19/QmbfipMgrnV1FY8Mg4MYysrjw6zNZpJjNE3Y73KJ2YwkF2.mxl",
+        "pdmxMetadata": "metadata/1/131089.json",
+        "upstream": "https://musescore.com/user/13172/scores/131089",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "sha256": "551df787f3ec1a2c66ba61876680aa0d230d214eeb2c6334d29f73959eefe773",
+        "editionNotes": "The MuseScore export labels its playback instrument Harp and preserves both keyboard staves and the written key. The raw attacks agree with both combined PDMX editions after excluding their inter-movement resting measure. In measure 23, the MusicXML ties two 32nd-note C3 segments in voice 5 across an intervening B2. The Score IR errata clear the two tie flags and preserve the export’s written-out ornament timing. The independent engravings mark the B2 ornament in shorthand (Snortum uses a prall in the printed score and a trill in the MIDI definition, and Rother marks a trill). At 480 ticks per quarter, the original MIDI starts C3 at tick 43680 and releases it at 43797, overlapping the B2 from 43740 to 43798. It omits the separate C3 attack restored at MIDI tick 43800 (Score IR tick 730), which the attack baseline records explicitly. Snortum’s released MIDI realizes the trill as alternating 64th notes, including a distinct C3 onset at the equivalent tick 43800 (tick 35040 at 384 PPQ). [Snortum engraving](https://github.com/ksnortum/bach-well-tempered-2/blob/27f5de1/includes/fugue-20-bwv-889-parts.ily#L144-L148) · [Snortum reference MIDI](https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/fugue-20-bwv-889.midi) · [Rother engraving](https://s9.imslp.org/files/imglnks/usimg/e/e3/IMSLP497311-PMLP787005-fugue20_expanded.ly.zip)"
+      },
+      "referenceMidi": {
+        "file": "fugue.reference.mid",
+        "edition": "PDMX v9, MuseScore 131089",
+        "typesetter": "verits99",
+        "sourceEdition": "BWV 889 The Well-Tempered Clavier Part II Fuga XX",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/1/19/QmbfipMgrnV1FY8Mg4MYysrjw6zNZpJjNE3Y73KJ2YwkF2.mid",
+        "pdmxMetadata": "metadata/1/131089.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "85d4bb3d9cbb22b622225ea37996dc7e806b87a617160d540483d85e4a1571bd"
+      },
+      "title": "Fugue in A minor",
+      "id": "bwv889-fugue",
+      "noteErrata": [
+        {
+          "measure": "23",
+          "offsetTicks": 24,
+          "scoreVoice": "5",
+          "midiPitch": 48,
+          "expected": {
+            "durationTicks": 1,
+            "tieStart": true,
+            "tieStop": false
+          },
+          "replace": {
+            "tieStart": false
+          }
+        },
+        {
+          "measure": "23",
+          "offsetTicks": 26,
+          "scoreVoice": "5",
+          "midiPitch": 48,
+          "expected": {
+            "durationTicks": 1,
+            "tieStart": false,
+            "tieStop": true
+          },
+          "replace": {
+            "tieStop": false
+          }
+        }
+      ],
+      "expected": {
+        "measures": 28,
+        "attacks": 819,
+        "unplayedScoreAttacks": [
+          {
+            "tick": 730,
+            "midiPitch": 48
+          }
+        ]
+      }
+    }
+  ]
+}

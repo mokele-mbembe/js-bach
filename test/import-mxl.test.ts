@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { writeMidi, type MidiEvent } from "midi-file";
-import { movements, readCorpusFile, readMovementScore } from "../scripts/corpus.js";
+import { applyNoteErrata, movements, performanceForMovement, readCorpusFile, readMovementScore } from "../scripts/corpus.js";
 import { importMusicXml, importMxl } from "../src/import-mxl.js";
 import { getScoreAttacks, midiPitch, type Attack, type NoteEvent, type ScoreIR } from "../src/score-ir.js";
 import { attackKey, compareSourceAttacks, describeMidiDifferences, reconcileShiftedMidiAttacks } from "../scripts/source-attacks.js";
@@ -46,6 +46,59 @@ for (const movement of movements) {
     }
   });
 }
+
+test("BWV 889 corpus errata clear only the two bad tie flags in the written ornament", () => {
+  const movement = movements.find(({ id }) => id === "bwv889-fugue");
+  assert.ok(movement);
+  const raw = importMxl(readCorpusFile(movement.score));
+  assert.throws(() => performanceForMovement(raw, movement), /Unmatched tie continuation in measure 23, voice 5/);
+
+  const corrected = readMovementScore(movement);
+  const expected = raw.measures.map((measure) => measure.number === "23" ? {
+    ...measure, events: measure.events.map((note) => {
+      if (note.kind !== "note" || note.voice !== "5" || midiPitch(note.pitch) !== 48) return note;
+      if (note.offsetTicks === 24) return { ...note, tieStart: false };
+      if (note.offsetTicks === 26) return { ...note, tieStop: false };
+      return note;
+    }),
+  } : measure);
+  assert.deepEqual(corrected.measures, expected);
+  assert.equal(performanceForMovement(corrected, movement).notes.length, 821);
+});
+
+test("BWV 891 corpus errata restore the three offsets and preserve the contiguous A-flat tie", () => {
+  const movement = movements.find(({ id }) => id === "bwv891-fugue");
+  assert.ok(movement);
+  const raw = importMxl(readCorpusFile(movement.score));
+  assert.throws(() => performanceForMovement(raw, movement), /Unmatched tie continuation in measure 52, voice 2/);
+
+  const corrected = readMovementScore(movement);
+  const expected = raw.measures.map((measure) => measure.number === "51" ? {
+    ...measure, events: measure.events.map((note) => note.kind === "note" && note.voice === "2" &&
+      [4, 12, 36].includes(note.offsetTicks) ? { ...note, offsetTicks: note.offsetTicks + 4 } : note),
+  } : measure);
+  assert.deepEqual(corrected.measures, expected);
+  assert.equal(performanceForMovement(corrected, movement).notes.length, 1736);
+});
+
+test("note errata reject absent, ambiguous and stale anchors", () => {
+  const movement = movements.find(({ id }) => id === "bwv889-fugue");
+  assert.ok(movement?.noteErrata?.length);
+  const [erratum] = movement.noteErrata;
+  const raw = importMxl(readCorpusFile(movement.score));
+  assert.throws(() => applyNoteErrata(raw, movement.id, [{ ...erratum, offsetTicks: 25 }]), /matched 0 .*expected 1/);
+
+  const measure = raw.measures.find(({ number }) => number === "23");
+  const duplicate = measure?.events.find((note) => note.kind === "note" && note.voice === "5" &&
+    note.offsetTicks === 24 && midiPitch(note.pitch) === 48);
+  assert.ok(measure && duplicate);
+  const ambiguous = { ...raw, measures: raw.measures.map((item) => item === measure
+    ? { ...item, events: [...item.events, { ...duplicate }] } : item) };
+  assert.throws(() => applyNoteErrata(ambiguous, movement.id, [erratum]), /matched 2 .*expected 1/);
+  assert.throws(() => applyNoteErrata(raw, movement.id, [{ ...erratum, expected: { ...erratum.expected, tieStart: false } }]),
+    /did not match the expected original fields/);
+  assert.throws(() => applyNoteErrata(raw, movement.id, [erratum, erratum]), /Duplicate .*note erratum/);
+});
 
 function compareUnison(writtenCount: number, midiTicks: number[]) {
   const events = Array.from({ length: writtenCount }, (_, index): NoteEvent => ({

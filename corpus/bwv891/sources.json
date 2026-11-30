@@ -1,0 +1,141 @@
+{
+  "bwv": "891",
+  "key": "B-flat minor",
+  "composer": "Johann Sebastian Bach",
+  "collection": "The Well-Tempered Clavier, Book II",
+  "movements": [
+    {
+      "kind": "prelude",
+      "score": {
+        "file": "prelude.mxl",
+        "edition": "PDMX",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/2/4/Qmc5xsyUa57MQNM5ekvRHcyRxjWy1kngCGxV57GwirRbUX.mxl",
+        "pdmxMetadata": "metadata/4/131092.json",
+        "upstream": "https://musescore.com/user/13172/scores/131092",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "sha256": "6efccb840638b554e9cb27310cdcc5cf2bd9017622b50013953ed96c3d127bfb",
+        "editionNotes": "The MuseScore export labels its playback instrument Harp. The MusicXML and reference MIDI agree on all 1,184 distinct attacks and the multiplicities of simultaneous notes."
+      },
+      "referenceMidi": {
+        "file": "prelude.reference.mid",
+        "edition": "PDMX v9, MuseScore 131092",
+        "typesetter": "verits99",
+        "sourceEdition": "BWV 891 The Well-Tempered Clavier Part II Praeludium XXII",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/2/4/Qmc5xsyUa57MQNM5ekvRHcyRxjWy1kngCGxV57GwirRbUX.mid",
+        "pdmxMetadata": "metadata/4/131092.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "b00ec7cfcb4e91bf4c760e6d523efe4e138379f22b991f53b01b3f8cd63c0df9"
+      },
+      "title": "Prelude in B-flat minor",
+      "id": "bwv891-prelude",
+      "expected": {
+        "measures": 83,
+        "attacks": 1184
+      }
+    },
+    {
+      "kind": "fugue",
+      "score": {
+        "file": "fugue.mxl",
+        "edition": "PDMX",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/7/10/QmPAzd2U8mL5QGg5FiZC6WgfpLtQC1PqZHrfNKSzEkc9nT.mxl",
+        "pdmxMetadata": "metadata/5/131093.json",
+        "upstream": "https://musescore.com/user/13172/scores/131093",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "sha256": "3886db3aa987a1a56fc5653ffdbb7ac8acdc86da9e5cbcf5eaf831fec971b721",
+        "editionNotes": "In m.51 the MusicXML backs up four divisions after the E-flat4 continuation in score voice 2. This advances the following D-flat4, B-flat4 and A-flat4 by an eighth note and leaves a gap before the A-flat4 tie stop in m.52. Snortum and Rother place the four segments consecutively at offsets 0, 8, 16 and 40 at 8 ticks per quarter (https://github.com/ksnortum/bach-well-tempered-2/blob/27f5de1/includes/fugue-22-bwv-891-parts.ily#L224-L228 and https://s9.imslp.org/files/imglnks/usimg/1/16/IMSLP497315-PMLP787008-fugue22_expanded.ly.zip, alto mm.51–52). Snortum's release MIDI starts the latter three pitches at ticks 115584, 115968 and 117120 and sustains A-flat4 into m.52, releasing at 117672 (384 ticks per quarter, https://github.com/ksnortum/bach-well-tempered-2/releases/download/v0.1/fugue-22-bwv-891.midi). The original PDMX reference MIDI starts those notes at ticks 144240, 144720 and 146160 and releases A-flat4 at 146879, just before the m.52 downbeat at 146880 (480 ticks per quarter). The import shifts the three notated onsets four score ticks later and retains their durations and tie flags. The corrected A-flat4 runs from score tick 2440 to 2452 (MIDI-grid ticks 146400 to 147120). The corrected D-flat4 coincides with an unchanged D-flat4 in another score voice, and the MIDI baseline accounts for both attacks."
+      },
+      "referenceMidi": {
+        "file": "fugue.reference.mid",
+        "edition": "PDMX v9, MuseScore 131093",
+        "typesetter": "verits99",
+        "sourceEdition": "BWV 891 The Well-Tempered Clavier Part II Fuga XXII",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/7/10/QmPAzd2U8mL5QGg5FiZC6WgfpLtQC1PqZHrfNKSzEkc9nT.mid",
+        "pdmxMetadata": "metadata/5/131093.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "3210ba6150060c511cb8f32310e018fcafc494f9349088222706060528441394"
+      },
+      "title": "Fugue in B-flat minor",
+      "id": "bwv891-fugue",
+      "expected": {
+        "measures": 101,
+        "attacks": 1731,
+        "shiftedMidiAttacks": [
+          {
+            "scoreTick": 2408,
+            "midiTick": 144240,
+            "midiPitch": 61
+          },
+          {
+            "scoreTick": 2416,
+            "midiTick": 144720,
+            "midiPitch": 70
+          },
+          {
+            "scoreTick": 2440,
+            "midiTick": 146160,
+            "midiPitch": 68
+          }
+        ]
+      },
+      "noteErrata": [
+        {
+          "measure": "51",
+          "offsetTicks": 4,
+          "scoreVoice": "2",
+          "midiPitch": 61,
+          "expected": {
+            "durationTicks": 8,
+            "tieStart": false,
+            "tieStop": false
+          },
+          "replace": {
+            "offsetTicks": 8
+          }
+        },
+        {
+          "measure": "51",
+          "offsetTicks": 12,
+          "scoreVoice": "2",
+          "midiPitch": 70,
+          "expected": {
+            "durationTicks": 24,
+            "tieStart": false,
+            "tieStop": false
+          },
+          "replace": {
+            "offsetTicks": 16
+          }
+        },
+        {
+          "measure": "51",
+          "offsetTicks": 36,
+          "scoreVoice": "2",
+          "midiPitch": 68,
+          "expected": {
+            "durationTicks": 8,
+            "tieStart": true,
+            "tieStop": false
+          },
+          "replace": {
+            "offsetTicks": 40
+          }
+        }
+      ]
+    }
+  ]
+}
