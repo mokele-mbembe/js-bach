@@ -1,7 +1,7 @@
 import { playPerformance, type MixedPlayback, type PlayOptions } from "../src/oscillator-player.js";
 import type { Performance } from "../src/performance.js";
 import { decodePlayback, describeVoices, soloMusicalVoice, type PlaybackAsset } from "../src/playback-asset.js";
-import type { createPolyphony } from "./polyphony.js";
+import type { createPolyphony, createPracticeLoop } from "./polyphony.js";
 
 const corpus = new URL("../corpus/", import.meta.url);
 
@@ -53,6 +53,7 @@ let current: { performance: Performance; label: string } | undefined;
 let audio: AudioContext | undefined;
 let playback: MixedPlayback | undefined;
 let polyphony: ReturnType<typeof createPolyphony> | undefined;
+let practice: ReturnType<typeof createPracticeLoop> | undefined;
 let startSeconds = 0;
 let playbackOptions = readPlaybackOptions();
 let attempt = 0;
@@ -254,26 +255,31 @@ function readPlaybackOptions() {
   };
 }
 
-async function startPlayback(position?: number): Promise<void> {
-  if (!current || !playbackOptionsAreValid()) return;
-  if (position !== undefined) stopPlayback(position);
+async function startPlayback(position = startSeconds): Promise<void> {
+  if (!current) return;
   const { performance, label } = current;
-  const request = ++attempt;
+  const mixer = polyphonyPanel.hidden ? undefined : polyphony;
+  const loop = mixer && practice?.prepare(performance, position);
+  stopPlayback(loop?.position ?? position);
+  const request = attempt;
   setTransport(true, "Starting audio…");
-  showPosition(startSeconds);
   try {
     audio ??= new AudioContext();
     if (audio.state !== "running") await audio.resume();
     if (request !== attempt) return;
     const onEnded = () => {
+      if (request !== attempt) return;
+      if (loop) {
+        void startPlayback(loop.repeatAt);
+        return;
+      }
       playback = undefined;
       startSeconds = 0;
       cancelAnimationFrame(frame);
       showPosition(performance.durationSeconds);
       setTransport(false, `Finished ${label}`);
     };
-    const mixer = polyphonyPanel.hidden ? undefined : polyphony;
-    playback = playPerformance(audio, performance, onEnded, mixer?.voiceIds ?? [], {
+    playback = playPerformance(audio, loop?.performance ?? performance, onEnded, mixer?.voiceIds ?? [], {
       ...playbackOptions, muted: mixer && [...mixer.muted], pan: mixer?.pan, startSeconds,
     });
     setTransport(true, `Playing ${label}`);
@@ -286,8 +292,28 @@ async function startPlayback(position?: number): Promise<void> {
 }
 
 function seek(seconds: number): void {
+  if (!stop.disabled && !playbackOptionsAreValid()) return;
+  if (practice && practice.positionForPlayback(seconds) !== seconds) {
+    practice.disable();
+    polyphony?.setLoop(practice.points);
+  }
   if (stop.disabled) stopPlayback(seconds);
   else void startPlayback(seconds);
+}
+
+function changeLoop(boundary?: "a" | "b"): void {
+  if (!practice || !current) return;
+  const position = playback?.position() ?? startSeconds;
+  const wasEnabled = practice.points.enabled;
+  const changed = boundary ? practice.mark(boundary, position, current.performance.durationSeconds) : practice.toggle();
+  if (!changed) return;
+  polyphony?.setLoop(practice.points);
+  if (!wasEnabled && !practice.points.enabled) return;
+  if (!stop.disabled) void startPlayback(position);
+  else {
+    const target = practice.positionForPlayback(position);
+    if (target !== position) stopPlayback(target);
+  }
 }
 
 function updatePlaybackOptions(): void {
@@ -298,11 +324,11 @@ function updatePlaybackOptions(): void {
     && next.instrument === playbackOptions.instrument) return;
   playbackOptions = next;
   polyphony?.setTranspose(next.transpose);
-  if (!stop.disabled) seek(playback?.position() ?? startSeconds);
+  if (!stop.disabled) void startPlayback(playback?.position() ?? startSeconds);
 }
 
 for (const input of playbackOptionInputs) input.addEventListener("change", updatePlaybackOptions);
-play.addEventListener("click", () => { void startPlayback(); });
+play.addEventListener("click", () => { if (playbackOptionsAreValid()) void startPlayback(); });
 stop.addEventListener("click", () => {
   stopPlayback();
   setTransport(false, "Stopped");
@@ -354,6 +380,10 @@ async function loadSelection(): Promise<void> {
   const id = `bwv${bwv}-${kind}`;
   const request = ++selectionAttempt;
   stopPlayback();
+  if (practice) {
+    practice.reset();
+    polyphony?.setLoop(practice.points);
+  }
   current = undefined;
   selected = undefined;
   voices.hidden = true;
@@ -373,10 +403,13 @@ async function loadSelection(): Promise<void> {
       if (!polyphony) {
         const roll = await import("./polyphony.js").catch(() => undefined);
         if (request !== selectionAttempt) return;
+        practice = roll?.createPracticeLoop();
         polyphony = roll?.createPolyphony(polyphonyPanel, {
           mute: (id, muted) => playback?.setVoiceMuted(id, muted),
           pan: (id, pan) => playback?.setVoicePan(id, pan),
           seek,
+          markLoopPoint: (boundary) => changeLoop(boundary),
+          toggleLoop: () => changeLoop(),
         });
         polyphony?.setTranspose(playbackOptions.transpose);
       }

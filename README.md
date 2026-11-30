@@ -58,6 +58,8 @@ Run this from a user interaction. `onNote` runs up to 150 ms before the oscillat
 
 Use `play("bwv846", { movement: "fugue", startSeconds: 20, pan: { Alto: -0.6, bass: 0.6 } })` to start 20 seconds into the fugue with two voices panned apart. Change a voice live with `playback.setVoicePan("Alto", 0)`. In the demo, select **Spread voices** to widen the stereo field and click the piano roll to choose a start time. Clicking during playback continues from that point with the current mute and pan settings. [Seek and stereo pan](docs/npm-preview.md#seek-and-stereo-pan)
 
+Click a subject or answer entrance in the demo to jump to it. To repeat a passage, move the playhead and use **Set A** and **Set B**, then turn on **Loop A–B**. Both controls use the full fugue timeline at any playback speed. [Practice with the piano roll](docs/npm-preview.md#practice-with-the-piano-roll)
+
 Use **Tempo** and **Transpose** in the demo to change the speed and sounding pitch during playback. The browser API accepts the same settings when starting playback, for example `play("bwv848", { movement: "fugue", tempoRate: 1.5, transpose: 2 })`. Seek and note positions stay on the movement timeline. [Tempo and transposition](docs/npm-preview.md#tempo-and-transposition)
 
 Use the **Temperament** and **Concert pitch (A4)** controls to compare twelve-tone equal temperament, Werckmeister III, Kirnberger III, and Vallotti at 415 or 440 Hz. Equal temperament at A4 = 440 Hz is the default. [Historical temperaments](docs/npm-preview.md#historical-temperaments)

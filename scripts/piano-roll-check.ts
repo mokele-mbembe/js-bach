@@ -17,6 +17,7 @@ interface ScheduledOscillator {
   frequency: number;
   bus: number | null;
   gain?: number;
+  pan?: number;
   start: number;
   stops: number[];
 }
@@ -45,6 +46,10 @@ async function startClock(page: Page): Promise<number> {
 
 async function renderAt(page: Page, anchor: number, position: number, { tempoRate = 1, startSeconds = 0 } = {}): Promise<void> {
   await page.evaluate((time) => { window.jsBachRollProbe.time = time; }, anchor + (position - startSeconds) / tempoRate);
+  await assertPosition(page, position);
+}
+
+async function assertPosition(page: Page, position: number): Promise<void> {
   await page.waitForFunction((target) =>
     Math.abs(document.querySelector<HTMLProgressElement>("#progress")!.value - target) < 1e-8, position);
   await assertPlayhead(page, position);
@@ -225,6 +230,7 @@ export async function checkPianoRoll(browser: Browser, address: string): Promise
         const next = outputs.get(this);
         const envelope = next instanceof BiquadFilterNode ? outputs.get(next) : next;
         const voice = envelope && outputs.get(envelope);
+        const panner = voice && outputs.get(voice);
         const scheduled = {
           id: probe.oscillators.length,
           pitch: Math.round(69 + 12 * Math.log2(this.frequency.value / 440)),
@@ -232,6 +238,7 @@ export async function checkPianoRoll(browser: Browser, address: string): Promise
           frequency: this.frequency.value,
           bus: voice instanceof GainNode ? busId(voice.gain) : null,
           gain: voice instanceof GainNode ? voice.gain.value : undefined,
+          pan: panner instanceof StereoPannerNode ? panner.pan.value : undefined,
           start: when,
           stops: [],
         };
@@ -300,6 +307,37 @@ export async function checkPianoRoll(browser: Browser, address: string): Promise
     assert.deepEqual(await takeGainChanges(page), [{ bus: altoC4.bus, target: 1 }], "Only the Alto C4 gain should restore");
     await stop();
     await assertNoHighlights(page, colors846);
+
+    const entrances = panel.locator("#fugue-entrances");
+    assert.equal(await entrances.getByRole("button").count(), 4, "Every BWV 846 entrance should be interactive");
+    const jumpToEntrance = (name: RegExp) => entrances.getByRole("button", { name });
+    const beforeEntrance = await page.evaluate(() => window.jsBachRollProbe.oscillators.length);
+    for (const [name, position] of [[/Alto subject/, 5 / 11], [/Tenor answer/, 125 / 11],
+      [/Bass subject/, 185 / 11]] as const) {
+      await jumpToEntrance(name).click();
+      await assertPosition(page, position);
+    }
+    const answer = 65 / 11;
+    await jumpToEntrance(/Soprano answer/).press("Enter");
+    await assertPosition(page, answer);
+    await assertNoHighlights(page, colors846);
+    assert.equal(await page.evaluate(() => window.jsBachRollProbe.oscillators.length), beforeEntrance,
+      "An entrance click while stopped should select the exact onset without playing audio");
+
+    await page.locator("#play").click();
+    await page.getByText("Playing Fugue", { exact: true }).waitFor();
+    const answerOrigin = await page.evaluate(() => window.jsBachRollProbe.time + 0.05);
+    const answerNote = await scheduledNote(page, answerOrigin, 67, 0, 5 / 11);
+    await renderAt(page, answerOrigin, answer + 0.1, { startSeconds: answer });
+    const subject = 185 / 11;
+    await jumpToEntrance(/Bass subject/).click();
+    await page.getByText("Playing Fugue", { exact: true }).waitFor();
+    await assertPosition(page, subject);
+    const subjectOrigin = await page.evaluate(() => window.jsBachRollProbe.time + 0.05);
+    await scheduledNote(page, subjectOrigin, 48, 0, 5 / 11);
+    assert.ok(await page.evaluate((id) => window.jsBachRollProbe.oscillators[id].stops.length > 1, answerNote.id),
+      "Jumping to an entrance while playing should stop the previous oscillator");
+    await stop();
 
     await selectFugue(848);
     const colors848 = await voiceColors(page);
@@ -430,15 +468,72 @@ export async function checkPianoRoll(browser: Browser, address: string): Promise
     assert.notEqual((await stripe(page, alto848.color, 1)).y, shiftedAlto.y,
       "The transposed tie should release at the original score position");
     await stop();
-    await changeSetting("#tempo-rate", 1);
-    await changeSetting("#transpose", 0);
     await page.locator("#temperament").selectOption("12-tet");
     await page.locator("#a4").selectOption("440");
+    await altoMute.click();
+    await spread.click();
+
+    const loopToggle = panel.locator("#loop-toggle");
+    assert.ok(await loopToggle.isDisabled(), "The loop requires both markers");
+    const loopA = await clickRollTime(page, 127.58);
+    await panel.locator("#loop-set-a").click();
+    assert.ok(await loopToggle.isDisabled(), "A single marker should leave looping unavailable");
+    const loopB = await clickRollTime(page, 128.04);
+    await panel.locator("#loop-set-b").click();
+    assert.ok(loopA > 127.5 && loopA < 127.65625, "A should split the tied Alto note after its score voice changes");
+    assert.ok(loopB > 127.96875 && loopB < 128.125, "B should split the sustaining Bass note");
+    await loopToggle.click();
+    assert.equal(await loopToggle.getAttribute("aria-pressed"), "true");
+    await assertPosition(page, loopA);
+    assert.equal(await progress.evaluate((node: HTMLProgressElement) => node.max), 137.5,
+      "The progress scale should still cover the whole movement");
+    const beforeLoop = await page.evaluate(() => window.jsBachRollProbe.oscillators.length);
+    await page.locator("#play").click();
+    await page.getByText("Playing Fugue", { exact: true }).waitFor();
+    const loopOrigin = await page.evaluate(() => window.jsBachRollProbe.time + 0.05);
+    const loopLength = (loopB - loopA) / tempoRate;
+    const loopTieLength = (127.65625 - loopA) / tempoRate;
+    const firstLoopTie = await scheduledNote(page, loopOrigin, 72, 0, loopTieLength);
+    assert.equal(firstLoopTie.gain, 0, "The cross-numbered tie should start on the muted Alto bus at A");
+    const firstLoopBass = await scheduledNote(page, loopOrigin, 65, 0, loopLength);
+    assert.equal(firstLoopBass.pan, 1, "The Bass note clipped at B should retain its spread position");
+
+    await renderAt(page, loopOrigin, loopB - 0.02, { tempoRate, startSeconds: loopA });
+    const boundary = loopOrigin + loopLength;
+    const firstPass = await page.evaluate((index) => window.jsBachRollProbe.oscillators.slice(index), beforeLoop);
+    assert.ok(firstPass.every(({ start, stops }) => start < boundary && stops[0] <= boundary + 1e-7),
+      "The lookahead must keep the first pass within the half-open loop window");
+    const wrapClock = boundary + 0.001;
+    await page.evaluate((time) => { window.jsBachRollProbe.time = time; }, wrapClock);
+    await assertPosition(page, loopA);
+    const wrapOrigin = wrapClock + 0.05;
+    const wrappedTie = await scheduledNote(page, wrapOrigin, 72, 0, loopTieLength);
+    assert.equal(wrappedTie.gain, 0, "Loop wrap should retain Alto mute without a live gain change");
+    const wrappedBass = await scheduledNote(page, wrapOrigin, 65, 0, loopLength);
+    assert.equal(wrappedBass.pan, 1, "Loop wrap should retain the continued Bass note's stereo position");
+    assert.equal(await loopToggle.getAttribute("aria-pressed"), "true");
+    const loopTiePosition = (loopA + 127.65625) / 2;
+    await renderAt(page, wrapOrigin, loopTiePosition, { tempoRate, startSeconds: loopA });
+    const wrappedAlto = await stripe(page, alto848.color, 0.26);
+    assert.ok(Math.abs(wrappedAlto.y + wrappedAlto.height / 2 - c5Row) < 1,
+      "The muted tie highlight should return to the transposed C5 row after the wrap");
+    await altoMute.click();
+    assert.deepEqual(await stripe(page, alto848.color, 1), { ...wrappedAlto, opacity: 1 });
+    assert.deepEqual(await takeGainChanges(page), [{ bus: wrappedTie.bus, target: 1 }],
+      "Restoring the Alto after a wrap should use the wrapped tie's gain bus");
+
+    await clickRollTime(page, 126.8);
+    assert.equal(await loopToggle.getAttribute("aria-pressed"), "false", "An explicit seek outside the loop disables looping");
+    assert.ok(await loopToggle.isEnabled(), "An explicit seek should keep the loop markers available");
+    await stop();
+    await changeSetting("#tempo-rate", 1);
+    await changeSetting("#transpose", 0);
     await instrument.selectOption("triangle");
     await widened.evaluate((style) => style.parentNode?.removeChild(style));
     await page.setViewportSize(originalViewport);
 
     await selectFugue(849);
+    assert.ok(await loopToggle.isDisabled(), "Changing movements should clear the old loop markers");
     const colors849 = await voiceColors(page);
     assert.deepEqual([...colors849.keys()], ["soprano", "alto", "tenor", "baritone", "bass"]);
     assert.equal(new Set(colors849.values()).size, 5);

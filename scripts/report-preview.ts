@@ -96,8 +96,8 @@ async function checkDemo(address: string, packageRoot: string) {
     assert.deepEqual(scorePaths(), [catalog, prelude], "Cold playback should request only the catalog and BWV 846 prelude");
     const [firstPlay, firstScore] = await Promise.all([measure(requests.slice()), measure(scoreRequests())]);
     assert.equal(firstPlay.count, 7, "The cold prelude should play in seven page requests");
-    assert.ok(requests.every((request) => !request.url().endsWith("/demo/polyphony.js")),
-      "The piano roll should load only when its fugue is selected");
+    assert.ok(requests.every((request) => !/\/demo\/(?:polyphony|practice-loop)\.js$/u.test(request.url())),
+      "The piano roll and loop controls should load only when an eligible fugue is selected");
 
     await page.getByText("Fugue", { exact: true }).click();
     const panel = page.locator("#polyphony");
@@ -229,6 +229,7 @@ try {
       `| Playwright-observed page requests | ${firstPlay.count} | ${firstPlay.body} | ${firstPlay.transfer} |`,
       `| Catalog and movement | ${firstScore.count} | ${firstScore.body} | ${firstScore.transfer} |`, "",
       "Playback checks covered the lazy piano rolls for BWV 846–849, unison and tied-note highlights during live mute and restore, click seeking at adjusted speed and pitch, stereo spread, solos, and rapid switches.",
+      "Chromium checked subject and answer jumps in BWV 846 and a 1.5× A–B loop in BWV 848, including the carry-in Alto tie, releases clipped at B, and mute, pan and playhead alignment across the wrap.", "",
       "The packaged browser API passed Node import, read-only voice and event queries including the BWV 848 tie across source voice IDs, and TypeScript declaration checks. Chromium verified scheduled note clocks and seeking, initial mute and stereo pan, name and ID voice controls, callback stops and rejections, and cancellation.", "",
       "Offline Chromium rendering confirmed that centered pan and the no-panner fallback match the direct output level, and that hard pan isolates the intended channel at constant stereo power.", "",
       "Chromium checked that tempo changes scale the audio clock while seeking, note callbacks, and the Canvas playhead retain their movement positions. The transposed oscillator and highlighted pitch were checked for BWV 848's cross-voice tie.", "",
