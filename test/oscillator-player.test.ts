@@ -547,6 +547,47 @@ test("harpsichord bass rings longer than treble according to the sounding pitch"
   assert.ok(bass > midFromHigh && midFromLow > treble, `${bass} > ${midFromHigh} > ${treble}`);
 });
 
+test("long harpsichord notes decay at their register's rate before holding the gain floor until release", (t) => {
+  t.mock.timers.enable({ apis: ["setInterval"] });
+  // BWV 846 fugue bass C3 and a C6 comparison with the same written length.
+  const startSeconds = 83.63636363636364;
+  const endSeconds = 98.18181818181817;
+  const performance = {
+    durationSeconds: endSeconds,
+    notes: [48, 84].map((midiPitch) => ({ midiPitch, startSeconds, endSeconds, voice: "6" })),
+  };
+  const bassTimeConstant = 0.75 * Math.cbrt(2);
+  const timeConstants = [bassTimeConstant, bassTimeConstant / 2];
+
+  for (const tempoRate of [1, 0.5]) {
+    const { audio, oscillators } = fakeAudio();
+    const playback = playPerformance(audio, performance, () => {}, undefined,
+      { instrument: "harpsichord", startSeconds, tempoRate });
+    try {
+      assert.equal(oscillators.length, performance.notes.length);
+      for (const [index, oscillator] of oscillators.entries()) {
+        assert.ok(oscillator.output instanceof FakeGain);
+        const { automation } = oscillator.output;
+        assert.deepEqual(automation.map(({ kind }) => kind),
+          ["set", "linear", "exponential", "exponential", "set", "linear"]);
+        const [, attack, ring, floor, hold, damping] = automation;
+        assert.equal(floor.value, attack.value * 0.0001);
+        const timeConstant = (floor.time - ring.time) / Math.log(ring.value / floor.value);
+        assert.ok(Math.abs(timeConstant - timeConstants[index]) < 1e-12,
+          `MIDI ${performance.notes[index].midiPitch} at ${tempoRate}× should keep its decay time constant`);
+
+        const release = oscillator.onset! + (endSeconds - startSeconds) / tempoRate;
+        assert.ok(floor.time < release - 0.016, "The held note should reach the gain floor before damping");
+        assert.deepEqual(hold, { kind: "set", value: floor.value, time: release - 0.016 });
+        assert.deepEqual(damping, { kind: "linear", value: 0, time: release });
+        assert.deepEqual(oscillator.stops, [release]);
+      }
+    } finally {
+      playback.stop();
+    }
+  }
+});
+
 test("a harpsichord seek replucks the tuned destination note and damps it at the scheduled release", (t) => {
   t.mock.timers.enable({ apis: ["setInterval"] });
   const { audio, context, gains, oscillators } = fakeAudio();

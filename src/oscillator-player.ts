@@ -236,11 +236,19 @@ export function playPerformance(
       // Let the pluck decay into a quieter ring, then damp it at the written release.
       const hold = releaseStart - attackEnd;
       const pluckDuration = Math.min(0.11, hold / 2);
+      const ringStart = attackEnd + pluckDuration;
       const ringLevel = peak * Math.exp(-pluckDuration / 0.07);
       const ringTime = 0.75 * 2 ** ((60 - pitch) / 36);
-      const releaseLevel = Math.max(peak * 0.0001, ringLevel * Math.exp(-(hold - pluckDuration) / ringTime));
-      envelope.gain.exponentialRampToValueAtTime(ringLevel, attackEnd + pluckDuration);
-      envelope.gain.exponentialRampToValueAtTime(releaseLevel, releaseStart);
+      const floor = peak * 0.0001;
+      const floorTime = ringStart + ringTime * Math.log(ringLevel / floor);
+      envelope.gain.exponentialRampToValueAtTime(ringLevel, ringStart);
+      if (floorTime < releaseStart) {
+        envelope.gain.exponentialRampToValueAtTime(floor, floorTime);
+        envelope.gain.setValueAtTime(floor, releaseStart);
+      } else {
+        const releaseLevel = ringLevel * Math.exp(-(hold - pluckDuration) / ringTime);
+        envelope.gain.exponentialRampToValueAtTime(Math.max(floor, releaseLevel), releaseStart);
+      }
     } else {
       envelope.gain.setValueAtTime(peak, releaseStart);
     }

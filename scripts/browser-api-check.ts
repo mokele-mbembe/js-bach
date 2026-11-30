@@ -4,6 +4,7 @@ import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import type { Browser, Page } from "playwright";
+import type { BrowserPlayer } from "../src/browser-player.js";
 import type { Instrument, ScheduledNote } from "../src/oscillator-player.js";
 import type { PerformanceEvent } from "../src/playback-asset.js";
 
@@ -245,6 +246,66 @@ async function checkRenderedInstruments(page: Page): Promise<void> {
   assert.ok(harpsichord.lateHighPartialShare < 0.7 * harpsichord.earlyHighPartialShare,
     `The harpsichord should darken as it rings (attack ${harpsichord.earlyHighPartialShare}, ring ${harpsichord.lateHighPartialShare})`);
   assert.ok(harpsichord.afterRelease < 1e-6, "The synthesized pluck must finish at the scheduled release");
+}
+
+async function checkLongHarpsichordDecay(page: Page, entry: string): Promise<void> {
+  const cases = await page.evaluate(async (entry) => {
+    const { getPerformance } = await import(entry) as Pick<BrowserPlayer, "getPerformance">;
+    const url = new URL("./dist/src/oscillator-player.js", location.href).href;
+    const { playPerformance } = await import(url) as typeof import("../src/oscillator-player.js");
+    const { notes } = await getPerformance("bwv846", { movement: "fugue" });
+    const bass = notes.find(({ voiceId, midiPitch, startSeconds }) =>
+      voiceId === "bass" && midiPitch === 48 && Math.abs(startSeconds - 83.63636) < 0.001);
+    if (!bass) throw new Error("Missing BWV 846 fugue's long bass C3");
+    const { scoreVoice } = bass;
+    const durationSeconds = bass.endSeconds - bass.startSeconds;
+    const sampleRate = 48_000;
+
+    async function render(midiPitch: number, tempoRate: number) {
+      const performance = { durationSeconds, notes: [
+        { midiPitch, voice: scoreVoice, startSeconds: 0, endSeconds: durationSeconds },
+      ] };
+      const releaseEnd = 0.05 + durationSeconds / tempoRate;
+      const context = new OfflineAudioContext(1, Math.ceil((releaseEnd + 0.25) * sampleRate), sampleRate);
+      const playback = playPerformance(context as unknown as AudioContext, performance, () => {}, undefined,
+        { instrument: "harpsichord", tempoRate });
+      try {
+        const samples = (await context.startRendering()).getChannelData(0);
+        const rms = (start: number, end: number) => {
+          const window = samples.subarray(Math.ceil(start * sampleRate), Math.ceil(end * sampleRate));
+          return Math.sqrt(window.reduce((sum, sample) => sum + sample ** 2, 0) / window.length);
+        };
+        // These windows follow the pluck and filter sweep and precede the gain floor, even for C6.
+        const decay = rms(3, 3.25) / rms(1, 1.25);
+        return {
+          decay,
+          floor: rms(releaseEnd - 1.3, releaseEnd - 1.1),
+          beforeRelease: rms(releaseEnd - 0.3, releaseEnd - 0.1),
+          afterRelease: rms(releaseEnd + 0.02, releaseEnd + 0.2),
+        };
+      } finally {
+        playback.stop();
+      }
+    }
+
+    return Promise.all([1, 0.5].map(async (rate) => ({ rate, durationSeconds,
+      low: await render(48, rate), high: await render(84, rate),
+    })));
+  }, entry);
+  for (const { rate, durationSeconds, low, high } of cases) {
+    assert.ok(Math.abs(durationSeconds - 14.54545) < 0.001, "The BWV 846 bass should retain its written hold");
+    const bassDecay = Math.exp(-2 / (0.75 * Math.cbrt(2)));
+    for (const [pitch, { decay, floor, beforeRelease, afterRelease }, expected] of [
+      ["C3", low, bassDecay], ["C6", high, bassDecay ** 2],
+    ] as const) {
+      const description = `${pitch} at ${rate}×`;
+      assert.ok(Math.abs(decay / expected - 1) < 0.02,
+        `${description} RMS ratio over 2 seconds should be ${expected}, received ${decay}`);
+      assert.ok(floor > 1e-6 && Math.abs(beforeRelease / floor - 1) < 0.02,
+        `${description} should retain a positive, steady gain floor until release`);
+      assert.equal(afterRelease, 0, `${description} should be silent after release`);
+    }
+  }
 }
 
 export async function checkBrowserApi(browser: Browser, address: string, packageRoot: string): Promise<void> {
@@ -602,6 +663,7 @@ export async function checkBrowserApi(browser: Browser, address: string, package
     assert.deepEqual(movements, ["bwv846-prelude.playback.json", "bwv846-fugue.playback.json", "bwv847-prelude.playback.json"]);
     await checkRenderedPanLevels(page);
     await checkRenderedInstruments(page);
+    await checkLongHarpsichordDecay(page, entry);
   } finally {
     releaseSlow();
     await page.close();
