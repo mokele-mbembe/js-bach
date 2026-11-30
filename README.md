@@ -3,7 +3,7 @@ A verified, music-aware compiler and JavaScript runtime for the works of J.S. Ba
 
 [Listen online](https://mokele-mbembe.github.io/js-bach/)
 
-With the `0.2.0` preview tarball installed in your browser app, attach the B–A–C–H motif to a button.
+With `@mokele-mbembe/js-bach@preview` installed in your browser app, attach the B–A–C–H motif to a button.
 
 ```js
 import { signature } from "@mokele-mbembe/js-bach";
@@ -35,7 +35,7 @@ The **Verify corpus** workflow builds and tests the static demo from the verifie
 
 ## Play from a browser app
 
-The `0.2.0` preview includes a browser ESM entry with TypeScript declarations. Install the tarball in your browser app and call `play` from a user interaction. [Pack the npm preview](#pack-the-npm-preview)
+The `0.2.0` npm preview includes a browser ESM entry with TypeScript declarations. Install `@mokele-mbembe/js-bach@preview` in your browser app and call `play` from a user interaction.
 
 ```js
 import { play, stop } from "@mokele-mbembe/js-bach";

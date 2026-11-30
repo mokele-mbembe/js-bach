@@ -2,14 +2,12 @@
 
 The `0.2.0` preview includes 64 movements from The Well-Tempered Clavier, BWV 846–877. The local player requires Node.js 22 or later and a browser with Web Audio.
 
-Install the `0.2.0` tarball and start the player from your terminal.
+Install the preview and start the player from your terminal.
 
 ```sh
-npm install /path/to/mokele-mbembe-js-bach-0.2.0.tgz
+npm install @mokele-mbembe/js-bach@preview
 npm exec -- js-bach
 ```
-
-Use `npm install @mokele-mbembe/js-bach@preview` to select the published preview on npm.
 
 Open the local address printed in the terminal. Choose a work and select Prelude or Fugue, then click **Play**. Changing the selection stops playback. The default address is `http://127.0.0.1:4173/`. Set `PORT` to use another port.
 
