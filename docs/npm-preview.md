@@ -1,6 +1,8 @@
 # js-bach npm preview
 
-A preview built from this repository includes 92 movements from The Well-Tempered Clavier (BWV 846–888, 890, 892, and 893). The local player requires Node.js 22 or later and a browser with Web Audio.
+A preview built from this repository includes all 48 works and 96 movements of The Well-Tempered Clavier, Book I (BWV 846–869) and Book II (BWV 870–893). The local player requires Node.js 22 or later and a browser with Web Audio.
+
+The BWV 889 and 891 fugues include import-time note corrections documented in their bundled source manifests. The BWV 889 correction restores a separate C3 attack in measure 23. The BWV 891 correction restores three onset positions in measure 51 and the A♭4 tie into measure 52. The original MusicXML and reference MIDI are included under `source/corpus/`.
 
 Install the preview and start the player from your terminal.
 
