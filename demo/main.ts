@@ -67,7 +67,12 @@ function formatTime(seconds: number): string {
 function showPosition(position: number): void {
   progress.value = position;
   elapsed.textContent = formatTime(position);
-  if (!polyphonyPanel.hidden) polyphony?.setPosition(position, playback !== undefined && position > startSeconds);
+  if (!polyphonyPanel.hidden) {
+    const points = practice?.points;
+    const loopEnd = points?.enabled ? points.b : undefined;
+    const sounding = playback !== undefined && position > startSeconds && (loopEnd === undefined || position < loopEnd);
+    polyphony?.setPosition(position, sounding);
+  }
 }
 
 function setTransport(isPlaying: boolean, message: string): void {
@@ -303,7 +308,7 @@ function seek(seconds: number): void {
 
 function changeLoop(boundary?: "a" | "b"): void {
   if (!practice || !current) return;
-  const position = playback?.position() ?? startSeconds;
+  const position = playback?.position() ?? progress.value;
   const wasEnabled = practice.points.enabled;
   const changed = boundary ? practice.mark(boundary, position, current.performance.durationSeconds) : practice.toggle();
   if (!changed) return;
