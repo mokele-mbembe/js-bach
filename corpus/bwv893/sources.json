@@ -1,0 +1,137 @@
+{
+  "bwv": "893",
+  "key": "B minor",
+  "composer": "Johann Sebastian Bach",
+  "collection": "The Well-Tempered Clavier, Book II",
+  "movements": [
+    {
+      "kind": "prelude",
+      "score": {
+        "file": "combined.mxl",
+        "edition": "PDMX",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/14/26/QmWjDNCaBapdYuYgqGeLJQgyMu9tcyR8pHuDrAm3mCWsio.mxl",
+        "pdmxMetadata": "metadata/1/1206966.json",
+        "upstream": "https://musescore.com/user/13172/scores/1206966",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "sha256": "64f79c9a7f4c2e0cd9e1457ea46951b98f6df3becd4d41dbeb1ff8288d68c336",
+        "editionNotes": "Both combined editions retain the tied D-sharp5 in measure 32 and omit the separate prelude edition’s duplicate attack on that tie continuation. In measure 57, MIDI plays the written on-beat D5 grace at tick 108000 and delays the C-sharp5 principal by 240 ticks at 480 ticks per quarter.",
+        "measureRange": [
+          0,
+          66
+        ]
+      },
+      "referenceMidi": {
+        "file": "combined.reference.mid",
+        "edition": "PDMX v9, MuseScore 1206966",
+        "typesetter": "verits99",
+        "sourceEdition": "BWV 893: The Well-tempered Clavier Book II - XXIV (Harpsichord sound)",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/14/26/QmWjDNCaBapdYuYgqGeLJQgyMu9tcyR8pHuDrAm3mCWsio.mid",
+        "pdmxMetadata": "metadata/1/1206966.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "743214b768ecd8e74bece6ca86f643ace1a512b3333ecf89afd18851bc1739b0",
+        "tickRange": [
+          0,
+          126720
+        ]
+      },
+      "title": "Prelude in B minor",
+      "id": "bwv893-prelude",
+      "expected": {
+        "measures": 66,
+        "attacks": 906,
+        "graceNotes": 1,
+        "midiOnlyAttacks": [
+          {
+            "tick": 108000,
+            "midiPitch": 74
+          }
+        ],
+        "shiftedMidiAttacks": [
+          {
+            "scoreTick": 1800,
+            "midiTick": 108240,
+            "midiPitch": 73
+          }
+        ]
+      }
+    },
+    {
+      "kind": "fugue",
+      "score": {
+        "file": "combined.mxl",
+        "edition": "PDMX",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/14/26/QmWjDNCaBapdYuYgqGeLJQgyMu9tcyR8pHuDrAm3mCWsio.mxl",
+        "pdmxMetadata": "metadata/1/1206966.json",
+        "upstream": "https://musescore.com/user/13172/scores/1206966",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "sha256": "64f79c9a7f4c2e0cd9e1457ea46951b98f6df3becd4d41dbeb1ff8288d68c336",
+        "editionNotes": "The fugue begins in source measure 67, with a quarter rest before the eighth-note pickup. Both combined editions tie D4 into measure 120 where the separate fugue export reattacks D4 in its measure 53. In source measure 113 MIDI plays the on-beat B4 grace, and in source measure 167 it plays E4 and A-sharp4 together. Both affected principal notes are delayed by 240 ticks at 480 ticks per quarter.",
+        "measureRange": [
+          66,
+          167
+        ]
+      },
+      "referenceMidi": {
+        "file": "combined.reference.mid",
+        "edition": "PDMX v9, MuseScore 1206966",
+        "typesetter": "verits99",
+        "sourceEdition": "BWV 893: The Well-tempered Clavier Book II - XXIV (Harpsichord sound)",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/14/26/QmWjDNCaBapdYuYgqGeLJQgyMu9tcyR8pHuDrAm3mCWsio.mid",
+        "pdmxMetadata": "metadata/1/1206966.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "743214b768ecd8e74bece6ca86f643ace1a512b3333ecf89afd18851bc1739b0",
+        "tickRange": [
+          126720,
+          199440
+        ]
+      },
+      "title": "Fugue in B minor",
+      "id": "bwv893-fugue",
+      "expected": {
+        "measures": 101,
+        "attacks": 1023,
+        "graceNotes": 3,
+        "midiOnlyAttacks": [
+          {
+            "tick": 33120,
+            "midiPitch": 71
+          },
+          {
+            "tick": 72000,
+            "midiPitch": 64
+          },
+          {
+            "tick": 72000,
+            "midiPitch": 70
+          }
+        ],
+        "shiftedMidiAttacks": [
+          {
+            "scoreTick": 552,
+            "midiTick": 33360,
+            "midiPitch": 69
+          },
+          {
+            "scoreTick": 1200,
+            "midiTick": 72240,
+            "midiPitch": 63
+          }
+        ]
+      }
+    }
+  ]
+}

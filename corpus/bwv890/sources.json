@@ -1,0 +1,80 @@
+{
+  "bwv": "890",
+  "key": "B-flat major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "The Well-Tempered Clavier, Book II",
+  "movements": [
+    {
+      "kind": "prelude",
+      "score": {
+        "file": "prelude.mxl",
+        "edition": "PDMX",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/4/16/QmeDmzTxZ6XBrPRNYubePRHMn3QAKeGMpTRwcSRxvG4FxJ.mxl",
+        "pdmxMetadata": "metadata/2/131090.json",
+        "upstream": "https://musescore.com/user/13172/scores/131090",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "sha256": "a7886dbe663b54fce74e691f104f241d93ace2607d6acae415dd652207f305ac",
+        "editionNotes": "The MuseScore export labels its playback instrument Harp. It writes out both repeated sections (32 and 55 measures per pass), producing 174 performed measures. Both assets have 3,510 raw attacks, including simultaneous same-pitch notes. The score and reference MIDI attack multisets agree with both combined verits99 editions in PDMX."
+      },
+      "referenceMidi": {
+        "file": "prelude.reference.mid",
+        "edition": "PDMX v9, MuseScore 131090",
+        "typesetter": "verits99",
+        "sourceEdition": "BWV 890 The Well-Tempered Clavier Part II Praeludium XXI",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/4/16/QmeDmzTxZ6XBrPRNYubePRHMn3QAKeGMpTRwcSRxvG4FxJ.mid",
+        "pdmxMetadata": "metadata/2/131090.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "c69e40b9d50c4b609fc8a064dbe5ba978fb9fac1bb915731bdf2fbed473a9b93"
+      },
+      "title": "Prelude in B-flat major",
+      "id": "bwv890-prelude",
+      "expected": {
+        "measures": 174,
+        "attacks": 3494
+      }
+    },
+    {
+      "kind": "fugue",
+      "score": {
+        "file": "fugue.mxl",
+        "edition": "PDMX",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/17/48/QmZvewKVjih7ySoPSqqMMkNTKSUEFfPfUj6KXikaHGGFNn.mxl",
+        "pdmxMetadata": "metadata/3/131091.json",
+        "upstream": "https://musescore.com/user/13172/scores/131091",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "sha256": "6164727780c0972bddebfee084d08816915e9e5c3836dc937c3e32fe6fcd0269",
+        "editionNotes": "The MuseScore export labels its playback instrument Harp. Both assets preserve 93 measures with 982 raw attacks. The score and reference MIDI attack multisets agree with both combined verits99 editions in PDMX after excluding their inter-movement resting measure."
+      },
+      "referenceMidi": {
+        "file": "fugue.reference.mid",
+        "edition": "PDMX v9, MuseScore 131091",
+        "typesetter": "verits99",
+        "sourceEdition": "BWV 890 The Well-Tempered Clavier Part II Fuga XXI",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/17/48/QmZvewKVjih7ySoPSqqMMkNTKSUEFfPfUj6KXikaHGGFNn.mid",
+        "pdmxMetadata": "metadata/3/131091.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "f3059abebca2ce03a952a74295f275c490057c1efd448997288779371c0169d3"
+      },
+      "title": "Fugue in B-flat major",
+      "id": "bwv890-fugue",
+      "expected": {
+        "measures": 93,
+        "attacks": 978
+      }
+    }
+  ]
+}
