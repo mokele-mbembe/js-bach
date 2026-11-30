@@ -1,6 +1,6 @@
 # js-bach npm preview
 
-A preview built from this repository includes 86 movements from The Well-Tempered Clavier, BWV 846–888. The local player requires Node.js 22 or later and a browser with Web Audio.
+A preview built from this repository includes 92 movements from The Well-Tempered Clavier (BWV 846–888, 890, 892, and 893). The local player requires Node.js 22 or later and a browser with Web Audio.
 
 Install the preview and start the player from your terminal.
 

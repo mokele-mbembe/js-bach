@@ -1,0 +1,139 @@
+{
+  "bwv": "892",
+  "key": "B major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "The Well-Tempered Clavier, Book II",
+  "movements": [
+    {
+      "kind": "prelude",
+      "score": {
+        "file": "prelude.mxl",
+        "edition": "PDMX",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/12/47/QmUUTJDbxyDGS2KYM4fh4dw7WuR7fyhsShv9iJ8VKzZExh.mxl",
+        "pdmxMetadata": "metadata/6/131094.json",
+        "upstream": "https://musescore.com/user/13172/scores/131094",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "sha256": "142c890c084fd77646356036fc8638a5af09bd4b8de2fbc2fc195afb8cc2f62d",
+        "editionNotes": "The MuseScore export labels its playback instrument Harp. The MIDI plays two written on-beat graces in each of measures 23–25 and delays each of their six principal notes by 120 ticks at 480 ticks per quarter. The score and MIDI attacks, including matching unison multiplicity, agree with both combined editions in PDMX."
+      },
+      "referenceMidi": {
+        "file": "prelude.reference.mid",
+        "edition": "PDMX v9, MuseScore 131094",
+        "typesetter": "verits99",
+        "sourceEdition": "BWV 892 The Well-Tempered Clavier Part II Praeludium XXIII",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/12/47/QmUUTJDbxyDGS2KYM4fh4dw7WuR7fyhsShv9iJ8VKzZExh.mid",
+        "pdmxMetadata": "metadata/6/131094.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "576e801ae75de659c649979d11ea1c3d35aef19d2cab91f7cdf7c4a4baf7c04a"
+      },
+      "title": "Prelude in B major",
+      "id": "bwv892-prelude",
+      "expected": {
+        "measures": 46,
+        "attacks": 1087,
+        "graceNotes": 6,
+        "midiOnlyAttacks": [
+          {
+            "tick": 43680,
+            "midiPitch": 76
+          },
+          {
+            "tick": 43920,
+            "midiPitch": 73
+          },
+          {
+            "tick": 45600,
+            "midiPitch": 78
+          },
+          {
+            "tick": 45840,
+            "midiPitch": 75
+          },
+          {
+            "tick": 47520,
+            "midiPitch": 76
+          },
+          {
+            "tick": 47760,
+            "midiPitch": 73
+          }
+        ],
+        "shiftedMidiAttacks": [
+          {
+            "scoreTick": 728,
+            "midiTick": 43800,
+            "midiPitch": 75
+          },
+          {
+            "scoreTick": 732,
+            "midiTick": 44040,
+            "midiPitch": 71
+          },
+          {
+            "scoreTick": 760,
+            "midiTick": 45720,
+            "midiPitch": 77
+          },
+          {
+            "scoreTick": 764,
+            "midiTick": 45960,
+            "midiPitch": 73
+          },
+          {
+            "scoreTick": 792,
+            "midiTick": 47640,
+            "midiPitch": 75
+          },
+          {
+            "scoreTick": 796,
+            "midiTick": 47880,
+            "midiPitch": 71
+          }
+        ]
+      }
+    },
+    {
+      "kind": "fugue",
+      "score": {
+        "file": "fugue.mxl",
+        "edition": "PDMX",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/17/50/QmZwsU6BznyeCPquyssnL5C3fPDCnujYvvyCh33X7duFbu.mxl",
+        "pdmxMetadata": "metadata/7/131095.json",
+        "upstream": "https://musescore.com/user/13172/scores/131095",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "sha256": "5274e4668868dbcac742fc4036d08f43b7566358b064b476534aa54de1ea0e12",
+        "editionNotes": "The MuseScore export labels its playback instrument Harp. Written and MIDI attack counts agree at every pitch and tick, including simultaneous unisons. The attacks agree with both combined editions in PDMX."
+      },
+      "referenceMidi": {
+        "file": "fugue.reference.mid",
+        "edition": "PDMX v9, MuseScore 131095",
+        "typesetter": "verits99",
+        "sourceEdition": "BWV 892 The Well-Tempered Clavier Part II Fuga XXIII",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/17/50/QmZwsU6BznyeCPquyssnL5C3fPDCnujYvvyCh33X7duFbu.mid",
+        "pdmxMetadata": "metadata/7/131095.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "bdc013edf70816a176f40ddc5cfb731db98e67969420493975137cf169a5cabd"
+      },
+      "title": "Fugue in B major",
+      "id": "bwv892-fugue",
+      "expected": {
+        "measures": 104,
+        "attacks": 1309
+      }
+    }
+  ]
+}
