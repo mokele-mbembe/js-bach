@@ -60,7 +60,7 @@ Use `play("bwv846", { movement: "fugue", startSeconds: 20, pan: { Alto: -0.6, ba
 
 Use **Tempo** and **Transpose** in the demo to change the speed and sounding pitch during playback. The browser API accepts the same settings when starting playback, for example `play("bwv848", { movement: "fugue", tempoRate: 1.5, transpose: 2 })`. Seek and note positions stay on the movement timeline. [Tempo and transposition](docs/npm-preview.md#tempo-and-transposition)
 
-Use the **Temperament** and **Concert pitch (A4)** controls to compare twelve-tone equal temperament, Werckmeister III, and Kirnberger III at 415 or 440 Hz. Equal temperament at A4 = 440 Hz is the default. [Historical temperaments](docs/npm-preview.md#historical-temperaments)
+Use the **Temperament** and **Concert pitch (A4)** controls to compare twelve-tone equal temperament, Werckmeister III, Kirnberger III, and Vallotti at 415 or 440 Hz. Equal temperament at A4 = 440 Hz is the default. [Historical temperaments](docs/npm-preview.md#historical-temperaments)
 
 Choose **Harpsichord** in the demo or pass `instrument: "harpsichord"` to `play()` for zero-sample plucked-string synthesis. The triangle wave remains the default. [Instruments](docs/npm-preview.md#instruments)
 

@@ -30,20 +30,34 @@ class FakeStereoPanner {
   disconnect(): void { this.output = undefined; }
 }
 
+class FakeBiquadFilter {
+  output?: FakeGain;
+  type = "lowpass";
+  readonly Q = { value: 1 };
+  readonly cutoffs: { kind: "set" | "exponential"; value: number; time: number }[] = [];
+  readonly frequency = {
+    setValueAtTime: (value: number, time: number) => this.cutoffs.push({ kind: "set", value, time }),
+    exponentialRampToValueAtTime: (value: number, time: number) => this.cutoffs.push({ kind: "exponential", value, time }),
+  };
+
+  connect(output: FakeGain): void { this.output = output; }
+  disconnect(): void { this.output = undefined; }
+}
+
 interface FakePeriodicWave {
   real: Float32Array;
   imag: Float32Array;
 }
 
 class FakeOscillator extends EventTarget {
-  output?: FakeGain;
+  output?: FakeGain | FakeBiquadFilter;
   onset?: number;
   type = "sine";
   wave?: FakePeriodicWave;
   readonly stops: number[] = [];
   readonly frequency = { value: 0 };
 
-  connect(output: FakeGain): void { this.output = output; }
+  connect(output: FakeGain | FakeBiquadFilter): void { this.output = output; }
   disconnect(): void { this.output = undefined; }
   setPeriodicWave(wave: FakePeriodicWave): void {
     this.wave = wave;
@@ -53,13 +67,15 @@ class FakeOscillator extends EventTarget {
   stop(time: number): void { this.stops.push(time); }
 }
 
-function fakeAudio({ stereo = false } = {}) {
+function fakeAudio({ stereo = false, lowpass = false } = {}) {
   const oscillators: FakeOscillator[] = [];
   const gains: FakeGain[] = [];
   const panners: FakeStereoPanner[] = [];
+  const filters: FakeBiquadFilter[] = [];
   const waves: FakePeriodicWave[] = [];
   const context = {
     currentTime: 0,
+    sampleRate: 48_000,
     destination: new FakeGain(),
     createGain() {
       const node = new FakeGain();
@@ -83,8 +99,15 @@ function fakeAudio({ stereo = false } = {}) {
         return node;
       },
     }),
+    ...(lowpass && {
+      createBiquadFilter() {
+        const filter = new FakeBiquadFilter();
+        filters.push(filter);
+        return filter;
+      },
+    }),
   };
-  return { context, audio: context as unknown as AudioContext, oscillators, gains, panners, waves };
+  return { context, audio: context as unknown as AudioContext, oscillators, gains, panners, filters, waves };
 }
 
 test("mutes sustaining and scheduled notes through their shared voice gain", (t) => {
@@ -414,13 +437,14 @@ test("defaults to equal temperament at A4 = 440 and accepts A4 = 415 independent
 
 test("keeps triangle as the default and reuses the harpsichord wave within an audio context", (t) => {
   t.mock.timers.enable({ apis: ["setInterval"] });
-  const { audio, oscillators, waves } = fakeAudio();
+  const { audio, oscillators, filters, waves } = fakeAudio({ lowpass: true });
   const performance = {
     durationSeconds: 1,
     notes: [60, 64].map((midiPitch) => ({ midiPitch, startSeconds: 0, endSeconds: 1, voice: "1" })),
   };
   playPerformance(audio, performance, () => {}).stop();
   assert.deepEqual(oscillators.map(({ type }) => type), ["triangle", "triangle"]);
+  assert.equal(filters.length, 0);
   assert.equal(waves.length, 0);
 
   const harpsichord = { instrument: "harpsichord" } as const;
@@ -443,9 +467,89 @@ test("keeps triangle as the default and reuses the harpsichord wave within an au
   assert.equal(other.oscillators[0].wave, other.waves[0]);
 });
 
+test("sweeps a lowpass per harpsichord note and disconnects it on ended", (t) => {
+  t.mock.timers.enable({ apis: ["setInterval"] });
+  const { audio, context, oscillators, filters, gains, panners } = fakeAudio({ stereo: true, lowpass: true });
+  const playback = playPerformance(audio, {
+    durationSeconds: 1,
+    notes: [
+      { midiPitch: 60, startSeconds: 0, endSeconds: 0.08, voice: "1", voiceId: "alto" },
+      { midiPitch: 64, startSeconds: 0, endSeconds: 1, voice: "1", voiceId: "alto" },
+    ],
+  }, () => {}, ["alto"], { instrument: "harpsichord" });
+  try {
+    const [master, voice, ...envelopes] = gains;
+    assert.equal(oscillators.length, 2);
+    assert.equal(filters.length, oscillators.length);
+    assert.notEqual(filters[0], filters[1]);
+    for (const [index, filter] of filters.entries()) {
+      const oscillator = oscillators[index];
+      assert.equal(oscillator.output, filter);
+      assert.equal(filter.output, envelopes[index]);
+      assert.equal(filter.type, "lowpass");
+      assert.equal(envelopes[index].output, voice);
+      const [initialCutoff] = filter.cutoffs;
+      assert.equal(initialCutoff.kind, "set");
+      assert.equal(initialCutoff.time, oscillator.onset);
+      assert.ok(filter.cutoffs.every(({ value, time }) => Number.isFinite(value) && value > 0
+        && time >= oscillator.onset! && time <= oscillator.stops[0]));
+      const tailCutoff = filter.cutoffs.at(-1)!;
+      assert.equal(tailCutoff.kind, "exponential");
+      assert.ok(tailCutoff.value < initialCutoff.value && tailCutoff.time > oscillator.onset!);
+    }
+    assert.equal(voice.output, panners[0]);
+    assert.equal(panners[0].output, master);
+
+    context.currentTime = oscillators[0].stops[0];
+    oscillators[0].dispatchEvent(new Event("ended"));
+    assert.equal(oscillators[0].output, undefined);
+    assert.equal(filters[0].output, undefined);
+    assert.equal(envelopes[0].output, undefined);
+    assert.equal(filters[1].output, envelopes[1]);
+    assert.equal(voice.output, panners[0]);
+
+    playback.stop();
+    oscillators[1].dispatchEvent(new Event("ended"));
+    assert.equal(oscillators[1].output, undefined);
+    assert.equal(filters[1].output, undefined);
+    assert.ok(gains.every((gain) => gain.output === undefined));
+    assert.equal(panners[0].output, undefined);
+  } finally {
+    playback.stop();
+  }
+});
+
+test("harpsichord bass rings longer than treble according to the sounding pitch", (t) => {
+  t.mock.timers.enable({ apis: ["setInterval"] });
+  const performance = {
+    durationSeconds: 1,
+    notes: [50, 74].map((midiPitch) => ({ midiPitch, startSeconds: 0, endSeconds: 1, voice: "1" })),
+  };
+  function tailLevels(transpose: number): number[] {
+    const { audio, oscillators } = fakeAudio();
+    const playback = playPerformance(audio, performance, () => {}, undefined, { instrument: "harpsichord", transpose });
+    try {
+      assert.equal(oscillators.length, performance.notes.length);
+      return oscillators.map(({ output }) => {
+        assert.ok(output instanceof FakeGain);
+        const decay = output.automation.filter(({ kind }) => kind === "exponential");
+        assert.ok(decay.length > 0);
+        assert.ok(decay.every(({ value }) => Number.isFinite(value) && value > 0));
+        return decay.at(-1)!.value;
+      });
+    } finally {
+      playback.stop();
+    }
+  }
+  const [bass, midFromHigh] = tailLevels(-12);
+  const [midFromLow, treble] = tailLevels(12);
+  assert.equal(midFromHigh, midFromLow, "The same sounding pitch must have the same decay after either transposition");
+  assert.ok(bass > midFromHigh && midFromLow > treble, `${bass} > ${midFromHigh} > ${treble}`);
+});
+
 test("a harpsichord seek replucks the tuned destination note and damps it at the scheduled release", (t) => {
   t.mock.timers.enable({ apis: ["setInterval"] });
-  const { audio, context, oscillators } = fakeAudio();
+  const { audio, context, gains, oscillators } = fakeAudio();
   const carryIn = { midiPitch: 61, startSeconds: 127.1875, endSeconds: 127.65625, voice: "2", voiceId: "alto" };
   const seek = 127.55;
   const tempoRate = 1.5;
@@ -469,7 +573,10 @@ test("a harpsichord seek replucks the tuned destination note and damps it at the
     assert.equal(oscillator.onset, onset);
     assert.deepEqual(oscillator.stops, [release]);
 
-    const automation = oscillator.output!.automation;
+    const [, voice, envelope] = gains;
+    assert.equal(oscillator.output, envelope, "Without createBiquadFilter the oscillator connects directly to its envelope");
+    assert.equal(envelope.output, voice);
+    const { automation } = envelope;
     assert.deepEqual(automation[0], { kind: "set", value: 0, time: onset });
     assert.deepEqual(automation.at(-1), { kind: "linear", value: 0, time: release });
     const attack = automation[1];
@@ -483,36 +590,39 @@ test("a harpsichord seek replucks the tuned destination note and damps it at the
   }
 });
 
-for (const { temperament, comma, narrowed, schismaFrom } of [
-  { temperament: "werckmeister-iii", comma: 531441 / 524288, narrowed: [0, 2, 7, 11] },
-  { temperament: "kirnberger-iii", comma: 81 / 80, narrowed: [0, 2, 7, 9], schismaFrom: 6 },
+for (const { temperament, comma, commaShare, narrowed, schismaFrom } of [
+  { temperament: "werckmeister-iii", comma: 531441 / 524288, commaShare: 1 / 4, narrowed: [0, 2, 7, 11] },
+  { temperament: "kirnberger-iii", comma: 81 / 80, commaShare: 1 / 4, narrowed: [0, 2, 7, 9], schismaFrom: 6 },
+  { temperament: "vallotti", comma: 531441 / 524288, commaShare: 1 / 6, narrowed: [5, 0, 7, 2, 9, 4] },
 ] as const) {
   test(`${temperament} uses the specified fifths and A4 reference after transposition`, (t) => {
     t.mock.timers.enable({ apis: ["setInterval"] });
-    const { audio, oscillators } = fakeAudio();
     const notes = Array.from({ length: 22 }, (_, index) => ({
       midiPitch: 57 + index, startSeconds: 0, endSeconds: 1, voice: "1",
     }));
-    const playback = playPerformance(audio, { durationSeconds: 1, notes }, () => {}, undefined,
-      { temperament, a4: 415, transpose: 3 });
-    try {
-      const frequencies = oscillators.map(({ frequency }) => frequency.value);
-      assert.equal(frequencies.length, notes.length);
-      assert.equal(frequencies[9], 415, "The transposed A4 must use the selected reference exactly");
-      assert.equal(frequencies[21], 830, "A5 must be one pure octave above A4");
-      for (let pitchClass = 0; pitchClass < 12; pitchClass++) {
-        const actual = frequencies[pitchClass + 7] / frequencies[pitchClass];
-        let expected = 3 / 2;
-        if ((narrowed as readonly number[]).includes(pitchClass)) expected /= comma ** 0.25;
-        if (pitchClass === schismaFrom) expected /= 32805 / 32768;
-        assert.ok(Math.abs(actual - expected) < 1e-12, `Fifth above pitch class ${pitchClass}: ${actual}`);
+    for (const a4 of [415, 440] as const) {
+      const { audio, oscillators } = fakeAudio();
+      const playback = playPerformance(audio, { durationSeconds: 1, notes }, () => {}, undefined,
+        { temperament, a4, transpose: 3 });
+      try {
+        const frequencies = oscillators.map(({ frequency }) => frequency.value);
+        assert.equal(frequencies.length, notes.length);
+        assert.equal(frequencies[9], a4, "The transposed A4 must use the selected reference exactly");
+        assert.equal(frequencies[21], a4 * 2, "A5 must be one pure octave above A4");
+        for (let pitchClass = 0; pitchClass < 12; pitchClass++) {
+          const actual = frequencies[pitchClass + 7] / frequencies[pitchClass];
+          let expected = 3 / 2;
+          if (narrowed.some((start) => start === pitchClass)) expected /= comma ** commaShare;
+          if (pitchClass === schismaFrom) expected /= 32805 / 32768;
+          assert.ok(Math.abs(actual - expected) < 1e-12, `Fifth above pitch class ${pitchClass} at A4=${a4}: ${actual}`);
+        }
+        if (temperament === "kirnberger-iii") {
+          assert.ok(Math.abs(frequencies[4] / frequencies[0] - 5 / 4) < 1e-12, "C–E must be a pure major third");
+        }
+        assert.equal(notes[0].midiPitch, 57);
+      } finally {
+        playback.stop();
       }
-      if (temperament === "kirnberger-iii") {
-        assert.ok(Math.abs(frequencies[4] / frequencies[0] - 5 / 4) < 1e-12, "C–E must be a pure major third");
-      }
-      assert.equal(notes[0].midiPitch, 57);
-    } finally {
-      playback.stop();
     }
   });
 }
