@@ -1,0 +1,87 @@
+{
+  "bwv": "883",
+  "key": "F-sharp minor",
+  "composer": "Johann Sebastian Bach",
+  "collection": "The Well-Tempered Clavier, Book II",
+  "movements": [
+    {
+      "kind": "prelude",
+      "score": {
+        "file": "prelude.mxl",
+        "edition": "PDMX",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/2/43/QmcSjesQidzMhLYbyjwG737aZioMhjftwDd9MDNSbJwTMn.mxl",
+        "pdmxMetadata": "metadata/8/131076.json",
+        "upstream": "https://musescore.com/user/13172/scores/131076",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "sha256": "30b3e89e0d78c26fe4e65b6f06dcac5b7ca9ba82c97c9e0a379fb8a6c8f1cfbd",
+        "editionNotes": "The MuseScore export labels its playback instrument Harp. Its MIDI includes the written on-beat D-sharp4 grace note in measure 38 (tick 53760 at 480 ticks per quarter). Both files retain two notes at each of eight same-pitch simultaneous onsets. The written attacks agree with both combined editions in PDMX."
+      },
+      "referenceMidi": {
+        "file": "prelude.reference.mid",
+        "edition": "PDMX v9, MuseScore 131076",
+        "typesetter": "verits99",
+        "sourceEdition": "BWV 883 The Well-Tempered Clavier Part II Praeludium XIV",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/2/43/QmcSjesQidzMhLYbyjwG737aZioMhjftwDd9MDNSbJwTMn.mid",
+        "pdmxMetadata": "metadata/8/131076.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "d486bcb5eafaa0e94afe98fcf83d85bcb23a5e202c39e3b4e211c02da3032c72"
+      },
+      "title": "Prelude in F-sharp minor",
+      "id": "bwv883-prelude",
+      "expected": {
+        "measures": 43,
+        "attacks": 884,
+        "graceNotes": 1,
+        "midiOnlyAttacks": [
+          {
+            "tick": 53760,
+            "midiPitch": 63
+          }
+        ]
+      }
+    },
+    {
+      "kind": "fugue",
+      "score": {
+        "file": "fugue.mxl",
+        "edition": "PDMX",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/4/14/QmeCG9PMYL6yYpkVhYrxrug6iSkHqWjSAEmQcS7Me3PamZ.mxl",
+        "pdmxMetadata": "metadata/9/131077.json",
+        "upstream": "https://musescore.com/user/13172/scores/131077",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "sha256": "9fbb72ef528401a057d5cff0e8e8ff54700e9b5d9af5315114fedee55d5ebec5",
+        "editionNotes": "The MuseScore export labels its playback instrument Harp. The written attacks agree with both combined editions in PDMX. Both files retain two notes at each of six same-pitch simultaneous onsets."
+      },
+      "referenceMidi": {
+        "file": "fugue.reference.mid",
+        "edition": "PDMX v9, MuseScore 131077",
+        "typesetter": "verits99",
+        "sourceEdition": "BWV 883 The Well-Tempered Clavier Part II Fuga XIV",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/4/14/QmeCG9PMYL6yYpkVhYrxrug6iSkHqWjSAEmQcS7Me3PamZ.mid",
+        "pdmxMetadata": "metadata/9/131077.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "352ff3b36f4c70acacda701c4de8bd3832955b4c54fc82110e3c4319af6e98a0"
+      },
+      "title": "Fugue in F-sharp minor",
+      "id": "bwv883-fugue",
+      "expected": {
+        "measures": 70,
+        "attacks": 1546
+      }
+    }
+  ]
+}

@@ -10,7 +10,7 @@ import { signature } from "@mokele-mbembe/js-bach";
 document.querySelector("button").onclick = () => signature();
 ```
 
-## Play BWV 846–881
+## Play BWV 846–883 and 885
 
 With Node.js 22 or later, install the dependencies and start the local demo.
 
@@ -19,7 +19,7 @@ npm ci
 npm run demo
 ```
 
-Open the local player and select Prelude or Fugue for any work in The Well-Tempered Clavier, Book I (BWV 846–869), or for the first twelve works in Book II (BWV 870–881). The fugues BWV 846–849 and BWV 855 offer solos that start at the selected voice’s first entry and preserve its later rests. Changing the work, movement, or solo selection stops the current playback. [Local player](http://127.0.0.1:4173/)
+Open the local player and select Prelude or Fugue for any work in The Well-Tempered Clavier, Book I (BWV 846–869), or for the 15 available works in Book II (BWV 870–883 and 885). The fugues BWV 846–849 and BWV 855 offer solos that start at the selected voice’s first entry and preserve its later rests. Changing the work, movement, or solo selection stops the current playback. [Local player](http://127.0.0.1:4173/)
 
 For these fugues, choose **Fugue → All voices** to see the parts on one piano roll. Notes at the playhead brighten while they last. Simultaneous notes of the same pitch occupy separate bands, and the voice mixer dims or restores a part while playback continues. In BWV 846–848, the dashed markers identify the opening subject and answer entrances. [Ebenezer Prout's analysis, Fugues 1–3](https://waltercosand.com/CosandScores/Composers%20L-P/Composers_P/Prout%2C%20Ebenezer/Prout-Analysis_of_Bach%27s_48_Fugues.pdf)
 
@@ -198,7 +198,7 @@ The tests check the original file hashes and compare distinct metered `(start ti
 
 `npm run build:corpus` expands the rhythm encoding and checks every field against the original Score IR. A template shares timing, rests, voices, ties, and notation marks only when those fields match. Each reference stores its own written pitches in event order. [Rhythm codec](src/rhythm-templates.ts) · [Round-trip tests](test/rhythm-templates.test.ts)
 
-The build prints the Brotli sizes and the path to the published `compression.md` table for all 72 movements. The comparison uses compact UTF-8 JSON for the event stream and each encoding, with Brotli text mode and quality 11. The playback files carry the numbers used in the demo.
+The build prints the Brotli sizes and the path to the published `compression.md` table for all 78 movements. The comparison uses compact UTF-8 JSON for the event stream and each encoding, with Brotli text mode and quality 11. The playback files carry the numbers used in the demo.
 
 ## Compare transposed fragments
 
@@ -208,7 +208,7 @@ Each search step excludes already claimed events, ranks candidates by estimated 
 
 ## Score credits
 
-Johann Sebastian Bach composed all 72 movements. The redistributed files retain their upstream terms. BWV 846 includes CC0 and public-domain scores. The BWV 847 and 850 preludes and both movements of BWV 848, 849, 851, 853, 855, 856, 860, 861, and 865 are marked public domain. Each manifest records the edition and typesetter. [BWV 846 sources](corpus/bwv846/sources.json) · [BWV 847 sources](corpus/bwv847/sources.json) · [BWV 848 sources](corpus/bwv848/sources.json) · [BWV 849 sources](corpus/bwv849/sources.json) · [BWV 850 sources](corpus/bwv850/sources.json) · [BWV 851 sources](corpus/bwv851/sources.json) · [BWV 853 sources](corpus/bwv853/sources.json) · [BWV 855 sources](corpus/bwv855/sources.json) · [BWV 856 sources](corpus/bwv856/sources.json) · [BWV 860 sources](corpus/bwv860/sources.json) · [BWV 861 sources](corpus/bwv861/sources.json) · [BWV 865 sources](corpus/bwv865/sources.json)
+Johann Sebastian Bach composed all 78 movements. The redistributed files retain their upstream terms. BWV 846 includes CC0 and public-domain scores. The BWV 847 and 850 preludes and both movements of BWV 848, 849, 851, 853, 855, 856, 860, 861, and 865 are marked public domain. Each manifest records the edition and typesetter. [BWV 846 sources](corpus/bwv846/sources.json) · [BWV 847 sources](corpus/bwv847/sources.json) · [BWV 848 sources](corpus/bwv848/sources.json) · [BWV 849 sources](corpus/bwv849/sources.json) · [BWV 850 sources](corpus/bwv850/sources.json) · [BWV 851 sources](corpus/bwv851/sources.json) · [BWV 853 sources](corpus/bwv853/sources.json) · [BWV 855 sources](corpus/bwv855/sources.json) · [BWV 856 sources](corpus/bwv856/sources.json) · [BWV 860 sources](corpus/bwv860/sources.json) · [BWV 861 sources](corpus/bwv861/sources.json) · [BWV 865 sources](corpus/bwv865/sources.json)
 
 For Book II, BWV 870 and 871 use public-domain Noctave MusicXML and MIDI from the same Mutopia editions. [BWV 870 sources](corpus/bwv870/sources.json) · [BWV 871 sources](corpus/bwv871/sources.json)
 
@@ -219,6 +219,8 @@ BWV 874 uses verits99's combined harpsichord edition. The BWV 875 fugue uses ver
 BWV 876 and 877 use verits99's CC0 1.0 MuseScore edition. PDMX v9 supplies separate MusicXML and MIDI files for each movement. Their written attacks agree with both combined editions for each work in PDMX. [BWV 876 sources](corpus/bwv876/sources.json) · [BWV 877 sources](corpus/bwv877/sources.json)
 
 BWV 878–881 use matching MusicXML and MIDI files from verits99's CC0 1.0 MuseScore editions in PDMX v9. Each movement has separate files and SHA-256 checksums. [BWV 878 sources](corpus/bwv878/sources.json) · [BWV 879 sources](corpus/bwv879/sources.json) · [BWV 880 sources](corpus/bwv880/sources.json) · [BWV 881 sources](corpus/bwv881/sources.json) · [PDMX v9](https://zenodo.org/records/15571083)
+
+BWV 882, 883, and 885 use the same PDMX v9 source series. Their written attacks agree with the corresponding combined verits99 editions, and the manifests record the grace notes and shifted MIDI attacks in the BWV 882 and 883 preludes. [BWV 882 sources](corpus/bwv882/sources.json) · [BWV 883 sources](corpus/bwv883/sources.json) · [BWV 885 sources](corpus/bwv885/sources.json)
 
 BWV 852, 854, 858, 859, 862–864, and 866–869 use Olivier Miquel’s CC0 Open Well-Tempered Clavier edition. PDMX supplies the reference MIDI for these works and the MusicXML for BWV 858 and 868. Artform supplies the MusicXML for BWV 852, 854, 859, 862–864, 866, 867, and 869. [BWV 852 sources](corpus/bwv852/sources.json) · [BWV 854 sources](corpus/bwv854/sources.json) · [BWV 858 sources](corpus/bwv858/sources.json) · [BWV 859 sources](corpus/bwv859/sources.json) · [BWV 862 sources](corpus/bwv862/sources.json) · [BWV 863 sources](corpus/bwv863/sources.json) · [BWV 864 sources](corpus/bwv864/sources.json) · [BWV 866 sources](corpus/bwv866/sources.json) · [BWV 867 sources](corpus/bwv867/sources.json) · [BWV 868 sources](corpus/bwv868/sources.json) · [BWV 869 sources](corpus/bwv869/sources.json) · [OpenWTC edition](https://welltemperedclavier.org/) · [PDMX data release](https://doi.org/10.5281/zenodo.15571083)
 
