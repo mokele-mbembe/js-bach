@@ -1,17 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { writeMidi, type MidiEvent } from "midi-file";
 import { movements, readCorpusFile, readMovementScore } from "../scripts/corpus.js";
 import { importMusicXml, importMxl } from "../src/import-mxl.js";
-import { getScoreAttacks, midiPitch, type Attack } from "../src/score-ir.js";
-import { attackKey, compareSourceAttacks, describeMidiDifferences } from "../scripts/source-attacks.js";
+import { getScoreAttacks, midiPitch, type Attack, type NoteEvent, type ScoreIR } from "../src/score-ir.js";
+import { attackKey, compareSourceAttacks, describeMidiDifferences, reconcileShiftedMidiAttacks } from "../scripts/source-attacks.js";
 
 for (const movement of movements) {
   test(`${movement.id} matches the upstream MIDI attack baseline with documented differences`, () => {
     const score = readMovementScore(movement);
     assert.equal(score.workNumber, `BWV ${movement.bwv}`);
     assert.equal(score.measures.length, movement.expected.measures);
-    const { comparisonScore, reference, toMidiTick, attacks, midiGrid, scoreOnly, midiOnly } =
-      compareSourceAttacks(score, readCorpusFile(movement.referenceMidi), movement.referenceMidi);
+    const comparison = compareSourceAttacks(score, readCorpusFile(movement.referenceMidi), movement.referenceMidi);
+    const { comparisonScore, reference, toMidiTick, attacks, midiGrid } = comparison;
     assert.equal(attacks.length, movement.expected.attacks);
     assert.equal(reference.redundantNoteOffs.length, movement.expected.redundantMidiNoteOffs ?? 0);
     for (const { tick, scoreTick } of midiGrid) {
@@ -19,14 +20,7 @@ for (const movement of movements) {
     }
     // Score-only pairs in the manifest use Score IR ticks. MIDI-only pairs use the reference's native ticks.
     const toMidiKey = (attack: Attack) => attackKey({ ...attack, tick: toMidiTick(attack.tick) });
-    const remainingScoreOnly = new Map(scoreOnly.map((attack) => [attackKey(attack), attack]));
-    const remainingMidiOnly = new Map(midiOnly.map((attack) => [attackKey(attack), attack]));
-    for (const { scoreTick, midiTick, midiPitch } of movement.expected.shiftedMidiAttacks ?? []) {
-      const written = toMidiKey({ tick: scoreTick, midiPitch });
-      const performed = attackKey({ tick: midiTick, midiPitch });
-      assert.ok(remainingScoreOnly.delete(written), `Missing written attack for shift ${written} to ${performed}`);
-      assert.ok(remainingMidiOnly.delete(performed), `Missing MIDI attack for shift ${written} to ${performed}`);
-    }
+    const { remainingScoreOnly, remainingMidiOnly } = reconcileShiftedMidiAttacks(comparison, movement.expected.shiftedMidiAttacks);
     const knownScoreOnly = new Set((movement.expected.scoreOnlyAttacks ?? []).map(toMidiKey));
     const unplayed = new Set((movement.expected.unplayedScoreAttacks ?? []).map(toMidiKey));
     assert.equal(remainingScoreOnly.size, unplayed.size + knownScoreOnly.size + (movement.expected.overlappingScoreAttacks ?? 0));
@@ -52,6 +46,44 @@ for (const movement of movements) {
     }
   });
 }
+
+function compareUnison(writtenCount: number, midiTicks: number[]) {
+  const events = Array.from({ length: writtenCount }, (_, index): NoteEvent => ({
+    kind: "note", offsetTicks: 2, durationTicks: 1, voice: String(index + 1), staff: 1, notations: [],
+    pitch: { step: "F", alter: 1, octave: 3 }, tieStart: false, tieStop: false,
+  }));
+  const score: ScoreIR = {
+    partId: "P1", ticksPerQuarter: 4, tempoChanges: [],
+    measures: [{ number: "1", startTick: 0, durationTicks: 4, events }],
+  };
+  const tracks = midiTicks.map((deltaTime): MidiEvent[] => [
+    { type: "noteOn", deltaTime, channel: 0, noteNumber: 54, velocity: 64 },
+    { type: "noteOff", deltaTime: 1, channel: 0, noteNumber: 54, velocity: 0 },
+    { type: "endOfTrack", deltaTime: 0 },
+  ]);
+  const midi = Uint8Array.from(writeMidi({ header: { format: 1, numTracks: tracks.length, ticksPerBeat: 40 }, tracks }));
+  return compareSourceAttacks(score, midi);
+}
+
+test("a shifted unison consumes only the written note left over from an exact match", () => {
+  const comparison = compareUnison(2, [20, 19]);
+  const shift = { scoreTick: 2, midiTick: 19, midiPitch: 54 };
+  assert.deepEqual(comparison.attacks, [{ tick: 2, midiPitch: 54 }]);
+  assert.deepEqual(comparison.scoreOnly, []);
+  assert.equal(comparison.scoreAttackCounts.get("20:54"), 2);
+  assert.equal(comparison.reference.attackCounts.get("20:54"), 1);
+  const { remainingScoreOnly, remainingMidiOnly } = reconcileShiftedMidiAttacks(comparison, [shift]);
+  assert.equal(remainingScoreOnly.size, 0);
+  assert.equal(remainingMidiOnly.size, 0);
+});
+
+test("shift claims cannot consume more written or MIDI notes than are available", () => {
+  const shift = { scoreTick: 2, midiTick: 19, midiPitch: 54 };
+  assert.throws(() => reconcileShiftedMidiAttacks(compareUnison(2, [20, 20, 19]), [shift]), /Missing surplus written attack/);
+  assert.throws(() => reconcileShiftedMidiAttacks(compareUnison(2, [20, 19, 18]), [shift, { ...shift, midiTick: 18 }]),
+    /Missing surplus written attack/);
+  assert.throws(() => reconcileShiftedMidiAttacks(compareUnison(3, [20, 19]), [shift, shift]), /Missing MIDI-only attack/);
+});
 
 test("the Prelude retains the attacks and durations of the five-note final chord", () => {
   const prelude = movements.find(({ id }) => id === "bwv846-prelude");

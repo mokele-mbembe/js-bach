@@ -1,0 +1,236 @@
+{
+  "bwv": "884",
+  "key": "G major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "The Well-Tempered Clavier, Book II",
+  "movements": [
+    {
+      "kind": "prelude",
+      "score": {
+        "file": "prelude.mxl",
+        "edition": "PDMX",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/4/12/QmeBCr4T3bwgzrAVxPQ3bAvKUoACgJEiSNvBGWY8Z8kwxf.mxl",
+        "pdmxMetadata": "metadata/0/131078.json",
+        "upstream": "https://musescore.com/user/13172/scores/131078",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "sha256": "2b4d0c5fdfda3e40fe2f5ee62e9861add2dc9da91dafb9da3afa89fd48fcce2d",
+        "editionNotes": "The MuseScore export labels its playback instrument Harp. It spells out two repeated sections, with 16 and 32 measures per pass. The score and MIDI both retain 1,830 note attacks. At measures 64 and 96 the score writes two simultaneous F-sharp3 notes on staff 2 in voices 1 and 5. One MIDI attack remains at the written tick and the other is 19 ticks early at 480 ticks per quarter. The manifest also records 26 other shifts of 9 or 19 ticks. The written attacks agree with both combined editions in PDMX."
+      },
+      "referenceMidi": {
+        "file": "prelude.reference.mid",
+        "edition": "PDMX v9, MuseScore 131078",
+        "typesetter": "verits99",
+        "sourceEdition": "BWV 884 The Well-Tempered Clavier Part II Praeludium XV",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/4/12/QmeBCr4T3bwgzrAVxPQ3bAvKUoACgJEiSNvBGWY8Z8kwxf.mid",
+        "pdmxMetadata": "metadata/0/131078.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "d8ac8cc6217c8a6a44aa915e405d6acf248b1c18bbd239beca7df92f079f1871"
+      },
+      "title": "Prelude in G major",
+      "id": "bwv884-prelude",
+      "expected": {
+        "measures": 96,
+        "attacks": 1816,
+        "shiftedMidiAttacks": [
+          {
+            "scoreTick": 309,
+            "midiTick": 18549,
+            "midiPitch": 73
+          },
+          {
+            "scoreTick": 311,
+            "midiTick": 18651,
+            "midiPitch": 73
+          },
+          {
+            "scoreTick": 693,
+            "midiTick": 41589,
+            "midiPitch": 73
+          },
+          {
+            "scoreTick": 695,
+            "midiTick": 41691,
+            "midiPitch": 73
+          },
+          {
+            "scoreTick": 845,
+            "midiTick": 50709,
+            "midiPitch": 69
+          },
+          {
+            "scoreTick": 847,
+            "midiTick": 50811,
+            "midiPitch": 69
+          },
+          {
+            "scoreTick": 997,
+            "midiTick": 59811,
+            "midiPitch": 76
+          },
+          {
+            "scoreTick": 998,
+            "midiTick": 59899,
+            "midiPitch": 75
+          },
+          {
+            "scoreTick": 999,
+            "midiTick": 59949,
+            "midiPitch": 78
+          },
+          {
+            "scoreTick": 1029,
+            "midiTick": 61749,
+            "midiPitch": 75
+          },
+          {
+            "scoreTick": 1031,
+            "midiTick": 61851,
+            "midiPitch": 75
+          },
+          {
+            "scoreTick": 1385,
+            "midiTick": 83109,
+            "midiPitch": 76
+          },
+          {
+            "scoreTick": 1387,
+            "midiTick": 83211,
+            "midiPitch": 76
+          },
+          {
+            "scoreTick": 1461,
+            "midiTick": 87669,
+            "midiPitch": 78
+          },
+          {
+            "scoreTick": 1463,
+            "midiTick": 87771,
+            "midiPitch": 78
+          },
+          {
+            "scoreTick": 1529,
+            "midiTick": 91721,
+            "midiPitch": 54
+          },
+          {
+            "scoreTick": 1613,
+            "midiTick": 96789,
+            "midiPitch": 69
+          },
+          {
+            "scoreTick": 1615,
+            "midiTick": 96891,
+            "midiPitch": 69
+          },
+          {
+            "scoreTick": 1765,
+            "midiTick": 105891,
+            "midiPitch": 76
+          },
+          {
+            "scoreTick": 1766,
+            "midiTick": 105979,
+            "midiPitch": 75
+          },
+          {
+            "scoreTick": 1767,
+            "midiTick": 106029,
+            "midiPitch": 78
+          },
+          {
+            "scoreTick": 1797,
+            "midiTick": 107829,
+            "midiPitch": 75
+          },
+          {
+            "scoreTick": 1799,
+            "midiTick": 107931,
+            "midiPitch": 75
+          },
+          {
+            "scoreTick": 2153,
+            "midiTick": 129189,
+            "midiPitch": 76
+          },
+          {
+            "scoreTick": 2155,
+            "midiTick": 129291,
+            "midiPitch": 76
+          },
+          {
+            "scoreTick": 2229,
+            "midiTick": 133749,
+            "midiPitch": 78
+          },
+          {
+            "scoreTick": 2231,
+            "midiTick": 133851,
+            "midiPitch": 78
+          },
+          {
+            "scoreTick": 2297,
+            "midiTick": 137801,
+            "midiPitch": 54
+          }
+        ]
+      }
+    },
+    {
+      "kind": "fugue",
+      "score": {
+        "file": "fugue.mxl",
+        "edition": "PDMX",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/9/4/QmR5suoEfUrSvh5EnmE2cvpDcTeKFcTXZCzH4msTiYrnYK.mxl",
+        "pdmxMetadata": "metadata/1/131079.json",
+        "upstream": "https://musescore.com/user/13172/scores/131079",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "sha256": "c36fefca1fc071b7e53870e544ddc853ad3118008a41f3b83a4220ad1460ac5a",
+        "editionNotes": "The MuseScore export labels its playback instrument Harp. At measure 72 the MIDI plays the written on-beat C4 grace at tick 51120 and delays the B3 principal to tick 51600 at 480 ticks per quarter. Both files retain two notes at each of four same-pitch simultaneous onsets. The written attacks agree with both combined editions in PDMX after removing the three-quarter inter-movement rest."
+      },
+      "referenceMidi": {
+        "file": "fugue.reference.mid",
+        "edition": "PDMX v9, MuseScore 131079",
+        "typesetter": "verits99",
+        "sourceEdition": "BWV 884 The Well-Tempered Clavier Part II Fuga XV",
+        "source": "https://zenodo.org/records/15571083",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/9/4/QmR5suoEfUrSvh5EnmE2cvpDcTeKFcTXZCzH4msTiYrnYK.mid",
+        "pdmxMetadata": "metadata/1/131079.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "dc4b5e235a1fecddbd2f923f033c612487e32b076c2eb0275b5d1705fe40d7a7"
+      },
+      "title": "Fugue in G major",
+      "id": "bwv884-fugue",
+      "expected": {
+        "measures": 72,
+        "attacks": 746,
+        "graceNotes": 1,
+        "midiOnlyAttacks": [
+          {
+            "tick": 51120,
+            "midiPitch": 60
+          }
+        ],
+        "shiftedMidiAttacks": [
+          {
+            "scoreTick": 852,
+            "midiTick": 51600,
+            "midiPitch": 59
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { DOMParser, onErrorStopParsing } from "@xmldom/xmldom";
 import { importMusicXml, readMxlMusicXml } from "../src/import-mxl.js";
-import { compareSourceAttacks, describeMidiDifferences, type MidiReferenceTiming } from "./source-attacks.js";
+import { attackKey, compareSourceAttacks, describeMidiDifferences, type MidiReferenceTiming } from "./source-attacks.js";
 import { downloadSource, verifySourceBytes } from "./source-download.js";
 import { extractPdmxFile, pdmxMidiUrl, pdmxRelease, pdmxScoreUrl, preparePdmx, type PdmxRow } from "./pdmx-source.js";
 import { sliceScore } from "./score-slice.js";
@@ -64,7 +64,8 @@ function movementReport(kind: string, scoreBytes: Buffer, midiBytes: Buffer, mea
   const xml = readMxlMusicXml(scoreBytes);
   const combined = importMusicXml(xml);
   const score = measureRange ? sliceScore(combined, measureRange, kind) : combined;
-  const { performedScore, comparisonScore, reference, toMidiTick, attacks, scoreOnly, midiOnly } = compareSourceAttacks(score, midiBytes, { tickRange, repeatMode });
+  const { performedScore, comparisonScore, reference, toMidiTick, attacks, midiGrid, scoreOnly, midiOnly, scoreAttackCounts } =
+    compareSourceAttacks(score, midiBytes, { tickRange, repeatMode });
   const { graceNotes, differences } = describeMidiDifferences(comparisonScore, toMidiTick, midiOnly);
   const identification = new DOMParser({ onError: onErrorStopParsing }).parseFromString(xml, "application/xml");
   const rights = Array.from(identification.getElementsByTagName("rights"), (field) => field.textContent?.trim()).filter(Boolean);
@@ -77,6 +78,14 @@ function movementReport(kind: string, scoreBytes: Buffer, midiBytes: Buffer, mea
     scoreTicksPerQuarter: score.ticksPerQuarter, midiTicksPerQuarter: reference.ticksPerQuarter,
     scoreAttacks: attacks.length, midiAttacks: reference.attacks.size, matchingAttacks: attacks.length - scoreOnly.length,
     graceNotes: graceNotes.length, redundantMidiNoteOffs: reference.redundantNoteOffs,
+    sharedAttackCountDifferences: midiGrid.flatMap((attack) => {
+      const key = attackKey(attack);
+      const scoreCount = scoreAttackCounts.get(key) ?? 0;
+      const midiCount = reference.attackCounts.get(key);
+      if (midiCount === undefined || scoreCount === midiCount) return [];
+      const { scoreTick, tick, midiPitch } = attack;
+      return [{ scoreTick, midiTick: tick + reference.startTick, midiPitch, measure: measureAt(scoreTick), scoreCount, midiCount }];
+    }),
     scoreOnly: scoreOnly.map(({ tick, midiPitch, scoreTick }) => ({
       scoreTick, midiTick: tick + reference.startTick, midiPitch, measure: measureAt(scoreTick),
       withinMidiHold: reference.holds.get(midiPitch)?.some(({ start, end }) => start < tick && tick < end) ?? false,
@@ -136,6 +145,11 @@ function markdown(bwv: string, movements: AuditedMovement[]) {
     }
     for (const { tick, midiPitch, track, channel } of m.redundantMidiNoteOffs) {
       lines.push(`- The MIDI repeats a note-off at tick ${tick} for pitch ${midiPitch} (track index ${track}, channel index ${channel}). The attack count is unaffected.`);
+    }
+    if (m.sharedAttackCountDifferences.length > 0) {
+      lines.push("", "Shared onsets with different note counts", "", "| Measure | Score tick | MIDI tick | MIDI pitch | Score count | MIDI count |",
+        "| --- | ---: | ---: | ---: | ---: | ---: |", ...m.sharedAttackCountDifferences.map(({ measure, scoreTick, midiTick, midiPitch, scoreCount, midiCount }) =>
+          `| ${measure ?? "—"} | ${scoreTick} | ${midiTick} | ${midiPitch} | ${scoreCount} | ${midiCount} |`));
     }
     if (m.scoreOnly.length > 0) {
       lines.push("", "| Measure | Score tick | MIDI tick | MIDI pitch | Within MIDI hold |", "| --- | ---: | ---: | ---: | --- |",

@@ -6,7 +6,7 @@ import { toPerformance, type Performance, type ResolveVoice } from "../src/perfo
 import { describeVoices } from "../src/playback-asset.js";
 import { midiPitch, type Attack, type ScoreIR } from "../src/score-ir.js";
 import { sliceScore } from "./score-slice.js";
-import type { MidiReferenceTiming } from "./source-attacks.js";
+import type { MidiReferenceTiming, ShiftedMidiAttack } from "./source-attacks.js";
 
 interface CorpusFile {
   file: string;
@@ -55,7 +55,7 @@ interface MovementSource {
     overlappingScoreAttacks?: number;
     graceNotes?: number;
     midiOnlyAttacks?: Attack[];
-    shiftedMidiAttacks?: { scoreTick: number; midiTick: number; midiPitch: number }[];
+    shiftedMidiAttacks?: ShiftedMidiAttack[];
     realizedOrnamentAttacks?: number;
     redundantMidiNoteOffs?: number;
   };
