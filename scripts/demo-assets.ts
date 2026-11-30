@@ -5,6 +5,7 @@ export const demoAssets = {
   "/demo/polyphony.js": "dist/demo/polyphony.js",
   "/demo/piano-roll.js": "dist/demo/piano-roll.js",
   "/demo/fugue-entrances.js": "dist/demo/fugue-entrances.js",
+  "/demo/practice-loop.js": "dist/demo/practice-loop.js",
   "/src/oscillator-player.js": "dist/src/oscillator-player.js",
   "/src/playback-asset.js": "dist/src/playback-asset.js",
 };

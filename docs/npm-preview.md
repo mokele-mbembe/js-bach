@@ -106,6 +106,12 @@ const playback = await play("bwv848", {
 
 In the demo, changing speed or pitch during play resumes from the current position with the same mute and pan settings. The piano roll shows the sounding pitches on the original time scale.
 
+### Practice with the piano roll
+
+In the source build's all-voices piano roll, choose a listed subject or answer to jump to its exact entrance. To repeat a passage, move the playhead to the start and choose **Set A**, then move it to a later position and choose **Set B**. Turn on **Loop A–B**. Both markers use the full movement's seconds at the original tempo.
+
+Each pass ends at B and restarts at A with the current tempo, transpose, mute and pan. Notes already sounding at A resume for their remaining time. Each restart uses the player's short audio scheduling lead. Seeking outside the range turns looping off and keeps the markers. Changing movements clears both markers.
+
 ### Historical temperaments
 
 The `0.1.5` preview adds `temperament: "12-tet" | "werckmeister-iii" | "kirnberger-iii"` and `a4: 415 | 440` in Hz. The source build also accepts `temperament: "vallotti"`. The defaults are `"12-tet"` and `440`. A4 is MIDI note 69 in every preset. Invalid settings raise `RangeError`.
