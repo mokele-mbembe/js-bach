@@ -64,6 +64,12 @@ The manifest supplies the ordered `movements` and sets `defaultMovementId` for a
 
 Catalogue and work exports show each movement’s tier. The movement asset’s `metadata.verification` includes the edition, the evidence for its tier, and the locations of any score errata. Unavailable movements with a review record expose it in their catalogue metadata. Source manifests retain the detailed expected differences and exact edits. All 96 WTC movements carry Tier 1 records.
 
+### Multipart scores and sounding pitch
+
+The MusicXML reader aligns measures and pickups across parts on one integer tick grid while retaining each part’s own voice labels, staff attributes, and written pitches. The first part supplies the global repeat and tempo schedule. Secondary parts can omit the repeat signs or repeat the same schedule, and their playback tempo markings must agree with the first part. Ties stay within their own part. The compiler allows a tie to change its source voice label when the continuation has a single match.
+
+Integer MusicXML transposition can affect a single staff or the whole part. The compiler and MIDI audit share that projection, including octave changes and the restoration of transposition state at repeats and movement cuts. The codec uses a required extension block for part declarations, event and fermata ownership, instrument IDs, and transposition changes. The 102 existing single-part score payloads use the original encoding. [MusicXML transposition](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/transpose/)
+
 ## Load an asset on demand
 
 `createPlayer({ loadAsset })` creates an independent player. Its `play`, `getVoices`, and `getPerformance` methods accept an asset or a string ID resolved by your loader. When the loader receives an ID, return an asset with that same ID. Use the supplied abort signal to stop waiting when a playback start is superseded or stopped.

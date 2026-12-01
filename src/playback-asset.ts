@@ -3,14 +3,17 @@ import type { Performance } from "./performance.js";
 export interface Voice {
   readonly id: string;
   readonly name: string;
+  readonly partId?: string;
 }
 
 export interface PerformanceEvent {
   readonly midiPitch: number;
   readonly startSeconds: number;
   readonly endSeconds: number;
-  /** The musical voice ID, when this movement has verified voice groups. */
+  /** The musical voice ID or the mixer channel for a multipart score. */
   readonly voiceId: string | null;
+  /** The part that owns the source voice label in a multipart score. */
+  readonly partId?: string;
   /** The score export's voice label at the attack, including for tied notes. */
   readonly scoreVoice: string;
 }

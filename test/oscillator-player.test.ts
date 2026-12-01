@@ -3,7 +3,7 @@ import test from "node:test";
 import { playPerformance, type PlayOptions, type ScheduledNote } from "../src/oscillator-player.js";
 
 class FakeGain {
-  output?: FakeGain | FakeStereoPanner;
+  output?: FakeGain | FakeStereoPanner | FakeCompressor;
   readonly targets: [value: number, time: number][] = [];
   readonly automation: { kind: "set" | "linear" | "exponential"; value: number; time: number }[] = [];
   readonly gain = {
@@ -14,7 +14,19 @@ class FakeGain {
     setTargetAtTime: (value: number, time: number) => this.targets.push([value, time]),
   };
 
-  connect(output: FakeGain | FakeStereoPanner): void { this.output = output; }
+  connect(output: FakeGain | FakeStereoPanner | FakeCompressor): void { this.output = output; }
+  disconnect(): void { this.output = undefined; }
+}
+
+class FakeCompressor {
+  output?: FakeGain;
+  readonly threshold = { value: -24 };
+  readonly knee = { value: 30 };
+  readonly ratio = { value: 12 };
+  readonly attack = { value: 0.003 };
+  readonly release = { value: 0.25 };
+
+  connect(output: FakeGain): void { this.output = output; }
   disconnect(): void { this.output = undefined; }
 }
 
@@ -67,11 +79,12 @@ class FakeOscillator extends EventTarget {
   stop(time: number): void { this.stops.push(time); }
 }
 
-function fakeAudio({ stereo = false, lowpass = false } = {}) {
+function fakeAudio({ stereo = false, lowpass = false, compression = false } = {}) {
   const oscillators: FakeOscillator[] = [];
   const gains: FakeGain[] = [];
   const panners: FakeStereoPanner[] = [];
   const filters: FakeBiquadFilter[] = [];
+  const compressors: FakeCompressor[] = [];
   const waves: FakePeriodicWave[] = [];
   const context = {
     currentTime: 0,
@@ -106,8 +119,15 @@ function fakeAudio({ stereo = false, lowpass = false } = {}) {
         return filter;
       },
     }),
+    ...(compression && {
+      createDynamicsCompressor() {
+        const compressor = new FakeCompressor();
+        compressors.push(compressor);
+        return compressor;
+      },
+    }),
   };
-  return { context, audio: context as unknown as AudioContext, oscillators, gains, panners, filters, waves };
+  return { context, audio: context as unknown as AudioContext, oscillators, gains, panners, filters, waves, compressors };
 }
 
 test("mutes sustaining and scheduled notes through their shared voice gain", (t) => {
@@ -405,7 +425,7 @@ test("rejects invalid playback options before creating an audio graph", (t) => {
     ...[-1, 0, 0.49, 2.01, NaN, -Infinity, Infinity].map((tempoRate) => ({ tempoRate })),
     ...[-13, 13, 0.5, NaN, -Infinity, Infinity].map((transpose) => ({ transpose })),
     ...["meantone", "__proto__", null].map((temperament) => ({ temperament })),
-    ...[414, 442, "440", NaN, Infinity].map((a4) => ({ a4 })),
+    ...[379.99, 500.01, "440", NaN, -Infinity, Infinity, null].map((a4) => ({ a4 })),
     ...["piano", "__proto__", null].map((instrument) => ({ instrument })),
   ];
   for (const options of invalidOptions) {
@@ -418,21 +438,87 @@ test("rejects invalid playback options before creating an audio graph", (t) => {
   assert.deepEqual(waves, []);
 });
 
-test("defaults to equal temperament at A4 = 440 and accepts A4 = 415 independently", (t) => {
+test("defaults to equal temperament at A4 = 440 and accepts finite references across the supported range", (t) => {
   t.mock.timers.enable({ apis: ["setInterval"] });
   const performance = {
     durationSeconds: 1,
     notes: [60, 69].map((midiPitch) => ({ midiPitch, startSeconds: 0, endSeconds: 1, voice: "1" })),
   };
-  for (const { options, a4 } of [{ options: {}, a4: 440 }, { options: { a4: 415 }, a4: 415 }] as const) {
+  for (const reference of [undefined, 380, 415, 432.25, 442, 500]) {
     const { audio, oscillators } = fakeAudio();
-    const playback = playPerformance(audio, performance, () => {}, undefined, options);
+    const playback = playPerformance(audio, performance, () => {}, undefined, { a4: reference });
     try {
+      const a4 = reference ?? 440;
       assert.deepEqual(oscillators.map(({ frequency }) => frequency.value), [a4 * 2 ** (-9 / 12), a4]);
     } finally {
       playback.stop();
     }
   }
+});
+
+test("uses a fixed full-timeline gain for a doubled ensemble and cleans up the protected graph", (t) => {
+  t.mock.timers.enable({ apis: ["setInterval"] });
+  const ids = Array.from({ length: 20 }, (_, index) => `voice-${index}`);
+  const [first] = ids;
+  const performance = {
+    durationSeconds: 1,
+    notes: ids.flatMap((voiceId) => [0.4, voiceId === first ? 0.8 : 0.4].map((endSeconds) => ({
+      midiPitch: 69, voice: voiceId, voiceId, startSeconds: 0, endSeconds,
+    }))),
+  };
+  for (const startSeconds of [0, 0.5]) {
+    const { audio, context, gains, panners, oscillators, filters, compressors } = fakeAudio({ stereo: true, lowpass: true, compression: true });
+    const playback = playPerformance(audio, performance, () => assert.fail("Manual stop must not end naturally"), ids, {
+      instrument: "harpsichord", startSeconds, tempoRate: 1.5, muted: [first], pan: { [first]: -1 },
+    });
+    const [master] = gains;
+    const [compressor] = compressors;
+    const [firstBus] = panners;
+    const mix = firstBus.output;
+    assert.ok(mix);
+    assert.equal(compressors.length, 1);
+    assert.equal(mix.output, compressor);
+    assert.equal(compressor.output, master);
+    assert.equal(master.output, context.destination);
+    const expectedGain = 0.7 / (40 * 0.18 * Math.SQRT2);
+    assert.ok(Math.abs(mix.gain.value * master.gain.value - expectedGain) < 1e-12);
+    assert.equal(oscillators.length, startSeconds === 0 ? 40 : 1);
+    assert.ok(oscillators.every(({ onset }) => onset === 0.05));
+    assert.equal(gains[1].gain.value, 0);
+    context.currentTime = 0.1;
+    playback.setVoiceMuted(first, false);
+    playback.setVoicePan(first, 1);
+    assert.deepEqual(gains[1].targets, [[1, 0.1]]);
+    assert.deepEqual(firstBus.targets, [[1, 0.1]]);
+    assert.ok(Math.abs(mix.gain.value * master.gain.value - expectedGain) < 1e-12);
+    playback.stop();
+    for (const oscillator of oscillators) oscillator.dispatchEvent(new Event("ended"));
+    assert.ok([...gains, ...panners, ...oscillators, ...filters, ...compressors].every((node) => node.output === undefined));
+  }
+});
+
+test("counts release overlap and abutting attacks and keeps headroom if the compressor is absent", (t) => {
+  t.mock.timers.enable({ apis: ["setInterval"] });
+  const ids = ["alto"];
+  const notes = (length: number, startSeconds: number, endSeconds: number) => Array.from({ length }, () => ({
+    midiPitch: 69, voice: "alto", voiceId: "alto", startSeconds, endSeconds,
+  }));
+  const protectedAudio = fakeAudio();
+  const protectedMix = playPerformance(protectedAudio.audio, {
+    durationSeconds: 0.4, notes: [...notes(11, 0, 0.2), ...notes(14, 0.19, 0.3)],
+  }, () => {}, ids);
+  assert.equal(protectedAudio.gains[0].gain.value, 0.7 / (25 * 0.18));
+  assert.equal(protectedAudio.gains[0].output, protectedAudio.context.destination);
+  assert.equal(protectedAudio.compressors.length, 0);
+  protectedMix.stop();
+
+  const legacyAudio = fakeAudio({ stereo: true, compression: true });
+  const legacyMix = playPerformance(legacyAudio.audio, {
+    durationSeconds: 0.4, notes: [...notes(11, 0, 0.2), ...notes(11, 0.2, 0.3)],
+  }, () => {}, ids);
+  assert.equal(legacyAudio.gains[0].gain.value, 0.6);
+  assert.equal(legacyAudio.compressors.length, 0);
+  legacyMix.stop();
 });
 
 test("keeps triangle as the default and reuses the harpsichord wave within an audio context", (t) => {

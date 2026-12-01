@@ -5,8 +5,10 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import type { Browser, Page } from "playwright";
 import type { BrowserPlayer } from "../src/browser-player.js";
+import { encodeScoreIRBase64 } from "../src/compact-score.js";
 import type { Instrument, ScheduledNote } from "../src/oscillator-player.js";
 import type { PerformanceEvent } from "../src/playback-asset.js";
+import { checkEnsembleAudio, type EnsembleAudioCase } from "./ensemble-audio-check.js";
 
 const packageName = "@mokele-mbembe/js-bach";
 const libraryName = `${packageName}/library`;
@@ -87,6 +89,7 @@ function checkConsumerImport(packageRoot: string): Record<string, string> {
     const onNote = (note: ScheduledNote) => {
       const voiceId: string | null = note.voiceId;
       const scoreVoice: string = note.scoreVoice;
+      const part: string | undefined = note.partId;
       const pitch: number = note.midiPitch;
       const unvoiced: ScheduledNote = { ...note, voiceId: null };
       const times: number[] = [note.startSeconds, note.endSeconds, note.audioStartTime, note.audioEndTime];
@@ -98,7 +101,7 @@ function checkConsumerImport(packageRoot: string): Record<string, string> {
     const instrument: Instrument = "harpsichord";
     const options: PlayOptions = {
       movement: "fugue", voice: "Bass", muted, onNote, pan, startSeconds: 0.125, tempoRate: 1.5, transpose: 5,
-      temperament, a4: 415, instrument,
+      temperament, a4: 432.25, instrument,
     };
     const playback: Promise<MixedPlayback> = play("bwv846", options);
     void playback.then(handle => { handle.position(); handle.stop(); });
@@ -314,7 +317,54 @@ async function checkLongHarpsichordDecay(page: Page, entry: string): Promise<voi
   }
 }
 
-export async function checkBrowserApi(browser: Browser, address: string, packageRoot: string): Promise<void> {
+async function checkTransposedPart(page: Page): Promise<void> {
+  const score = encodeScoreIRBase64({
+    partId: "Cl", parts: [{ id: "Cl", name: "Wind" }, { id: "Bn", name: "Wind" }],
+    ticksPerQuarter: 1, tempoChanges: [],
+    measures: [{ number: "1", startTick: 0, durationTicks: 1,
+      attributeChanges: [{ offsetTicks: 0, partId: "Cl", transposes: [{ chromatic: -2 }] }],
+      events: [
+        { kind: "note", offsetTicks: 0, durationTicks: 1, voice: "1", staff: 1, partId: "Cl", notations: [],
+          pitch: { step: "C", alter: 0, octave: 4 }, tieStart: false, tieStop: false },
+        { kind: "note", offsetTicks: 0, durationTicks: 1, voice: "1", staff: 1, partId: "Bn", notations: [],
+          pitch: { step: "B", alter: -1, octave: 3 }, tieStart: false, tieStop: false },
+      ],
+    }],
+  });
+  await page.evaluate(async (score) => {
+    const { play, stop, getVoices } = await import(new URL("./dist/browser.js", location.href).href) as
+      typeof import("../src/asset-player.js") & Pick<typeof import("../src/default-player.js"), "stop">;
+    const asset = { id: "fixture", workId: "fixture", movementId: "unison", score,
+      metadata: { title: "Unison", score: { edition: "Test", source: "fixture", license: "Public Domain", changes: "Encoded" } } };
+    const button = document.createElement("button");
+    button.id = "transposed-part";
+    button.textContent = (await getVoices(asset)).map(({ id }) => id).join("/");
+    button.onclick = () => {
+      const audio = window.jsBachApiAudio;
+      audio.starts = [];
+      audio.notes = [];
+      void play(asset, { voice: "Cl", a4: 432.25, transpose: 2, temperament: "vallotti", onNote(note) {
+        audio.notes.push(note);
+        stop();
+      } }).catch((error: Error) => { button.textContent = error.message; });
+    };
+    document.body.append(button);
+  }, score);
+  assert.equal(await page.locator("#transposed-part").textContent(), "Cl/Bn");
+  await page.locator("#transposed-part").click();
+  await page.waitForFunction(() => window.jsBachApiAudio.notes.length > 0);
+  const { starts, notes } = await page.evaluate(() => {
+    const { starts, notes } = window.jsBachApiAudio;
+    return { starts, notes };
+  });
+  assert.equal(starts.length, 1, "Selecting one part should schedule only its oscillator");
+  assert.deepEqual(notes.map(({ partId, voiceId, scoreVoice, midiPitch }) => [partId, voiceId, scoreVoice, midiPitch]), [["Cl", "Cl", "1", 60]]);
+  const comma = (3 / 2) ** 12 / 2 ** 7;
+  assert.ok(Math.abs(starts[0].frequency - 432.25 * (16 / 27) * comma ** (3 / 6)) < 0.001,
+    "Written C4 becomes MIDI 58, then user transpose selects Vallotti C4 at the chosen A4");
+}
+
+export async function checkBrowserApi(browser: Browser, address: string, packageRoot: string): Promise<EnsembleAudioCase[]> {
   const imports = checkConsumerImport(packageRoot);
   const page = await browser.newPage();
   page.setDefaultTimeout(10_000);
@@ -494,7 +544,7 @@ export async function checkBrowserApi(browser: Browser, address: string, package
             }
             await expectRangeError(() => play("bwv846", { ...options, temperament: "meantone" }));
             await expectRangeError(() => play("bwv846", { ...options, instrument: "piano" }));
-            for (const a4 of [442, Infinity, "415"]) {
+            for (const a4 of [379.99, 500.01, Infinity, "415"]) {
               await expectRangeError(() => play("bwv846", { ...options, a4 }));
             }
             const handle = await play("bwv846", { ...options, pan: { bass: -1 } });
@@ -714,6 +764,8 @@ export async function checkBrowserApi(browser: Browser, address: string, package
     await checkRenderedPanLevels(page);
     await checkRenderedInstruments(page);
     await checkLongHarpsichordDecay(page, imports[libraryName]);
+    await checkTransposedPart(page);
+    return await checkEnsembleAudio(page);
   } finally {
     releaseSlow();
     await page.close();

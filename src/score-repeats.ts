@@ -1,5 +1,8 @@
-import type { MeasureIR, NoteEvent, ScoreIR } from "./score-ir.js";
-import { tieKey, tieStartVoice } from "./score-ties.js";
+import {
+  applyTranspositions, midiPitch, soundingNotes, transpositionChanges,
+  type MeasureIR, type NoteEvent, type ScoreAttributeChange, type ScoreIR, type Transpositions,
+} from "./score-ir.js";
+import { soleInstrumentsByPart, tieKey, tieStartVoice } from "./score-ties.js";
 
 // Repeats can multiply a small written score into a large performed score.
 const maxExpandedMeasures = 100_000;
@@ -35,7 +38,7 @@ function planExpansion({ measures, tempoChanges }: ScoreIR, repeats: ReturnType<
   let performedEvents = 0;
   let performedTicks = 0;
   let tempoIndex = 0;
-  return measures.map((measure, index) => {
+  const tempoRanges = measures.map((measure, index) => {
     const repeat = repeats[repeatIndex];
     const times = repeat && repeat.start <= index ? repeat.times : 1;
     if (!Number.isSafeInteger(times) || times < 1) {
@@ -59,23 +62,34 @@ function planExpansion({ measures, tempoChanges }: ScoreIR, repeats: ReturnType<
     if (repeat?.end === index + 1) repeatIndex++;
     return { startTempo, endTempo: tempoIndex };
   });
+  return { tempoRanges, performedEvents };
 }
 
-function followRepeatJump(previous: MeasureIR, next: MeasureIR) {
+function followRepeatJump(previous: MeasureIR, next: MeasureIR, partId: string, soleInstruments: ReadonlyMap<string, string>,
+  previousPitches?: ReadonlyMap<NoteEvent, number>, nextPitches?: ReadonlyMap<NoteEvent, number>,
+  writtenPrevious = previous, writtenNext = next) {
   // A jump can skip a written tie partner. Preserve every tie outside that boundary.
   const boundary = next.startTick;
+  const keyAtBoundary = (note: NoteEvent, pitch: number | undefined) => {
+    const scope = note.partId ?? partId;
+    return tieKey(boundary, note.pitch, scope, pitch ?? midiPitch(note.pitch), note.instrumentId ?? soleInstruments.get(scope));
+  };
   const starts = new Map<string, Map<string, NoteEvent>>();
-  for (const note of previous.events) {
+  for (const [index, note] of previous.events.entries()) {
     if (note.kind !== "note" || note.grace || !note.tieStart || note.offsetTicks + note.durationTicks !== previous.durationTicks) continue;
-    const key = tieKey(boundary, note.pitch);
+    const original = writtenPrevious.events[index];
+    const pitch = original.kind === "note" ? previousPitches?.get(original) : undefined;
+    const key = keyAtBoundary(note, pitch);
     const voices = starts.get(key) ?? new Map<string, NoteEvent>();
     if (voices.has(note.voice)) throw new Error(`Ambiguous tie in measure ${previous.number}, voice ${note.voice}`);
     voices.set(note.voice, note);
     starts.set(key, voices);
   }
-  next.events = next.events.map((note) => {
+  next.events = next.events.map((note, index) => {
     if (note.kind !== "note" || note.grace || !note.tieStop || note.offsetTicks !== 0) return note;
-    const voices = starts.get(tieKey(boundary, note.pitch));
+    const original = writtenNext.events[index];
+    const pitch = original.kind === "note" ? nextPitches?.get(original) : undefined;
+    const voices = starts.get(keyAtBoundary(note, pitch));
     const voice = tieStartVoice(voices, note.voice);
     if (voice === undefined) return { ...note, tieStop: false };
     voices?.delete(voice);
@@ -87,11 +101,54 @@ function followRepeatJump(previous: MeasureIR, next: MeasureIR) {
   );
 }
 
+function repeatTranspositions(score: ScoreIR, repeats: ReturnType<typeof writtenRepeats>, performedEvents: number) {
+  const prefixes = new Map<number, ScoreAttributeChange[]>();
+  const boundaryPitches = new Map<MeasureIR, Map<NoteEvent, number>>();
+  const replayed = repeats.filter(({ times }) => times > 1);
+  if (replayed.length === 0) return { prefixes, boundaryPitches };
+
+  const changes = score.measures.map(transpositionChanges);
+  const parts = new Set(changes.flatMap((row) => row.map(({ partId }) => partId ?? score.partId)));
+  if (parts.size === 0) return { prefixes, boundaryPitches };
+
+  const state: Transpositions = new Map();
+  const starts = new Map(replayed.map(({ start, times }) => [start, times - 1]));
+  for (const [index, row] of changes.entries()) {
+    const replays = starts.get(index);
+    if (replays !== undefined) {
+      // Each replay needs one change, one default transpose, and every staff-specific transpose per part.
+      let overlayEvents = parts.size * 2;
+      for (const partId of parts) {
+        const staves = state.get(partId);
+        if (staves) overlayEvents += staves.size - Number(staves.has(0));
+      }
+      performedEvents = addOccurrences(performedEvents, overlayEvents, replays, maxExpandedEvents, "events");
+
+      prefixes.set(index, Array.from(parts, (partId) => {
+        const staves = state.get(partId);
+        const transposes = [staves?.get(0) ?? { chromatic: 0 }];
+        for (const [staff, transpose] of staves ?? []) if (staff !== 0) transposes.push(transpose);
+        return { offsetTicks: 0, ...(score.parts && { partId }), transposes };
+      }));
+    }
+    for (const change of row) applyTranspositions(state, change, score.partId);
+  }
+
+  for (const { start, end } of replayed) {
+    boundaryPitches.set(score.measures[start], new Map());
+    boundaryPitches.set(score.measures[end - 1], new Map());
+  }
+  for (const { measure, note, pitch } of soundingNotes(score)) boundaryPitches.get(measure)?.set(note, pitch);
+  return { prefixes, boundaryPitches };
+}
+
 /** Keep the written score intact and produce a separate timeline for playback and MIDI comparison. */
 export function expandWrittenRepeats(score: ScoreIR): ScoreIR {
   const repeats = writtenRepeats(score.measures);
   if (repeats.length === 0) return score;
-  const tempoRanges = planExpansion(score, repeats);
+  const { tempoRanges, performedEvents } = planExpansion(score, repeats);
+  const { prefixes, boundaryPitches } = repeatTranspositions(score, repeats, performedEvents);
+  const soleInstruments = soleInstrumentsByPart(score.parts);
 
   const measures: MeasureIR[] = [];
   const tempoChanges: ScoreIR["tempoChanges"] = [];
@@ -115,10 +172,17 @@ export function expandWrittenRepeats(score: ScoreIR): ScoreIR {
         const tempo = score.tempoChanges[tempoIndex];
         tempoChanges.push({ ...tempo, tick: tick + (tempo.tick - measure.startTick) });
       }
-      measures.push({ ...measure, startTick: tick });
+      const prefix = replay && index === start ? prefixes.get(index) : undefined;
+      measures.push({ ...measure, startTick: tick,
+        ...(prefix && { attributeChanges: [...prefix, ...(measure.attributeChanges ?? [])] }) });
       tick += measure.durationTicks;
     }
-    if (replay) followRepeatJump(measures[firstPerformedIndex - 1], measures[firstPerformedIndex]);
+    if (replay) {
+      const writtenPrevious = score.measures[end - 1];
+      const writtenNext = score.measures[start];
+      followRepeatJump(measures[firstPerformedIndex - 1], measures[firstPerformedIndex], score.partId, soleInstruments,
+        boundaryPitches.get(writtenPrevious), boundaryPitches.get(writtenNext), writtenPrevious, writtenNext);
+    }
   };
 
   let cursor = 0;

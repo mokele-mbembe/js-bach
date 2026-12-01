@@ -72,7 +72,7 @@ export function createPolyphony(panel: HTMLElement, controls: MixerControls) {
   setLoop({ enabled: false });
 
   function show(performance: Performance, asset: CompactMovementAsset, workLabel: string, movementLabel: string): void {
-    const { voices } = describeVoices(asset.voices);
+    const voices = performance.voices ?? describeVoices(asset.voices).voices;
     voiceIds = voices.map(({ id }) => id);
     const voiceColor = createPianoRollPalette(voiceIds);
     muted.clear();

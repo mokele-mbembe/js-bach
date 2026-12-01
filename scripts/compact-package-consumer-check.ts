@@ -12,6 +12,7 @@ import { build as esbuild, version as esbuildVersion } from "esbuild";
 import { chromium, type Browser } from "playwright";
 import { rollup, VERSION as rollupVersion } from "rollup";
 import { build as viteBuild, version as viteVersion } from "vite";
+import { readPerformanceHashes } from "./corpus-baseline.js";
 import { movements as scoredMovements, performanceForMovement, readMovementScore, works, type ScoredMovement } from "./corpus.js";
 
 const packageName = "@mokele-mbembe/js-bach";
@@ -269,7 +270,7 @@ function checkPayloadRegression(files: Files, scores: ReadonlyMap<string, string
 
 function checkInstalledApi(directory: string) {
   const canonical = new URL("./canonical-json.js", import.meta.url).href;
-  const baseline = fileURLToPath(new URL("../../corpus/wtc-semantic-baseline.json", import.meta.url));
+  const baseline = readPerformanceHashes();
   const inventory = join(directory, "installed-score-payloads.json");
   const expected = works.map(({ workId, catalogue, aliases, availability, defaultMovementId, movements }) => ({
     workId, catalogue, aliases, availability, defaultMovementId,
@@ -279,7 +280,7 @@ function checkInstalledApi(directory: string) {
   runNode(directory, `
     import assert from "node:assert/strict";
     import { createHash } from "node:crypto";
-    import { readFileSync, writeFileSync } from "node:fs";
+    import { writeFileSync } from "node:fs";
     import { canonicalJson } from ${JSON.stringify(canonical)};
     Object.defineProperty(globalThis, "AudioContext", { get() { throw new Error("Touched Web Audio during import or query"); } });
 
@@ -312,7 +313,7 @@ function checkInstalledApi(directory: string) {
     assert.deepEqual(await custom.getPerformance("bwv846-prelude"), await root.getPerformance(prelude));
     assert.deepEqual(calls, ["bwv846-prelude"]);
 
-    const baseline = JSON.parse(readFileSync(${JSON.stringify(baseline)}, "utf8"));
+    const baseline = ${JSON.stringify(baseline)};
     const expected = ${JSON.stringify(expected)};
     const scores = [];
     const hashIds = [];
@@ -366,25 +367,25 @@ function checkInstalledApi(directory: string) {
             for (const alias of aliases) assert.deepEqual(await legacy.getPerformance(alias), timeline);
           }
         }
-        if (Object.hasOwn(baseline.movements, id)) {
+        if (Object.hasOwn(baseline, id)) {
           const performance = { durationSeconds, notes: notes.map(({ scoreVoice, voiceId, ...note }) => ({
             ...note, voice: scoreVoice, ...(voiceId === null ? {} : { voiceId }),
           })) };
           const hash = createHash("sha256").update(canonicalJson(performance)).digest("hex");
-          assert.equal(hash, baseline.movements[id].performanceSha256, id);
+          assert.equal(hash, baseline[id], id);
           assert.equal(asset.metadata.verification.tier, 1, id + " lost Tier 1 verification");
           hashIds.push(id);
         }
         scores.push([specifier, asset.score]);
       }
     }
-    assert.deepEqual(hashIds.sort(), Object.keys(baseline.movements).sort());
-    writeFileSync(${JSON.stringify(inventory)}, JSON.stringify({ scores, wtcBaselineMovements: hashIds.length }));
+    assert.deepEqual(hashIds.sort(), Object.keys(baseline).sort());
+    writeFileSync(${JSON.stringify(inventory)}, JSON.stringify({ scores, performanceBaselineMovements: hashIds.length }));
   `);
-  const { scores, wtcBaselineMovements } = JSON.parse(readFileSync(inventory, "utf8")) as {
-    scores: [string, string][]; wtcBaselineMovements: number;
+  const { scores, performanceBaselineMovements } = JSON.parse(readFileSync(inventory, "utf8")) as {
+    scores: [string, string][]; performanceBaselineMovements: number;
   };
-  return { scores: new Map(scores), wtcBaselineMovements };
+  return { scores: new Map(scores), performanceBaselineMovements };
 }
 
 const typeModes = [{ module: "ESNext", moduleResolution: "Bundler" }, { module: "NodeNext", moduleResolution: "NodeNext" }];
@@ -604,7 +605,7 @@ try {
   assert.equal(manifest.version, project.version);
   assert.equal(typeof manifest.bin?.["js-bach"], "string", "The installed archive must declare its js-bach CLI entry");
   const exports = resolveExports(directory);
-  const { scores, wtcBaselineMovements } = checkInstalledApi(directory);
+  const { scores, performanceBaselineMovements } = checkInstalledApi(directory);
   const movements = scores.size;
   assert.equal(movements, exports.movements.size, "Each playable movement should resolve to its own module");
   checkTypes(directory);
@@ -635,11 +636,11 @@ try {
   }
 
   writeFileSync(new URL("../compact-package-consumer-report.json", import.meta.url), `${JSON.stringify({
-    packageVersion: manifest.version, movements, wtcBaselineMovements, typeModes,
+    packageVersion: manifest.version, movements, performanceBaselineMovements, typeModes,
     cli: { catalog: "compact ESM", movements: cliMovements }, results,
   }, null, 2)}\n`);
   const summary = ["## Installed compact npm package", "",
-    `Checked ${movements} installed movement exports, including ${wtcBaselineMovements} WTC performance baseline matches. Bundler and NodeNext resolved the declarations. The installed CLI served the catalog and ${cliMovements} byte-matched movement modules.`, "",
+    `Checked ${movements} installed movement exports, including ${performanceBaselineMovements} frozen performance baseline matches. Bundler and NodeNext resolved the declarations. The installed CLI served the catalog and ${cliMovements} byte-matched movement modules.`, "",
     "| Bundler | Consumer | JavaScript files | JavaScript bytes | Movement modules | Score payloads | Requests after play |",
     "| --- | --- | ---: | ---: | ---: | ---: | ---: |",
     ...results.map(({ bundler, version, scenario, javascriptFiles, javascriptBytes, movementModules, scorePayloads, requestsAfterPlay }) =>

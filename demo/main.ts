@@ -142,13 +142,13 @@ function chooseWork(work: DemoWork, preferred?: string, updateUrl = false): Prom
 
 function showMovement(movement: Movement): void {
   const { asset, work, entry } = movement;
-  const groups = asset.voices ?? [];
-  voiceLegend.textContent = entry.kind === "fugue" ? "Fugue voices" : "Voices";
+  const groups = selectableVoices(movement);
+  voiceLegend.textContent = movement.performance.voices ? "Parts" : entry.kind === "fugue" ? "Fugue voices" : "Voices";
   voices.hidden = groups.length === 0;
   voices.disabled = groups.length === 0;
   voiceChoices.replaceChildren(
-    radioOption("voice", "all", "All voices", true),
-    ...groups.map(({ name }) => radioOption("voice", name, name, false)),
+    radioOption("voice", "", "All voices", true),
+    ...groups.map(({ id, name }) => radioOption("voice", id, name, false)),
   );
   catalogue.textContent = catalogueLabel(work, asset.metadata.key ?? work.key);
 
@@ -170,13 +170,16 @@ function showMovement(movement: Movement): void {
   updateVoice();
 }
 
+function selectableVoices({ performance, asset }: Movement) {
+  return performance.voices ?? describeVoices(asset.voices).voices;
+}
+
 function updateVoice(): void {
   if (!selected) return;
   stopPlayback();
-  const { voices } = selected.asset;
   const voice = element<HTMLInputElement>('input[name="voice"]:checked').value;
-  const { voices: groups } = describeVoices(voices);
-  const group = groups.find(({ name }) => name === voice);
+  const groups = selectableVoices(selected);
+  const group = groups.find(({ id }) => id === voice);
   const label = movementLabel(selected.work, selected.entry);
   current = {
     performance: group ? soloMusicalVoice(selected.performance, group.id) : selected.performance,
@@ -398,7 +401,7 @@ async function loadSelection(updateUrl = false): Promise<void> {
   try {
     const movement = await fetchMovement(work, entry);
     if (request !== selectionAttempt) return;
-    const hasVoices = Boolean(movement.asset.voices?.length);
+    const hasVoices = selectableVoices(movement).length > 0;
     if (hasVoices) {
       if (!polyphony) {
         const roll = await import("./polyphony.js").catch(() => undefined);

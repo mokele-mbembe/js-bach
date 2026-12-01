@@ -1,7 +1,7 @@
-import { createPlaybackSession, type MovementPlayback, type PlayOptions } from "./browser-transport.js";
+import { createPlaybackSession, getMovementVoices, type MovementPlayback, type PlayOptions } from "./browser-transport.js";
 import { compileCompactMovement } from "./compact-performance.js";
 import { defaultPlaybackSession } from "./default-player.js";
-import { describeVoices, performanceTimeline, type PlaybackAsset, type PerformanceTimeline, type Voice } from "./playback-asset.js";
+import { performanceTimeline, type PlaybackAsset, type PerformanceTimeline, type Voice } from "./playback-asset.js";
 import type { MixedPlayback, Playback } from "./oscillator-player.js";
 import type { MovementVoiceMapping } from "./score-voices.js";
 import type { MovementMetadata, MovementVerification, WorkMetadata } from "./work-catalog.js";
@@ -75,7 +75,7 @@ export function play(asset: CompactMovementAsset, options?: PlayOptions): Promis
 }
 
 export async function getVoices(asset: CompactMovementAsset): Promise<readonly Voice[]> {
-  return describeVoices(asset.voices).voices;
+  return getMovementVoices(playable(asset));
 }
 
 export async function getPerformance(asset: CompactMovementAsset): Promise<PerformanceTimeline> {

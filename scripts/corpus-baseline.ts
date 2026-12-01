@@ -22,6 +22,14 @@ export function readBaseline(): Baseline {
   return JSON.parse(readFileSync(baselineFile, "utf8")) as Baseline;
 }
 
+export function readPerformanceHashes(): Record<string, string> {
+  const other = JSON.parse(readFileSync(new URL("../../corpus/non-wtc-performance-baseline.json", import.meta.url), "utf8")) as Record<string, string>;
+  return {
+    ...Object.fromEntries(Object.entries(readBaseline().movements).map(([id, { performanceSha256 }]) => [id, performanceSha256])),
+    ...other,
+  };
+}
+
 export function sha256(data: Uint8Array | string): string {
   return createHash("sha256").update(data).digest("hex");
 }

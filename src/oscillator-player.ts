@@ -7,6 +7,12 @@ const STOP_FADE_SECONDS = 0.012;
 const VOICE_GAIN_TIME_CONSTANT = 0.003;
 const VOICE_PAN_TIME_CONSTANT = 0.01;
 const NOTE_PEAK_GAIN = 0.18;
+const MASTER_GAIN = 0.6;
+const ENSEMBLE_PEAK_LEVEL = 0.7;
+const COMPRESSOR_DELAY_SECONDS = 0.006;
+// The WTC and BWV 1007 baseline has up to 11 simultaneous notes and five named buses.
+const LEGACY_MAX_SIMULTANEOUS_NOTES = 11;
+const LEGACY_MAX_VOICES = 5;
 const PURE_FIFTH_CENTS = 1200 * Math.log2(3 / 2);
 const PYTHAGOREAN_COMMA = 12 * PURE_FIFTH_CENTS - 7 * 1200;
 const SYNTONIC_COMMA = 1200 * Math.log2(81 / 80);
@@ -84,8 +90,8 @@ export interface PlayOptions {
   transpose?: number;
   /** The temperament applied to pitches after transposition. Defaults to twelve-tone equal temperament. */
   temperament?: Temperament;
-  /** Reference frequency for MIDI 69 (A4), in Hz. Defaults to 440. */
-  a4?: 415 | 440;
+  /** Reference frequency for MIDI 69 (A4), from 380 to 500 Hz. Defaults to 440. */
+  a4?: number;
   /** Oscillator timbre. Defaults to the triangle wave. */
   instrument?: Instrument;
   /** Called within the 150 ms lookahead, including for muted notes. A rejected callback stops playback. */
@@ -96,6 +102,39 @@ export function validateVoicePan(value: number): void {
   if (!Number.isFinite(value) || value < -1 || value > 1) {
     throw new RangeError("Voice pan must be between -1 and 1.");
   }
+}
+
+type VoiceBus = { gain: GainNode; panner?: StereoPannerNode; muted: boolean };
+
+function ensembleGain(notes: Performance["notes"], buses: ReadonlyMap<string, VoiceBus>): number {
+  if (notes.length <= LEGACY_MAX_SIMULTANEOUS_NOTES && buses.size <= LEGACY_MAX_VOICES) return MASTER_GAIN;
+
+  // The scheduler and envelopes share [start, end). Both instruments are damped by end;
+  // the harpsichord's filter sits before the envelope so its tail also ends there.
+  const byEnd = notes.filter(({ startSeconds, endSeconds }) => startSeconds < endSeconds)
+    .sort((left, right) => left.endSeconds - right.endSeconds);
+  let endIndex = 0;
+  let sounding = 0;
+  let panned = 0;
+  let peakNotes = 0;
+  let peakWeight = 0;
+  const hasPanner = ({ voiceId }: Performance["notes"][number]) =>
+    Number(voiceId !== undefined && buses.get(voiceId)?.panner !== undefined);
+  for (const note of notes) {
+    if (note.endSeconds <= note.startSeconds) continue;
+    while (endIndex < byEnd.length && byEnd[endIndex].endSeconds <= note.startSeconds) {
+      sounding--;
+      panned -= hasPanner(byEnd[endIndex++]);
+    }
+    sounding++;
+    panned += hasPanner(note);
+    peakNotes = Math.max(peakNotes, sounding);
+    // A mono panner cannot exceed its input in either channel. Its note input
+    // includes √2 compensation to match the legacy output level when centered.
+    peakWeight = Math.max(peakWeight, sounding + panned * (Math.SQRT2 - 1));
+  }
+  if (peakNotes <= LEGACY_MAX_SIMULTANEOUS_NOTES && buses.size <= LEGACY_MAX_VOICES) return MASTER_GAIN;
+  return Math.min(MASTER_GAIN, ENSEMBLE_PEAK_LEVEL / (NOTE_PEAK_GAIN * peakWeight));
 }
 
 /** Schedules a performance on an already running AudioContext. */
@@ -135,7 +174,7 @@ export function playPerformance(
   if (typeof temperament !== "string" || !Object.hasOwn(temperamentOffsets, temperament)) {
     throw new RangeError(`Unknown temperament. Choose one of ${Object.keys(temperamentOffsets).join(", ")}.`);
   }
-  if (a4 !== 415 && a4 !== 440) throw new RangeError("a4 must be 415 or 440 Hz.");
+  if (!Number.isFinite(a4) || a4 < 380 || a4 > 500) throw new RangeError("a4 must be between 380 and 500 Hz.");
   if (instrument !== "triangle" && instrument !== "harpsichord") {
     throw new RangeError("instrument must be triangle or harpsichord.");
   }
@@ -154,10 +193,7 @@ export function playPerformance(
 
   const wave = instrument === "harpsichord" ? harpsichordWave(context) : undefined;
   const master = context.createGain();
-  master.gain.value = 0.6;
-  master.connect(context.destination);
-
-  const voices = new Map<string, { gain: GainNode; panner?: StereoPannerNode; muted: boolean }>();
+  const voices = new Map<string, VoiceBus>();
   for (const id of ids) {
     const gain = context.createGain();
     const panner = context.createStereoPanner?.();
@@ -165,11 +201,28 @@ export function playPerformance(
     gain.gain.value = isMuted ? 0 : 1;
     if (panner) {
       panner.pan.value = initialPan.get(id) ?? 0;
-      panner.connect(master);
+      gain.connect(panner);
     }
-    gain.connect(panner ?? master);
     voices.set(id, { gain, panner, muted: isMuted });
   }
+
+  // Analyze the full movement so seek, mute, and pan never move its gain baseline.
+  const gain = ensembleGain(performance.notes, voices);
+  const compressor = gain < MASTER_GAIN ? context.createDynamicsCompressor?.() : undefined;
+  const mix = compressor ? context.createGain() : master;
+  master.gain.value = compressor ? MASTER_GAIN : gain;
+  if (compressor) {
+    mix.gain.value = gain / MASTER_GAIN;
+    compressor.threshold.value = -2;
+    compressor.knee.value = 0;
+    compressor.ratio.value = 12;
+    compressor.attack.value = 0.003;
+    compressor.release.value = 0.08;
+    mix.connect(compressor);
+    compressor.connect(master);
+  }
+  master.connect(context.destination);
+  for (const { gain, panner } of voices.values()) (panner ?? gain).connect(mix);
 
   const start = context.currentTime + 0.05;
   const active = new Map<OscillatorNode, number>();
@@ -184,6 +237,10 @@ export function playPerformance(
     for (const { gain, panner } of voices.values()) {
       gain.disconnect();
       panner?.disconnect();
+    }
+    if (compressor) {
+      mix.disconnect();
+      compressor.disconnect();
     }
     master.disconnect();
   }
@@ -287,7 +344,7 @@ export function playPerformance(
     try {
       const deadline = context.currentTime + LOOKAHEAD_SECONDS;
       while (!stopped && cursor < performance.notes.length) {
-        const { midiPitch, startSeconds, endSeconds, voice, voiceId } = performance.notes[cursor];
+        const { midiPitch, startSeconds, endSeconds, voice, voiceId, partId } = performance.notes[cursor];
         const onset = audioTimeAt(Math.max(startSeconds, seek));
         if (onset >= deadline) break;
         cursor++;
@@ -300,9 +357,9 @@ export function playPerformance(
         const peak = bus?.panner ? NOTE_PEAK_GAIN * Math.SQRT2 : NOTE_PEAK_GAIN;
         const audioStartTime = Math.max(now, onset);
         const pitch = midiPitch + transpose;
-        schedule(pitch, audioStartTime, end, bus?.gain ?? master, peak);
+        schedule(pitch, audioStartTime, end, bus?.gain ?? mix, peak);
         const result: unknown = onNote?.({ midiPitch: pitch, startSeconds, endSeconds, voiceId: voiceId ?? null, scoreVoice: voice,
-          audioStartTime, audioEndTime: end });
+          ...(partId === undefined ? {} : { partId }), audioStartTime, audioEndTime: end });
         if (result !== null && (typeof result === "object" || typeof result === "function")) {
           // Observe returned promises without pausing the lookahead loop.
           void Promise.resolve(result).catch((error: unknown) => {
@@ -312,7 +369,8 @@ export function playPerformance(
         }
       }
 
-      if (!stopped && context.currentTime >= audioTimeAt(performance.durationSeconds)) {
+      const outputTail = compressor ? COMPRESSOR_DELAY_SECONDS : 0;
+      if (!stopped && context.currentTime >= audioTimeAt(performance.durationSeconds) + outputTail) {
         stop();
         onEnded();
       }

@@ -76,9 +76,13 @@ function sizes(json: string) {
 const previous = cacheDirectory ?? (fresh ? undefined : currentCorpus());
 const catalog = new Map(works.map(({ workId, bwv, key, composer, collection, catalogue }) =>
   [workId, { work: { bwv, key, composer, collection }, label: catalogue.label }]));
-const scores = movements.map((movement) => {
+const scores = movements.flatMap((movement) => {
   const { id, workId, title, score: input } = movement;
   const written = readMovementScore(movement);
+  if (written.parts) {
+    console.log(`${id} — the research encodings apply to single-part scores`);
+    return [];
+  }
   // The 0.3.0 playback asset embeds research results over the old score
   // projection. Measure the richer written IR separately in baseline:semantic.
   const score = {
@@ -164,7 +168,7 @@ const scores = movements.map((movement) => {
   assert.deepEqual(decodePlayback(decoded), performance, `${id} changed during playback packing`);
   console.log(`${id} — ${original.measures.length} measures verified, playback ${Buffer.byteLength(playbackJson, "utf8")} B, Brotli event stream ${comparison.eventStream.brotliBytes} B, rhythm ${comparison.rhythmEncoding.brotliBytes} B, transposition ${comparison.transposedEncoding.brotliBytes} B${cached === undefined ? "" : " (cached search)"}`);
   const cacheRecord = `${cacheKey} ${sha256(transposedJson)}\n${transposedJson}`;
-  return { id, workId, label, title, playbackJson, cacheRecord, cacheHit: cached !== undefined, sizes: comparison };
+  return [{ id, workId, label, title, playbackJson, cacheRecord, cacheHit: cached !== undefined, sizes: comparison }];
 });
 
 const comparisonTable = [

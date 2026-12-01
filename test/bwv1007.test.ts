@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { isTier1Movement, movements, performanceForMovement, readCorpusFile, readMovementScore, works } from "../scripts/corpus.js";
+import { canonicalJson, readPerformanceHashes, sha256 } from "../scripts/corpus-baseline.js";
 import { compareSourceAttacks } from "../scripts/source-attacks.js";
 import { decodeScoreIRBase64, encodeScoreIRBase64 } from "../src/compact-score.js";
 import { getScoreAttacks, type ScoreIR } from "../src/score-ir.js";
@@ -8,6 +9,7 @@ import { getScoreAttacks, type ScoreIR } from "../src/score-ir.js";
 const suite = works.find(({ workId }) => workId === "bwv1007");
 assert.ok(suite);
 const available = movements.filter(({ workId }) => workId === suite.workId);
+const hashes = readPerformanceHashes();
 
 test("BWV 1007 exposes the six ordered movements with the prelude as default", () => {
   assert.equal(suite.defaultMovementId, "prelude");
@@ -27,6 +29,7 @@ for (const movement of available) {
     const decoded = decodeScoreIRBase64(encodeScoreIRBase64(score));
     assert.deepEqual(decoded, score);
     const performance = performanceForMovement(score, movement);
+    assert.equal(sha256(canonicalJson(performance)), hashes[movement.id], "Legacy performance changed");
     assert.deepEqual(performanceForMovement(decoded, movement), performance);
     assert.equal(performance.notes.length, movement.expected.attacks);
     if (movement.movementId === "prelude") {
