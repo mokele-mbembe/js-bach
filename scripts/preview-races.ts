@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import type { Browser } from "playwright";
+import type { DemoWork } from "./demo-assets.js";
 
 export async function checkPreviewRaces(browser: Browser, address: string): Promise<void> {
   const page = await browser.newPage();
@@ -58,8 +59,8 @@ export async function checkPreviewRaces(browser: Browser, address: string): Prom
       page.waitForEvent("requestfailed", (request) => request === first),
       page.waitForRequest((request) => request !== first && request.url().endsWith(fugue848)),
       page.evaluate(() => {
-        document.querySelector<HTMLInputElement>('input[name="work"][value="846"]')!.click();
-        document.querySelector<HTMLInputElement>('input[name="work"][value="848"]')!.click();
+        document.querySelector<HTMLInputElement>('input[name="work"][value="bwv846"]')!.click();
+        document.querySelector<HTMLInputElement>('input[name="work"][value="bwv848"]')!.click();
       }),
     ]);
     assert.equal(canceled.failure()?.errorText, "net::ERR_ABORTED");
@@ -90,6 +91,59 @@ export async function checkPreviewRaces(browser: Browser, address: string): Prom
 
   await checkMissingPianoRoll(browser, address);
   await checkRetry(browser, address);
+  await checkGeneralCatalog(browser, address);
+}
+
+async function checkGeneralCatalog(browser: Browser, address: string): Promise<void> {
+  const page = await browser.newPage();
+  page.setDefaultTimeout(10_000);
+  try {
+    const source = await page.request.get(new URL("corpus/works/bwv846/prelude.js", address).href);
+    assert.ok(source.ok());
+    const original = JSON.parse((await source.text()).trimEnd().slice("export default ".length, -1));
+    const base = { composer: "Fixture composer", collection: "Fixture catalogue", genre: "suite" };
+    const moves = [
+      { id: "different-id-one", movementId: "one", kind: "dance", availability: "playable", metadata: { title: "Allemande" } },
+      { id: "different-id-two", movementId: "two", kind: "dance", availability: "playable", metadata: { title: "Sarabande" } },
+      { id: "different-id-three", movementId: "three", kind: "dance", availability: "unavailable", metadata: { title: "Gigue" } },
+    ] as const;
+    const catalog: DemoWork[] = [{
+      ...base, workId: "fixture.suite", title: "Suite", catalogue: { number: "X-1", label: "Example X-1", sortKey: 1 },
+      availability: "playable", defaultMovementId: "two", movements: moves,
+    }, {
+      ...base, workId: "fixture.unavailable", title: "Lost suite", catalogue: { number: "X-2", label: "Example X-2", sortKey: 2 },
+      availability: "unavailable", movements: [],
+    }];
+    const fulfill = (value: unknown) => ({ contentType: "text/javascript", body: `export default ${JSON.stringify(value)};\n` });
+    const requested: string[] = [];
+    page.on("request", (request) => {
+      if (request.url().includes("/corpus/works/")) requested.push(new URL(request.url()).pathname);
+    });
+    await page.route("**/corpus/catalog.js", (route) => route.fulfill(fulfill(catalog)));
+    for (const move of moves.filter(({ availability }) => availability === "playable")) {
+      await page.route(`**/corpus/works/fixture.suite/${move.movementId}.js`, (route) => route.fulfill(fulfill({
+        ...original, id: move.id, workId: "fixture.suite", movementId: move.movementId,
+        metadata: { ...original.metadata, title: move.metadata.title, referenceMidi: undefined },
+      })));
+    }
+
+    await page.goto(address);
+    await page.getByText("Ready", { exact: true }).waitFor();
+    assert.deepEqual(await page.locator("#movement-choices label").allTextContents(), ["Allemande", "Sarabande", "Gigue · Unavailable"]);
+    assert.equal(await page.locator('input[name="movement"]:checked').inputValue(), "two");
+    assert.match(await page.locator("#credits").textContent() ?? "", /Sarabande, Example X-1/);
+    await page.getByText("Gigue · Unavailable", { exact: true }).click();
+    await page.getByText("Gigue is unavailable for playback.", { exact: true }).waitFor();
+    assert.ok(await page.locator("#play").isDisabled());
+    await page.getByText("Allemande", { exact: true }).click();
+    await page.getByText("Ready", { exact: true }).waitFor();
+    await page.getByText("Example X-2 · Lost suite · Unavailable", { exact: true }).click();
+    await page.getByText("Lost suite is unavailable for playback.", { exact: true }).waitFor();
+    assert.ok(await page.locator("#play").isDisabled());
+    assert.deepEqual(requested, ["/corpus/works/fixture.suite/two.js", "/corpus/works/fixture.suite/one.js"]);
+  } finally {
+    await page.close();
+  }
 }
 
 async function checkRetry(browser: Browser, address: string): Promise<void> {

@@ -89,7 +89,7 @@ Configure npm Trusted Publishing for repository `mokele-mbembe/js-bach` and work
 
 ## Import the corpus
 
-With Node.js 22.12 or later installed, run `npm ci` from the repository root. To add a work, create `corpus/bwv<NUMBER>/` with the original `.mxl` files, reference MIDI, and `sources.json`. The scripts discover works by directory and check that the manifest identifies both movements. Use an existing [split-score manifest](corpus/bwv861/sources.json) or [combined-score manifest](corpus/bwv862/sources.json) as a guide. Review the edition, redistribution terms, and expected MIDI differences before adding a source.
+With Node.js 22.12 or later installed, run `npm ci` from the repository root. To add a work, create a directory under `corpus/` with a `sources.json` manifest and any locked source files. The manifest declares a stable `workId`, separately records the catalogue number and ordering, and lists movements in order with a default for playback. Each available movement has its own verification record. [Catalogue and tiers](docs/compact-package.md#catalogue-and-verification) · [Split-score manifest](corpus/bwv861/sources.json) · [Combined-score manifest](corpus/bwv862/sources.json)
 
 ### Audit candidate sources
 
@@ -99,7 +99,7 @@ Run the audit with `curl` on your `PATH`. PDMX sources also use `tar`.
 npm run audit:sources -- corpus/bwv876/sources.json corpus/bwv877/sources.json
 ```
 
-The command accepts new candidate JSON files anywhere on disk. Give each file a string `bwv` and one or both `movements`, each with `kind` set to `prelude` or `fugue`, a `score` object, and a `referenceMidi` object.
+The command accepts candidate JSON files anywhere on disk. Give each file a `workId` and an ordered `movements` list. Each movement needs a `movementId`, a `kind`, a `score` object, and a `referenceMidi` object. Existing WTC candidates with `bwv` and `kind` as identifiers continue to work.
 
 | Source pair | Required input per movement |
 | --- | --- |
@@ -111,7 +111,7 @@ When movements share a file, give each its own `score.measureRange` or `referenc
 
 The audit compares MIDI against the performed repeat order by default. Set `referenceMidi.repeatMode` to `"written"` when the upstream MIDI plays each written measure once, as in the BWV 871 prelude. The player follows the written repeat signs in either case.
 
-The audit downloads the files into `dist/source-audit/bwv*/` and writes `attack-diff.md` and `attack-diff.json` with the calculated SHA-256 values, exact attack differences, possible notation matches, and separate license evidence for the MusicXML and MIDI. Use filenames that are unique even when compared without regard to case. In a batch, the command writes reports for successful candidates and exits with an error if any candidate failed. It verifies the PDMX v9 release files against their published sizes and MD5 checksums before caching them under `dist/source-audit/cache/`. The first audit using PDMX MusicXML also downloads the 1.9 GB MusicXML archive. Confirm the edition, redistribution terms, and explanations for differences before creating the final corpus manifest. [PDMX v9 release](https://zenodo.org/records/15571083)
+The audit downloads the files into `dist/source-audit/<workId>-*/` and writes `attack-diff.md` and `attack-diff.json` with the calculated SHA-256 values, exact attack differences, possible notation matches, and separate license evidence for the MusicXML and MIDI. Use filenames that are unique even when compared without regard to case. In a batch, the command writes reports for successful candidates and exits with an error if any candidate failed. It verifies the PDMX v9 release files against their published sizes and MD5 checksums before caching them under `dist/source-audit/cache/`. The first audit using PDMX MusicXML also downloads the 1.9 GB MusicXML archive. Confirm the edition, redistribution terms, and explanations for differences before creating the final corpus manifest. [PDMX v9 release](https://zenodo.org/records/15571083)
 
 ### Audit musical voices
 
@@ -182,13 +182,13 @@ npm run check:corpus -- 876 877
 npm run build:corpus
 ```
 
-Omit the BWV numbers to check every work’s attack baseline. `npm run build:corpus` generates the compact modules. For demo changes using already generated scores, `npm run demo:serve` recompiles TypeScript and starts the player with those modules.
+Use work IDs, catalogue numbers, or unambiguous aliases to select works. Omit them to check every available asset. `npm run build:corpus` generates the compact modules. For demo changes using already generated scores, `npm run demo:serve` recompiles TypeScript and starts the player with those modules.
 
 `npm run verify` runs the test suite, builds compact modules and checks the semantic baseline. `npm run build:analysis` runs the q11 experiments separately. It validates cached transposition records against the imported score, encoder fingerprint and checksum, checks both lossless round trips, and recomputes Brotli sizes. Pass `-- --fresh` to recompute every transposition search.
 
 Routine CI verifies the compact corpus and package. To include q11 analysis in the deployed demo, manually run **Deploy browser demo** on `main` with **Include optional q11 analysis by recomputing all transposition searches** enabled.
 
-The optional analysis build writes one comparison JSON per movement, the catalog, the report, and the local manifest snapshots and transposition cache to a new directory under `dist/corpus/builds/`. It atomically updates `dist/corpus/current` once every file is ready. Older directories remain available to running demos. The importer accepts the pitched, single-part MusicXML 3.1 and 4.0 subsets used by the corpus. For works published in a single MusicXML archive, the manifest gives the measure ranges for the two movements. Score IR uses integer ticks and retains each note’s written pitch, voice, staff, ties, and notation marks. The compiler expands repeats and joins ties when preparing a movement for playback. [MVP plan](docs/mvp.md)
+The optional analysis build writes one comparison JSON per movement, the catalog, the report, and the local manifest snapshots and transposition cache to a new directory under `dist/corpus/builds/`. It atomically updates `dist/corpus/current` once every file is ready. Older directories remain available to running demos. The importer accepts the pitched, single-part MusicXML 3.1 and 4.0 subsets used by the corpus. When several movements share one MusicXML file, the manifest gives the measure range for each. Score IR uses integer ticks and retains each note’s written pitch, voice, staff, ties, and notation marks. The compiler expands repeats and joins ties when preparing a movement for playback. [MVP plan](docs/mvp.md)
 
 For the fugues with voice groups, the manifest maps exported labels to musical voices. `voiceOverrides` records cases where the same exported label belongs to a different musical voice in specific written measures. The BWV 847–849 and BWV 855 assignments were checked against the independently written lines in the credited Mutopia engravings. A tied note keeps the export label of its attack, and the build checks that the continuation stays in the same musical voice. [BWV 847 engraving](https://www.mutopiaproject.org/ftp/BachJS/BWV847/fuga2/fuga2.ly) · [BWV 848 engraving](https://www.mutopiaproject.org/ftp/BachJS/BWV848/bwv848b/bwv848b.ly) · [BWV 849 engraving](https://www.mutopiaproject.org/ftp/BachJS/BWV849/bwv849b/bwv849b.ly) · [BWV 855 engraving](https://www.mutopiaproject.org/ftp/BachJS/BWV855/bwv855b/bwv855b.ly)
 

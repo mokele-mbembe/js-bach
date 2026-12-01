@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import type { PlaybackAsset } from "../src/playback-asset.js";
+import { isMovementId, isWorkId, type MovementMetadata, type WorkMetadata } from "../src/work-catalog.js";
 
 export const demoAssets = {
   "/": "demo/index.html",
@@ -24,13 +25,13 @@ export const demoAssets = {
   "/src/playback-asset.js": "dist/src/playback-asset.js",
 };
 
-export interface DemoWork {
-  readonly id: string;
-  readonly bwv: string;
-  readonly key: string;
-  readonly composer: string;
-  readonly collection: string;
-  readonly movements: readonly { readonly id: string; readonly movementId: string }[];
+export interface DemoMovement extends Pick<MovementMetadata, "id" | "movementId" | "kind" | "availability"> {
+  readonly metadata: Pick<MovementMetadata, "title" | "key">;
+}
+
+export interface DemoWork extends Pick<WorkMetadata,
+  "workId" | "catalogue" | "title" | "collection" | "composer" | "genre" | "key" | "availability" | "defaultMovementId"> {
+  readonly movements: readonly DemoMovement[];
 }
 
 export async function compactDemoAssets(root: URL, catalogText?: string) {
@@ -42,23 +43,31 @@ export async function compactDemoAssets(root: URL, catalogText?: string) {
   assert.ok(Array.isArray(works) && works.length > 0, "The compact catalog must include at least one work");
   const assets = new Map([["/corpus/catalog.js", catalog]]);
   const movements = [];
-  const listed = new Set<string>();
-  for (const { id: workId, bwv, movements: leaves } of works) {
-    assert.match(bwv, /^[1-9]\d*$/, "Invalid BWV number in the compact catalog");
-    assert.equal(workId, `bwv${bwv}`, "Unexpected work ID in the compact catalog");
-    assert.ok(!listed.has(workId), `Duplicate work ${workId} in the compact catalog`);
-    listed.add(workId);
-    for (const { id, movementId } of leaves) {
-      assert.match(movementId, /^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Invalid movement ID in the compact catalog");
-      assert.equal(id, `${workId}-${movementId}`, "Unexpected movement ID in the compact catalog");
+  const workIds = new Set<string>();
+  const ids = new Set<string>();
+  for (const { workId, availability, defaultMovementId, movements: leaves } of works) {
+    assert.ok(isWorkId(workId) && !workIds.has(workId), `Invalid or duplicate work ID ${workId}`);
+    workIds.add(workId);
+    assert.ok(availability === "playable" || availability === "unavailable", `Invalid availability for ${workId}`);
+    assert.ok(Array.isArray(leaves), `Missing movements for ${workId}`);
+    if (availability === "playable") {
+      assert.ok(leaves.some((movement) => movement.movementId === defaultMovementId && movement.availability === "playable"),
+        `Missing playable default movement for ${workId}`);
+    }
+    const local = new Set<string>();
+    for (const { id, movementId, availability: movementAvailability } of leaves) {
+      assert.ok(isMovementId(movementId) && !local.has(movementId), `Invalid or duplicate movement ID ${movementId} in ${workId}`);
+      local.add(movementId);
+      assert.ok(isWorkId(id) && !ids.has(id), `Invalid or duplicate movement ID ${id}`);
+      ids.add(id);
+      assert.ok(movementAvailability === "playable" || movementAvailability === "unavailable", `Invalid availability for ${id}`);
+      if (availability !== "playable" || movementAvailability !== "playable") continue;
       const path = `works/${workId}/${movementId}.js`;
       const route = `/corpus/${path}`;
-      assert.ok(!assets.has(route), `Duplicate movement ${id} in the compact catalog`);
       assets.set(route, new URL(`dist/${path}`, root));
       movements.push({ workId, movementId, id });
     }
   }
-  assert.ok(movements.length > 0, "The compact catalog must include at least one movement");
   await Promise.all([...assets.values()].map((asset) => access(asset)));
   return { assets, movements };
 }

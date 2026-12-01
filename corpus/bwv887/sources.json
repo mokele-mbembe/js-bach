@@ -3,8 +3,21 @@
   "key": "G-sharp minor",
   "composer": "Johann Sebastian Bach",
   "collection": "The Well-Tempered Clavier, Book II",
+  "workId": "bwv887",
+  "catalogue": {"number": "887", "label": "BWV 887", "sortKey": 887},
+  "title": "Prelude and Fugue in G-sharp minor",
+  "genre": "prelude-and-fugue",
+  "instrumentation": ["keyboard"],
+  "aliases": ["BWV 887"],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "prelude",
   "movements": [
     {
+      "movementId": "prelude",
+      "availability": "playable",
+      "verification": {"tier": 1},
       "kind": "prelude",
       "score": {
         "file": "combined.mxl",
@@ -414,6 +427,9 @@
       }
     },
     {
+      "movementId": "fugue",
+      "availability": "playable",
+      "verification": {"tier": 1},
       "kind": "fugue",
       "score": {
         "file": "combined.mxl",

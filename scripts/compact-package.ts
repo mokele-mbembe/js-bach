@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import type { CompactMovementAsset, CompactMovementMetadata } from "../src/asset-player.js";
+import type { CompactWorkMetadata, PackagedCompactMovementAsset } from "../src/asset-player.js";
 import { encodeScoreIRBase64 } from "../src/compact-score.js";
 import { sha256 } from "./corpus-baseline.js";
-import { movements, readCorpusFile, readMovementScore, works } from "./corpus.js";
+import { movements, readCorpusFile, readMovementScore, works, type CorpusWork, type ScoredMovement } from "./corpus.js";
 import { projectRoot, releaseManifest } from "./release-files.js";
 
 function entry(path: string) {
@@ -20,17 +20,15 @@ export const compactExports = {
 export const compactRuntimeFiles = [
   "asset-player", "browser-player", "browser-transport", "compact-library", "compact-performance", "compact-score",
   "compact-score-bytes", "default-player", "oscillator-player", "performance", "playback-asset", "score-ir", "score-repeats", "score-ties", "score-voices",
+  "work-catalog",
 ].flatMap((module) => [`dist/src/${module}.js`, `dist/src/${module}.d.ts`]);
 
 export const compactManifestPath = "dist/compact-corpus-manifest.json";
 
-export const compactMovementFiles = works.flatMap(({ bwv, movements }) => {
-  const workId = `bwv${bwv}`;
-  return movementIds(workId, movements.map(({ id }) => id)).map((id) => `dist/works/${workId}/${id}.js`);
-});
+export const compactMovementFiles = movements.map(({ workId, movementId }) => `dist/works/${workId}/${movementId}.js`);
 
-const generatedFiles = ["dist/browser.js", "dist/catalog.js", "dist/library.js", ...compactMovementFiles, ...works.flatMap(({ bwv }) =>
-  [`dist/works/bwv${bwv}.js`, `dist/works/bwv${bwv}/all.js`]),
+const generatedFiles = ["dist/browser.js", "dist/catalog.js", "dist/library.js", ...compactMovementFiles, ...works.flatMap(({ workId }) =>
+  [`dist/works/${workId}.js`, `dist/works/${workId}/all.js`]),
 ].flatMap((file) => [file, `${file.slice(0, -3)}.d.ts`]).sort();
 
 export interface CompactCorpusManifest {
@@ -42,7 +40,7 @@ export interface CompactCorpusManifest {
 export function compactInputsSha256(): string {
   const buildInputs = ["package-lock.json",
     ...["compact-package", "corpus", "score-slice"].map((module) => `dist/scripts/${module}.js`),
-    ...["compact-score", "compact-score-bytes", "import-mxl", "score-ir", "score-repeats", "score-ties", "score-voices"]
+    ...["compact-score", "compact-score-bytes", "import-mxl", "score-ir", "score-repeats", "score-ties", "score-voices", "work-catalog"]
       .map((module) => `dist/src/${module}.js`),
   ];
   return sha256(JSON.stringify([
@@ -75,40 +73,17 @@ export function readCompactFile(manifest: CompactCorpusManifest, file: string): 
   return data;
 }
 
-type MovementMetadata = Pick<CompactMovementAsset, "id" | "movementId"> & {
-  readonly metadata: Pick<CompactMovementMetadata, "title" | "key">;
-};
-
-interface CompactWorkMetadata {
-  readonly id: string;
-  readonly bwv: string;
-  readonly key: string;
-  readonly composer: string;
-  readonly collection: string;
-  readonly movements: readonly MovementMetadata[];
-}
-
 const workMetadataType = [
-  'import type { CompactMovementAsset, CompactMovementMetadata } from "./src/asset-player.js";',
-  'type MovementMetadata = Pick<CompactMovementAsset, "id" | "movementId"> & {',
-  '  readonly metadata: Pick<CompactMovementMetadata, "title" | "key">;',
-  '};',
-  "export interface CompactWorkMetadata {",
-  "  readonly id: string;",
-  "  readonly bwv: string;",
-  "  readonly key: string;",
-  "  readonly composer: string;",
-  "  readonly collection: string;",
-  "  readonly movements: readonly MovementMetadata[];",
-  "}",
+  'import type { CompactWorkMetadata } from "./src/asset-player.js";',
+  'export type { CompactMovementSummary, CompactWorkMetadata } from "./src/asset-player.js";',
   "declare const catalog: readonly CompactWorkMetadata[];",
   "export default catalog;",
   "",
 ].join("\n");
 
-function toMetadata({ title, key, score, referenceMidi, noteErrata }: (typeof movements)[number]): CompactMovementMetadata {
+function toMetadata({ title, key, score, referenceMidi, noteErrata, verification }: ScoredMovement): PackagedCompactMovementAsset["metadata"] {
   return {
-    title, key,
+    title, key, verification,
     score: {
       edition: score.edition, source: score.source, sha256: score.sha256, license: score.license, licenseUrl: score.licenseUrl,
       upstream: score.upstream, attribution: score.attribution,
@@ -117,32 +92,33 @@ function toMetadata({ title, key, score, referenceMidi, noteErrata }: (typeof mo
         ...(noteErrata?.length ? ["Applied the documented note errata."] : []),
       ].join(" "),
     },
-    referenceMidi: {
+    ...(referenceMidi && { referenceMidi: {
       typesetter: referenceMidi.typesetter, edition: referenceMidi.edition, source: referenceMidi.source,
       sha256: referenceMidi.sha256, license: referenceMidi.license, licenseUrl: referenceMidi.licenseUrl,
       attribution: referenceMidi.attribution, changes: "Used as an unmodified reference for onset verification.",
-    },
+    } }),
   };
 }
 
-function movementIds(workId: string, ids: readonly string[]): string[] {
-  const prefix = `${workId}-`;
-  const local = ids.map((id) => {
-    assert.ok(id.startsWith(prefix), `Movement ID ${id} must start with ${prefix}`);
-    const movementId = id.slice(prefix.length);
-    assert.match(movementId, /^[a-z0-9]+(?:-[a-z0-9]+)*$/, `Unsafe movement ID ${id}`);
-    assert.ok(movementId !== "all" && movementId !== "index", `Reserved movement ID ${id}`);
-    return movementId;
-  });
-  assert.equal(new Set(local).size, local.length, `Duplicate movement ID in ${workId}`);
-  return local;
+function assetDeclaration(all: boolean, hasMidi: boolean): string {
+  const types = hasMidi ? "CompactMovementMetadata, PackagedCompactMovementAsset" : "PackagedCompactMovementAsset";
+  const asset = hasMidi
+    ? 'PackagedCompactMovementAsset & { readonly metadata: Required<Pick<CompactMovementMetadata, "referenceMidi">> }'
+    : "PackagedCompactMovementAsset";
+  return [
+    `import type { ${types} } from "../../src/asset-player.js";`,
+    `declare const ${all ? "movements" : "movement"}: ${all ? `readonly (${asset})[]` : asset};`,
+    `export default ${all ? "movements" : "movement"};`,
+    "",
+  ].join("\n");
 }
 
-export function writeCompactModules(write: (path: string, text: string) => void): void {
-  const byId = new Map(movements.map((movement) => [movement.id, movement]));
-  const workIds = works.map(({ bwv }) => `bwv${bwv}`);
-  for (const id of workIds) assert.match(id, /^bwv[1-9]\d*$/, `Unsafe work ID ${id}`);
-  assert.equal(new Set(workIds).size, workIds.length, "Duplicate work ID");
+export function writeCompactModules(
+  write: (path: string, text: string) => void,
+  workSources: readonly CorpusWork[] = works,
+  movementSources: readonly ScoredMovement[] = movements,
+): void {
+  const byId = new Map(movementSources.map((movement) => [movement.id, movement]));
 
   const catalog: CompactWorkMetadata[] = [];
   const registry: string[] = [];
@@ -150,39 +126,43 @@ export function writeCompactModules(write: (path: string, text: string) => void)
   write("dist/browser.js", rootEntry);
   write("dist/browser.d.ts", rootEntry);
 
-  for (const [index, work] of works.entries()) {
-    const workId = workIds[index];
-    const localIds = movementIds(workId, work.movements.map(({ id }) => id));
-    const metadata: MovementMetadata[] = [];
+  for (const work of workSources) {
+    const { workId, aliases, defaultMovementId } = work;
+    const metadata: CompactWorkMetadata["movements"][number][] = [];
     const imports: string[] = [];
+    const selectors: string[] = [];
+    let allHaveReferenceMidi = true;
     const directory = `dist/works/${workId}`;
-    for (const [position, { id }] of work.movements.entries()) {
+    for (const { id, movementId, title, key, kind, availability, verification } of work.movements) {
+      const selector = { id, movementId };
+      metadata.push({ ...selector, kind, availability, verificationTier: verification?.tier, metadata: { title, key } });
+      if (availability !== "playable") {
+        selectors.push(JSON.stringify(selector));
+        continue;
+      }
+
       const movement = byId.get(id);
-      assert.ok(movement && movement.bwv === work.bwv, `Missing compact movement ${id}`);
-      const { voices, voiceOverrides, noteOverrides } = movement;
-      const movementId = localIds[position];
-      const detail = { id, movementId, metadata: toMetadata(movement) };
-      const asset: CompactMovementAsset = {
-        ...detail, workId, voices, voiceOverrides, noteOverrides,
+      assert.ok(movement?.workId === workId && movement.movementId === movementId, `Missing compact movement ${id}`);
+      const { voices, voiceOverrides, noteOverrides, referenceMidi } = movement;
+      const asset: PackagedCompactMovementAsset = {
+        ...selector, workId, voices, voiceOverrides, noteOverrides, metadata: toMetadata(movement),
         score: encodeScoreIRBase64(readMovementScore(movement)),
       };
       const file = `${movementId}.js`;
       write(`${directory}/${file}`, `export default ${JSON.stringify(asset)};\n`);
-      write(`${directory}/${movementId}.d.ts`, [
-        'import type { CompactMovementAsset } from "../../src/asset-player.js";',
-        "declare const movement: CompactMovementAsset;",
-        "export default movement;",
-        "",
-      ].join("\n"));
+      write(`${directory}/${movementId}.d.ts`, assetDeclaration(false, referenceMidi !== undefined));
 
-      registry.push(`  [${JSON.stringify(id)}, () => import(${JSON.stringify(`./works/${workId}/${file}`)}).then(({ default: asset }) => asset)],`);
-      imports.push(`import movement${position} from ${JSON.stringify(`./${file}`)};`);
-      const { title, key } = detail.metadata;
-      metadata.push({ id, movementId, metadata: { title, key } });
+      selectors.push(`{ ...${JSON.stringify(selector)}, load: () => import(${JSON.stringify(`./works/${workId}/${file}`)}).then(({ default: asset }) => asset) }`);
+      imports.push(`import movement${imports.length} from ${JSON.stringify(`./${file}`)};`);
+      allHaveReferenceMidi &&= referenceMidi !== undefined;
     }
+    registry.push(`  { ...${JSON.stringify({ workId, aliases, defaultMovementId })}, movements: [${selectors.join(", ")}] },`);
 
     const details: CompactWorkMetadata = {
-      id: workId, bwv: work.bwv, key: work.key, composer: work.composer, collection: work.collection, movements: metadata,
+      id: workId, workId, bwv: work.bwv, aliases, defaultMovementId, catalogue: work.catalogue,
+      title: work.title, composer: work.composer, collection: work.collection, genre: work.genre, instrumentation: work.instrumentation,
+      attribution: work.attribution, survival: work.survival, availability: work.availability, key: work.key,
+      versionOf: work.versionOf, arrangementOf: work.arrangementOf, borrowsFrom: work.borrowsFrom, movements: metadata,
     };
     catalog.push(details);
     write(`${directory}.js`, `export default ${JSON.stringify(details)};\n`);
@@ -194,25 +174,20 @@ export function writeCompactModules(write: (path: string, text: string) => void)
     ].join("\n"));
     write(`${directory}/all.js`, [
       ...imports,
-      `export default Object.freeze([${localIds.map((_, position) => `movement${position}`).join(", ")}]);`,
+      `export default Object.freeze([${imports.map((_, position) => `movement${position}`).join(", ")}]);`,
       "",
     ].join("\n"));
-    write(`${directory}/all.d.ts`, [
-      'import type { CompactMovementAsset } from "../../src/asset-player.js";',
-      "declare const movements: readonly CompactMovementAsset[];",
-      "export default movements;",
-      "",
-    ].join("\n"));
+    write(`${directory}/all.d.ts`, assetDeclaration(true, imports.length > 0 && allHaveReferenceMidi));
   }
 
   write("dist/catalog.js", `export default ${JSON.stringify(catalog)};\n`);
   write("dist/catalog.d.ts", workMetadataType);
   write("dist/library.js", [
     'import { createCompactLibrary } from "./src/compact-library.js";',
-    "const movements = new Map([",
+    "const works = [",
     ...registry,
-    "]);",
-    "export const { play, signature, stop, getVoices, getPerformance } = createCompactLibrary((id) => movements.get(id));",
+    "];",
+    "export const { play, signature, stop, getVoices, getPerformance } = createCompactLibrary(works);",
     "",
   ].join("\n"));
   write("dist/library.d.ts", [
@@ -228,6 +203,7 @@ export function verifyOriginalScores() {
   const checked = new Set<string>();
   for (const movement of movements) {
     for (const file of [movement.score, movement.referenceMidi]) {
+      if (!file) continue;
       const key = JSON.stringify([file.url.href, file.sha256]);
       if (checked.has(key)) continue;
       readCorpusFile(file);

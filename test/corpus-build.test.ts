@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { test, type TestContext } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 import { performanceForMovement, type WorkSource } from "../scripts/corpus.js";
+import type { DemoWork } from "../scripts/demo-assets.js";
 import { sliceScore } from "../scripts/score-slice.js";
 import { importMxl } from "../src/import-mxl.js";
 import { decodePlayback, type PlaybackAsset } from "../src/playback-asset.js";
@@ -68,25 +69,30 @@ function setup(t: TestContext, configure?: (manifest: WorkSource) => void) {
   const output = join(root, "dist/corpus");
   const manifestFile = join(root, "corpus", work, "sources.json");
   const manifest: WorkSource = JSON.parse(readFileSync(manifestFile, "utf8"));
-  manifest.movements[0].score.measureRange = [0, 1];
-  manifest.movements[1].score.measureRange = [44, 45];
+  const [preludeSource, fugueSource] = manifest.movements.map(({ score }) => score);
+  assert.ok(preludeSource && fugueSource, "The BWV 862 fixture needs both scores");
+  preludeSource.measureRange = [0, 1];
+  fugueSource.measureRange = [44, 45];
   configure?.(manifest);
   const saveManifest = (credit: string) => {
-    manifest.movements[0].score.attribution = credit;
+    preludeSource.attribution = credit;
     const text = `${JSON.stringify(manifest, null, 2)}\n`;
     writeFileSync(manifestFile, text);
     return text;
   };
   const initial = saveManifest("Fixture credit A");
-  const demoCatalog = [{
-    id: work, bwv: manifest.bwv, key: manifest.key, composer: manifest.composer, collection: manifest.collection,
-    movements: manifest.movements.map(({ id, kind }) => ({ id, movementId: kind })),
+  const demoCatalog: DemoWork[] = [{
+    workId: manifest.workId, catalogue: manifest.catalogue, title: manifest.title, key: manifest.key,
+    composer: manifest.composer, collection: manifest.collection, genre: manifest.genre,
+    availability: manifest.availability, defaultMovementId: manifest.defaultMovementId,
+    movements: manifest.movements.map(({ id, movementId, kind, title, availability }) =>
+      ({ id, movementId, kind, availability, metadata: { title } })),
   }];
   writeFileSync(join(root, "dist/catalog.js"), `export default ${JSON.stringify(demoCatalog)};\n`);
   mkdirSync(join(root, "dist/works", work), { recursive: true });
-  for (const { id, kind } of manifest.movements) {
-    const asset = { id, workId: work, movementId: kind };
-    writeFileSync(join(root, "dist/works", work, `${kind}.js`), `export default ${JSON.stringify(asset)};\n`);
+  for (const { id, movementId } of manifest.movements) {
+    const asset = { id, workId: work, movementId };
+    writeFileSync(join(root, "dist/works", work, `${movementId}.js`), `export default ${JSON.stringify(asset)};\n`);
   }
   const current = () => join(output, "builds", readFileSync(join(output, "current"), "utf8").trim());
   const build = (...args: string[]) => {
@@ -135,13 +141,16 @@ async function until(check: () => boolean, running: { child: ChildProcess; outpu
 function assertGeneration(directory: string, manifest: string): void {
   const source: WorkSource = JSON.parse(manifest);
   assert.equal(readFileSync(join(directory, work, "sources.json"), "utf8"), manifest);
-  assert.deepEqual(JSON.parse(readFileSync(join(directory, "catalog.json"), "utf8")), { works: [{ bwv: source.bwv, key: source.key }] });
+  assert.deepEqual(JSON.parse(readFileSync(join(directory, "catalog.json"), "utf8")), {
+    works: [{ workId: source.workId, bwv: source.catalogue.number, key: source.key }],
+  });
   assert.deepEqual(readdirSync(join(directory, work)).filter((file) => file.endsWith(".json")).sort(), [
     `${fugue}.playback.json`, `${prelude}.playback.json`, "sources.json",
   ]);
   const report = readFileSync(join(directory, "compression.md"), "utf8");
   for (const movement of source.movements) {
     const { id, title, score } = movement;
+    assert.ok(score, `Missing score for ${id}`);
     const playback: PlaybackAsset = JSON.parse(readFileSync(join(directory, work, `${id}.playback.json`), "utf8"));
     assert.equal(playback.source.score.attribution, score.attribution);
     assert.equal(playback.source.score.license, score.license);
@@ -152,7 +161,7 @@ function assertGeneration(directory: string, manifest: string): void {
     const scoreIR = score.measureRange ? sliceScore(original, score.measureRange, id) : original;
     assert.deepEqual(decodePlayback(playback), performanceForMovement(scoreIR, movement));
     const { eventStream, rhythmEncoding, transposedEncoding } = playback.sizes;
-    assert.ok(report.includes(`| BWV ${source.bwv} ${title} | ${eventStream.brotliBytes} | ${rhythmEncoding.brotliBytes} | ${transposedEncoding.brotliBytes} |`));
+    assert.ok(report.includes(`| ${source.catalogue.label} ${title} | ${eventStream.brotliBytes} | ${rhythmEncoding.brotliBytes} | ${transposedEncoding.brotliBytes} |`));
   }
 }
 
@@ -361,4 +370,35 @@ test("explicit analysis remains optional when no research generation is installe
   assert.doesNotMatch(await (await fetch(address)).text(), /<body data-analysis>/);
   assert.equal((await fetch(`${address}/corpus/analysis/${work}/prelude.json`)).status, 404);
   assert.equal((await fetch(`${address}/corpus/works/${work}/prelude.js`)).status, 200);
+});
+
+test("demo routes use explicit compact IDs and never expose unavailable movement files", async (t) => {
+  const f = setup(t);
+  const catalog: DemoWork[] = [{
+    workId: "fixture.suite", catalogue: { number: "X-1", label: "Example X-1", sortKey: 1 },
+    title: "Suite", collection: "Test catalogue", composer: "Test composer", genre: "suite",
+    availability: "playable", defaultMovementId: "second",
+    movements: [
+      { id: "suite-first-opaque", movementId: "first", kind: "dance", availability: "unavailable", metadata: { title: "First" } },
+      { id: "suite-second-opaque", movementId: "second", kind: "dance", availability: "playable", metadata: { title: "Second" } },
+    ],
+  }, {
+    workId: "fixture.catalogue-only", catalogue: { number: "X-2", label: "Example X-2", sortKey: 2 },
+    title: "Catalogue only", collection: "Test catalogue", composer: "Test composer", genre: "suite",
+    availability: "unavailable", movements: [],
+  }];
+  const bytes = `export default ${JSON.stringify(catalog)};\n`;
+  writeFileSync(join(f.root, "dist/catalog.js"), bytes);
+  const folder = join(f.root, "dist/works/fixture.suite");
+  mkdirSync(folder);
+  writeFileSync(join(folder, "first.js"), "export default {};\n");
+  const leaf = 'export default {"id":"suite-second-opaque"};\n';
+  writeFileSync(join(folder, "second.js"), leaf);
+
+  const address = await f.startDemo();
+  assert.equal(await (await fetch(`${address}/corpus/catalog.js`)).text(), bytes);
+  assert.equal(await (await fetch(`${address}/corpus/works/fixture.suite/second.js`)).text(), leaf);
+  assert.equal((await fetch(`${address}/corpus/works/fixture.suite/first.js`)).status, 404);
+  assert.equal((await fetch(`${address}/corpus/works/fixture.catalogue-only/index.js`)).status, 404);
+  assert.equal((await fetch(`${address}/corpus/works/X-1/second.js`)).status, 404);
 });

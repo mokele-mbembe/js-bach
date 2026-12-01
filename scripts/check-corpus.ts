@@ -1,19 +1,30 @@
 import { fileURLToPath } from "node:url";
 import { run } from "node:test";
 import { spec } from "node:test/reporters";
-import { works } from "./corpus.js";
+import { normalizeWorkAlias } from "../src/work-catalog.js";
+import { movements, works } from "./corpus.js";
 
-const requested = process.argv.slice(2);
-const unknown = requested.filter((bwv) => !works.some((work) => work.bwv === bwv));
-if (unknown.length > 0) {
-  console.error(`Unknown BWV number(s): ${unknown.join(", ")}`);
-  process.exit(1);
+const selected = new Set<string>();
+for (const request of process.argv.slice(2)) {
+  const alias = normalizeWorkAlias(request);
+  const matches = works.filter(({ workId, catalogue, aliases }) =>
+    [workId, catalogue.number, catalogue.label, ...aliases].some((name) => normalizeWorkAlias(name) === alias));
+  if (matches.length !== 1) {
+    console.error(matches.length ? `Ambiguous work: ${request}` : `Unknown work: ${request}`);
+    process.exit(1);
+  }
+  selected.add(matches[0].workId);
 }
 
-const pattern = requested.length === 0 ? /^bwv\d+-/ : new RegExp(`^bwv(${requested.join("|")})-`);
-const tests = run({
-  files: [fileURLToPath(new URL("../test/import-mxl.test.js", import.meta.url))],
-  testNamePatterns: pattern,
-});
-tests.on("test:fail", () => { process.exitCode = 1; });
-tests.compose(spec).pipe(process.stdout);
+const ids = movements.filter(({ workId }) => selected.size === 0 || selected.has(workId)).map(({ id }) => id);
+if (!ids.length) {
+  console.log("The selected works have no score assets to check.");
+} else {
+  const alternatives = ids.map((id) => id.replace(/\./g, "\\.")).join("|");
+  const tests = run({
+    files: [fileURLToPath(new URL("../test/import-mxl.test.js", import.meta.url))],
+    testNamePatterns: new RegExp(`^(?:${alternatives}) `),
+  });
+  tests.on("test:fail", () => { process.exitCode = 1; });
+  tests.compose(spec).pipe(process.stdout);
+}

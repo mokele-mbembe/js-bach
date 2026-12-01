@@ -3,8 +3,21 @@
   "key": "B-flat minor",
   "composer": "Johann Sebastian Bach",
   "collection": "The Well-Tempered Clavier, Book II",
+  "workId": "bwv891",
+  "catalogue": {"number": "891", "label": "BWV 891", "sortKey": 891},
+  "title": "Prelude and Fugue in B-flat minor",
+  "genre": "prelude-and-fugue",
+  "instrumentation": ["keyboard"],
+  "aliases": ["BWV 891"],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "prelude",
   "movements": [
     {
+      "movementId": "prelude",
+      "availability": "playable",
+      "verification": {"tier": 1},
       "kind": "prelude",
       "score": {
         "file": "prelude.mxl",
@@ -41,6 +54,9 @@
       }
     },
     {
+      "movementId": "fugue",
+      "availability": "playable",
+      "verification": {"tier": 1},
       "kind": "fugue",
       "score": {
         "file": "fugue.mxl",

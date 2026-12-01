@@ -3,8 +3,21 @@
   "key": "B-flat minor",
   "composer": "Johann Sebastian Bach",
   "collection": "The Well-Tempered Clavier, Book I",
+  "workId": "bwv867",
+  "catalogue": {"number": "867", "label": "BWV 867", "sortKey": 867},
+  "title": "Prelude and Fugue in B-flat minor",
+  "genre": "prelude-and-fugue",
+  "instrumentation": ["keyboard"],
+  "aliases": ["BWV 867"],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "prelude",
   "movements": [
     {
+      "movementId": "prelude",
+      "availability": "playable",
+      "verification": {"tier": 1},
       "id": "bwv867-prelude",
       "kind": "prelude",
       "title": "Prelude in B-flat minor",
@@ -46,6 +59,9 @@
       }
     },
     {
+      "movementId": "fugue",
+      "availability": "playable",
+      "verification": {"tier": 1},
       "id": "bwv867-fugue",
       "kind": "fugue",
       "title": "Fugue in B-flat minor",

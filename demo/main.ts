@@ -1,4 +1,4 @@
-import type { DemoWork } from "../scripts/demo-assets.js";
+import type { DemoMovement, DemoWork } from "../scripts/demo-assets.js";
 import type { CompactMovementAsset } from "../src/asset-player.js";
 import { playPerformance, type MixedPlayback, type PlayOptions } from "../src/oscillator-player.js";
 import type { Performance } from "../src/performance.js";
@@ -7,10 +7,12 @@ import type { DemoAnalysis } from "./encoding.js";
 import type { createPolyphony, createPracticeLoop } from "./polyphony.js";
 
 const corpus = new URL("../corpus/", import.meta.url);
+const keyboardPair = "prelude-and-fugue";
 
 interface Movement {
   asset: CompactMovementAsset;
   work: DemoWork;
+  entry: DemoMovement;
   performance: Performance;
 }
 
@@ -22,9 +24,13 @@ function element<T extends HTMLElement>(selector: string): T {
 
 const selection = element<HTMLFormElement>("#selection");
 const workChoices = element("#works");
+const movementChoices = element("#movement-choices");
+const composer = element(".composer");
+const workTitle = element("h1");
 const catalogue = element("#catalogue");
 const voices = element<HTMLFieldSetElement>("#voices");
 const voiceChoices = element("#voice-choices");
+const voiceLegend = element("#voice-legend");
 const play = element<HTMLButtonElement>("#play");
 const stop = element<HTMLButtonElement>("#stop");
 const retry = element<HTMLButtonElement>("#retry");
@@ -45,6 +51,8 @@ const polyphonyPanel = element("#polyphony");
 const works = new Map<string, DemoWork>();
 const movements = new Map<string, Movement>();
 const analysisEnabled = document.body.hasAttribute("data-analysis");
+let activeWork: DemoWork | undefined;
+let startupMovement: string | undefined;
 let pendingMovement: { id: string; controller: AbortController; promise: Promise<Movement> } | undefined;
 let selected: Movement | undefined;
 let selectionAttempt = 0;
@@ -109,26 +117,51 @@ function radioOption(name: string, value: string, label: string, checked: boolea
   return option;
 }
 
+function movementLabel(work: DemoWork, movement: DemoMovement): string {
+  if (work.genre === keyboardPair) {
+    if (movement.kind === "prelude") return "Prelude";
+    if (movement.kind === "fugue") return "Fugue";
+  }
+  return movement.metadata.title;
+}
+
+function catalogueLabel(work: DemoWork, key = work.key): string {
+  return [work.catalogue.label, key, work.collection].filter(Boolean).join(" / ");
+}
+
+function chooseWork(work: DemoWork, preferred?: string): Promise<void> {
+  activeWork = work;
+  composer.textContent = work.composer;
+  workTitle.textContent = work.genre === keyboardPair ? "Prelude & Fugue" : work.title;
+  const movement = work.movements.find((entry) => entry.movementId === preferred && entry.availability === "playable")
+    ?? work.movements.find((entry) => entry.movementId === work.defaultMovementId) ?? work.movements[0];
+  movementChoices.replaceChildren(...work.movements.map((entry) => radioOption("movement", entry.movementId,
+    `${movementLabel(work, entry)}${entry.availability === "playable" ? "" : " · Unavailable"}`, entry === movement)));
+  return loadSelection();
+}
+
 function showMovement(movement: Movement): void {
-  const { asset, work } = movement;
+  const { asset, work, entry } = movement;
   const groups = asset.voices ?? [];
+  voiceLegend.textContent = entry.kind === "fugue" ? "Fugue voices" : "Voices";
   voices.hidden = groups.length === 0;
   voices.disabled = groups.length === 0;
   voiceChoices.replaceChildren(
     radioOption("voice", "all", "All voices", true),
     ...groups.map(({ name }) => radioOption("voice", name, name, false)),
   );
-  catalogue.textContent = `BWV ${work.bwv} / ${asset.metadata.key ?? work.key} / ${work.collection}`;
+  catalogue.textContent = catalogueLabel(work, asset.metadata.key ?? work.key);
 
   const { title, score, referenceMidi } = asset.metadata;
-  const attribution = score.attribution ?? `${referenceMidi.typesetter} (${referenceMidi.edition})`;
+  const attribution = score.attribution ?? (referenceMidi && `${referenceMidi.typesetter} (${referenceMidi.edition})`);
+  const attributionUrl = score.upstream ?? referenceMidi?.source;
   credits.replaceChildren(
-    `${work.composer}, ${title}, BWV ${work.bwv}. MusicXML from `,
+    `${work.composer}, ${title}, ${work.catalogue.label}. MusicXML from `,
     link(score.edition, score.source),
     " (",
     score.licenseUrl ? link(score.license, score.licenseUrl) : score.license.toLowerCase(),
-    "), based on the ",
-    link(attribution, score.upstream ?? referenceMidi.source),
+    ")",
+    ...(attribution ? [", based on the ", attributionUrl ? link(attribution, attributionUrl) : attribution] : []),
     ". ",
     score.changes,
   );
@@ -140,11 +173,11 @@ function showMovement(movement: Movement): void {
 function updateVoice(): void {
   if (!selected) return;
   stopPlayback();
-  const { movementId, voices } = selected.asset;
+  const { voices } = selected.asset;
   const voice = element<HTMLInputElement>('input[name="voice"]:checked').value;
   const { voices: groups } = describeVoices(voices);
   const group = groups.find(({ name }) => name === voice);
-  const label = movementId === "fugue" ? "Fugue" : "Prelude";
+  const label = movementLabel(selected.work, selected.entry);
   current = {
     performance: group ? soloMusicalVoice(selected.performance, group.id) : selected.performance,
     label: group ? `${label} · ${group.name}` : label,
@@ -256,8 +289,18 @@ stop.addEventListener("click", () => {
 
 selection.addEventListener("change", ({ target }) => {
   if (!(target instanceof HTMLInputElement)) return;
-  if (target.name === "voice") updateVoice();
-  else void loadSelection();
+  if (target.name === "voice") {
+    updateVoice();
+  } else if (target.name === "work") {
+    const work = works.get(target.value);
+    if (!work) return;
+    const preferred = activeWork?.genre === keyboardPair && work.genre === keyboardPair
+      ? movementChoices.querySelector<HTMLInputElement>('input:checked')?.value : undefined;
+    void chooseWork(work, preferred);
+  } else if (target.name === "movement") {
+    if (activeWork) void loadSelection();
+    else startupMovement = target.value;
+  }
 });
 
 retry.addEventListener("click", () => {
@@ -276,7 +319,8 @@ async function fetchModuleData<T>(file: string, signal?: AbortSignal): Promise<T
   return JSON.parse(text.slice(prefix.length, -1)) as T;
 }
 
-async function fetchMovement(work: DemoWork, movementId: string, id: string): Promise<Movement> {
+async function fetchMovement(work: DemoWork, entry: DemoMovement): Promise<Movement> {
+  const { id, movementId } = entry;
   if (pendingMovement?.id === id) return pendingMovement.promise;
   pendingMovement?.controller.abort();
   pendingMovement = undefined;
@@ -286,12 +330,12 @@ async function fetchMovement(work: DemoWork, movementId: string, id: string): Pr
 
   const controller = new AbortController();
   const promise = Promise.all([
-    fetchModuleData<CompactMovementAsset>(`works/${work.id}/${movementId}.js`, controller.signal),
+    fetchModuleData<CompactMovementAsset>(`works/${work.workId}/${movementId}.js`, controller.signal),
     import("../src/compact-performance.js"),
   ]).then(([asset, { compileCompactMovement }]) => {
     controller.signal.throwIfAborted();
-    if (asset.id !== id || asset.workId !== work.id || asset.movementId !== movementId) throw new Error(`Unexpected score for ${id}`);
-    const movement = { asset, work, performance: compileCompactMovement(asset) };
+    if (asset.id !== id || asset.workId !== work.workId || asset.movementId !== movementId) throw new Error(`Unexpected score for ${id}`);
+    const movement = { asset, work, entry, performance: compileCompactMovement(asset) };
     movements.set(id, movement);
     return movement;
   }).finally(() => {
@@ -315,12 +359,10 @@ async function loadAnalysis(asset: CompactMovementAsset, request: number): Promi
 }
 
 async function loadSelection(): Promise<void> {
-  const bwv = document.querySelector<HTMLInputElement>('input[name="work"]:checked')?.value;
-  if (!bwv) return;
-  const work = works.get(bwv);
+  const work = activeWork;
   if (!work) return;
-  const kind = element<HTMLInputElement>('input[name="movement"]:checked').value;
-  const id = `${work.id}-${kind}`;
+  const selectedId = movementChoices.querySelector<HTMLInputElement>('input:checked')?.value;
+  const entry = work.movements.find(({ movementId }) => movementId === selectedId);
   const request = ++selectionAttempt;
   stopPlayback();
   if (practice) {
@@ -333,13 +375,21 @@ async function loadSelection(): Promise<void> {
   voices.disabled = true;
   encodingPanel.hidden = true;
   polyphony?.setVisible(false);
-  catalogue.textContent = `BWV ${bwv}`;
+  catalogue.textContent = catalogueLabel(work);
   credits.replaceChildren();
   duration.textContent = formatTime(0);
   retry.hidden = true;
-  setTransport(false, `Loading BWV ${bwv} ${kind}…`);
+  if (work.availability !== "playable" || entry?.availability !== "playable") {
+    pendingMovement?.controller.abort();
+    pendingMovement = undefined;
+    const label = work.availability === "playable" && entry ? movementLabel(work, entry) : work.title;
+    setTransport(false, `${label} is unavailable for playback.`);
+    return;
+  }
+  const label = movementLabel(work, entry);
+  setTransport(false, `Loading ${work.catalogue.label} ${label}…`);
   try {
-    const movement = await fetchMovement(work, kind, id);
+    const movement = await fetchMovement(work, entry);
     if (request !== selectionAttempt) return;
     const hasVoices = Boolean(movement.asset.voices?.length);
     if (hasVoices) {
@@ -356,14 +406,14 @@ async function loadSelection(): Promise<void> {
         });
         polyphony?.setTranspose(playbackOptions.transpose);
       }
-      polyphony?.show(movement.performance, movement.asset, work.bwv);
+      polyphony?.show(movement.performance, movement.asset, work.catalogue.label, work.genre === keyboardPair ? entry.kind : label);
     }
     showMovement(movement);
     if (hasVoices && !polyphony) setTransport(false, "Ready. Piano roll unavailable.");
     if (analysisEnabled) void loadAnalysis(movement.asset, request);
   } catch (error) {
     if (request !== selectionAttempt) return;
-    movements.delete(id);
+    movements.delete(entry.id);
     const message = error instanceof Error ? error.message : "Could not read the score";
     setTransport(false, `${message}. Select another movement or retry.`);
     retry.hidden = false;
@@ -375,11 +425,16 @@ async function loadCatalog(): Promise<void> {
   setTransport(false, "Loading catalog…");
   try {
     const catalog = await fetchModuleData<DemoWork[]>("catalog.js");
-    const mainWork = catalog.find(({ bwv }) => bwv === "846") ?? catalog[0];
+    const mainWork = catalog.find(({ workId, availability }) => workId === "bwv846" && availability === "playable")
+      ?? catalog.find(({ availability }) => availability === "playable") ?? catalog[0];
     if (!mainWork) throw new Error("The catalog contains no works");
-    for (const work of catalog) works.set(work.bwv, work);
-    workChoices.replaceChildren(...catalog.map(({ bwv, key }) => radioOption("work", bwv, `BWV ${bwv} · ${key}`, bwv === mainWork.bwv)));
-    await loadSelection();
+    for (const work of catalog) works.set(work.workId, work);
+    workChoices.replaceChildren(...catalog.map((work) => {
+      const detail = work.genre === keyboardPair && work.key ? work.key : work.title;
+      const unavailable = work.availability === "unavailable" ? " · Unavailable" : "";
+      return radioOption("work", work.workId, `${work.catalogue.label} · ${detail}${unavailable}`, work === mainWork);
+    }));
+    await chooseWork(mainWork, mainWork.genre === keyboardPair ? startupMovement : undefined);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not read the catalog";
     setTransport(false, `${message}. Retry to load the catalog.`);

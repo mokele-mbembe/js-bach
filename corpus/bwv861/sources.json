@@ -3,8 +3,21 @@
   "key": "G minor",
   "composer": "Johann Sebastian Bach",
   "collection": "The Well-Tempered Clavier, Book I",
+  "workId": "bwv861",
+  "catalogue": {"number": "861", "label": "BWV 861", "sortKey": 861},
+  "title": "Prelude and Fugue in G minor",
+  "genre": "prelude-and-fugue",
+  "instrumentation": ["keyboard"],
+  "aliases": ["BWV 861"],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "prelude",
   "movements": [
     {
+      "movementId": "prelude",
+      "availability": "playable",
+      "verification": {"tier": 1},
       "id": "bwv861-prelude",
       "kind": "prelude",
       "title": "Prelude in G minor",
@@ -33,6 +46,9 @@
       }
     },
     {
+      "movementId": "fugue",
+      "availability": "playable",
+      "verification": {"tier": 1},
       "id": "bwv861-fugue",
       "kind": "fugue",
       "title": "Fugue in G minor",

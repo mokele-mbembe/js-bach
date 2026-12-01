@@ -4,22 +4,42 @@ import { defaultPlaybackSession } from "./default-player.js";
 import { describeVoices, performanceTimeline, type PlaybackAsset, type PerformanceTimeline, type Voice } from "./playback-asset.js";
 import type { MixedPlayback, Playback } from "./oscillator-player.js";
 import type { MovementVoiceMapping } from "./score-voices.js";
+import type { MovementMetadata, MovementVerification, WorkMetadata } from "./work-catalog.js";
 
 export type { PlayOptions } from "./browser-transport.js";
 export type { Instrument, MixedPlayback, Playback, ScheduledNote, Temperament } from "./oscillator-player.js";
 export type { PerformanceEvent, PerformanceTimeline, Voice } from "./playback-asset.js";
+export type {
+  CatalogueReference, MidiVerificationCounts, MidiVerificationDifferences, MovementMetadata, MovementVerification,
+  PendingVerification, VerificationEdition, WorkAttribution, WorkAvailability, WorkMetadata, WorkSurvival,
+} from "./work-catalog.js";
 
 export interface CompactMovementMetadata {
   readonly title: string;
   readonly key?: string;
   readonly score: PlaybackAsset["source"]["score"] & { readonly sha256?: string };
-  readonly referenceMidi: PlaybackAsset["source"]["referenceMidi"] & {
+  readonly referenceMidi?: PlaybackAsset["source"]["referenceMidi"] & {
     readonly sha256?: string;
     readonly license?: string;
     readonly licenseUrl?: string;
     readonly attribution?: string;
     readonly changes?: string;
   };
+  readonly verification?: MovementVerification;
+}
+
+/** A catalog entry's movement listing and its verification tier. */
+export interface CompactMovementSummary extends Omit<MovementMetadata, "title" | "key" | "verification"> {
+  readonly metadata: Pick<CompactMovementMetadata, "title" | "key">;
+  readonly verificationTier?: MovementVerification["tier"];
+}
+
+export interface CompactWorkMetadata extends Omit<WorkMetadata, "movements"> {
+  /** The original catalog identifier, equal to workId. */
+  readonly id: string;
+  /** The catalog number in the original WTC field. */
+  readonly bwv: string;
+  readonly movements: readonly CompactMovementSummary[];
 }
 
 /** A playable movement in the experimental compact Score IR format. */
@@ -29,6 +49,10 @@ export interface CompactMovementAsset extends Readonly<MovementVoiceMapping> {
   readonly score: string;
   readonly metadata: CompactMovementMetadata;
 }
+
+export type PackagedCompactMovementAsset = CompactMovementAsset & {
+  readonly metadata: CompactMovementMetadata & { readonly verification: MovementVerification };
+};
 
 export type AssetLoader = (id: string, options: { readonly signal: AbortSignal }) =>
   CompactMovementAsset | Promise<CompactMovementAsset>;

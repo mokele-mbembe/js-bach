@@ -3,8 +3,21 @@
   "key": "F minor",
   "composer": "Johann Sebastian Bach",
   "collection": "The Well-Tempered Clavier, Book I",
+  "workId": "bwv857",
+  "catalogue": {"number": "857", "label": "BWV 857", "sortKey": 857},
+  "title": "Prelude and Fugue in F minor",
+  "genre": "prelude-and-fugue",
+  "instrumentation": ["keyboard"],
+  "aliases": ["BWV 857"],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "prelude",
   "movements": [
     {
+      "movementId": "prelude",
+      "availability": "playable",
+      "verification": {"tier": 1},
       "id": "bwv857-prelude",
       "kind": "prelude",
       "title": "Prelude in F minor",
@@ -73,6 +86,9 @@
       }
     },
     {
+      "movementId": "fugue",
+      "availability": "playable",
+      "verification": {"tier": 1},
       "id": "bwv857-fugue",
       "kind": "fugue",
       "title": "Fugue in F minor",

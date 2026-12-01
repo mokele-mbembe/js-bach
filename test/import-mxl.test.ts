@@ -1,15 +1,24 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { writeMidi, type MidiEvent } from "midi-file";
-import { applyNoteErrata, movements, performanceForMovement, readCorpusFile, readMovementScore } from "../scripts/corpus.js";
+import { isTier1Movement, applyNoteErrata, movements, performanceForMovement, readCorpusFile, readMovementScore } from "../scripts/corpus.js";
+import { wtcMovementIds } from "../scripts/corpus-baseline.js";
 import { importMusicXml, importMxl } from "../src/import-mxl.js";
 import { getScoreAttacks, midiPitch, type Attack, type NoteEvent, type ScoreIR } from "../src/score-ir.js";
 import { attackKey, compareSourceAttacks, describeMidiDifferences, reconcileShiftedMidiAttacks } from "../scripts/source-attacks.js";
 
 for (const movement of movements) {
+  if (!isTier1Movement(movement)) {
+    test(`${movement.id} imports and compiles the verified edition`, () => {
+      const score = readMovementScore(movement);
+      assert.ok(score.measures.length > 0);
+      assert.ok(performanceForMovement(score, movement).notes.length > 0);
+    });
+    continue;
+  }
   test(`${movement.id} matches the upstream MIDI attack baseline with documented differences`, () => {
     const score = readMovementScore(movement);
-    assert.equal(score.workNumber, `BWV ${movement.bwv}`);
+    if (wtcMovementIds.includes(movement.id)) assert.equal(score.workNumber, movement.catalogue.label);
     assert.equal(score.measures.length, movement.expected.measures);
     const comparison = compareSourceAttacks(score, readCorpusFile(movement.referenceMidi), movement.referenceMidi);
     const { comparisonScore, reference, toMidiTick, attacks, midiGrid } = comparison;

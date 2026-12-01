@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test, { type TestContext } from "node:test";
 import { createPlayer, type CompactMovementAsset, type Playback } from "../src/asset-player.js";
-import { createBrowserPlayer } from "../src/browser-player.js";
+import { createBrowserLibrary } from "../src/browser-player.js";
 import { createCompactLibrary } from "../src/compact-library.js";
 import { encodeScoreIRBase64 } from "../src/compact-score.js";
 import { signature, stop } from "../src/default-player.js";
@@ -58,7 +58,7 @@ function fakeBrowserAudio(t: TestContext) {
 
 test("signature schedules B-flat, A, C, B-natural in order and can be stopped without loading a movement", async (t) => {
   const { context, oscillatorStarts, resumeAudio } = fakeBrowserAudio(t);
-  const player = createBrowserPlayer(() => assert.fail("The signature should not look up a movement"));
+  const player = createBrowserLibrary(() => assert.fail("The signature should not look up a movement"));
   const started = player.signature();
   assert.equal(context.resumes, 1, "Audio should resume within the user gesture");
   assert.equal(oscillatorStarts.length, 0, "Scheduling should wait for audio to resume");
@@ -94,11 +94,12 @@ test("signature schedules B-flat, A, C, B-natural in order and can be stopped wi
 
 test("signature replaces a pending movement and stop cancels a signature waiting for the audio context", async (t) => {
   const { context, oscillatorStarts, resumeAudio, contexts } = fakeBrowserAudio(t);
-  const player = createBrowserPlayer((id) => {
-    assert.equal(id, "bwv846-prelude");
-    return () => new Promise(() => {});
+  const player = createBrowserLibrary((workId, movementId) => {
+    assert.equal(workId, "example");
+    assert.equal(movementId, undefined);
+    return { id: "example-first", load: () => new Promise(() => {}) };
   });
-  const movement = assert.rejects(player.play("bwv846"), { name: "AbortError" });
+  const movement = assert.rejects(player.play("example"), { name: "AbortError" });
   await Promise.resolve();
   const motif = assert.rejects(player.signature(), { name: "AbortError" });
   await movement;
@@ -218,10 +219,11 @@ test("playback started in the abort listener supersedes the start that dispatche
 
 test("the root and library cancel and stop playback on the same session", async (t) => {
   const { context, contexts, oscillatorStarts, resumeAudio } = fakeBrowserAudio(t);
-  const library = createCompactLibrary((id) => {
-    assert.equal(id, "bwv846-prelude");
-    return () => new Promise(() => {});
-  });
+  const library = createCompactLibrary([{
+    workId: "bwv846",
+    defaultMovementId: "prelude",
+    movements: [{ id: "bwv846-prelude", movementId: "prelude", load: () => new Promise(() => {}) }],
+  }]);
 
   const loading = assert.rejects(library.play("bwv846"), { name: "AbortError" });
   await Promise.resolve();

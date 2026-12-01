@@ -74,9 +74,10 @@ function sizes(json: string) {
 }
 
 const previous = cacheDirectory ?? (fresh ? undefined : currentCorpus());
-const catalog = new Map(works.map(({ bwv, key, composer, collection }) => [bwv, { bwv, key, composer, collection }]));
+const catalog = new Map(works.map(({ workId, bwv, key, composer, collection, catalogue }) =>
+  [workId, { work: { bwv, key, composer, collection }, label: catalogue.label }]));
 const scores = movements.map((movement) => {
-  const { id, bwv, title, score: input } = movement;
+  const { id, workId, title, score: input } = movement;
   const written = readMovementScore(movement);
   // The 0.3.0 playback asset embeds research results over the old score
   // projection. Measure the richer written IR separately in baseline:semantic.
@@ -108,7 +109,7 @@ const scores = movements.map((movement) => {
   assert.deepEqual(expandRhythmTemplates(JSON.parse(rhythmJson)), eventData, `${id} changed during rhythm expansion`);
 
   const cacheKey = sha256(encoderFingerprint + eventJson);
-  const cached = previous && readCachedTransposition(new URL(`bwv${bwv}/.${id}.transposed.cache`, previous), cacheKey, eventData, id);
+  const cached = previous && readCachedTransposition(new URL(`${workId}/.${id}.transposed.cache`, previous), cacheKey, eventData, id);
   const transposedJson = cached?.json ?? JSON.stringify(encodeTransposedFragments(original, brotliBytes));
   const transposed = cached?.transposed ?? verifyTransposition(transposedJson, eventData, id);
   const comparison = {
@@ -117,8 +118,9 @@ const scores = movements.map((movement) => {
     transposedEncoding: sizes(transposedJson),
   };
 
-  const work = catalog.get(bwv);
-  assert.ok(work, `Missing catalog entry for BWV ${bwv}`);
+  const catalogEntry = catalog.get(workId);
+  assert.ok(catalogEntry, `Missing catalog entry for ${workId}`);
+  const { work, label } = catalogEntry;
   const performance = performanceForMovement(written, movement);
   const { kind, key, voices, voiceOverrides, noteOverrides } = movement;
   const scopedScoreVoices = voiceOverrides || noteOverrides
@@ -135,7 +137,7 @@ const scores = movements.map((movement) => {
         edition, source, license, licenseUrl, upstream, attribution: input.attribution,
         changes: `Converted from ${edition} MusicXML to js-bach playback data.`,
       },
-      referenceMidi: { typesetter: midi.typesetter, edition: midi.edition, source: midi.source },
+      referenceMidi: midi && { typesetter: midi.typesetter, edition: midi.edition, source: midi.source },
     },
     performance: encodePlayback(performance, voices),
     sizes: comparison,
@@ -162,7 +164,7 @@ const scores = movements.map((movement) => {
   assert.deepEqual(decodePlayback(decoded), performance, `${id} changed during playback packing`);
   console.log(`${id} — ${original.measures.length} measures verified, playback ${Buffer.byteLength(playbackJson, "utf8")} B, Brotli event stream ${comparison.eventStream.brotliBytes} B, rhythm ${comparison.rhythmEncoding.brotliBytes} B, transposition ${comparison.transposedEncoding.brotliBytes} B${cached === undefined ? "" : " (cached search)"}`);
   const cacheRecord = `${cacheKey} ${sha256(transposedJson)}\n${transposedJson}`;
-  return { id, bwv, title, playbackJson, cacheRecord, cacheHit: cached !== undefined, sizes: comparison };
+  return { id, workId, label, title, playbackJson, cacheRecord, cacheHit: cached !== undefined, sizes: comparison };
 });
 
 const comparisonTable = [
@@ -172,30 +174,30 @@ const comparisonTable = [
   "",
   "| Movement | Event stream (B) | Rhythm templates (B) | Transposed fragments (B) |",
   "| --- | ---: | ---: | ---: |",
-  ...scores.map(({ bwv, title, sizes: { eventStream, rhythmEncoding, transposedEncoding } }) =>
-    `| BWV ${bwv} ${title} | ${eventStream.brotliBytes} | ${rhythmEncoding.brotliBytes} | ${transposedEncoding.brotliBytes} |`,
+  ...scores.map(({ label, title, sizes: { eventStream, rhythmEncoding, transposedEncoding } }) =>
+    `| ${label} ${title} | ${eventStream.brotliBytes} | ${rhythmEncoding.brotliBytes} | ${transposedEncoding.brotliBytes} |`,
   ),
   "",
 ].join("\n");
 
 const published = publishCorpus((target) => {
-  for (const { bwv, manifest } of works) {
-    const directory = new URL(`bwv${bwv}/`, target);
+  for (const { workId, manifest } of works) {
+    const directory = new URL(`${workId}/`, target);
     mkdirSync(directory);
     writeFileSync(new URL("sources.json", directory), manifest);
-    for (const { id, playbackJson, cacheRecord } of scores.filter((score) => score.bwv === bwv)) {
+    for (const { id, playbackJson, cacheRecord } of scores.filter((score) => score.workId === workId)) {
       writeFileSync(new URL(`${id}.playback.json`, directory), playbackJson);
       writeFileSync(new URL(`.${id}.transposed.cache`, directory), cacheRecord);
     }
   }
-  writeFileSync(new URL("catalog.json", target), `${JSON.stringify({ works: works.map(({ bwv, key }) => ({ bwv, key })) })}\n`);
+  writeFileSync(new URL("catalog.json", target), `${JSON.stringify({ works: works.map(({ workId, bwv, key }) => ({ workId, bwv, key })) })}\n`);
   writeFileSync(new URL("compression.md", target), comparisonTable);
 });
 
 if (cacheDirectory) {
-  for (const { id, bwv, cacheRecord, cacheHit } of scores) {
+  for (const { id, workId, cacheRecord, cacheHit } of scores) {
     if (cacheHit) continue;
-    const directory = new URL(`bwv${bwv}/`, cacheDirectory);
+    const directory = new URL(`${workId}/`, cacheDirectory);
     const file = new URL(`.${id}.transposed.cache`, directory);
     const pending = new URL(`.${id}-${randomUUID()}.tmp`, directory);
     mkdirSync(directory, { recursive: true });

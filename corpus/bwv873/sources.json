@@ -3,8 +3,21 @@
   "key": "C-sharp minor",
   "composer": "Johann Sebastian Bach",
   "collection": "The Well-Tempered Clavier, Book II",
+  "workId": "bwv873",
+  "catalogue": {"number": "873", "label": "BWV 873", "sortKey": 873},
+  "title": "Prelude and Fugue in C-sharp minor",
+  "genre": "prelude-and-fugue",
+  "instrumentation": ["keyboard"],
+  "aliases": ["BWV 873"],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "prelude",
   "movements": [
     {
+      "movementId": "prelude",
+      "availability": "playable",
+      "verification": {"tier": 1},
       "id": "bwv873-prelude",
       "kind": "prelude",
       "title": "Prelude in C-sharp minor",
@@ -232,6 +245,9 @@
       }
     },
     {
+      "movementId": "fugue",
+      "availability": "playable",
+      "verification": {"tier": 1},
       "id": "bwv873-fugue",
       "kind": "fugue",
       "title": "Fugue in C-sharp minor",

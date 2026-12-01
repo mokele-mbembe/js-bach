@@ -12,9 +12,11 @@ import { build as esbuild, version as esbuildVersion } from "esbuild";
 import { chromium, type Browser } from "playwright";
 import { rollup, VERSION as rollupVersion } from "rollup";
 import { build as viteBuild, version as viteVersion } from "vite";
+import { works } from "./corpus.js";
 
 const packageName = "@mokele-mbembe/js-bach";
 const catalogSpecifier = `${packageName}/catalog`;
+const openingWork = `${packageName}/works/bwv846`;
 const target = `${packageName}/works/bwv846/prelude`;
 const secondTarget = `${packageName}/works/bwv847/fugue`;
 const wholeWork = `${packageName}/works/bwv848`;
@@ -55,12 +57,12 @@ function fixture(directory: string, scenario: Scenario): void {
   if (scenario === "catalog") {
     writeFileSync(join(directory, "app.js"), `
       import catalog from ${JSON.stringify(catalogSpecifier)};
+      import work from ${JSON.stringify(openingWork)};
       const state = window.compactPackageCheck;
-      const work = catalog.find(({ id }) => id === "bwv846");
       state.catalog = {
         workCount: catalog.length,
         movementCount: catalog.flatMap(({ movements }) => movements).length,
-        openingMovements: work.movements.map(({ id }) => id),
+        openingMovements: work.movements.map(({ id, verificationTier }) => [id, verificationTier]),
       };
       state.ready = true;
     `);
@@ -165,13 +167,14 @@ const bundlers = [
 ];
 
 function runNode(directory: string, code: string): string {
-  return execFileSync(process.execPath, ["--input-type=module", "--eval", code], { cwd: directory, encoding: "utf8" });
+  return execFileSync(process.execPath, ["--input-type=module", "-"], { cwd: directory, input: code, encoding: "utf8" });
 }
 
 function resolveExports(directory: string) {
-  const works = Array.from({ length: 48 }, (_, index) => `${packageName}/works/bwv${846 + index}`);
-  const movementSpecifiers = works.flatMap((work) => [`${work}/prelude`, `${work}/fugue`]);
-  const aggregateSpecifiers = [catalogSpecifier, `${packageName}/library`, ...works.flatMap((work) => [work, `${work}/all`])];
+  const workSpecifiers = works.map(({ workId }) => `${packageName}/works/${workId}`);
+  const movementSpecifiers = works.flatMap(({ workId, movements }) =>
+    movements.filter(({ score }) => score).map(({ movementId }) => `${packageName}/works/${workId}/${movementId}`));
+  const aggregateSpecifiers = [catalogSpecifier, `${packageName}/library`, ...workSpecifiers.flatMap((work) => [work, `${work}/all`])];
   const specifiers = [...movementSpecifiers, ...aggregateSpecifiers];
   const entries = JSON.parse(runNode(directory, `
     import { fileURLToPath } from "node:url";
@@ -192,10 +195,9 @@ function checkGraph(label: string, scenario: Scenario, { modules }: Bundle, inst
   const loaded = installedModules.flatMap((path) => exports.movements.get(path) ?? []).sort();
   assert.deepEqual(loaded, [...scenarios[scenario].movements].sort(), `${label} unexpected movement modules in emitted JavaScript`);
   if (scenario === "signature" || scenario === "catalog") {
-    const catalogModule = exports.locations.get(catalogSpecifier)!;
-    const allowed = scenario === "catalog" ? catalogModule : undefined;
-    if (allowed) assert.ok(installedModules.includes(allowed), `${label} should include the installed catalog metadata`);
-    const corpusCode = installedModules.filter((path) => (exports.aggregate.has(path) && path !== allowed) ||
+    const allowed = new Set(scenario === "catalog" ? [catalogSpecifier, openingWork].map((name) => exports.locations.get(name)!) : []);
+    for (const path of allowed) assert.ok(installedModules.includes(path), `${label} should include metadata at ${path}`);
+    const corpusCode = installedModules.filter((path) => (exports.aggregate.has(path) && !allowed.has(path)) ||
       /(?:^|[/\\])(?:compact-(?:score(?:-bytes)?|performance|library)|performance|score-(?:ir|voices|ties|repeats))\.js$/.test(path));
     assert.deepEqual(corpusCode, [], `${label} included corpus or decoding modules`);
   }
@@ -240,12 +242,15 @@ function checkPayloadRegression(files: Files, scores: ReadonlyMap<string, string
   }
 }
 
-function checkInstalledApi(directory: string, modules: ReturnType<typeof resolveExports>): Map<string, string> {
+function checkInstalledApi(directory: string): Map<string, string> {
   const canonical = new URL("./canonical-json.js", import.meta.url).href;
   const baseline = fileURLToPath(new URL("../../corpus/wtc-semantic-baseline.json", import.meta.url));
-  const corpus = new URL("../../corpus/", import.meta.url).href;
   const inventory = join(directory, "installed-score-payloads.json");
-  const movementSpecifiers = [...modules.movements.values()];
+  const expected = works.map(({ workId, catalogue, availability, defaultMovementId, movements }) => ({
+    workId, catalogue, availability, defaultMovementId,
+    movements: movements.map(({ id, movementId, availability, score, referenceMidi, verification }) =>
+      ({ id, movementId, availability, score, referenceMidi, verification })),
+  }));
   runNode(directory, `
     import assert from "node:assert/strict";
     import { createHash } from "node:crypto";
@@ -264,8 +269,7 @@ function checkInstalledApi(directory: string, modules: ReturnType<typeof resolve
       assert.equal(typeof root[name], "function", name);
       assert.equal(typeof legacy[name], "function", "library " + name);
     }
-    assert.equal(catalog.length, 48);
-    assert.deepEqual(catalog.find((item) => String(item.bwv) === "846"), work);
+    assert.deepEqual(catalog.find((item) => item.workId === "bwv846"), work);
     assert.deepEqual(all.map(({ id }) => id), ["bwv846-prelude", "bwv846-fugue"]);
     assert.strictEqual(all[0], prelude);
     const voices = await legacy.getVoices("bwv846", { movement: "fugue" });
@@ -283,33 +287,61 @@ function checkInstalledApi(directory: string, modules: ReturnType<typeof resolve
     assert.deepEqual(calls, ["bwv846-prelude"]);
 
     const baseline = JSON.parse(readFileSync(${JSON.stringify(baseline)}, "utf8"));
-    const corpus = ${JSON.stringify(corpus)};
-    const specifiers = ${JSON.stringify(movementSpecifiers)};
+    const expected = ${JSON.stringify(expected)};
     const scores = [];
-    for (const specifier of specifiers) {
-      const { default: asset } = await import(specifier);
-      const [workId, movementId] = specifier.split("/").slice(-2);
-      const id = workId + "-" + movementId;
-      assert.equal(asset.id, id);
-      assert.ok(typeof asset.score === "string" && asset.score.length > 0, specifier);
-      const manifest = JSON.parse(readFileSync(new URL(workId + "/sources.json", corpus), "utf8"));
-      const source = manifest.movements.find((movement) => movement.id === id);
-      assert.ok(source, id);
-      for (const kind of ["score", "referenceMidi"]) {
-        const metadata = asset.metadata[kind];
-        for (const key of ["sha256", "edition", "attribution", "source", "license", "licenseUrl"]) {
-          assert.equal(metadata[key], source[kind][key], id + " " + kind + " " + key);
+    const hashIds = [];
+    assert.deepEqual(catalog.map(({ workId }) => workId), expected.map(({ workId }) => workId));
+    for (const { workId, catalogue, defaultMovementId, availability, movements } of expected) {
+      const workSpecifier = packageName + "/works/" + workId;
+      const { default: detail } = await import(workSpecifier);
+      const { default: assets } = await import(workSpecifier + "/all");
+      assert.deepEqual(detail, catalog.find((item) => item.workId === workId));
+      assert.deepEqual(detail.catalogue, catalogue);
+      assert.equal(detail.defaultMovementId, defaultMovementId);
+      assert.equal(detail.availability, availability);
+      assert.deepEqual(detail.movements.map(({ id, movementId, availability, verificationTier }) =>
+        ({ id, movementId, availability, verificationTier })), movements.map(({ id, movementId, availability, verification }) =>
+        ({ id, movementId, availability, verificationTier: verification?.tier })));
+      assert.deepEqual(assets.map(({ id }) => id), movements.filter(({ score }) => score).map(({ id }) => id));
+      for (const source of movements) {
+        const { id, movementId } = source;
+        const specifier = workSpecifier + "/" + movementId;
+        if (!source.score) {
+          await assert.rejects(import(specifier), { code: "ERR_MODULE_NOT_FOUND" });
+          continue;
         }
-        assert.ok(metadata.changes, id + " " + kind + " missing conversion notes");
+        const { default: asset } = await import(specifier);
+        assert.equal(asset.id, id);
+        assert.equal(asset.workId, workId);
+        assert.equal(asset.movementId, movementId);
+        assert.ok(typeof asset.score === "string" && asset.score.length > 0, specifier);
+        assert.deepEqual(asset.metadata.verification, source.verification);
+        for (const kind of ["score", "referenceMidi"]) {
+          const metadata = asset.metadata[kind];
+          if (!source[kind]) {
+            assert.equal(metadata, undefined, id + " " + kind);
+            continue;
+          }
+          for (const key of ["sha256", "edition", "attribution", "source", "license", "licenseUrl"]) {
+            assert.equal(metadata[key], source[kind][key], id + " " + kind + " " + key);
+          }
+          assert.ok(metadata.changes, id + " " + kind + " missing conversion notes");
+        }
+        const { durationSeconds, notes } = await root.getPerformance(asset);
+        assert.ok(notes.length > 0, id);
+        if (Object.hasOwn(baseline.movements, id)) {
+          const performance = { durationSeconds, notes: notes.map(({ scoreVoice, voiceId, ...note }) => ({
+            ...note, voice: scoreVoice, ...(voiceId === null ? {} : { voiceId }),
+          })) };
+          const hash = createHash("sha256").update(canonicalJson(performance)).digest("hex");
+          assert.equal(hash, baseline.movements[id].performanceSha256, id);
+          assert.equal(asset.metadata.verification.tier, 1, id + " lost Tier 1 verification");
+          hashIds.push(id);
+        }
+        scores.push([specifier, asset.score]);
       }
-      const { durationSeconds, notes } = await root.getPerformance(asset);
-      const performance = { durationSeconds, notes: notes.map(({ scoreVoice, voiceId, ...note }) => ({
-        ...note, voice: scoreVoice, ...(voiceId === null ? {} : { voiceId }),
-      })) };
-      const hash = createHash("sha256").update(canonicalJson(performance)).digest("hex");
-      assert.equal(hash, baseline.movements[id].performanceSha256, id);
-      scores.push([specifier, asset.score]);
     }
+    assert.deepEqual(hashIds.sort(), Object.keys(baseline.movements).sort());
     writeFileSync(${JSON.stringify(inventory)}, JSON.stringify(scores));
   `);
   return new Map(JSON.parse(readFileSync(inventory, "utf8")) as [string, string][]);
@@ -329,8 +361,9 @@ function checkTypes(directory: string): void {
     import * as library from ${JSON.stringify(`${packageName}/library`)};
 
     const asset: CompactMovementAsset = prelude;
-    const workId: string = work.id;
-    const firstId: string = catalog[0].id;
+    const workId: string = work.workId;
+    const firstId: string = catalog[0].workId;
+    const tier: 1 | 2 | 3 = prelude.metadata.verification.tier;
     const pieces: readonly CompactMovementAsset[] = all;
     const options: PlayOptions = { tempoRate: 1.5, onNote(note) {
       const pitch: number = note.midiPitch;
@@ -345,6 +378,7 @@ function checkTypes(directory: string): void {
     const voices: Promise<readonly Voice[]> = getVoices(asset);
     const performance: Promise<PerformanceTimeline> = getPerformance(asset);
     const old: Promise<MixedPlayback> = library.play("bwv846", { movement: "fugue" });
+    const general: Promise<MixedPlayback> = library.play("bwv-anh-114", { movement: "chorale" });
     // @ts-expect-error The root API requires an imported movement asset.
     play("bwv846");
     // @ts-expect-error The exported array is readonly.
@@ -412,7 +446,7 @@ declare global {
       ready: boolean;
       stop?(): void;
       error?: string;
-      catalog?: { workCount: number; movementCount: number; openingMovements: string[] };
+      catalog?: { workCount: number; movementCount: number; openingMovements: [string, number][] };
     };
   }
 }
@@ -453,7 +487,9 @@ async function checkBrowser(browser: Browser, { files }: Bundle, scenario: Scena
     const pitches: number[] = [];
     if (scenario === "catalog") {
       assert.deepEqual(await page.evaluate(() => window.compactPackageCheck.catalog), {
-        workCount: 48, movementCount: 96, openingMovements: ["bwv846-prelude", "bwv846-fugue"],
+        workCount: works.length,
+        movementCount: works.reduce((count, { movements }) => count + movements.length, 0),
+        openingMovements: [["bwv846-prelude", 1], ["bwv846-fugue", 1]],
       });
     }
     for (const [index, expected] of scenarios[scenario].pitches.entries()) {
@@ -513,10 +549,9 @@ try {
   assert.equal(manifest.version, project.version);
   assert.equal(typeof manifest.bin?.["js-bach"], "string", "The installed archive must declare its js-bach CLI entry");
   const exports = resolveExports(directory);
-  assert.equal(exports.movements.size, 96, "Each movement should resolve to its own module");
-  const scores = checkInstalledApi(directory, exports);
+  const scores = checkInstalledApi(directory);
   const movements = scores.size;
-  assert.equal(movements, 96);
+  assert.equal(movements, exports.movements.size, "Each playable movement should resolve to its own module");
   checkTypes(directory);
   const cliMovements = await checkCli(directory, installed, manifest.bin["js-bach"], exports);
   assert.equal(cliMovements, movements);

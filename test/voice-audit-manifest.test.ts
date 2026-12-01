@@ -10,7 +10,7 @@ import { midiPitch } from "../src/score-ir.js";
 
 test("the BWV 875 fugue audit does not use the prelude engraving", () => {
   const prelude = movements.find(({ id }) => id === "bwv875-prelude");
-  assert.ok(prelude?.referenceMidi.engraving);
+  assert.ok(prelude?.referenceMidi?.engraving);
   const cli = fileURLToPath(new URL("../scripts/audit-voices.js", import.meta.url));
   const result = spawnSync(process.execPath, [cli, "bwv875-fugue"], { encoding: "utf8", timeout: 10_000 });
   assert.ifError(result.error);

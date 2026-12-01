@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { DOMParser, onErrorStopParsing } from "@xmldom/xmldom";
 import { importMusicXml, readMxlMusicXml } from "../src/import-mxl.js";
+import { isMovementId, isWorkId } from "../src/work-catalog.js";
 import { attackKey, compareSourceAttacks, describeMidiDifferences, type MidiReferenceTiming } from "./source-attacks.js";
 import { downloadSource, verifySourceBytes } from "./source-download.js";
 import { extractPdmxFile, pdmxMidiUrl, pdmxRelease, pdmxScoreUrl, preparePdmx, type PdmxRow } from "./pdmx-source.js";
@@ -24,7 +25,8 @@ interface InputFile {
 }
 
 interface CandidateMovement {
-  kind: "prelude" | "fugue";
+  kind: string;
+  movementId?: string;
   score: InputFile & { measureRange?: Range };
   referenceMidi: InputFile & MidiReferenceTiming;
 }
@@ -38,26 +40,32 @@ function pdmxSelector(input: InputFile): string | undefined {
 }
 
 async function readCandidate(path: string) {
-  const { bwv, movements } = JSON.parse(await readFile(path, "utf8")) as { bwv: string; movements: CandidateMovement[] };
-  assert.match(bwv, /^[1-9]\d*$/, `Invalid BWV in ${path}`);
+  const { bwv, workId = typeof bwv === "string" && /^[1-9]\d*$/.test(bwv) ? `bwv${bwv}` : undefined,
+    catalogue, movements } = JSON.parse(await readFile(path, "utf8")) as {
+    bwv?: string; workId?: string; catalogue?: { label?: string; number?: string }; movements: CandidateMovement[];
+  };
+  assert.ok(isWorkId(workId), `Invalid work ID in ${path}`);
   assert.ok(Array.isArray(movements) && movements.length > 0, `No movements in ${path}`);
-  assert.equal(new Set(movements.map(({ kind }) => kind)).size, movements.length, `Duplicate movement in ${path}`);
-  for (const { kind, score, referenceMidi } of movements) {
-    assert.ok(kind === "prelude" || kind === "fugue", `Unknown movement in ${path}`);
-    assert.ok(score && referenceMidi, `MusicXML and MIDI inputs are required for BWV ${bwv} ${kind}`);
+  const label = catalogue?.label ?? (bwv ? `BWV ${bwv}` : workId);
+  const candidates = movements.map(({ kind, movementId = kind, score, referenceMidi }) => {
+    assert.ok(isMovementId(movementId), `Invalid movement ID in ${path}`);
+    const name = `${label} ${movementId}`;
+    assert.ok(score && referenceMidi, `MusicXML and MIDI inputs are required for ${name}`);
     assert.ok(pdmxSelector(score) || (score.download && score.download !== pdmxScoreUrl),
-      `Specify a direct MusicXML download or a PDMX selector for BWV ${bwv} ${kind}`);
+      `Specify a direct MusicXML download or a PDMX selector for ${name}`);
     assert.ok(pdmxSelector(referenceMidi) || (referenceMidi.download && referenceMidi.download !== pdmxMidiUrl),
-      `Specify a direct MIDI download or a PDMX selector for BWV ${bwv} ${kind}`);
+      `Specify a direct MIDI download or a PDMX selector for ${name}`);
     assert.ok(referenceMidi.repeatMode === undefined || referenceMidi.repeatMode === "written" || referenceMidi.repeatMode === "performed",
-      `Expected a written or performed MIDI repeat mode for BWV ${bwv} ${kind}`);
+      `Expected a written or performed MIDI repeat mode for ${name}`);
     for (const range of [score.measureRange, referenceMidi.tickRange]) {
       if (range === undefined) continue;
       assert.ok(Array.isArray(range) && range.length === 2 && range.every(Number.isSafeInteger) && range[0] >= 0 && range[0] < range[1],
-        `Expected a half-open range [start, end] for BWV ${bwv} ${kind}`);
+        `Expected a half-open range [start, end] for ${name}`);
     }
-  }
-  return { bwv, movements };
+    return { kind, movementId, score, referenceMidi };
+  });
+  assert.equal(new Set(candidates.map(({ movementId }) => movementId)).size, candidates.length, `Duplicate movement in ${path}`);
+  return { workId, label, bwv: catalogue?.number ?? bwv, movements: candidates };
 }
 
 function movementReport(kind: string, scoreBytes: Buffer, midiBytes: Buffer, measureRange: Range | undefined, { tickRange, repeatMode = "performed" }: MidiReferenceTiming) {
@@ -109,20 +117,21 @@ interface FileEvidence {
 }
 
 interface AuditedMovement extends ReportMovement {
+  movementId: string;
   score: FileEvidence;
   referenceMidi: FileEvidence;
 }
 
-function markdown(bwv: string, movements: AuditedMovement[]) {
+function markdown(label: string, movements: AuditedMovement[]) {
   const lines = [
-    `# BWV ${bwv} source audit`, "",
+    `# ${label} source audit`, "",
     "Review the edition and redistribution terms against the linked sources. Notation hints are evidence for reviewing differences.", "",
     "| Movement | Measures | Score attacks | MIDI attacks | Matches | Score only | MIDI only |",
     "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
-    ...movements.map((m) => `| ${m.kind} | ${m.measures} | ${m.scoreAttacks} | ${m.midiAttacks} | ${m.matchingAttacks} | ${m.scoreOnly.length} | ${m.midiOnly.length} |`),
+    ...movements.map((m) => `| ${m.movementId} | ${m.measures} | ${m.scoreAttacks} | ${m.midiAttacks} | ${m.matchingAttacks} | ${m.scoreOnly.length} | ${m.midiOnly.length} |`),
   ];
   for (const m of movements) {
-    lines.push("", `## ${m.kind === "prelude" ? "Prelude" : "Fugue"}`, "",
+    lines.push("", `## ${m.movementId[0].toUpperCase()}${m.movementId.slice(1)}`, "",
       `Score measure indices [${m.measureRange.join(", ")}) and MIDI tick range ${m.tickRange ? `[${m.tickRange.join(", ")})` : "entire file"}. MIDI ticks below are absolute within the reference file.`, "");
     if (m.performedMeasures !== m.measures) lines.push(`The repeat signs expand ${m.measures} written measures to ${m.performedMeasures} performed measures.`, "");
     if (m.midiRepeatMode === "written") lines.push("The MIDI attack comparison follows the written measure order, one pass per section.", "");
@@ -189,8 +198,8 @@ function resolveAsset(input: InputFile, format: "mxl" | "mid", pdmx?: PdmxInputs
   return { download, archive: () => pdmx.archive(format), member, row };
 }
 
-async function auditCandidate({ bwv, movements }: Awaited<ReturnType<typeof readCandidate>>, output: string, pdmx?: PdmxInputs) {
-  const directory = await mkdtemp(join(output, `bwv${bwv}-`));
+async function auditCandidate({ workId, label, bwv, movements }: Awaited<ReturnType<typeof readCandidate>>, output: string, pdmx?: PdmxInputs) {
+  const directory = await mkdtemp(join(output, `${workId}-`));
   const downloaded = new Map<string, { file: string; bytes: Buffer }>();
   const filenames = new Set<string>();
   async function acquire(input: InputFile, { download, archive, member, row }: ReturnType<typeof resolveAsset>, fallbackName: string) {
@@ -226,22 +235,23 @@ async function auditCandidate({ bwv, movements }: Awaited<ReturnType<typeof read
       }
       usedWindows.set(key, range);
     };
-    for (const { kind, score, referenceMidi } of movements) {
+    for (const { kind, movementId, score, referenceMidi } of movements) {
       const scoreAsset = resolveAsset(score, "mxl", pdmx);
       const midiAsset = resolveAsset(referenceMidi, "mid", pdmx);
       checkWindow(`MusicXML ${scoreAsset.member ?? scoreAsset.download}`, score.measureRange);
       checkWindow(`MIDI ${midiAsset.member ?? midiAsset.download}`, referenceMidi.tickRange);
-      const mxl = await acquire(score, scoreAsset, `${kind}.mxl`);
-      const midi = await acquire(referenceMidi, midiAsset, `${kind}.mid`);
+      const mxl = await acquire(score, scoreAsset, `${movementId}.mxl`);
+      const midi = await acquire(referenceMidi, midiAsset, `${movementId}.mid`);
       reports.push({
         ...movementReport(kind, mxl.bytes, midi.bytes, score.measureRange, referenceMidi),
+        movementId,
         score: mxl.evidence,
         referenceMidi: midi.evidence,
       });
     }
-    await writeFile(join(directory, "attack-diff.json"), `${JSON.stringify({ bwv, editionAndLicense: "manual review required", movements: reports }, null, 2)}\n`);
-    await writeFile(join(directory, "attack-diff.md"), markdown(bwv, reports));
-    return { bwv, directory, reports };
+    await writeFile(join(directory, "attack-diff.json"), `${JSON.stringify({ bwv, workId, editionAndLicense: "manual review required", movements: reports }, null, 2)}\n`);
+    await writeFile(join(directory, "attack-diff.md"), markdown(label, reports));
+    return { bwv, label, directory, reports };
   } catch (error) {
     await rm(directory, { recursive: true, force: true });
     throw error;
@@ -277,8 +287,8 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
       console.error(`${paths[index]} — ${result.reason instanceof Error ? result.reason.message : result.reason}`);
       process.exitCode = 1;
     } else {
-      const { bwv, directory, reports } = result.value;
-      for (const m of reports) console.log(`BWV ${bwv} ${m.kind} — ${m.matchingAttacks} matched, ${m.scoreOnly.length} score only, ${m.midiOnly.length} MIDI only`);
+      const { label, directory, reports } = result.value;
+      for (const m of reports) console.log(`${label} ${m.movementId} — ${m.matchingAttacks} matched, ${m.scoreOnly.length} score only, ${m.midiOnly.length} MIDI only`);
       console.log(join(directory, "attack-diff.md"));
     }
   }
