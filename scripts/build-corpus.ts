@@ -83,6 +83,10 @@ const scores = movements.flatMap((movement) => {
     console.log(`${id} — the research encodings apply to single-part scores`);
     return [];
   }
+  if (written.staffRoles) {
+    console.log(`${id} — the research playback format does not represent staff-role channels`);
+    return [];
+  }
   // The 0.3.0 playback asset embeds research results over the old score
   // projection. Measure the richer written IR separately in baseline:semantic.
   const score = {

@@ -187,7 +187,7 @@ test("reports the scheduled audio clock for all buses, including an initially mu
   const playback = playPerformance(audio, {
     durationSeconds: 1,
     notes: [
-      { startSeconds: 0, endSeconds: 0.5, midiPitch: 60, voice: "4", voiceId: "alto" },
+      { startSeconds: 0, endSeconds: 0.5, midiPitch: 60, voice: "4", voiceId: "alto", partId: "P1", staff: 3 },
       { startSeconds: 0.13, endSeconds: 0.4, midiPitch: 64, voice: "2" },
       { startSeconds: 0.6, endSeconds: 0.8, midiPitch: 67, voice: "1", voiceId: "alto" },
     ],
@@ -200,7 +200,7 @@ test("reports the scheduled audio clock for all buses, including an initially mu
   t.mock.timers.tick(25);
   assert.equal(scheduled.length, 1);
   assert.deepEqual(scheduled[0], {
-    midiPitch: 60, startSeconds: 0, endSeconds: 0.5, scoreVoice: "4", voiceId: "alto",
+    midiPitch: 60, startSeconds: 0, endSeconds: 0.5, scoreVoice: "4", voiceId: "alto", partId: "P1", staff: 3,
     audioStartTime: 10.05, audioEndTime: 10.55,
   });
   const first = oscillators[0];

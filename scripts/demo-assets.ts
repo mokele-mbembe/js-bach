@@ -21,6 +21,7 @@ export const demoAssets = {
   "/src/score-voices.js": "dist/src/score-voices.js",
   "/src/score-ir.js": "dist/src/score-ir.js",
   "/src/score-ties.js": "dist/src/score-ties.js",
+  "/src/score-navigation.js": "dist/src/score-navigation.js",
   "/src/score-repeats.js": "dist/src/score-repeats.js",
   "/src/oscillator-player.js": "dist/src/oscillator-player.js",
   "/src/playback-asset.js": "dist/src/playback-asset.js",

@@ -96,6 +96,19 @@ test("unavailable works can describe known movements without audio or a default"
   assert.throws(() => parseWorkSource({ ...lost, movements: [{ ...unavailable, referenceMidi }] }), /Reference MIDI requires a score/);
 });
 
+test("staff roles require an available score and use separate part and staff scopes", () => {
+  const staffRoles = [{ partId: "P1", staff: 1, role: "manual" }, { partId: "P1", staff: 3, role: "pedal" }];
+  const movement = { ...playable, staffRoles };
+  assert.deepEqual(parseWorkSource({ ...manifest, movements: [movement] }).movements[0].staffRoles, staffRoles);
+  assert.throws(() => parseWorkSource({ ...manifest, movements: [playable, { ...unavailable, staffRoles }] }), /Staff roles require a score/);
+  assert.throws(() => parseWorkSource({ ...manifest, movements: [{ ...movement, staffRoles: [{ ...staffRoles[0], staff: 0 }] }] }),
+    /integer >= 1/);
+  assert.throws(() => parseWorkSource({ ...manifest, movements: [{ ...movement, staffRoles: [{ ...staffRoles[0], role: "bass" }] }] }),
+    /Invalid .* staff roles/);
+  assert.throws(() => parseWorkSource({ ...manifest, movements: [{ ...movement, voices: [{ name: "Bass", ids: ["1"] }] }] }),
+    /Staff roles require automatic voice channels/);
+});
+
 test("catalogue validation rejects normalized alias collisions and duplicate asset IDs", () => {
   const first = parseWorkSource(manifest, "edition-A");
   const second = {

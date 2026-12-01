@@ -23,7 +23,7 @@ Open the local player and select Prelude or Fugue for any of the 48 works (96 mo
 
 For these fugues, choose **Fugue → All voices** to see the parts on one piano roll. Notes at the playhead brighten while they last. Simultaneous notes of the same pitch occupy separate bands, and the voice mixer dims or restores a part while playback continues. In BWV 846–848, the dashed markers identify the opening subject and answer entrances. [Ebenezer Prout's analysis, Fugues 1–3](https://waltercosand.com/CosandScores/Composers%20L-P/Composers_P/Prout%2C%20Ebenezer/Prout-Analysis_of_Bach%27s_48_Fugues.pdf)
 
-The player follows simple written repeats, joins tied notes across measures, and schedules triangle oscillators with Web Audio. At a repeat jump, a tie continues when the next performed measure supplies its matching continuation. A tie stop whose start was skipped sounds as a new note. Playback uses the selected score's tempo and plays the main written notes at ornaments. The Score IR preserves grace notes as zero-duration events, which the demo skips during playback. [Performance conversion](src/performance.ts) · [Web Audio scheduler](src/oscillator-player.ts)
+The player follows written repeats and numbered alternate endings, and resolves machine-readable D.C. and D.S. instructions with Fine and Coda. Playback and reference-MIDI checks use the same performed measure sequence. At a jump, a tie continues when the next performed measure supplies its matching continuation. A tie stop whose start was skipped sounds as a new note. Playback uses the selected score's tempo and plays the main written notes at ornaments. The Score IR preserves grace notes as zero-duration events, which the demo skips during playback. [Performance conversion](src/performance.ts) · [Navigation](src/score-navigation.ts) · [Web Audio scheduler](src/oscillator-player.ts)
 
 The player loads the catalog and selects the BWV 846 prelude by default. It requests one compact score at a time, cancels an unfinished download on selection changes, and keeps completed movements available for return visits. The rhythm template, transposition, and Brotli comparison panels are available in the development demo after an analysis build. Run `npm run build:analysis` and then `npm run demo:serve -- --analysis` to load those panels.
 
@@ -33,6 +33,8 @@ The source build includes **Vivace from BWV 1043, Concerto for Two Violins in D 
 
 The source build also includes **Kyrie eleison II from BWV 232, Mass in B minor**, as a playable Tier 3 preview. Open `?work=bwv232&movement=kyrie-eleison-ii` to hear the 13-part score offline and inspect its verification status. [BWV 232 source audit](docs/bwv232-sources.md)
 
+Open **BWV 639, Ich ruf zu dir, Herr Jesu Christ** at `?work=bwv639&movement=chorale` to hear its two manuals and pedal. Each has an independent solo, mute and pan control. The Tier 1 score includes a first and second ending. [BWV 639 source audit](docs/bwv639-sources.md)
+
 ### Build the static demo
 
 `npm run build:pages` writes the player and its compact catalog and movement modules to `dist/pages/`. The relative URLs work under a project path. `npm run test:pages` serves that directory under a nested path and checks playback in Chromium. Install the Playwright browser with `npm exec -- playwright install --only-shell chromium` when running this check for the first time.
@@ -41,7 +43,7 @@ The **Verify corpus** workflow builds and tests the static demo from the verifie
 
 ## Play from a browser app
 
-A local tarball built from this checkout includes the 96 WTC movements and all six BWV 1007 movements, offline CLI playback, and TypeScript declarations. Call `play` from a user interaction. The root API accepts a compact movement asset. Move existing `play("bwv846")` imports to `@mokele-mbembe/js-bach/library` when upgrading from `0.3.0`. Both entries share playback and `stop()`.
+A local tarball built from this checkout includes 105 playable movements, offline CLI playback, and TypeScript declarations. Call `play` from a user interaction. The root API accepts a compact movement asset. Move existing `play("bwv846")` imports to `@mokele-mbembe/js-bach/library` when upgrading from `0.3.0`. Both entries share playback and `stop()`.
 
 ```js
 import { play, stop } from "@mokele-mbembe/js-bach";

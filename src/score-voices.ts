@@ -56,6 +56,8 @@ export function resolveVoiceForMovement(
 ): ResolveVoice | undefined {
   verify(!score.parts || (!groups.length && !voiceOverrides.length && !noteOverrides.length),
     `${id} has manual voice mappings on a multipart score`);
+  verify(!score.staffRoles || (!groups.length && !voiceOverrides.length && !noteOverrides.length),
+    `${id} has manual voice mappings on a staff-role score`);
   if (groups.length === 0) {
     verify(voiceOverrides.length === 0, `${id} has voice overrides without voice groups`);
     verify(noteOverrides.length === 0, `${id} has note overrides without voice groups`);

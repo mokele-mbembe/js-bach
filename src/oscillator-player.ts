@@ -344,7 +344,7 @@ export function playPerformance(
     try {
       const deadline = context.currentTime + LOOKAHEAD_SECONDS;
       while (!stopped && cursor < performance.notes.length) {
-        const { midiPitch, startSeconds, endSeconds, voice, voiceId, partId } = performance.notes[cursor];
+        const { midiPitch, startSeconds, endSeconds, voice, voiceId, partId, staff } = performance.notes[cursor];
         const onset = audioTimeAt(Math.max(startSeconds, seek));
         if (onset >= deadline) break;
         cursor++;
@@ -359,7 +359,7 @@ export function playPerformance(
         const pitch = midiPitch + transpose;
         schedule(pitch, audioStartTime, end, bus?.gain ?? mix, peak);
         const result: unknown = onNote?.({ midiPitch: pitch, startSeconds, endSeconds, voiceId: voiceId ?? null, scoreVoice: voice,
-          ...(partId === undefined ? {} : { partId }), audioStartTime, audioEndTime: end });
+          ...(partId === undefined ? {} : { partId }), ...(staff === undefined ? {} : { staff }), audioStartTime, audioEndTime: end });
         if (result !== null && (typeof result === "object" || typeof result === "function")) {
           // Observe returned promises without pausing the lookahead loop.
           void Promise.resolve(result).catch((error: unknown) => {

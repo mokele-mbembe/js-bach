@@ -1,6 +1,8 @@
 import { invalid, maxBytes, maxItems, positive, Reader, unsigned, Writer } from "./compact-score-bytes.js";
+import { scoreStaffRoles } from "./score-ir.js";
 import type {
-  LyricElement, MeasureIR, NotationMark, ScoreAttributeChange, ScoreFiguredBass, ScoreGraceGroup, ScoreIR, ScoreLyric,
+  LyricElement, MeasureIR, NotationMark, ScoreAttributeChange, ScoreEnding, ScoreFiguredBass, ScoreGraceGroup, ScoreIR, ScoreLyric,
+  ScoreNavigation,
   TimeModification, WrittenNoteValue, WrittenPitch,
 } from "./score-ir.js";
 
@@ -9,9 +11,17 @@ const version = 1;
 const coreCapability = 1;
 const partCapability = 2;
 const semanticCapability = 4;
+const navigationCapability = 8;
+const staffRoleCapability = 16;
 const coreChunk = 1;
 const partChunk = 3;
 const semanticChunk = 5;
+const navigationChunk = 7;
+const staffRoleChunk = 9;
+const requiredChunks = [
+  [coreChunk, coreCapability, "core"], [partChunk, partCapability, "part"], [semanticChunk, semanticCapability, "semantic"],
+  [navigationChunk, navigationCapability, "navigation"], [staffRoleChunk, staffRoleCapability, "staff role"],
+] as const;
 const steps = ["C", "D", "E", "F", "G", "A", "B"] as const;
 const barlineLocations = ["left", "middle", "right"] as const;
 const base64Alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
@@ -541,6 +551,101 @@ function readSemanticExtension(input: Reader, score: ScoreIR, strings: readonly 
   if (input.remaining !== 0) invalid("extra bytes in semantic chunk");
 }
 
+const endingTypes = ["start", "stop", "discontinue"] as const;
+const navigationKinds = ["segno", "coda", "dacapo", "dalsegno", "tocoda", "fine"] as const;
+const staffRoles = ["manual", "pedal"] as const;
+
+function checkPasses(passes: readonly number[]): void {
+  if (!passes.length || new Set(passes).size !== passes.length) invalid("invalid navigation passes");
+}
+
+function writePasses(out: Writer, passes: number[], budget: ItemBudget): void {
+  checkPasses(passes);
+  writeList(out, passes, (pass) => out.u(positive(pass)), budget);
+}
+
+function readPasses(input: Reader, budget: ItemBudget): number[] {
+  const passes = readList(input, 1, () => positive(input.u()), budget);
+  checkPasses(passes);
+  return passes;
+}
+
+function writeNavigationExtension(tables: WriterTables, score: ScoreIR): Uint8Array | undefined {
+  const keys = ["endings", "navigation", "repeatAfterJump"] as const;
+  const rows = selectRows(score.measures, (measure) => keys.some((key) => Object.hasOwn(measure, key)));
+  if (!rows.length) return undefined;
+  const out = new Writer();
+  const budget = new ItemBudget("navigation");
+  writeIndexed(out, rows, (measure) => {
+    writeOptional(out, measure, "endings", (endings) => writeList(out, endings, (ending) => {
+      out.u(endingTypes.indexOf(ending.type));
+      writePasses(out, ending.passes, budget);
+      out.u(tables.optionalString(ending, "text"));
+    }, budget));
+    writeOptional(out, measure, "navigation", (navigation) => writeList(out, navigation, (mark) => {
+      out.u(navigationKinds.indexOf(mark.kind));
+      if (mark.kind !== "dacapo" && mark.kind !== "fine") {
+        if (!("label" in mark) || !mark.label?.trim()) invalid("empty navigation label");
+        out.u(tables.string(mark.label));
+      }
+      if (mark.kind !== "segno" && mark.kind !== "coda") writeOptional(out, mark, "passes", (passes) => writePasses(out, passes, budget));
+    }, budget));
+    writeOptional(out, measure, "repeatAfterJump", (value) => {
+      if (measure.repeatEnd === undefined) invalid("after-jump without a backward repeat");
+      writeBool(out, value);
+    });
+  });
+  return out.finish();
+}
+
+function readNavigationExtension(input: Reader, score: ScoreIR, strings: readonly string[]): void {
+  const budget = new ItemBudget("navigation");
+  const rows = readIndexed(input, score.measures, 3, (measure) => {
+    const endings = optional(input.u(), "endings", () => readList(input, 3, (): ScoreEnding => ({
+      type: lookup(endingTypes, input.u(), "ending type"), passes: readPasses(input, budget), ...optionalString(input, strings, "text"),
+    }), budget));
+    const navigation = optional(input.u(), "navigation", () => readList(input, 2, (): ScoreNavigation => {
+      const kind = lookup(navigationKinds, input.u(), "navigation kind");
+      if (kind === "dacapo" || kind === "fine") return { kind, ...optional(input.u(), "passes", () => readPasses(input, budget)) };
+      const label = lookup(strings, input.u(), "navigation label");
+      if (!label.trim()) invalid("empty navigation label");
+      if (kind === "segno" || kind === "coda") return { kind, label };
+      return { kind, label, ...optional(input.u(), "passes", () => readPasses(input, budget)) };
+    }, budget));
+    const afterJump = optional(input.u(), "repeatAfterJump", () => {
+      if (measure.repeatEnd === undefined) invalid("after-jump without a backward repeat");
+      return readBool(input);
+    });
+    const fields = { ...endings, ...navigation, ...afterJump };
+    if (Object.keys(fields).length === 0) invalid("empty navigation measure row");
+    Object.assign(measure, fields);
+  }, "navigation measure row");
+  if (rows === 0) invalid("empty required navigation chunk");
+  if (input.remaining !== 0) invalid("extra bytes in navigation chunk");
+}
+
+function writeStaffRoleExtension(tables: WriterTables, score: ScoreIR): Uint8Array | undefined {
+  if (!Object.hasOwn(score, "staffRoles")) return undefined;
+  scoreStaffRoles(score);
+  const out = new Writer();
+  writeOptional(out, score, "staffRoles", (roles) => writeList(out, roles, ({ partId, staff, role }) => {
+    out.u(tables.string(partId));
+    out.u(positive(staff));
+    out.u(staffRoles.indexOf(role));
+  }));
+  return out.finish();
+}
+
+function readStaffRoleExtension(input: Reader, score: ScoreIR, strings: readonly string[]): void {
+  const roles = optional(input.u(), "staffRoles", () => readList(input, 3, () => ({
+    partId: lookup(strings, input.u(), "part ID"), staff: positive(input.u()), role: lookup(staffRoles, input.u(), "staff role"),
+  })));
+  if (!Object.hasOwn(roles, "staffRoles")) invalid("empty required staff role chunk");
+  if (input.remaining !== 0) invalid("extra bytes in staff role chunk");
+  Object.assign(score, roles);
+  scoreStaffRoles(score);
+}
+
 function writeAttributeChange(out: Writer, tables: WriterTables, change: ScoreAttributeChange): void {
   out.u(change.offsetTicks);
   writeOptional(out, change, "staves", (staves) => out.u(positive(staves)));
@@ -833,6 +938,8 @@ export function encodeScoreIR(score: ScoreIR): Uint8Array {
   const content = body.finish();
   const partDetails = writePartExtension(tables, score);
   const semantics = writeSemanticExtension(tables, score);
+  const navigation = writeNavigationExtension(tables, score);
+  const roles = writeStaffRoleExtension(tables, score);
   const metadata = new Writer();
   tables.write(metadata);
   const dictionaries = metadata.finish();
@@ -840,20 +947,17 @@ export function encodeScoreIR(score: ScoreIR): Uint8Array {
   const out = new Writer();
   for (const byte of magic) out.byte(byte);
   out.byte(version);
-  out.u(coreCapability + (partDetails ? partCapability : 0) + (semantics ? semanticCapability : 0));
+  const extensions = [partDetails, semantics, navigation, roles];
+  out.u(coreCapability + extensions.reduce((mask, data, index) => mask + (data ? requiredChunks[index + 1][1] : 0), 0));
   out.u(coreChunk);
   out.u(dictionaries.length + content.length);
   out.raw(dictionaries);
   out.raw(content);
-  if (partDetails) {
-    out.u(partChunk);
-    out.u(partDetails.length);
-    out.raw(partDetails);
-  }
-  if (semantics) {
-    out.u(semanticChunk);
-    out.u(semantics.length);
-    out.raw(semantics);
+  for (const [index, extension] of extensions.entries()) {
+    if (!extension) continue;
+    out.u(requiredChunks[index + 1][0]);
+    out.u(extension.length);
+    out.raw(extension);
   }
   return out.finish();
 }
@@ -864,36 +968,33 @@ export function decodeScoreIR(bytes: Uint8Array): ScoreIR {
   for (const expected of magic) if (input.byte() !== expected) invalid("wrong magic header");
   if (input.byte() !== version) invalid("unsupported version");
   const capabilities = input.u();
-  if (capabilities > coreCapability + partCapability + semanticCapability || !(capabilities & coreCapability)) {
+  if (capabilities > coreCapability + partCapability + semanticCapability + navigationCapability + staffRoleCapability ||
+    !(capabilities & coreCapability)) {
     invalid("unsupported required capabilities");
   }
-  const requiresParts = Boolean(capabilities & partCapability);
-  const requiresSemantics = Boolean(capabilities & semanticCapability);
-  let core: Uint8Array | undefined;
-  let partDetails: Uint8Array | undefined;
-  let semantics: Uint8Array | undefined;
+  const chunks = new Map<number, Uint8Array>();
   while (input.remaining > 0) {
     const tag = input.u();
     const payload = input.take(input.u());
-    if (tag === coreChunk) {
-      if (core !== undefined) invalid("duplicate core chunk");
-      core = payload;
-    } else if (tag === partChunk) {
-      if (!requiresParts) invalid("part chunk without its required capability");
-      if (partDetails !== undefined) invalid("duplicate part chunk");
-      partDetails = payload;
-    } else if (tag === semanticChunk) {
-      if (!requiresSemantics) invalid("semantic chunk without its required capability");
-      if (semantics !== undefined) invalid("duplicate semantic chunk");
-      semantics = payload;
-    } else if (tag === 0 || tag % 2 !== 0) invalid(`unknown required chunk ${tag}`);
+    const spec = requiredChunks.find(([chunk]) => chunk === tag);
+    if (!spec) {
+      if (tag === 0 || tag % 2 !== 0) invalid(`unknown required chunk ${tag}`);
+      continue;
+    }
+    const [, capability, name] = spec;
+    if (!(capabilities & capability)) invalid(`${name} chunk without its required capability`);
+    if (chunks.has(tag)) invalid(`duplicate ${name} chunk`);
+    chunks.set(tag, payload);
   }
-  if (core === undefined) invalid("missing core chunk");
-  if (requiresParts && partDetails === undefined) invalid("missing part chunk for required capability");
-  if (requiresSemantics && semantics === undefined) invalid("missing semantic chunk for required capability");
-  const { score, strings } = readCore(new Reader(core));
-  if (partDetails) readPartExtension(new Reader(partDetails), score, strings);
-  if (semantics) readSemanticExtension(new Reader(semantics), score, strings);
+  for (const [tag, capability, name] of requiredChunks) {
+    if ((capabilities & capability) && !chunks.has(tag)) invalid(`missing ${name} chunk${tag === coreChunk ? "" : " for required capability"}`);
+  }
+  const { score, strings } = readCore(new Reader(chunks.get(coreChunk)!));
+  for (const [tag, read] of [[partChunk, readPartExtension], [semanticChunk, readSemanticExtension],
+    [navigationChunk, readNavigationExtension], [staffRoleChunk, readStaffRoleExtension]] as const) {
+    const payload = chunks.get(tag);
+    if (payload) read(new Reader(payload), score, strings);
+  }
   return score;
 }
 

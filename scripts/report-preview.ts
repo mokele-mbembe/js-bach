@@ -9,7 +9,7 @@ import { chromium, type Page, type Request } from "playwright";
 import { checkBrowserApi } from "./browser-api-check.js";
 import { compactMovementFiles } from "./compact-package.js";
 import { works } from "./corpus.js";
-import { concerto, kyrie, type OrchestralScore } from "./orchestral-audio-check.js";
+import { concerto, kyrie, organ, type OrchestralScore } from "./orchestral-audio-check.js";
 import { checkPianoRoll } from "./piano-roll-check.js";
 import { checkPreviewRaces } from "./preview-races.js";
 
@@ -37,7 +37,8 @@ const fugue848 = "/corpus/works/bwv848/fugue.js";
 const repeatPrelude = "/corpus/works/bwv869/prelude.js";
 const published030 = { download: 2_393_654, unpacked: 6_135_660, count: 7, body: 41_380, transfer: 42_929 };
 // The sparse semantic decoder and the Tier 3 catalog record add about 2.5 KB to the compact preview.
-const compactFirstPlay = { count: 15, transferBudget: 46_000 };
+// The shared browser compiler now loads the written navigation planner as a separate module.
+const compactFirstPlay = { count: 16, transferBudget: 52_000 };
 
 async function measure(requests: Request[]) {
   const sizes = await Promise.all(requests.map(async (request) => {
@@ -99,11 +100,12 @@ async function checkCelloDemo(page: Page, address: string, requests: Request[]):
 }
 
 async function checkOrchestralDemo(page: Page, address: string, requests: Request[], score: OrchestralScore): Promise<void> {
-  const { workId, movementId, label, parts } = score;
+  const { workId, movementId, parts } = score;
   const work = works.find((entry) => entry.workId === workId);
   const movement = work?.movements.find((entry) => entry.movementId === movementId);
   assert.ok(work && movement?.score);
   const { title, score: provenance, verification } = movement;
+  const label = `${work.catalogue.label} ${title}`;
   const url = new URL(address);
   url.search = new URLSearchParams({ work: workId, movement: movementId }).toString();
   const requestIndex = requests.length;
@@ -135,6 +137,7 @@ async function checkOrchestralDemo(page: Page, address: string, requests: Reques
   }
   const panel = page.locator("#polyphony");
   await panel.getByRole("heading", { name: `${label} · piano roll` }).waitFor();
+  if (parts.some(({ role }) => role)) await page.getByText("Organ voices", { exact: true }).waitFor();
   const muteButtons = panel.locator('input[type="checkbox"]');
   assert.deepEqual(await muteButtons.evaluateAll((inputs) => inputs.map((input) => (input as HTMLInputElement).value)),
     parts.map(({ id }) => id));
@@ -319,7 +322,7 @@ async function checkDemo(address: string, packageRoot: string) {
     assert.deepEqual(scorePaths(), [catalog, prelude, fugue, fugue847, fugue848, repeatPrelude],
       "Work changes should fetch only the current movement and cache prior loads");
     await checkCelloDemo(page, address, requests);
-    for (const score of [concerto, kyrie]) await checkOrchestralDemo(page, address, requests, score);
+    for (const score of [concerto, kyrie, organ]) await checkOrchestralDemo(page, address, requests, score);
     await checkPreviewRaces(browser, address);
     const ensembleAudio = await checkBrowserApi(browser, address, packageRoot);
     await checkPianoRoll(browser, address);
@@ -383,6 +386,7 @@ try {
       "The installed CLI opened a BWV 1007 movement deep link with only the local catalog and selected score. Chromium then played every available movement from the suite.", "",
       "The installed CLI opened the BWV 1043 Vivace deep link and mixed six independent part buses offline. The other two concerto movements showed their unavailable state without requesting score payloads. The packaged browser API scheduled and isolated each part in solo and checked every full-movement note callback against the published timeline.", "",
       "The installed CLI opened the BWV 232 Kyrie eleison II deep link offline, marked it Tier 3, and independently muted and panned all thirteen parts. The browser API isolated every solo and confirmed both oboes d’amore sounded three semitones below their first written pitches.", "",
+      "The installed CLI opened the BWV 639 deep link offline. Chromium independently muted, panned and soloed both manual voices and the pedal voice, and checked the staff, part and score-voice IDs on scheduled notes.", "",
       "Offline Chromium rendering confirmed that centered pan and the no-panner fallback match the direct output level, and that hard pan isolates the intended channel at constant stereo power.", "",
       "Chromium checked that tempo changes scale the audio clock while seeking, note callbacks, and the Canvas playhead retain their movement positions. The transposed oscillator and highlighted pitch were checked for BWV 848's cross-voice tie.", "",
       "Chromium measured oscillator frequencies for BWV 846 in equal temperament, Kirnberger III and Vallotti, and for the transposed BWV 848 tie in Werckmeister III. The tests exercised both A4 reference pitches.", "",

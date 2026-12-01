@@ -46,6 +46,8 @@ const layoutPaths = new Set([
   ...paths(`${print}/staff-layout`, ["@number", "staff-distance"]),
   ...paths(`${print}/system-layout`, ["system-distance", "system-margins", "top-system-distance"]),
   ...paths(`${print}/system-layout/system-margins`, ["left-margin", "right-margin"]),
+  ...paths(`${barline}/ending`, ["@color", "@end-length", "@print-object", "@system", "@text-x", "@text-y"]),
+  `${barline}/repeat/@winged`, `${barline}/segno`, `${barline}/coda`, `${direction}/direction-type/segno`, `${direction}/direction-type/coda`,
 ]);
 
 const layoutAttributes = new Set([
@@ -80,12 +82,12 @@ const deferredGroups: [string[], string][] = [
     "direction-type/bracket/@line-type", "direction-type/bracket/@number", "direction-type/bracket/@type", "direction-type/metronome",
     "direction-type/metronome/@parentheses", "direction-type/metronome/beat-unit", "direction-type/metronome/per-minute"])],
     "Printed directions, their scope, and metronome text have no independent playback projection. Explicit sound tempo is handled separately."],
-  [paths(direction, ["offset", "sound/offset"]), "Offset playback directions are unsupported by the keyboard profile."],
+  [paths(direction, ["offset", "offset/@sound"]), "Visual offsets and direction offsets overridden by a sound offset do not affect playback."],
+  [[...paths(`${direction}/sound`, ["@id", "@divisions"]), ...paths(`${measure}/sound`, ["@id", "@divisions"]),
+    ...paths(barline, ["@id", "@divisions"])], "Navigation uses labeled targets on the score tick grid. XML identities and division hints are not needed."],
   [paths(direction, ["direction-type/dynamics", "direction-type/dynamics/p", "direction-type/dynamics/f"]),
     "Printed piano and forte marks are preserved in the source. Score IR has no scoped dynamics or gain policy yet."],
   [[barline, ...paths(barline, ["@location", "bar-style"])], "Plain barline engraving is not represented. Repeats and barline fermatas have dedicated fields."],
-  [[`${barline}/ending`, ...paths(`${barline}/ending`, ["@number", "@type"])], "Alternate endings require an explicit navigation model."],
-  [paths(`${barline}/repeat`, ["@after-jump"]), "Conditional repeats require jump-aware navigation."],
   [paths(note, ["@dynamics"]), "Per-note source dynamics have no corresponding velocity or gain in the keyboard playback model."],
   [paths(note, ["rest/@measure", "rest/display-step", "rest/display-octave"]),
     "Rests retain timed duration. Their written placement and whole-measure flag are not stored."],

@@ -210,10 +210,3 @@ test("the score tick grid preserves exact positions when divisions change", () =
     { step: "D", alter: -1, octave: 4 }, { step: "C", alter: 1, octave: 4 },
   ]);
 });
-
-test("an unsupported alternate ending is reported with its part and measure", () => {
-  assert.throws(() => importMusicXml(`
-    <score-partwise version="4.0"><part id="P1"><measure number="7">
-      <barline location="right"><ending number="1" type="stop"/><repeat direction="backward"/></barline>
-    </measure></part></score-partwise>`), /Part P1, measure 7: Alternate endings are unsupported/);
-});

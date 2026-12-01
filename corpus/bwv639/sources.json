@@ -1,0 +1,72 @@
+{
+  "workId": "bwv639",
+  "catalogue": { "number": "639", "label": "BWV 639", "sortKey": 639 },
+  "title": "Ich ruf zu dir, Herr Jesu Christ",
+  "key": "F minor",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Orgelbüchlein",
+  "genre": "chorale prelude",
+  "instrumentation": ["organ (two manuals and pedal)"],
+  "aliases": ["BWV 639"],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "chorale",
+  "movements": [
+    {
+      "id": "bwv639-chorale",
+      "movementId": "chorale",
+      "kind": "chorale",
+      "title": "Ich ruf zu dir, Herr Jesu Christ",
+      "availability": "playable",
+      "staffRoles": [
+        { "partId": "P1", "staff": 1, "role": "manual" },
+        { "partId": "P1", "staff": 2, "role": "manual" },
+        { "partId": "P1", "staff": 3, "role": "pedal" }
+      ],
+      "score": {
+        "file": "chorale.mxl",
+        "edition": "PDMX v9, MuseScore 6304139",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/4/6304139.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "leonkopecny11 / MuseScore",
+        "upstream": "https://musescore.com/user/30732005/scores/6304139",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/3/41/QmdRFvVndRk2vEUif22HPU2VV8xNqdaszEt6xsVvfbprqj.mxl",
+        "sha256": "a528189edd81e5df0f51caa4f261372d43ae027a58020d9b4b2a2466844676cd",
+        "editionNotes": "The digital source does not identify a printed edition. The MXL and reference MIDI follow the same 16 written bars and 20 performed visits, including alternative endings. The MIDI realizes five written ornament occurrences and plays the D-flat grace before the principal C at each visit to measure 4."
+      },
+      "referenceMidi": {
+        "file": "chorale.reference.mid",
+        "edition": "PDMX v9, MuseScore 6304139",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/4/6304139.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "leonkopecny11 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/3/41/QmdRFvVndRk2vEUif22HPU2VV8xNqdaszEt6xsVvfbprqj.mid",
+        "sha256": "2cb1197287809586e4aa5e4e1ec3b316b64ebc93a281c9572ef04844a48823cf",
+        "typesetter": "leonkopecny11",
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 16,
+        "attacks": 527,
+        "graceNotes": 2,
+        "realizedOrnamentAttacks": 52,
+        "midiOnlyAttacks": [
+          { "tick": 4800, "midiPitch": 73 },
+          { "tick": 12480, "midiPitch": 73 }
+        ],
+        "shiftedMidiAttacks": [
+          { "scoreTick": 80, "midiTick": 5040, "midiPitch": 72 },
+          { "scoreTick": 208, "midiTick": 12720, "midiPitch": 72 }
+        ]
+      },
+      "verification": { "tier": 1 }
+    }
+  ]
+}

@@ -8,7 +8,7 @@ import type { BrowserPlayer } from "../src/browser-player.js";
 import { encodeScoreIRBase64 } from "../src/compact-score.js";
 import type { Instrument, ScheduledNote } from "../src/oscillator-player.js";
 import type { PerformanceEvent } from "../src/playback-asset.js";
-import { checkOrchestralAudio, concerto, kyrie, type OrchestralScore } from "./orchestral-audio-check.js";
+import { checkOrchestralAudio, concerto, kyrie, organ, type OrchestralScore } from "./orchestral-audio-check.js";
 import { checkEnsembleAudio, type EnsembleAudioCase } from "./ensemble-audio-check.js";
 
 const packageName = "@mokele-mbembe/js-bach";
@@ -416,7 +416,7 @@ async function checkPartSolos(page: Page, entry: string, score: OrchestralScore)
   }, { entry, workId: score.workId, movementId: score.movementId, label: score.label });
 
   const button = page.locator("#part-solo");
-  for (const [index, { id, name, firstPitch }] of score.parts.entries()) {
+  for (const [index, { id, name, partId = id, staff, scoreVoice, firstPitch }] of score.parts.entries()) {
     await button.click();
     const completed = await page.waitForFunction((index) => {
       const { dataset } = document.querySelector<HTMLButtonElement>("#part-solo")!;
@@ -426,7 +426,8 @@ async function checkPartSolos(page: Page, entry: string, score: OrchestralScore)
       JSON.parse((await completed.jsonValue())!);
     await completed.dispose();
     assert.equal(result.error, undefined, name);
-    assert.ok(result.notes.length > 0 && result.notes.every((note) => note.partId === id && note.voiceId === id), name);
+    assert.ok(result.notes.length > 0 && result.notes.every((note) => note.partId === partId && note.voiceId === id &&
+      note.staff === staff && (scoreVoice === undefined || note.scoreVoice === scoreVoice)), name);
     assert.equal(result.notes[0].startSeconds, 0, `${name} solo should start at its own entrance`);
     assert.equal(result.rejectsOtherPart, true, `${name} solo should expose only its own bus`);
     assert.equal(result.starts.length, result.notes.length, name);
@@ -850,7 +851,7 @@ export async function checkBrowserApi(browser: Browser, address: string, package
     await checkLongHarpsichordDecay(page, imports[libraryName]);
     await checkTransposedPart(page);
     const ensemble = await checkEnsembleAudio(page);
-    for (const score of [concerto, kyrie]) {
+    for (const score of [concerto, kyrie, organ]) {
       await checkPartSolos(page, imports[libraryName], score);
       ensemble.push(await checkOrchestralAudio(page, imports[libraryName], score));
     }

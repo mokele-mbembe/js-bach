@@ -20,7 +20,7 @@ export const compactExports = {
 
 export const compactRuntimeFiles = [
   "asset-player", "browser-player", "browser-transport", "compact-library", "compact-performance", "compact-score",
-  "compact-score-bytes", "default-player", "oscillator-player", "performance", "playback-asset", "score-ir", "score-repeats", "score-ties", "score-voices",
+  "compact-score-bytes", "default-player", "oscillator-player", "performance", "playback-asset", "score-ir", "score-navigation", "score-repeats", "score-ties", "score-voices",
   "work-catalog",
 ].flatMap((module) => [`dist/src/${module}.js`, `dist/src/${module}.d.ts`]);
 
@@ -41,7 +41,7 @@ export interface CompactCorpusManifest {
 export function compactInputsSha256(): string {
   const buildInputs = ["package-lock.json",
     ...["compact-package", "corpus", "score-slice"].map((module) => `dist/scripts/${module}.js`),
-    ...["compact-score", "compact-score-bytes", "import-mxl", "score-ir", "score-repeats", "score-ties", "score-voices", "work-catalog"]
+    ...["compact-score", "compact-score-bytes", "import-mxl", "score-ir", "score-navigation", "score-repeats", "score-ties", "score-voices", "work-catalog"]
       .map((module) => `dist/src/${module}.js`),
   ];
   return sha256(JSON.stringify([

@@ -1,8 +1,9 @@
 import { DOMParser, onErrorStopParsing, type Element } from "@xmldom/xmldom";
 import { unzipSync } from "fflate";
 import { midiPitch, naturalSemitones, type LyricElement, type MeasureIR, type NotationMark, type NoteEvent,
-  type ScoreAttributeChange, type ScoreExtend, type ScoreFiguredBass, type ScoreGraceGroup, type ScoreInstrument,
-  type ScoreIR, type ScoreLyric, type ScorePart, type ScoreTranspose, type TimeModification, type WrittenPitch } from "./score-ir.js";
+  type ScoreAttributeChange, type ScoreEnding, type ScoreExtend, type ScoreFiguredBass, type ScoreGraceGroup,
+  type ScoreInstrument, type ScoreIR, type ScoreLyric, type ScoreNavigation, type ScorePart, type ScoreTranspose,
+  type TimeModification, type WrittenPitch } from "./score-ir.js";
 import { createSourceFeatureInventory, type SourceFeatureReport } from "./source-features.js";
 
 interface ImportOptions {
@@ -556,9 +557,89 @@ function readScore(root: Element, retain?: Retain): ScoreIR {
 
 type PartData = Pick<ScoreIR, "measures" | "tempoChanges">;
 
+const jumpAttributes = ["segno", "coda", "dacapo", "dalsegno", "tocoda", "fine"] as const;
+
+function readPasses(value: string, context: string): number[] {
+  const passes = value.split(",").map((pass) => integer(pass.trim(), `${context} pass`, 1));
+  if (new Set(passes).size !== passes.length) throw new Error(`Duplicate ${context} pass`);
+  return passes;
+}
+
+function readEnding(element: Element, location: string, retain?: Retain): ScoreEnding {
+  const type = element.getAttribute("type");
+  if ((type === "start" && location !== "left") || ((type === "stop" || type === "discontinue") && location !== "right")) {
+    throw new Error("Ending must start at a left barline and close at a right barline");
+  }
+  if (type !== "start" && type !== "stop" && type !== "discontinue") throw new Error(`Invalid ending type ${type}`);
+  const passes = readPasses(element.getAttribute("number") ?? "", "ending");
+  const text = element.textContent?.trim();
+  retain?.(element, ["number", "type"]);
+  return { type, passes, ...(text && { text }) };
+}
+
+function navigationLabel(value: string, kind: string): string {
+  const label = value.trim().replace(/\s+/gu, " ");
+  if (!label) throw new Error(`Expected a ${kind} playback label`);
+  return label;
+}
+
+function readSoundNavigation(sound: Element): ScoreNavigation[] {
+  const timeOnly = sound.getAttribute("time-only")?.trim().replace(/\s+/gu, " ");
+  const passes = timeOnly === undefined ? undefined : readPasses(timeOnly, "time-only");
+  if (passes && (!/^[1-9]\d*(?:, ?[1-9]\d*)*$/.test(timeOnly!) || passes.some((pass, index) => index > 0 && pass <= passes[index - 1]))) {
+    throw new Error("time-only must list positive pass numbers in ascending order");
+  }
+  return jumpAttributes.flatMap((kind): ScoreNavigation[] => {
+    const value = sound.getAttribute(kind);
+    if (value === null) return [];
+    if (kind === "dacapo" || kind === "fine") {
+      if (value !== "yes") throw new Error(`Only ${kind}="yes" is supported`);
+      return [{ kind, ...(passes && { passes }) }];
+    }
+    const label = navigationLabel(value, kind);
+    if (kind === "segno" || kind === "coda") {
+      if (passes) throw new Error(`A ${kind} target cannot be conditional`);
+      return [{ kind, label }];
+    }
+    return [{ kind, label, ...(passes && { passes }) }];
+  });
+}
+
+type TimedNavigation = { mark: ScoreNavigation; offset: number | "end" };
+
+function applyBarlineNavigation(measures: MeasureIR[], rows: TimedNavigation[][], partId: string): void {
+  for (const [index, row] of rows.entries()) {
+    const measure = measures[index];
+    for (const { mark, offset } of row) {
+      const tick = offset === "end" ? measure.durationTicks : offset;
+      const target = mark.kind === "segno" || mark.kind === "coda";
+      const owner = tick === 0 ? measures[index - Number(!target)] :
+        tick === measure.durationTicks ? measures[index + Number(target)] : undefined;
+      if (!owner) throw measureError(partId, measure.number, new Error(`${mark.kind} must be at a playable measure boundary`));
+      (owner.navigation ??= []).push(mark);
+    }
+  }
+}
+
+function soundPosition(sound: Element, direction: Element, cursor: number, divisions: number | undefined,
+  ticksPerQuarter: number, retain?: Retain): number {
+  const offsets = children(sound, "offset");
+  const directionOffsets = direction === sound ? [] : children(direction, "offset");
+  if (offsets.length > 1 || directionOffsets.length > 1) throw new Error("Multiple playback offsets");
+  const [directionOffset] = directionOffsets;
+  const affectsSound = directionOffset?.getAttribute("sound");
+  if (affectsSound != null && affectsSound !== "yes" && affectsSound !== "no") throw new Error("Invalid direction offset sound flag");
+  const active = offsets[0] ?? (affectsSound === "yes" ? directionOffset : undefined);
+  if (!active) return cursor;
+  if (divisions === undefined) throw new Error("Missing divisions before playback offset");
+  retain?.(active, active === directionOffset ? ["sound"] : []);
+  return safeTicks(cursor + integer(active.textContent?.trim(), "playback offset") * (ticksPerQuarter / divisions));
+}
+
 function mergePart(first: PartData, part: PartData, id: string): void {
   if (part.measures.length !== first.measures.length) throw new Error(`Part ${id} has a different measure count`);
   const repeatsInPart = part.measures.some(({ repeatStart, repeatEnd }) => repeatStart || repeatEnd !== undefined);
+  const endingsInPart = part.measures.some(({ endings }) => endings !== undefined);
   const eventOffsets = first.measures.map(({ events }) => events.length);
   for (const [index, measure] of part.measures.entries()) {
     const shared = first.measures[index];
@@ -566,8 +647,16 @@ function mergePart(first: PartData, part: PartData, id: string): void {
       if (measure.number !== shared.number) throw new Error(`Expected aligned measure number ${shared.number}`);
       if (measure.durationTicks !== shared.durationTicks) throw new Error(`Expected aligned duration ${shared.durationTicks}, got ${measure.durationTicks}`);
       if (Boolean(measure.implicit) !== Boolean(shared.implicit)) throw new Error("Parts disagree on the implicit measure flag");
-      if (repeatsInPart && (measure.repeatStart !== shared.repeatStart || measure.repeatEnd !== shared.repeatEnd)) {
+      if (repeatsInPart && (measure.repeatStart !== shared.repeatStart || measure.repeatEnd !== shared.repeatEnd ||
+        measure.repeatAfterJump !== shared.repeatAfterJump)) {
         throw new Error("Parts disagree on the repeat schedule");
+      }
+      if (endingsInPart && JSON.stringify(measure.endings?.map(({ type, passes }) => [type, passes])) !==
+        JSON.stringify(shared.endings?.map(({ type, passes }) => [type, passes]))) throw new Error("Parts disagree on alternate endings");
+      for (const mark of measure.navigation ?? []) {
+        if (!shared.navigation?.some((candidate) => JSON.stringify(candidate) === JSON.stringify(mark))) {
+          throw new Error("Parts disagree on jump navigation");
+        }
       }
     } catch (cause) {
       throw measureError(id, measure.number, cause);
@@ -596,6 +685,7 @@ function readPart({ id: partId, measures }: { id: string; measures: readonly Ele
   multipart: boolean, retain?: Retain): PartData {
   const score: PartData = { tempoChanges: [], measures: [] };
   const tempoByTick = multipart ? new Map<number, number>() : undefined;
+  const navigation: TimedNavigation[][] = [];
 
   let measureStart = 0;
   let divisions: number | undefined;
@@ -615,6 +705,7 @@ function readPart({ id: partId, measures }: { id: string; measures: readonly Ele
       let cursor = 0;
       let chordBase: NoteEvent | undefined;
       const pendingFigures: PendingFigure[] = [];
+      const timedNavigation: TimedNavigation[] = [];
 
       for (const element of children(measure)) {
         switch (element.localName) {
@@ -715,22 +806,34 @@ function readPart({ id: partId, measures }: { id: string; measures: readonly Ele
           }
           case "direction":
           case "sound": {
-            if (child(element, "listening") || children(element, "direction-type").some((direction) =>
-              children(direction).some(({ localName }) => ["coda", "segno", "pedal", "damp", "damp-all"].includes(localName ?? "")))) {
+            const symbols = children(element, "direction-type").flatMap((direction) => children(direction));
+            if (child(element, "listening") || symbols.some(({ localName }) => ["pedal", "damp", "damp-all"].includes(localName ?? ""))) {
               throw new Error("Unsupported playback direction");
             }
             const sounds = element.localName === "sound" ? [element] : children(element, "sound");
             const [sound] = sounds;
+            for (const kind of ["segno", "coda"]) {
+              if (symbols.some(({ localName }) => localName === kind) && !sound?.hasAttribute(kind)) {
+                throw new Error(`Printed ${kind} is missing its sound playback label`);
+              }
+            }
             if (!sound) break;
-            if (sounds.length !== 1 || Array.from(sound.attributes).some(({ name }) => name !== "tempo") ||
-              child(element, "offset") || children(sound).length !== 0) {
+            const marks = readSoundNavigation(sound);
+            const tempo = sound.getAttribute("tempo");
+            const allowed = [...jumpAttributes, "tempo", ...(marks.length ? ["time-only", "id", "divisions"] : [])];
+            if (sounds.length !== 1 || Array.from(sound.attributes).some(({ name }) => !allowed.includes(name)) ||
+              children(sound).some(({ localName }) => localName !== "offset") || (!marks.length && tempo === null)) {
               throw new Error("Unsupported playback direction");
             }
-            const beatsPerMinute = Number(sound.getAttribute("tempo"));
-            if (!Number.isFinite(beatsPerMinute) || beatsPerMinute <= 0) throw new Error("Invalid tempo");
+            if (tempo !== null && sound.hasAttribute("time-only")) throw new Error("Conditional tempo is unsupported");
+            const offset = soundPosition(sound, element, cursor, divisions, ticksPerQuarter, retain);
+            for (const mark of marks) timedNavigation.push({ mark, offset });
             retain?.(element);
-            retain?.(sound, ["tempo"]);
-            const tick = safeTicks(measureStart + cursor);
+            retain?.(sound, [...jumpAttributes, "tempo", "time-only"]);
+            if (tempo === null) break;
+            const beatsPerMinute = Number(tempo);
+            if (!Number.isFinite(beatsPerMinute) || beatsPerMinute <= 0) throw new Error("Invalid tempo");
+            const tick = safeTicks(measureStart + offset);
             const previous = tempoByTick?.get(tick);
             if (previous !== undefined && previous !== beatsPerMinute) throw new Error(`Conflicting tempos at tick ${tick}`);
             if (previous === undefined) {
@@ -742,11 +845,22 @@ function readPart({ id: partId, measures }: { id: string; measures: readonly Ele
           case "listening":
             throw new Error("Unsupported playback direction");
           case "barline": {
-            if (child(element, "ending")) throw new Error("Alternate endings are unsupported");
-            if (child(element, "segno") || child(element, "coda") || element.hasAttribute("segno") || element.hasAttribute("coda")) {
-              throw new Error("Jump barlines are unsupported");
-            }
             const location = element.getAttribute("location") || "right";
+            const endings = children(element, "ending");
+            if (endings.length > 1) throw new Error("Multiple endings at the same barline are unsupported");
+            if (endings.length) {
+              (result.endings ??= []).push(readEnding(endings[0], location, retain));
+              retain?.(element, ["location"]);
+            }
+            for (const kind of ["segno", "coda"] as const) {
+              const value = element.getAttribute(kind);
+              if (value === null && !child(element, kind)) continue;
+              if ((location !== "left" && location !== "right") || value === null) {
+                throw new Error(`Barline ${kind} requires a playback label at a measure boundary`);
+              }
+              timedNavigation.push({ mark: { kind, label: navigationLabel(value, kind) }, offset: location === "left" ? 0 : "end" });
+              retain?.(element, ["location", kind]);
+            }
             for (const fermata of children(element, "fermata")) {
               if (location !== "left" && location !== "middle" && location !== "right") throw new Error("Invalid fermata barline location");
               retain?.(element, ["location"]);
@@ -758,16 +872,20 @@ function readPart({ id: partId, measures }: { id: string; measures: readonly Ele
             const [repeat] = repeats;
             if (!repeat) break;
             const direction = repeat.getAttribute("direction");
-            if (repeat.hasAttribute("after-jump")) throw new Error("Conditional repeats are unsupported");
+            const afterJump = repeat.getAttribute("after-jump");
+            if (afterJump !== null && (direction !== "backward" || endings.length || (afterJump !== "yes" && afterJump !== "no"))) {
+              throw new Error("after-jump must be yes or no on a backward repeat outside an ending");
+            }
             if (location === "left" && direction === "forward" && !result.repeatStart && !repeat.hasAttribute("times")) {
               result.repeatStart = true;
             } else if (location === "right" && direction === "backward" && result.repeatEnd === undefined) {
               result.repeatEnd = integer(repeat.getAttribute("times") ?? "2", "repeat times", 1);
+              if (afterJump !== null) result.repeatAfterJump = afterJump === "yes";
             } else {
               throw new Error("Unsupported repeat barline");
             }
             retain?.(element, ["location"]);
-            retain?.(repeat, ["direction", "times"]);
+            retain?.(repeat, ["direction", "times", "after-jump"]);
             break;
           }
         }
@@ -780,12 +898,14 @@ function readPart({ id: partId, measures }: { id: string; measures: readonly Ele
         if (fermata.location === "right") fermata.offsetTicks = result.durationTicks;
       }
       score.measures.push(result);
+      navigation.push(timedNavigation);
       measureStart = safeTicks(measureStart + result.durationTicks);
     } catch (cause) {
       throw measureError(partId, number, cause);
     }
   }
 
+  applyBarlineNavigation(score.measures, navigation, partId);
   for (const [index, measure] of score.measures.entries()) {
     try {
       const graceGroups = readGraceChordGroups(score.measures, index);
