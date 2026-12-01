@@ -10,7 +10,7 @@ import { signature } from "@mokele-mbembe/js-bach";
 document.querySelector("button").onclick = () => signature();
 ```
 
-## Play the complete Well-Tempered Clavier
+## Browse, listen and practise
 
 With Node.js 22.12 or later, install the dependencies and start the local demo.
 
@@ -19,13 +19,13 @@ npm ci
 npm run demo
 ```
 
-Open the local player and select Prelude or Fugue for any of the 48 works (96 movements) in The Well-Tempered Clavier, from Book I (BWV 846–869) through Book II (BWV 870–893). The fugues BWV 846–849 and BWV 855 offer solos that start at the selected voice’s first entry and preserve its later rests. Changing the work, movement, or solo selection stops the current playback. [Local player](http://127.0.0.1:4173/)
+Search by BWV number, title, alias or key. Filter by collection, genre, instrumentation, playback availability or verification tier, then choose a work and movement. Every playable movement has timeline seeking, an A–B loop, tempo, transposition, historical temperament and A4 controls. The A4 control offers 415 Hz, 440 Hz and custom values from 380 to 500 Hz. [Local player](http://127.0.0.1:4173/)
 
-For these fugues, choose **Fugue → All voices** to see the parts on one piano roll. Notes at the playhead brighten while they last. Simultaneous notes of the same pitch occupy separate bands, and the voice mixer dims or restores a part while playback continues. In BWV 846–848, the dashed markers identify the opening subject and answer entrances. [Ebenezer Prout's analysis, Fugues 1–3](https://waltercosand.com/CosandScores/Composers%20L-P/Composers_P/Prout%2C%20Ebenezer/Prout-Analysis_of_Bach%27s_48_Fugues.pdf)
+The catalogue includes all 48 works and 96 movements in The Well-Tempered Clavier. In BWV 846–849 and BWV 855, choose **Fugue → All voices** to see the parts together or choose a solo. Notes brighten while they sound. The mixer groups large ensembles into collapsible sections and **Reset mixer** unmutes and centres all channels. In BWV 846–848, the dashed markers identify the opening subject and answer entrances. [Ebenezer Prout's analysis, Fugues 1–3](https://waltercosand.com/CosandScores/Composers%20L-P/Composers_P/Prout%2C%20Ebenezer/Prout-Analysis_of_Bach%27s_48_Fugues.pdf)
 
 The player follows written repeats and numbered alternate endings, and resolves machine-readable D.C. and D.S. instructions with Fine and Coda. Playback and reference-MIDI checks use the same performed measure sequence. At a jump, a tie continues when the next performed measure supplies its matching continuation. A tie stop whose start was skipped sounds as a new note. Playback uses the selected score's tempo and plays the main written notes at ornaments. The Score IR preserves grace notes as zero-duration events, which the demo skips during playback. [Performance conversion](src/performance.ts) · [Navigation](src/score-navigation.ts) · [Web Audio scheduler](src/oscillator-player.ts)
 
-The player loads the catalog and selects the BWV 846 prelude by default. It requests one compact score at a time, cancels an unfinished download on selection changes, and keeps completed movements available for return visits. The rhythm template, transposition, and Brotli comparison panels are available in the development demo after an analysis build. Run `npm run build:analysis` and then `npm run demo:serve -- --analysis` to load those panels.
+The player loads the catalogue and selects the BWV 846 prelude by default. It requests one compact score at a time, cancels an unfinished download on selection changes, and keeps completed movements available for return visits. The default solo view defers the piano roll until **Show score and mixer** and loads loop logic on the first marker. Run `npm run build:analysis` and then `npm run demo:serve -- --analysis` to see the analysis panels for movements with published research data.
 
 The source build also includes all six movements of **BWV 1007, Cello Suite No. 1 in G major**. Choose the suite in the catalogue, or append `?work=bwv1007&movement=gigue` to the local player URL to open a single movement. Work and movement selections update the address so it can be opened again from the offline CLI. [BWV 1007 score audit](docs/bwv1007-sources.md)
 
@@ -57,7 +57,7 @@ document.querySelector("#play").addEventListener("click", () => {
 document.querySelector("#stop").addEventListener("click", stop);
 ```
 
-Import `/catalog` for metadata, a movement path for one score, or a work’s `/all` path for all its movements. To hear just the alto, import the fugue and pass `{ voice: "Alto" }`. The compact format remains experimental through the cross-genre validation scheduled for `0.6.x`. [Compact package guide](docs/compact-package.md)
+Import `/catalog` for metadata, a movement path for one score, or a work’s `/all` path for all its movements. To hear just the alto, import the fugue and pass `{ voice: "Alto" }`. This checkout freezes the wire format as Compact Score IR Schema v1 across all five sample families. [Compact package guide](docs/compact-package.md) · [Schema v1 specification](docs/compact-score-ir.md) · [Schema v1 benchmark](docs/schema-v1-baseline.md)
 
 The preview also exports `getVoices` and `getPerformance` for voice controls and visualization. `play` returns a handle with `setVoiceMuted` for movements with named voices. [Programmable voices](docs/npm-preview.md#programmable-voices)
 

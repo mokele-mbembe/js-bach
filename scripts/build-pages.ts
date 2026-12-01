@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readCompactCorpus, readCompactFile } from "./compact-package.js";
 import { currentCorpus } from "./corpus-output.js";
-import { compactDemoAssets, demoAnalysisAssets, demoAssets, readDemoAnalysis, withDemoAnalysis, withDemoSourceLinks } from "./demo-assets.js";
+import { compactDemoAssets, demoAnalysisAssets, demoAssets, withDemoAnalysis, withDemoSourceLinks } from "./demo-assets.js";
 
 const args = process.argv.slice(2);
 assert.ok(args.length === 0 || (args.length === 1 && args[0] === "--analysis"), "Usage: npm run build:pages:built -- [--analysis]");
@@ -31,18 +31,13 @@ try {
     const file = `dist/${route.slice("/corpus/".length)}`;
     writeFileSync(stagePath(route.slice(1)), file === "dist/catalog.js" ? catalog : readCompactFile(manifest, file));
   }
-  let hasAnalysis = false;
-  if (corpus) {
-    for (const [route, source] of demoAnalysisAssets(corpus, compact.movements)) {
-      const sidecar = await readDemoAnalysis(source);
-      if (sidecar === undefined) continue;
-      writeFileSync(stagePath(route.slice(1)), sidecar);
-      hasAnalysis = true;
-    }
+  const analysis = await demoAnalysisAssets(corpus, compact.movements);
+  for (const [route, sidecar] of analysis) {
+    writeFileSync(stagePath(route.slice(1)), sidecar);
   }
 
   const html = withDemoSourceLinks(readFileSync(new URL(demoAssets["/"], root), "utf8"), process.env.JS_BACH_PAGES_SOURCE_URL);
-  writeFileSync(join(stage, "index.html"), hasAnalysis ? withDemoAnalysis(html) : html);
+  writeFileSync(join(stage, "index.html"), withDemoAnalysis(html, analysis.keys()));
 
   // Keep any preceding site intact until all files for its replacement are ready.
   chmodSync(stage, 0o755);

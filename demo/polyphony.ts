@@ -1,18 +1,13 @@
 import type { CompactMovementAsset } from "../src/asset-player.js";
 import type { Performance } from "../src/performance.js";
 import { describeVoices, performanceTimeline } from "../src/playback-asset.js";
-import { getFugueEntrances } from "./fugue-entrances.js";
+import type { getFugueEntrances } from "./fugue-entrances.js";
 import { createPianoRoll, createPianoRollPalette } from "./piano-roll.js";
-import type { LoopPoints } from "./practice-loop.js";
-
-export { createPracticeLoop } from "./practice-loop.js";
 
 interface MixerControls {
   mute(id: string, muted: boolean): void;
   pan(id: string, position: number): void;
   seek(seconds: number): void;
-  markLoopPoint(boundary: "a" | "b"): void;
-  toggleLoop(): void;
 }
 
 function button(label: string, activate: () => void): HTMLButtonElement {
@@ -23,70 +18,89 @@ function button(label: string, activate: () => void): HTMLButtonElement {
   return control;
 }
 
+function groupControls(channels: HTMLElement[]): HTMLElement[] {
+  if (channels.length < 9) return channels;
+  const groups: HTMLDetailsElement[] = [];
+  for (let start = 0; start < channels.length; start += 5) {
+    const details = document.createElement("details");
+    const summary = document.createElement("summary");
+    const end = Math.min(start + 5, channels.length);
+    summary.textContent = end === start + 1 ? `Channel ${end}` : `Channels ${start + 1}–${end}`;
+    const group = document.createElement("div");
+    group.className = "choices";
+    group.append(...channels.slice(start, end));
+    details.append(summary, group);
+    groups.push(details);
+  }
+  return groups;
+}
+
+export async function loadEntranceAnnotations(id: string): Promise<typeof getFugueEntrances | undefined> {
+  if (!/^bwv84[6-8]-fugue$/.test(id)) return undefined;
+  return import("./fugue-entrances.js").then((module) => module.getFugueEntrances).catch(() => undefined);
+}
+
 export function createPolyphony(panel: HTMLElement, controls: MixerControls) {
   const canvas = panel.querySelector("canvas")!;
   const roll = createPianoRoll(canvas, controls.seek);
-  const heading = panel.querySelector("#polyphony-title")!;
+  const visuals = panel.querySelector<HTMLElement>("#score-visuals")!;
+  const heading = panel.querySelector<HTMLElement>("#polyphony-title")!;
   const choices = panel.querySelector("#mute-choices")!;
   const entranceList = panel.querySelector<HTMLOListElement>("#fugue-entrances")!;
+  const spread = panel.querySelector<HTMLButtonElement>("#spread-voices")!;
+  const reset = panel.querySelector<HTMLButtonElement>("#reset-mixer")!;
   const muted = new Set<string>();
+  const mutes = new Map<string, HTMLInputElement>();
+  const panners = new Map<string, HTMLInputElement>();
+  const pan = new Map<string, number>();
   let voiceIds: readonly string[] = [];
-  let pan: Readonly<Record<string, number>> | undefined;
-  const spread = document.createElement("button");
-  spread.type = "button";
-  spread.textContent = "Spread voices";
+  let title = "";
+
+  function setPan(id: string, position: number): void {
+    if (position === 0) pan.delete(id);
+    else pan.set(id, position);
+    panners.get(id)!.value = String(position);
+    controls.pan(id, position);
+  }
+
   spread.addEventListener("click", () => {
-    pan = pan ? undefined : Object.fromEntries(voiceIds.map((id, index) => [id, 2 * index / (voiceIds.length - 1) - 1]));
-    spread.setAttribute("aria-pressed", String(pan !== undefined));
-    for (const id of voiceIds) controls.pan(id, pan?.[id] ?? 0);
+    const enabled = spread.getAttribute("aria-pressed") !== "true";
+    spread.setAttribute("aria-pressed", String(enabled));
+    for (const [index, id] of voiceIds.entries()) setPan(id, enabled ? 2 * index / (voiceIds.length - 1) - 1 : 0);
   });
 
-  const loopPanel = document.createElement("fieldset");
-  loopPanel.className = "practice-loop";
-  const loopLegend = document.createElement("legend");
-  loopLegend.textContent = "A–B loop";
-  const loopButtons = document.createElement("div");
-  loopButtons.className = "choices";
-  const setA = button("Set A", () => controls.markLoopPoint("a"));
-  setA.id = "loop-set-a";
-  setA.title = "Set A at the current playback position";
-  const setB = button("Set B", () => controls.markLoopPoint("b"));
-  setB.id = "loop-set-b";
-  setB.title = "Set B at a playback position after A";
-  const loopToggle = button("Loop A–B", controls.toggleLoop);
-  loopToggle.id = "loop-toggle";
-  loopToggle.setAttribute("aria-describedby", "loop-range");
-  const loopRange = document.createElement("output");
-  loopRange.id = "loop-range";
-  loopButtons.append(setA, setB, loopToggle, loopRange);
-  loopPanel.append(loopLegend, loopButtons);
-  panel.append(loopPanel);
+  reset.addEventListener("click", () => {
+    for (const id of muted) {
+      mutes.get(id)!.checked = false;
+      controls.mute(id, false);
+    }
+    muted.clear();
+    for (const id of pan.keys()) setPan(id, 0);
+    spread.setAttribute("aria-pressed", "false");
+    roll.setMutedVoices(muted);
+  });
 
-  function setLoop({ a, b, enabled }: LoopPoints): void {
-    const marker = (seconds: number | undefined) => seconds === undefined ? "—" : `${seconds.toFixed(2)} s`;
-    loopRange.value = `A ${marker(a)} · B ${marker(b)}`;
-    setB.disabled = a === undefined;
-    loopToggle.disabled = a === undefined || b === undefined;
-    loopToggle.setAttribute("aria-pressed", String(enabled));
-  }
-  setLoop({ enabled: false });
-
-  function show(performance: Performance, asset: CompactMovementAsset, workLabel: string, movementLabel: string): void {
+  function show(performance: Performance, asset: CompactMovementAsset, workLabel: string, movementLabel: string,
+    entranceAnnotations?: typeof getFugueEntrances): void {
     const voices = performance.voices ?? describeVoices(asset.voices).voices;
     voiceIds = voices.map(({ id }) => id);
     const voiceColor = createPianoRollPalette(voiceIds);
     muted.clear();
-    pan = undefined;
+    mutes.clear();
+    panners.clear();
+    pan.clear();
     spread.disabled = voiceIds.length < 2;
     spread.setAttribute("aria-pressed", "false");
     const timeline = performanceTimeline(performance);
     const notes = timeline.notes.flatMap((note) => note.voiceId === null ? [] : [{ ...note, voiceId: note.voiceId }]);
-    const entries = getFugueEntrances(asset.id, notes);
+    const entries = entranceAnnotations?.(asset.id, notes) ?? [];
     roll.setMovement({ ...timeline, notes, entries, voiceColor });
-    heading.textContent = `${workLabel} ${movementLabel} · piano roll`;
-    canvas.setAttribute("aria-label", `Playback position in the ${voices.length}-voice ${movementLabel} piano roll`);
+    title = `${workLabel} ${movementLabel} · piano roll`;
+    canvas.setAttribute("aria-label", `Playback position in the ${movementLabel} piano roll`);
 
-    choices.replaceChildren(...voices.map(({ id, name }) => {
+    choices.replaceChildren(...groupControls(voices.map(({ id, name }) => {
+      const channel = document.createElement("div");
+      channel.className = "mixer-channel";
       const label = document.createElement("label");
       const input = document.createElement("input");
       input.type = "checkbox";
@@ -101,10 +115,26 @@ export function createPolyphony(panel: HTMLElement, controls: MixerControls) {
       const text = document.createElement("span");
       text.textContent = `Mute ${name}`;
       label.append(input, text);
-      return label;
-    }), spread);
+      mutes.set(id, input);
+      const panner = document.createElement("input");
+      panner.type = "range";
+      panner.min = "-1";
+      panner.max = "1";
+      panner.step = "any";
+      panner.value = "0";
+      panner.setAttribute("aria-label", `Stereo pan for ${name}`);
+      panner.addEventListener("input", () => {
+        spread.setAttribute("aria-pressed", "false");
+        setPan(id, panner.valueAsNumber);
+      });
+      panners.set(id, panner);
+      channel.append(label, panner);
+      return channel;
+    })));
 
     entranceList.hidden = entries.length === 0;
+    if (entries.length) canvas.setAttribute("aria-describedby", entranceList.id);
+    else canvas.removeAttribute("aria-describedby");
     entranceList.replaceChildren(...entries.map(({ kind, measure, voiceId, startSeconds }) => {
       const { name } = voices.find(({ id }) => id === voiceId)!;
       const item = document.createElement("li");
@@ -117,12 +147,14 @@ export function createPolyphony(panel: HTMLElement, controls: MixerControls) {
 
   return {
     show,
-    setLoop,
-    setVisible: (visible: boolean) => { panel.hidden = !visible; },
+    groupControls,
+    setVisible(visible: boolean) {
+      visuals.hidden = !visible;
+      heading.textContent = visible ? title : "Practice";
+    },
     setPosition: roll.setPosition,
     setTranspose: roll.setTranspose,
-    get voiceIds() { return voiceIds; },
     get muted(): ReadonlySet<string> { return muted; },
-    get pan() { return pan; },
+    get pan() { return pan.size ? Object.fromEntries(pan) : undefined; },
   };
 }

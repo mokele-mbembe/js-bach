@@ -12,6 +12,7 @@ import { works } from "./corpus.js";
 import { concerto, kyrie, organ, type OrchestralScore } from "./orchestral-audio-check.js";
 import { checkPianoRoll } from "./piano-roll-check.js";
 import { checkPreviewRaces } from "./preview-races.js";
+import { checkUnifiedDemo, measureColdSamples, measureTransfer } from "./unified-demo-check.js";
 
 interface PackedPreview {
   name: string;
@@ -36,20 +37,7 @@ const fugue847 = "/corpus/works/bwv847/fugue.js";
 const fugue848 = "/corpus/works/bwv848/fugue.js";
 const repeatPrelude = "/corpus/works/bwv869/prelude.js";
 const published030 = { download: 2_393_654, unpacked: 6_135_660, count: 7, body: 41_380, transfer: 42_929 };
-// The sparse semantic decoder and the Tier 3 catalog record add about 2.5 KB to the compact preview.
-// The shared browser compiler now loads the written navigation planner as a separate module.
 const compactFirstPlay = { count: 16, transferBudget: 52_000 };
-
-async function measure(requests: Request[]) {
-  const sizes = await Promise.all(requests.map(async (request) => {
-    const response = await request.response();
-    assert.ok(response?.ok(), `Failed first-play request: ${request.url()}`);
-    return request.sizes();
-  }));
-  const body = sizes.reduce((total, size) => total + size.responseBodySize, 0);
-  const headers = sizes.reduce((total, size) => total + size.responseHeadersSize, 0);
-  return { count: requests.length, body, transfer: body + headers };
-}
 
 async function play(page: Page, title: string): Promise<void> {
   await page.evaluate(() => { window.jsBachOscillatorStarts = 0; });
@@ -117,7 +105,7 @@ async function checkOrchestralDemo(page: Page, address: string, requests: Reques
     await page.locator("#catalogue").filter({ hasText: "Tier 3 preview" }).waitFor();
     const credits = page.locator("#credits");
     for (const { description } of verification.pending) {
-      await credits.filter({ hasText: description }).waitFor();
+      await page.locator("#movement-review").filter({ hasText: description }).waitFor();
     }
     if (provenance.licenseNotes) {
       await credits.filter({ hasText: provenance.licenseNotes }).waitFor();
@@ -138,6 +126,7 @@ async function checkOrchestralDemo(page: Page, address: string, requests: Reques
   const panel = page.locator("#polyphony");
   await panel.getByRole("heading", { name: `${label} · piano roll` }).waitFor();
   if (parts.some(({ role }) => role)) await page.getByText("Organ voices", { exact: true }).waitFor();
+  for (const summary of await panel.locator("#mute-choices details summary").all()) await summary.click();
   const muteButtons = panel.locator('input[type="checkbox"]');
   assert.deepEqual(await muteButtons.evaluateAll((inputs) => inputs.map((input) => (input as HTMLInputElement).value)),
     parts.map(({ id }) => id));
@@ -166,6 +155,7 @@ async function checkOrchestralDemo(page: Page, address: string, requests: Reques
   await page.locator("#stop").click();
 
   const solo = parts.find(({ firstPitch }) => firstPitch) ?? parts[1];
+  for (const summary of await page.locator("#voice-choices details summary").all()) await summary.click();
   await page.locator("#voice-choices").getByText(solo.name, { exact: true }).click();
   await play(page, `${title} · ${solo.name}`);
   const unavailable = work.movements.filter(({ availability }) => availability === "unavailable");
@@ -242,14 +232,15 @@ async function checkDemo(address: string, packageRoot: string) {
     assert.doesNotMatch(await page.locator("#catalogue").textContent() ?? "", /Tier 3 preview/,
       "The verified WTC prelude must not appear as a Tier 3 preview");
     assert.deepEqual(scorePaths(), [catalog, prelude], "Cold playback should request only the catalog and BWV 846 prelude");
-    const [firstPlay, firstScore] = await Promise.all([measure(requests.slice()), measure(scoreRequests())]);
+    const [firstPlay, firstScore] = await Promise.all([measureTransfer(requests.slice()), measureTransfer(scoreRequests())]);
     assert.equal(firstPlay.count, compactFirstPlay.count, "Cold playback request count changed");
     assert.ok(firstPlay.transfer <= compactFirstPlay.transferBudget,
       `Cold playback transferred ${firstPlay.transfer} B, above the ${compactFirstPlay.transferBudget} B budget`);
     assert.ok(requests.every((request) => new URL(request.url()).origin === new URL(address).origin),
       "The installed demo should play without network access beyond the local CLI");
     assert.ok(requests.every((request) => !/\/demo\/(?:polyphony|practice-loop)\.js$/u.test(request.url())),
-      "The piano roll and loop controls should load only when an eligible fugue is selected");
+      "The piano roll and loop logic should stay deferred until requested or needed");
+    assert.equal(firstPlay.resources.find(({ path }) => path === "/")?.encoding, "gzip", "Cold HTML should use gzip when accepted");
 
     await page.getByText("Fugue", { exact: true }).click();
     const panel = page.locator("#polyphony");
@@ -280,7 +271,8 @@ async function checkDemo(address: string, packageRoot: string) {
 
     for (const voice of ["Soprano", "Alto", "Tenor", "Bass"]) {
       await page.getByText(voice, { exact: true }).click();
-      assert.ok(!await panel.isVisible());
+      assert.ok(await panel.locator("#score-visuals").isHidden());
+      assert.ok(await panel.locator("#loop-set-a").isVisible(), "Solo playback should retain practice controls");
       await play(page, `Fugue · ${voice}`);
       await page.locator("#stop").click();
       await page.getByText("Stopped", { exact: true }).waitFor();
@@ -324,9 +316,11 @@ async function checkDemo(address: string, packageRoot: string) {
     await checkCelloDemo(page, address, requests);
     for (const score of [concerto, kyrie, organ]) await checkOrchestralDemo(page, address, requests, score);
     await checkPreviewRaces(browser, address);
+    await checkUnifiedDemo(browser, address);
+    const coldSamples = [{ workId: "bwv846", movementId: "prelude", ...firstPlay }, ...await measureColdSamples(browser, address)];
     const ensembleAudio = await checkBrowserApi(browser, address, packageRoot);
     await checkPianoRoll(browser, address);
-    return { firstPlay, firstScore, ensembleAudio };
+    return { firstPlay, firstScore, coldSamples, ensembleAudio };
   } finally {
     await browser.close();
   }
@@ -365,12 +359,12 @@ try {
     const [line] = await once(output, "line", { signal: AbortSignal.timeout(10_000) });
     const address = /^Demo at (http:\/\/127\.0\.0\.1:\d+\/)$/u.exec(line)?.[1];
     assert.ok(address, `Could not locate preview server: ${line}`);
-    const { firstPlay, firstScore, ensembleAudio } = await checkDemo(address, packageRoot);
+    const { firstPlay, firstScore, coldSamples, ensembleAudio } = await checkDemo(address, packageRoot);
     const report = [
       "## npm preview and cold first play", "",
       `Measured from the packed ${archive.name}@${archive.version} in a fresh Chromium page playing the BWV 846 prelude.`,
       "Requests are counted from navigation until Playwright detects the first scheduled oscillator. Browser-internal requests such as the implicit favicon may be omitted. Byte totals cover the complete HTTP responses for the observed requests.", "",
-      "The installed CLI negotiates gzip for JavaScript and CSS, including the catalog and compact movement modules. The 0.3.0 preview served its catalog and playback JSON without compression.", "",
+      "The installed CLI negotiates gzip for HTML, JavaScript and CSS, including the catalog and compact movement modules. The 0.3.0 preview served its catalog and playback JSON without compression.", "",
       "| npm package | Published 0.3.0 (B) | Candidate (B) | Change (B) |", "| --- | ---: | ---: | ---: |",
       `| Download (.tgz) | ${published030.download} | ${download} | ${download - published030.download} |`,
       `| Unpacked files | ${published030.unpacked} | ${archive.unpackedSize} | ${archive.unpackedSize - published030.unpacked} |`, "",
@@ -379,6 +373,10 @@ try {
       `| Published 0.3.0 | ${published030.count} | ${published030.body} | ${published030.transfer} |`,
       `| Playwright-observed page requests | ${firstPlay.count} | ${firstPlay.body} | ${firstPlay.transfer} |`,
       `| Catalog and movement | ${firstScore.count} | ${firstScore.body} | ${firstScore.transfer} |`, "",
+      "### Cold first play by sample", "",
+      "| Movement | Requests | Response body bytes | Response bytes with headers |", "| --- | ---: | ---: | ---: |",
+      ...coldSamples.map(({ workId, movementId, count, body, transfer }) => `| ${workId}/${movementId} | ${count} | ${body} | ${transfer} |`), "",
+      "Offline Chromium exercised keyword and catalogue filters, all five score families, the grouped Kyrie mixer reset, unavailable movement reasons, custom A4 tuning, and a cello A–B loop without loading unrelated scores.", "",
       "Playback checks covered the lazy piano rolls for BWV 846–849, unison and tied-note highlights during live mute and restore, click seeking at adjusted speed and pitch, stereo spread, solos, and rapid switches.",
       "Chromium checked subject and answer jumps and marking after the movement finished in BWV 846. A 1.5× loop in BWV 848 covered the carry-in Alto tie, releases and highlights at B, mute and pan across the wrap, and switching works while the loop was active.", "",
       "The packaged /library API passed Node import, read-only voice and event queries including the BWV 848 tie across source voice IDs, and TypeScript declaration checks. Chromium verified scheduled note clocks and seeking, initial mute and stereo pan, name and ID voice controls, callback stops and rejections, and cancellation.", "",
@@ -398,6 +396,7 @@ try {
       ...ensembleAudio.map(({ scenario, voiceCount, oscillatorCount, peak }) =>
         `| ${scenario} | ${voiceCount} | ${oscillatorCount} | ${peak.toFixed(6)} |`), "",
     ].join("\n");
+    writeFileSync(join(dirname(metadata), "cold-playback.json"), `${JSON.stringify(coldSamples, null, 2)}\n`);
     writeFileSync(join(dirname(metadata), "size-report.md"), report);
     if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, report);
     console.log(report);

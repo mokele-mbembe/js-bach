@@ -1,6 +1,6 @@
 # js-bach compact package
 
-The published `0.4.0` package includes the complete Well-Tempered Clavier, with 48 works and 96 movements. A tarball built from this checkout also includes the six movements of BWV 1007. The installed player works offline. Its compact Score IR format remains experimental pending the cross-genre validation scheduled for `0.6.x`. [Npm preview guide](npm-preview.md) · [BWV 1007 score audit](bwv1007-sources.md)
+The published `0.4.0` package includes the complete Well-Tempered Clavier, with 48 works and 96 movements. A tarball built from the Stage 1 checkout includes 105 playable movements and uses the frozen Compact Score IR Schema v1. The installed player works offline. [Npm preview guide](npm-preview.md) · [Schema v1 specification](compact-score-ir.md) · [Schema v1 benchmark](schema-v1-baseline.md)
 
 ## Install the candidate
 

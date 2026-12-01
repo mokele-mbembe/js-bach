@@ -35,10 +35,12 @@ export async function checkPreviewRaces(browser: Browser, address: string): Prom
       if (!closing) await route.continue();
     });
     await page.goto(address, { waitUntil: "domcontentloaded" });
-    await page.getByText("Fugue", { exact: true }).click();
-    const polyphonyRequested = page.waitForRequest(polyphonyModule);
+    assert.ok(!await page.locator("#movement-field").isVisible(), "Movement choices should come from the catalog");
     releaseCatalog();
-    const moduleRequest = await polyphonyRequested;
+    await ready();
+    const [moduleRequest] = await Promise.all([
+      page.waitForRequest(polyphonyModule), page.getByText("Fugue", { exact: true }).click(),
+    ]);
     await Promise.all([page.waitForRequest(fugue847), work847.click()]);
     releasePolyphony();
     await page.evaluate(async (url) => { await import(url); }, moduleRequest.url());
@@ -46,7 +48,7 @@ export async function checkPreviewRaces(browser: Browser, address: string): Prom
     releaseFugue847();
     await ready();
     assert.equal(await page.locator('input[name="movement"]:checked').inputValue(), "fugue",
-      "A late catalog should preserve the selected movement");
+      "A late piano roll import should preserve the selected movement");
     assert.match(await panel.getByRole("heading").textContent() ?? "", /BWV 847 fugue/i,
       "A late piano roll import should show the selected work");
     assert.equal(await panel.getByRole("checkbox").count(), 3);
@@ -101,18 +103,26 @@ async function checkGeneralCatalog(browser: Browser, address: string): Promise<v
     const source = await page.request.get(new URL("corpus/works/bwv846/prelude.js", address).href);
     assert.ok(source.ok());
     const original = JSON.parse((await source.text()).trimEnd().slice("export default ".length, -1));
-    const base = { composer: "Fixture composer", collection: "Fixture catalogue", genre: "suite" };
+    const base = {
+      composer: "Fixture composer", collection: "Fixture catalogue", genre: "suite", instrumentation: ["cello"],
+      aliases: [], attribution: "authentic", survival: "complete", borrowsFrom: [],
+    } as const;
+    const edition = { name: "Fixture edition", source: "https://example.org/edition" };
+    const humanReview = { tier: 2, edition, errata: [], reviewer: "Fixture reviewer", source: "https://example.org/review", measures: ["1"] } as const;
+    const pendingReview = { tier: 3, edition, errata: [], pending: [{ kind: "alignment", measure: "12", description: "Verify the source measure alignment." }] } as const;
     const moves = [
-      { id: "different-id-one", movementId: "one", kind: "dance", availability: "playable", metadata: { title: "Allemande" } },
+      { id: "different-id-one", movementId: "one", kind: "dance", availability: "playable", verificationTier: 2, metadata: { title: "Allemande" } },
       { id: "different-id-two", movementId: "two", kind: "dance", availability: "playable", metadata: { title: "Sarabande" } },
-      { id: "different-id-three", movementId: "three", kind: "dance", availability: "unavailable", metadata: { title: "Gigue" } },
+      { id: "different-id-three", movementId: "three", kind: "dance", availability: "unavailable", verificationTier: 3,
+        metadata: { title: "Gigue", verification: pendingReview } },
     ] as const;
     const catalog: DemoWork[] = [{
       ...base, workId: "fixture.suite", title: "Suite", catalogue: { number: "X-1", label: "Example X-1", sortKey: 1 },
       availability: "playable", defaultMovementId: "two", movements: moves,
+      versionOf: "fixture.unavailable", arrangementOf: "missing-early-version",
     }, {
       ...base, workId: "fixture.unavailable", title: "Lost suite", catalogue: { number: "X-2", label: "Example X-2", sortKey: 2 },
-      availability: "unavailable", movements: [],
+      availability: "unavailable", survival: "lost", movements: [],
     }];
     const fulfill = (value: unknown) => ({ contentType: "text/javascript", body: `export default ${JSON.stringify(value)};\n` });
     const requested: string[] = [];
@@ -123,23 +133,31 @@ async function checkGeneralCatalog(browser: Browser, address: string): Promise<v
     for (const move of moves.filter(({ availability }) => availability === "playable")) {
       await page.route(`**/corpus/works/fixture.suite/${move.movementId}.js`, (route) => route.fulfill(fulfill({
         ...original, id: move.id, workId: "fixture.suite", movementId: move.movementId,
-        metadata: { ...original.metadata, title: move.metadata.title, referenceMidi: undefined },
+        metadata: { ...original.metadata, title: move.metadata.title, referenceMidi: undefined,
+          verification: move.movementId === "one" ? humanReview : undefined },
       })));
     }
 
     await page.goto(address);
     await page.getByText("Ready", { exact: true }).waitFor();
-    assert.deepEqual(await page.locator("#movement-choices label").allTextContents(), ["Allemande", "Sarabande", "Gigue · Unavailable"]);
+    assert.deepEqual(await page.locator("#movement-choices label span").allTextContents(), ["Allemande", "Sarabande", "Gigue · Unavailable"]);
     assert.equal(await page.locator('input[name="movement"]:checked').inputValue(), "two");
     assert.match(await page.locator("#credits").textContent() ?? "", /Sarabande, Example X-1/);
     await page.getByText("Gigue · Unavailable", { exact: true }).click();
     await page.getByText("Gigue is unavailable for playback.", { exact: true }).waitFor();
     assert.ok(await page.locator("#play").isDisabled());
+    const movementReview = page.locator("#movement-review");
+    assert.match(await movementReview.innerText(), /Measure 12 · Verify the source measure alignment\./);
     await page.getByText("Allemande", { exact: true }).click();
     await page.getByText("Ready", { exact: true }).waitFor();
-    await page.getByText("Example X-2 · Lost suite · Unavailable", { exact: true }).click();
+    assert.match(await movementReview.innerText(), /Tier 2/);
+    assert.equal(await movementReview.getByRole("link", { name: "Review by Fixture reviewer" }).getAttribute("href"), humanReview.source);
+    const relations = page.locator("#work-relationships");
+    assert.match(await relations.innerText(), /Version of Example X-2 · Lost suite · Arrangement of missing-early-version/);
+    await relations.getByRole("link", { name: "Example X-2 · Lost suite" }).click();
     await page.getByText("Lost suite is unavailable for playback.", { exact: true }).waitFor();
     assert.ok(await page.locator("#play").isDisabled());
+    assert.equal(new URL(page.url()).searchParams.get("work"), "fixture.unavailable");
     assert.deepEqual(requested, ["/corpus/works/fixture.suite/two.js", "/corpus/works/fixture.suite/one.js"]);
   } finally {
     await page.close();
@@ -181,7 +199,9 @@ async function checkMissingPianoRoll(browser: Browser, address: string): Promise
     await fugue.click();
     await fallbackReady.waitFor();
     assert.equal(moduleRequests, 1);
-    assert.ok(!await page.locator("#polyphony").isVisible());
+    assert.ok(!await page.locator("#score-visuals").isVisible());
+    assert.ok(await page.locator("#seek-position").isEnabled());
+    assert.ok(await page.locator("#loop-set-a").isEnabled());
     assert.ok(!await page.locator("#retry").isVisible());
 
     await page.getByRole("button", { name: "Play", exact: true }).click();

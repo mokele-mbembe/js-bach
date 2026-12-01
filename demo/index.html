@@ -3,37 +3,64 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>The Well-Tempered Clavier · js-bach</title>
+    <title>Bach catalogue · js-bach</title>
     <link rel="stylesheet" href="./demo.css">
     <script type="module" src="./demo/main.js"></script>
   </head>
   <body>
     <main>
-      <header class="work">
-        <p class="composer">Johann Sebastian Bach</p>
-        <h1>Prelude &amp; Fugue</h1>
-        <p class="catalogue" id="catalogue">The Well-Tempered Clavier, Book I</p>
-      </header>
-
-      <div class="player">
-        <form id="selection">
-          <fieldset>
-            <legend>Work</legend>
-            <div class="choices movements" id="works"></div>
-          </fieldset>
-          <fieldset>
-            <legend>Movement</legend>
-            <div id="movement-choices" class="choices movements">
-              <label><input type="radio" name="movement" value="prelude" checked><span>Prelude</span></label>
-              <label><input type="radio" name="movement" value="fugue"><span>Fugue</span></label>
+      <form id="selection">
+        <section class="browse" aria-labelledby="browse-title">
+          <h1 id="browse-title">Bach catalogue</h1>
+          <label class="work-search">Search works
+            <input id="work-search" type="search" placeholder="BWV 846, Cello Suite, F minor" autocomplete="off">
+          </label>
+          <div class="catalogue-filters">
+            <label>Collection <select id="filter-collection"><option value="">All collections</option></select></label>
+            <label>Genre <select id="filter-genre"><option value="">All genres</option></select></label>
+            <label>Instrumentation <select id="filter-instrumentation"><option value="">All instruments</option></select></label>
+            <label>Playback and verification <select id="filter-status">
+              <option value="">Any status</option>
+              <option value="playable">Playable</option>
+              <option value="tier-1">Tier 1</option>
+              <option value="tier-2">Tier 2</option>
+              <option value="tier-3">Tier 3 preview</option>
+              <option value="unavailable">Unavailable</option>
+            </select></label>
+          </div>
+          <fieldset class="work-results">
+            <legend>Works</legend>
+            <div class="result-actions">
+              <output id="filter-count" aria-live="polite"></output>
+              <button id="clear-filters" type="button" hidden>Clear filters</button>
             </div>
+            <div class="choices" id="works"></div>
+            <p id="no-works" hidden>No works match these filters.</p>
           </fieldset>
+        </section>
+
+        <header class="work" hidden>
+          <p class="composer"></p>
+          <h2 id="work-title"></h2>
+          <p class="catalogue" id="catalogue"></p>
+          <p id="work-context" hidden></p>
+          <p id="work-relationships" hidden></p>
+        </header>
+
+        <div class="movement-selection">
+          <fieldset id="movement-field" hidden>
+            <legend>Movement</legend>
+            <div id="movement-choices" class="choices movements"></div>
+          </fieldset>
+          <div id="movement-review" aria-live="polite" hidden></div>
           <fieldset id="voices" hidden disabled>
-            <legend id="voice-legend">Fugue voices</legend>
+            <legend id="voice-legend">Voices</legend>
             <div class="choices" id="voice-choices"></div>
           </fieldset>
-        </form>
+        </div>
+      </form>
 
+      <div class="player">
         <div class="playback-options">
           <label>Tempo (×) <input id="tempo-rate" type="number" min="0.5" max="2" step="0.05" value="1" required></label>
           <label>Transpose (semitones) <input id="transpose" type="number" min="-12" max="12" step="1" value="0" required></label>
@@ -51,7 +78,9 @@
             <select id="a4" required>
               <option value="440">440 Hz</option>
               <option value="415">415 Hz</option>
+              <option value="custom">Custom</option>
             </select>
+            <input id="a4-custom" type="number" min="380" max="500" step="any" value="440" aria-label="Custom A4 frequency in Hz" required hidden disabled>
           </div>
           <div class="playback-option">
             <label for="instrument">Instrument</label>
@@ -63,7 +92,8 @@
         </div>
 
         <div class="timeline">
-          <progress id="progress" max="1" value="0" aria-label="Playback progress"></progress>
+          <progress id="progress" max="1" value="0" hidden></progress>
+          <input id="seek-position" type="range" min="0" max="1" step="any" value="0" aria-label="Playback position" disabled>
           <div class="times"><span id="elapsed">0:00</span><span id="duration">0:00</span></div>
         </div>
 
@@ -76,15 +106,31 @@
       </div>
 
       <section id="polyphony" class="polyphony" aria-labelledby="polyphony-title" hidden>
-        <h2 id="polyphony-title"></h2>
-        <fieldset>
-          <legend>Voice mixer</legend>
-          <div id="mute-choices" class="choices mute-choices"></div>
+        <h2 id="polyphony-title">Practice</h2>
+        <fieldset class="practice-loop">
+          <legend>A–B loop</legend>
+          <div class="choices">
+            <button id="loop-set-a" type="button" title="Set A at the current playback position">Set A</button>
+            <button id="loop-set-b" type="button" title="Set B at a playback position after A" disabled>Set B</button>
+            <button id="loop-toggle" type="button" aria-describedby="loop-range" aria-pressed="false" disabled>Loop A–B</button>
+            <output id="loop-range">A — · B —</output>
+          </div>
         </fieldset>
-        <canvas role="img" aria-describedby="fugue-entrances">
-          The piano roll requires Canvas support.
-        </canvas>
-        <ol id="fugue-entrances" aria-label="Theme and answer entries"></ol>
+        <button id="show-score" type="button" aria-controls="score-visuals" hidden>Show score and mixer</button>
+        <div id="score-visuals" hidden>
+          <fieldset>
+            <legend>Channel mixer</legend>
+            <div class="choices mixer-actions">
+              <button id="spread-voices" type="button" aria-pressed="false">Spread voices</button>
+              <button id="reset-mixer" type="button">Reset mixer</button>
+            </div>
+            <div id="mute-choices" class="choices mute-choices"></div>
+          </fieldset>
+          <canvas role="img">
+            The piano roll requires Canvas support.
+          </canvas>
+          <ol id="fugue-entrances" aria-label="Theme and answer entries" hidden></ol>
+        </div>
       </section>
 
       <section id="encoding" class="encoding" aria-labelledby="encoding-title" hidden>

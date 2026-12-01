@@ -5,7 +5,7 @@ import { createServer } from "node:http";
 import { extname } from "node:path";
 import { gzipSync } from "node:zlib";
 import { currentCorpus } from "./corpus-output.js";
-import { compactDemoAssets, demoAnalysisAssets, demoAssets, readDemoAnalysis, withDemoAnalysis } from "./demo-assets.js";
+import { compactDemoAssets, demoAnalysisAssets, demoAssets, withDemoAnalysis } from "./demo-assets.js";
 
 const args = process.argv.slice(2);
 if (args.length > 1 || (args.length === 1 && args[0] !== "--analysis")) {
@@ -21,7 +21,7 @@ const compact = await compactDemoAssets(root).catch((error: unknown) => {
 const assets = new Map(Object.entries(demoAssets).map(([route, file]) => [route, new URL(file, root)]));
 for (const [route, file] of compact.assets) assets.set(route, file);
 const corpus = args.length === 1 ? currentCorpus() : undefined;
-const analysis = corpus && demoAnalysisAssets(corpus, compact.movements);
+const analysis = await demoAnalysisAssets(corpus, compact.movements);
 
 const types = new Map([
   [".html", "text/html"], [".css", "text/css"], [".js", "text/javascript"], [".json", "application/json"],
@@ -48,14 +48,14 @@ const server = createServer(async (request, response) => {
   }
   const path = request.url?.split("?", 1)[0] ?? "";
   const asset = assets.get(path);
-  const sidecar = analysis?.get(path);
+  const sidecar = analysis.get(path);
   if (!asset && !sidecar) {
     response.writeHead(404).end("Not found");
     return;
   }
 
   const extension = asset ? extname(asset.pathname) : ".json";
-  const compressible = extension === ".js" || extension === ".css" || extension === ".json";
+  const compressible = extension === ".js" || extension === ".css" || extension === ".json" || extension === ".html";
   const encoding = compressible ? selectEncoding(request.headers["accept-encoding"]) : "identity";
   if (encoding === undefined) {
     response.writeHead(406, { Vary: "Accept-Encoding" }).end();
@@ -63,12 +63,8 @@ const server = createServer(async (request, response) => {
   }
 
   try {
-    const data = asset ? await readFile(asset) : await readDemoAnalysis(sidecar!);
-    if (data === undefined) {
-      response.writeHead(404).end("Not found");
-      return;
-    }
-    const contents = analysis && path === "/" ? withDemoAnalysis(data.toString()) : data;
+    const data = asset ? await readFile(asset) : sidecar!;
+    const contents = analysis.size && path === "/" ? withDemoAnalysis(data.toString(), analysis.keys()) : data;
     const compressed = encoding === "gzip";
     const body = compressed ? gzipSync(contents) : typeof contents === "string" ? Buffer.from(contents) : contents;
     response.writeHead(200, {
