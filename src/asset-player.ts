@@ -12,8 +12,14 @@ export type { PerformanceEvent, PerformanceTimeline, Voice } from "./playback-as
 export interface CompactMovementMetadata {
   readonly title: string;
   readonly key?: string;
-  readonly score: PlaybackAsset["source"]["score"];
-  readonly referenceMidi: PlaybackAsset["source"]["referenceMidi"];
+  readonly score: PlaybackAsset["source"]["score"] & { readonly sha256?: string };
+  readonly referenceMidi: PlaybackAsset["source"]["referenceMidi"] & {
+    readonly sha256?: string;
+    readonly license?: string;
+    readonly licenseUrl?: string;
+    readonly attribution?: string;
+    readonly changes?: string;
+  };
 }
 
 /** A playable movement in the experimental compact Score IR format. */

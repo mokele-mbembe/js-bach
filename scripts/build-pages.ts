@@ -2,57 +2,47 @@ import assert from "node:assert/strict";
 import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readCompactCorpus, readCompactFile } from "./compact-package.js";
 import { currentCorpus } from "./corpus-output.js";
-import type { WorkSource } from "./corpus.js";
-import { demoAssets, workAssets } from "./demo-assets.js";
+import { compactDemoAssets, demoAnalysisAssets, demoAssets, readDemoAnalysis, withDemoAnalysis, withDemoSourceLinks } from "./demo-assets.js";
 
-const corpus = currentCorpus();
-assert.ok(corpus, "Build the corpus first with npm run build:corpus.");
-const catalog = new URL("catalog.json", corpus);
-const { works } = JSON.parse(readFileSync(catalog, "utf8")) as { works: Pick<WorkSource, "bwv">[] };
-const workNumbers = works.map(({ bwv }) => bwv);
-assert.ok(workNumbers.length > 0, "The generated catalog must include at least one work.");
-assert.equal(new Set(workNumbers).size, workNumbers.length, "The generated catalog must list each work once.");
-for (const bwv of workNumbers) assert.match(bwv, /^[1-9]\d*$/, "Invalid BWV number in the generated catalog.");
-
-const sourceUrl = process.env.JS_BACH_PAGES_SOURCE_URL;
-let sourceLink = "";
-if (sourceUrl) {
-  const url = new URL(sourceUrl);
-  assert.equal(url.protocol, "https:", "Use an HTTPS archive URL for the corresponding source.");
-  assert.ok(!url.username && !url.password, "The source archive URL must be available without credentials.");
-  const href = url.href.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
-  sourceLink = ` · <a id="corresponding-source" href="${href}">Corresponding source</a>`;
-}
+const args = process.argv.slice(2);
+assert.ok(args.length === 0 || (args.length === 1 && args[0] === "--analysis"), "Usage: npm run build:pages:built -- [--analysis]");
 
 const root = new URL("../../", import.meta.url);
+const manifest = readCompactCorpus();
+const catalog = readCompactFile(manifest, "dist/catalog.js");
+const compact = await compactDemoAssets(root, catalog.toString("utf8"));
+const corpus = args.length === 1 ? currentCorpus() : undefined;
 const destination = fileURLToPath(new URL("../pages/", import.meta.url));
 const stage = mkdtempSync(fileURLToPath(new URL("../.pages-", import.meta.url)));
 
-function copy(from: URL, to: string): void {
+function stagePath(to: string): string {
   const path = join(stage, to);
   mkdirSync(dirname(path), { recursive: true });
-  copyFileSync(from, path);
+  return path;
 }
 
 try {
   for (const [route, file] of Object.entries(demoAssets)) {
-    if (route !== "/") copy(new URL(file, root), route.slice(1));
+    if (route !== "/") copyFileSync(new URL(file, root), stagePath(route.slice(1)));
   }
-  copy(new URL("LICENSE", root), "LICENSE");
-  copy(catalog, "corpus/catalog.json");
-  for (const bwv of workNumbers) {
-    for (const file of workAssets(bwv)) {
-      const path = `bwv${bwv}/${file}`;
-      copy(new URL(path, corpus), `corpus/${path}`);
+  for (const route of compact.assets.keys()) {
+    const file = `dist/${route.slice("/corpus/".length)}`;
+    writeFileSync(stagePath(route.slice(1)), file === "dist/catalog.js" ? catalog : readCompactFile(manifest, file));
+  }
+  let hasAnalysis = false;
+  if (corpus) {
+    for (const [route, source] of demoAnalysisAssets(corpus, compact.movements)) {
+      const sidecar = await readDemoAnalysis(source);
+      if (sidecar === undefined) continue;
+      writeFileSync(stagePath(route.slice(1)), sidecar);
+      hasAnalysis = true;
     }
   }
 
-  const html = readFileSync(new URL(demoAssets["/"], root), "utf8");
-  const marker = "<!-- static-site-links -->";
-  assert.ok(html.includes(marker), "The demo must provide a slot for the static site's license and source links.");
-  writeFileSync(join(stage, "index.html"), html.replace(marker, () =>
-    `<footer aria-label="Project license"><a id="project-license" href="./LICENSE">GPL-3.0-only license</a>${sourceLink}</footer>`));
+  const html = withDemoSourceLinks(readFileSync(new URL(demoAssets["/"], root), "utf8"), process.env.JS_BACH_PAGES_SOURCE_URL);
+  writeFileSync(join(stage, "index.html"), hasAnalysis ? withDemoAnalysis(html) : html);
 
   // Keep any preceding site intact until all files for its replacement are ready.
   chmodSync(stage, 0o755);
@@ -62,4 +52,4 @@ try {
   rmSync(stage, { recursive: true, force: true });
 }
 
-console.log(`Built GitHub Pages demo with ${workNumbers.length * 2} movements at ${destination}`);
+console.log(`Built GitHub Pages demo with ${compact.movements.length} movements at ${destination}`);

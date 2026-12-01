@@ -120,7 +120,7 @@ function measureMovement(movement: Movement, expected: BaselineEntry, corpus: UR
 function measureCorpus() {
   assert.equal(process.argv.length, 2, "Usage: npm run report:compact");
   const corpus = currentCorpus();
-  assert.ok(corpus, "Build the legacy corpus first with npm run build:corpus");
+  assert.ok(corpus, "Build the legacy comparison inputs with npm run build:analysis");
   const rows = compactMovementCases().map(({ movement, expected }) => measureMovement(movement, expected, corpus));
   const summary = Object.fromEntries(formats.map((format) => [format, Object.fromEntries(encodings.map((encoding) => {
     const bytes = rows.map((row) => row[format].bytes[encoding]);
@@ -167,7 +167,7 @@ function measureCorpus() {
       const { raw, gzip, brotli } = summary[format];
       return `| ${formatNames[format]} | ${raw.bytes.total} | ${gzip.bytes.total} | ${brotli.bytes.total} | ${raw.movementMedianDurationMs.median.toFixed(3)} |`;
     }),
-    "", "These are payload measurements on the experimental path. The npm preview and Pages keep the legacy playback files.", "",
+    "", "These are movement payload measurements. The npm package and Pages use compact modules. Legacy playback JSON is an analysis comparison input.", "",
   ].join("\n");
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, markdown);
   console.log(markdown);

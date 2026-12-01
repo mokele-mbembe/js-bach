@@ -26,10 +26,44 @@ jobs:
         with:
           name: npm-preview
           path: ${{ runner.temp }}/npm-preview
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: corresponding-source
+          path: ${{ runner.temp }}/corresponding-source
+      - name: Verify the immutable public source before publishing
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          archives=("$RUNNER_TEMP"/corresponding-source/js-bach-*-source.tar.gz)
+          [[ "${#archives[@]}" == 1 ]]
+          archive="${archives[0]}"
+          source_name="${archive##*/}"
+          version="${source_name#js-bach-}"
+          version="${version%-source.tar.gz}"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]
+          tag="v$version"
+          release_url="https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$source_name"
+          tarball="$RUNNER_TEMP/npm-preview/mokele-mbembe-js-bach-$version.tgz"
+          source_hash=$(sha256sum "$archive" | cut -d' ' -f1)
+          package_hash=$(sha256sum "$tarball" | cut -d' ' -f1)
+          jq -e --arg source "$source_hash" --arg package "$package_hash" \
+            '.sourceArchiveSha256 == $source and .npmTarballSha256 == $package' \
+            "$RUNNER_TEMP/corresponding-source/rebuild-report.json" > /dev/null
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" | jq -e \
+            --arg name "$source_name" --arg url "$release_url" --arg digest "sha256:$source_hash" \
+            '.immutable and (.draft | not) and any(.assets[]; .name == $name and .browser_download_url == $url and .digest == $digest)' > /dev/null
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)" == "$GITHUB_SHA" ]]
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+            "$release_url" --output "$RUNNER_TEMP/public-source.tar.gz"
+          cmp "$archive" "$RUNNER_TEMP/public-source.tar.gz"
+          printf 'NPM_TARBALL=%s\n' "$tarball" >> "$GITHUB_ENV"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
       - name: Publish the verified tarball with OIDC
-        run: npm publish "$RUNNER_TEMP"/npm-preview/*.tgz --access public --tag preview
+        run: npm publish "$NPM_TARBALL" --access public --tag preview

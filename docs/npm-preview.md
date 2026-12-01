@@ -1,48 +1,50 @@
 # js-bach npm preview
 
-The `0.3.0` preview includes all 48 works and 96 movements of The Well-Tempered Clavier, Book I (BWV 846–869) and Book II (BWV 870–893). The local player requires Node.js 22 or later and a browser with Web Audio.
+The `0.4.0` candidate includes all 48 works and 96 movements of The Well-Tempered Clavier, Book I (BWV 846–869) and Book II (BWV 870–893). The offline player requires Node.js 22 or later and a browser with Web Audio. The compact Score IR format remains experimental pending the cross-genre checks planned for `0.6.x`.
 
-The BWV 889 and 891 fugues include import-time note corrections documented in their bundled source manifests. The BWV 889 correction restores a separate C3 attack in measure 23. The BWV 891 correction restores three onset positions in measure 51 and the A♭4 tie into measure 52. The original MusicXML and reference MIDI are included under `source/corpus/`.
-
-Install the preview and start the player from your terminal.
+Install the candidate tarball and run the local player from its installation directory.
 
 ```sh
-npm install @mokele-mbembe/js-bach@preview
-npm exec -- js-bach
+npm install --offline --no-audit /absolute/path/to/mokele-mbembe-js-bach-0.4.0.tgz
+npm exec --offline -- js-bach
 ```
 
-Open the local address printed in the terminal. Choose a work and select Prelude or Fugue, then click **Play**. Changing the selection stops playback. The default address is `http://127.0.0.1:4173/`. Set `PORT` to use another port.
+After release, the version is available as `@mokele-mbembe/js-bach@preview`. Open the loopback address printed in the terminal. Choose a work and select Prelude or Fugue, then click **Play**. Changing the selection stops playback. The default address is `http://127.0.0.1:4173/`. Set `PORT` to use another port.
 
 ## Use the browser API
 
-In an ESM browser app, import `play` and `stop` from the package. The package includes TypeScript declarations and loads the selected movement on demand through the app's own assets.
-
-```html
-<button id="bach-play">Play Bach</button>
-<button id="bach-stop">Stop</button>
-```
+In an ESM app, import the player from the root and the desired movement from its own path. Both include TypeScript declarations.
 
 ```js
-import { play, stop } from "@mokele-mbembe/js-bach";
+import { play, stop, signature } from "@mokele-mbembe/js-bach";
+import prelude from "@mokele-mbembe/js-bach/works/bwv846/prelude";
 
-document.querySelector("#bach-play").addEventListener("click", () => {
-  play("bwv846").catch((error) => {
-    if (error.name !== "AbortError") console.error(error);
-  });
-});
-document.querySelector("#bach-stop").addEventListener("click", stop);
+document.querySelector("#bach-play").onclick = () => play(prelude);
+document.querySelector("#bach-stop").onclick = stop;
+document.querySelector("#bach-motif").onclick = () => signature();
 ```
 
-Call `play` directly from a user gesture so the browser can start Web Audio. The default movement is the prelude. Pass `{ movement: "fugue" }` for the fugue or `{ movement: "fugue", voice: "Alto" }` to solo the alto in BWV 846. `play` resolves to a handle with `position()` in seconds and `stop()` for that playback. Starting another movement replaces the current playback. Calling the exported `stop()` also cancels pending playback. If a start is canceled or superseded, its promise rejects with `AbortError`.
+Call `play` and `signature` from a user gesture so Web Audio can start. `signature()` plays B♭4–A4–C5–B♮4 with the triangle oscillator. `play` resolves to a handle with `position()` in seconds and `stop()` for that playback. The shared `stop()` also cancels a pending start. Canceled and superseded starts reject with `AbortError`.
 
-Call `signature()` from a click or key handler to play B♭4–A4–C5–B♮4 with the default triangle oscillator. It takes no arguments and resolves to a `Playback` handle. It shares playback and `stop()` with `play()`, and requires no score or audio files.
+### Upgrading from 0.3.0
+
+The root `play`, `getVoices`, and `getPerformance` now accept a compact asset. To keep existing string calls, change the imports to `@mokele-mbembe/js-bach/library`. The root and library share playback, including when one starts a movement and the other calls `signature()` or `stop()`.
+
+```js
+import { play, stop } from "@mokele-mbembe/js-bach/library";
+
+document.querySelector("#bach-play").onclick = () => play("bwv846", { movement: "fugue", voice: "Alto" });
+document.querySelector("#bach-stop").onclick = stop;
+```
+
+The examples below use the string API. Use explicit movement imports when your app only needs a few scores. [Compact package guide](https://github.com/mokele-mbembe/js-bach/blob/main/docs/compact-package.md)
 
 ### Programmable voices
 
 The `0.1.3` preview introduced two read-only queries. Both work without Web Audio and load only the requested movement. `getVoices` returns the verified musical voice IDs and names in your installed corpus. The current repository includes verified groups for the fugues BWV 846–849 and BWV 855. A solo can use either form, such as `"alto"` or `"Alto"`. `getPerformance` returns `durationSeconds` and note events with `startSeconds`, `endSeconds`, `midiPitch`, `voiceId`, and `scoreVoice`. Times are seconds from the beginning of the full movement, including written repeats and tied durations. `scoreVoice` is the source label at the attack and can appear under different `voiceId` values in different measures. Movements without verified groups return an empty voice list and `null` for each note’s `voiceId`.
 
 ```js
-import { getVoices, getPerformance, play } from "@mokele-mbembe/js-bach";
+import { getVoices, getPerformance, play } from "@mokele-mbembe/js-bach/library";
 
 const fugue = { movement: "fugue" };
 const voices = await getVoices("bwv846", fugue);

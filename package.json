@@ -1,6 +1,6 @@
 {
   "name": "js-bach",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Local browser player for J.S. Bach’s Well-Tempered Clavier",
   "private": true,
   "type": "module",
@@ -14,7 +14,9 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "build:corpus": "npm run build && node dist/scripts/build-corpus.js",
+    "build:corpus": "npm run build && npm run build:compact:built",
+    "build:compact:built": "node dist/scripts/build-compact-corpus.js",
+    "build:analysis": "npm run build && node dist/scripts/build-corpus.js",
     "audit:sources": "npm run build && node dist/scripts/audit-sources.js",
     "audit:voices": "npm run build && node dist/scripts/audit-voices.js",
     "check:corpus": "npm run build && node dist/scripts/check-corpus.js",
@@ -22,8 +24,7 @@
     "test": "npm run build && node --test \"dist/test/*.test.js\"",
     "test:compact-browser": "npm run build && node dist/scripts/compact-browser-check.js",
     "test:compact-package": "node dist/scripts/compact-package-consumer-check.js",
-    "verify": "npm test && node dist/scripts/build-corpus.js --fresh",
-    "verify:cached": "npm test && node dist/scripts/build-corpus.js --cache-dir dist/transposition-cache",
+    "verify": "npm test && npm run build:compact:built && node dist/scripts/semantic-baseline.js",
     "demo": "npm run build:corpus && node dist/scripts/serve-demo.js",
     "demo:serve": "npm run build && node dist/scripts/serve-demo.js",
     "build:pages": "npm run build:corpus && npm run build:pages:built",
@@ -31,7 +32,8 @@
     "test:pages": "node dist/scripts/check-pages.js",
     "pack:preview": "npm run build:corpus && npm run pack:preview:built",
     "pack:preview:built": "node dist/scripts/pack-preview.js",
-    "pack:compact:built": "node dist/scripts/pack-preview.js --compact",
+    "pack:source:built": "node dist/scripts/archive-source.js",
+    "verify:source:built": "node dist/scripts/verify-source-rebuild.js",
     "report:compact": "npm run build && node dist/scripts/compact-score-report.js",
     "report:preview": "node dist/scripts/report-preview.js"
   },

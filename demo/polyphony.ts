@@ -1,5 +1,6 @@
+import type { CompactMovementAsset } from "../src/asset-player.js";
 import type { Performance } from "../src/performance.js";
-import { describeVoices, performanceTimeline, type PlaybackAsset } from "../src/playback-asset.js";
+import { describeVoices, performanceTimeline } from "../src/playback-asset.js";
 import { getFugueEntrances } from "./fugue-entrances.js";
 import { createPianoRoll, createPianoRollPalette } from "./piano-roll.js";
 import type { LoopPoints } from "./practice-loop.js";
@@ -70,8 +71,8 @@ export function createPolyphony(panel: HTMLElement, controls: MixerControls) {
   }
   setLoop({ enabled: false });
 
-  function show(performance: Performance, { source, work }: PlaybackAsset): void {
-    const { voices } = describeVoices(source.voices);
+  function show(performance: Performance, asset: CompactMovementAsset, bwv: string): void {
+    const { voices } = describeVoices(asset.voices);
     voiceIds = voices.map(({ id }) => id);
     const voiceColor = createPianoRollPalette(voiceIds);
     muted.clear();
@@ -80,10 +81,10 @@ export function createPolyphony(panel: HTMLElement, controls: MixerControls) {
     spread.setAttribute("aria-pressed", "false");
     const timeline = performanceTimeline(performance);
     const notes = timeline.notes.flatMap((note) => note.voiceId === null ? [] : [{ ...note, voiceId: note.voiceId }]);
-    const entries = getFugueEntrances(source.id, notes);
+    const entries = getFugueEntrances(asset.id, notes);
     roll.setMovement({ ...timeline, notes, entries, voiceColor });
-    heading.textContent = `BWV ${work.bwv} ${source.kind} · piano roll`;
-    canvas.setAttribute("aria-label", `Playback position in the ${voices.length}-voice ${source.kind} piano roll`);
+    heading.textContent = `BWV ${bwv} ${asset.movementId} · piano roll`;
+    canvas.setAttribute("aria-label", `Playback position in the ${voices.length}-voice ${asset.movementId} piano roll`);
 
     choices.replaceChildren(...voices.map(({ id, name }) => {
       const label = document.createElement("label");

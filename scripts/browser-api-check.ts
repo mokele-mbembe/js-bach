@@ -9,6 +9,7 @@ import type { Instrument, ScheduledNote } from "../src/oscillator-player.js";
 import type { PerformanceEvent } from "../src/playback-asset.js";
 
 const packageName = "@mokele-mbembe/js-bach";
+const libraryName = `${packageName}/library`;
 const fixturePath = "/browser-api-check/";
 const seekTempoRate = 1.5;
 const seekTranspose = 5;
@@ -43,7 +44,7 @@ declare global {
   }
 }
 
-function checkConsumerImport(packageRoot: string): string {
+function checkConsumerImport(packageRoot: string): Record<string, string> {
   const cwd = dirname(packageRoot);
   const installed = join(cwd, "node_modules", packageName);
   mkdirSync(dirname(installed), { recursive: true });
@@ -51,7 +52,7 @@ function checkConsumerImport(packageRoot: string): string {
   execFileSync(process.execPath, ["--input-type=module", "--eval", `
     import assert from "node:assert/strict";
     Object.defineProperty(globalThis, "AudioContext", { get() { throw new Error("Touched Web Audio during import"); } });
-    const { play, signature, stop, getVoices, getPerformance } = await import(${JSON.stringify(packageName)});
+    const { play, signature, stop, getVoices, getPerformance } = await import(${JSON.stringify(libraryName)});
     assert.equal(typeof play, "function");
     assert.equal(typeof signature, "function");
     assert.equal(typeof stop, "function");
@@ -81,7 +82,7 @@ function checkConsumerImport(packageRoot: string): string {
     }]);
   `], { cwd, stdio: "inherit" });
   writeFileSync(join(cwd, "consumer.ts"), `
-    import { play, signature, stop, getVoices, getPerformance, type Instrument, type MixedPlayback, type PlayOptions, type Playback, type PerformanceTimeline, type ScheduledNote, type Temperament, type Voice } from ${JSON.stringify(packageName)};
+    import { play, signature, stop, getVoices, getPerformance, type Instrument, type MixedPlayback, type PlayOptions, type Playback, type PerformanceTimeline, type ScheduledNote, type Temperament, type Voice } from ${JSON.stringify(libraryName)};
     const muted: readonly string[] = ["Bass"];
     const onNote = (note: ScheduledNote) => {
       const voiceId: string | null = note.voiceId;
@@ -118,9 +119,11 @@ function checkConsumerImport(packageRoot: string): string {
     "--moduleResolution", "Bundler", "consumer.ts"], { cwd, stdio: "inherit" });
 
   const manifest = JSON.parse(readFileSync(join(packageRoot, "package.json"), "utf8"));
-  const entry = manifest.exports?.["."]?.import;
-  assert.equal(typeof entry, "string", "Missing package-root ESM export");
-  return new URL(entry, `http://localhost${fixturePath}`).pathname;
+  return Object.fromEntries([[packageName, "."], [libraryName, "./library"]].map(([name, subpath]) => {
+    const entry = manifest.exports?.[subpath]?.import;
+    assert.equal(typeof entry, "string", `Missing ${name} ESM export`);
+    return [name, new URL(entry, `http://localhost${fixturePath}`).pathname];
+  }));
 }
 
 async function checkRenderedPanLevels(page: Page): Promise<void> {
@@ -312,12 +315,12 @@ async function checkLongHarpsichordDecay(page: Page, entry: string): Promise<voi
 }
 
 export async function checkBrowserApi(browser: Browser, address: string, packageRoot: string): Promise<void> {
-  const entry = checkConsumerImport(packageRoot);
+  const imports = checkConsumerImport(packageRoot);
   const page = await browser.newPage();
   page.setDefaultTimeout(10_000);
   const waitForStatus = (status: string) => page.getByText(status, { exact: true }).waitFor();
   const movements: string[] = [];
-  const slowPrelude = "**/bwv847-prelude.playback.json";
+  const slowPrelude = `**${fixturePath}dist/works/bwv847/prelude.js`;
   let releaseSlow!: () => void;
   const pending = new Promise<void>((resolve) => { releaseSlow = resolve; });
   try {
@@ -369,7 +372,8 @@ export async function checkBrowserApi(browser: Browser, address: string, package
     });
     page.on("request", (request) => {
       const path = new URL(request.url()).pathname;
-      if (path.endsWith(".playback.json")) movements.push(path.split("/").at(-1)!);
+      const prefix = `${fixturePath}dist/works/`;
+      if (path.startsWith(prefix)) movements.push(path.slice(prefix.length));
     });
     await page.route(`**${fixturePath}**`, async (route) => {
       const path = new URL(route.request().url()).pathname;
@@ -388,9 +392,10 @@ export async function checkBrowserApi(browser: Browser, address: string, package
         <button id="seek">Seek with tempo and transposition</button><button id="invalid-mix">Check invalid playback options</button>
         <button id="rejecting">Reject callback</button>
         <button id="inspect">Inspect fugue</button><button id="stop">Stop</button><output id="status"></output>
-        <script type="importmap">${JSON.stringify({ imports: { [packageName]: entry } })}</script>
+        <script type="importmap">${JSON.stringify({ imports })}</script>
         <script type="module">
-          import { play, signature, stop, getVoices, getPerformance } from ${JSON.stringify(packageName)};
+          import { signature } from ${JSON.stringify(packageName)};
+          import { play, stop, getVoices, getPerformance } from ${JSON.stringify(libraryName)};
           const element = id => document.getElementById(id);
           const status = element("status");
           const audio = window.jsBachApiAudio;
@@ -575,7 +580,7 @@ export async function checkBrowserApi(browser: Browser, address: string, package
       "The prelude should default to 12-TET at A4 = 440 Hz");
     assert.equal(defaultC4.type, "triangle", "The prelude should still default to a triangle oscillator");
     assert.equal(defaultC4.filtered, false, "The default triangle should bypass the pluck's filter");
-    assert.deepEqual(movements, ["bwv846-prelude.playback.json"]);
+    assert.deepEqual(movements, ["bwv846/prelude.js"]);
     assert.ok(await page.evaluate(() => window.jsBachApiAudio.truncated > 0), "stop() should stop scheduled oscillators");
 
     await page.evaluate(() => { window.jsBachApiAudio.starts = []; });
@@ -599,18 +604,18 @@ export async function checkBrowserApi(browser: Browser, address: string, package
     const vallottiE4 = 415 * (3 / 4) / comma ** (1 / 6);
     assert.ok(Math.abs(vallottiC.frequency - vallottiC4) < 0.001, "Vallotti C4 should use A4 = 415 Hz");
     assert.ok(Math.abs(vallottiE.frequency - vallottiE4) < 0.001, "Vallotti E4 should use one narrowed fifth from A");
-    assert.deepEqual(movements, ["bwv846-prelude.playback.json"]);
+    assert.deepEqual(movements, ["bwv846/prelude.js"]);
 
     await page.evaluate(() => { window.jsBachApiAudio.pitches = []; window.jsBachApiAudio.truncated = 0; });
     await page.locator("#inspect").click();
     await waitForStatus("Started inspect");
-    assert.deepEqual(movements, ["bwv846-prelude.playback.json", "bwv846-fugue.playback.json"]);
+    assert.deepEqual(movements, ["bwv846/prelude.js", "bwv846/fugue.js"]);
     assert.equal(await page.evaluate(() => window.jsBachApiAudio.pitches.length), 0, "Queries should not schedule audio");
     await page.locator("#bass").click();
     await waitForStatus("Started bass");
     assert.equal(await page.evaluate(() => window.jsBachApiAudio.pitches[0]), 48, "BWV 846 fugue bass starts at C3");
     assert.equal(await page.evaluate(() => window.jsBachApiAudio.contexts), 1, "Playback should reuse its AudioContext");
-    assert.deepEqual(movements, ["bwv846-prelude.playback.json", "bwv846-fugue.playback.json"]);
+    assert.deepEqual(movements, ["bwv846/prelude.js", "bwv846/fugue.js"]);
     assert.ok(await page.evaluate(() => window.jsBachApiAudio.truncated > 0), "Stopping the handle should stop scheduled oscillators");
 
     await page.evaluate(() => {
@@ -703,12 +708,12 @@ export async function checkBrowserApi(browser: Browser, address: string, package
     await waitForStatus("AbortError");
     const played = await page.evaluate(() => window.jsBachApiAudio.pitches.length);
     releaseSlow();
-    await page.evaluate(async (url) => { await import(url, { with: { type: "json" } }); }, held.url());
+    await page.evaluate(async (url) => { await import(url); }, held.url());
     assert.equal(await page.evaluate(() => window.jsBachApiAudio.pitches.length), played, "A canceled import started playback");
-    assert.deepEqual(movements, ["bwv846-prelude.playback.json", "bwv846-fugue.playback.json", "bwv847-prelude.playback.json"]);
+    assert.deepEqual(movements, ["bwv846/prelude.js", "bwv846/fugue.js", "bwv847/prelude.js"]);
     await checkRenderedPanLevels(page);
     await checkRenderedInstruments(page);
-    await checkLongHarpsichordDecay(page, entry);
+    await checkLongHarpsichordDecay(page, imports[libraryName]);
   } finally {
     releaseSlow();
     await page.close();

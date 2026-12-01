@@ -1,21 +1,20 @@
-# js-bach compact package experiment
+# js-bach compact package
 
-This guide uses the locally built experimental tarball for `@mokele-mbembe/js-bach`. It includes the complete Well-Tempered Clavier, with 48 works and 96 movements. All code and score data needed for playback are available from the installation or the assets your app builds from it. The npm `preview` tag uses the API in the [published preview guide](https://github.com/mokele-mbembe/js-bach/blob/main/docs/npm-preview.md).
+The `0.4.0` package includes the complete Well-Tempered Clavier, with 48 works and 96 movements. The installed package works offline. Its compact Score IR format remains experimental pending the cross-genre validation scheduled for `0.6.x`. [Npm preview guide](npm-preview.md)
 
-## Install the experiment
+## Install the candidate
 
 The installed package requires Node.js 22 or later. Use Node.js 22.12 or later for the repository build and consumer checks. From a checkout, build the corpus and pack it.
 
 ```sh
 npm ci
-npm run build:corpus
-npm run pack:compact:built
+npm run pack:preview
 ```
 
-The output is `dist/npm-compact/mokele-mbembe-js-bach-0.3.0.tgz`. The branch and pull request verification workflow also provides it in the `compact-package` artifact. This experiment uses the same package name and version as the npm preview. Install it by local tarball path from your browser app's directory.
+The output is `dist/npm/mokele-mbembe-js-bach-0.4.0.tgz`. GitHub Actions also provides the tarball in the `npm-preview` artifact. Install it by local tarball path from your browser app's directory.
 
 ```sh
-npm install --offline --no-audit /absolute/path/to/mokele-mbembe-js-bach-0.3.0.tgz
+npm install --offline --no-audit /absolute/path/to/mokele-mbembe-js-bach-0.4.0.tgz
 ```
 
 ## Play one movement
@@ -47,7 +46,7 @@ document.querySelector("#stop").addEventListener("click", stop);
 | `/works/bwv846/prelude` or `/works/bwv846/fugue` | One compact movement asset with its source credits and verified voice mapping where available. |
 | `/works/bwv846/all` | A readonly array of the work's movement assets. |
 
-The root entry and metadata exports have no score payloads. Use a movement import for one score or `/all` for a complete work. The experimental package includes TypeScript declarations for both metadata and assets.
+The root entry and metadata exports have no score payloads. Use a movement import for one score or `/all` for a complete work. The package includes TypeScript declarations for both metadata and assets.
 
 ## Load an asset on demand
 
@@ -77,7 +76,7 @@ document.querySelector("#play-alto").addEventListener("click", async () => {
 
 ## Keep work-ID calls during migration
 
-The `/library` entry exposes the existing string API and makes the full WTC available through lazy imports. Use the same import for `play` and `stop` so both act on the same player.
+When upgrading from `0.3.0`, move imports that use string IDs to `/library`. This entry makes the full WTC available through lazy imports. It shares playback, `signature()`, and `stop()` with the root entry.
 
 ```js
 import { play, stop } from "@mokele-mbembe/js-bach/library";
@@ -94,10 +93,10 @@ The library entry can produce chunks for all 96 movements in a bundled app. Pref
 npm exec --offline -- js-bach
 ```
 
-Open the loopback address printed in the terminal. The CLI serves the existing JSON catalog and playback files. The experimental tarball contains those files alongside the compact browser movement modules. Source archive and release packaging follow in a separate phase.
+Open the loopback address printed in the terminal. The CLI serves the installed compact catalog and movement modules. The development player can also display rhythm and transposition research. Run `npm run build:analysis`, then `npm run demo:serve -- --analysis` in the checkout.
 
 ## Rebuild and licenses
 
-The `source/` directory contains the matching code, build scripts, source manifests, original MusicXML and reference MIDI. Run the build commands above from that directory to recreate the experimental tarball.
+The runtime package includes `LICENSE` for GPL-3.0-only and `SCORE-LICENSES.md` for the scores and reference MIDI. Movement exports carry their own attribution, license, conversion notes, and source checksums. The package points to the immutable Release archive with the matching source, manifests, MusicXML, MIDI, and rebuild instructions.
 
-The package includes `LICENSE` for the GPL-3.0-only player code. `SCORE-LICENSES.md` documents the terms for the bundled scores, generated movement data and each reference MIDI.
+To verify a candidate, run `npm run pack:source:built` after packing the npm tarball. Run `npm run verify:source:built` to extract the resulting source archive in a clean directory, install locked dependencies, rebuild, and compare the 96 compiled modules and npm tarball byte for byte. See the [release steps](../README.md#release-a-preview-on-npm) before publishing. [GPLv3 §6](https://www.gnu.org/licenses/gpl-3.0.en.html#section6) · [CC BY-SA 4.0 §3](https://creativecommons.org/licenses/by-sa/4.0/legalcode.en#s3)

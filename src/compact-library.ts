@@ -1,5 +1,6 @@
 import type { CompactMovementAsset } from "./asset-player.js";
 import { createBrowserLibrary, type BrowserPlayer } from "./browser-player.js";
+import { defaultPlaybackSession } from "./default-player.js";
 
 export function createCompactLibrary(
   findMovement: (id: string) => (() => Promise<CompactMovementAsset>) | undefined,
@@ -17,5 +18,5 @@ export function createCompactLibrary(
         },
       };
     };
-  });
+  }, defaultPlaybackSession());
 }
