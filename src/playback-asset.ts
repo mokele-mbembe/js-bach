@@ -34,10 +34,10 @@ interface CompressionSize {
 }
 
 export interface PlaybackAsset {
-  work: { bwv: string; key: string; composer: string; collection: string };
+  work: { bwv: string; key?: string; composer: string; collection: string };
   source: {
     id: string;
-    kind: "prelude" | "fugue";
+    kind: string;
     title: string;
     key?: string;
     voices?: { name: string; ids: string[] }[];
@@ -51,7 +51,7 @@ export interface PlaybackAsset {
       upstream?: string;
       changes: string;
     };
-    referenceMidi: { typesetter: string; edition: string; source: string };
+    referenceMidi?: { typesetter: string; edition: string; source: string };
   };
   performance: PackedPerformance;
   sizes: {

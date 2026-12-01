@@ -3,8 +3,21 @@
   "key": "D major",
   "composer": "Johann Sebastian Bach",
   "collection": "The Well-Tempered Clavier, Book II",
+  "workId": "bwv874",
+  "catalogue": {"number": "874", "label": "BWV 874", "sortKey": 874},
+  "title": "Prelude and Fugue in D major",
+  "genre": "prelude-and-fugue",
+  "instrumentation": ["keyboard"],
+  "aliases": ["BWV 874"],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "prelude",
   "movements": [
     {
+      "movementId": "prelude",
+      "availability": "playable",
+      "verification": {"tier": 1},
       "kind": "prelude",
       "title": "Prelude in D major",
       "score": {
@@ -49,6 +62,9 @@
       }
     },
     {
+      "movementId": "fugue",
+      "availability": "playable",
+      "verification": {"tier": 1},
       "kind": "fugue",
       "title": "Fugue in D major",
       "score": {

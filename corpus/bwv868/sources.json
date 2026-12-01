@@ -3,8 +3,21 @@
   "key": "B major",
   "composer": "Johann Sebastian Bach",
   "collection": "The Well-Tempered Clavier, Book I",
+  "workId": "bwv868",
+  "catalogue": {"number": "868", "label": "BWV 868", "sortKey": 868},
+  "title": "Prelude and Fugue in B major",
+  "genre": "prelude-and-fugue",
+  "instrumentation": ["keyboard"],
+  "aliases": ["BWV 868"],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "prelude",
   "movements": [
     {
+      "movementId": "prelude",
+      "availability": "playable",
+      "verification": {"tier": 1},
       "id": "bwv868-prelude",
       "kind": "prelude",
       "title": "Prelude in B major",
@@ -49,6 +62,9 @@
       }
     },
     {
+      "movementId": "fugue",
+      "availability": "playable",
+      "verification": {"tier": 1},
       "id": "bwv868-fugue",
       "kind": "fugue",
       "title": "Fugue in B major",

@@ -28,12 +28,12 @@ for (const [directory, extension] of [["src", ".ts"], ["scripts", ".ts"], ["test
     if (entry.isFile() && entry.name.endsWith(extension)) include(`${directory}/${entry.name}`);
   }
 }
-for (const { bwv, manifest, movements } of works) {
-  const directory = `corpus/bwv${bwv}`;
+for (const { sourceDirectory, manifest, movements } of works) {
+  const directory = `corpus/${sourceDirectory}`;
   files.set(`${directory}/sources.json`, manifest);
   for (const { score, referenceMidi } of movements) {
-    include(`${directory}/${score.file}`, score.sha256);
-    include(`${directory}/${referenceMidi.file}`, referenceMidi.sha256);
+    if (score) include(`${directory}/${score.file}`, score.sha256);
+    if (referenceMidi) include(`${directory}/${referenceMidi.file}`, referenceMidi.sha256);
   }
 }
 

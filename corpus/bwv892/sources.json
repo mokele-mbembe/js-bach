@@ -3,8 +3,21 @@
   "key": "B major",
   "composer": "Johann Sebastian Bach",
   "collection": "The Well-Tempered Clavier, Book II",
+  "workId": "bwv892",
+  "catalogue": {"number": "892", "label": "BWV 892", "sortKey": 892},
+  "title": "Prelude and Fugue in B major",
+  "genre": "prelude-and-fugue",
+  "instrumentation": ["keyboard"],
+  "aliases": ["BWV 892"],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "prelude",
   "movements": [
     {
+      "movementId": "prelude",
+      "availability": "playable",
+      "verification": {"tier": 1},
       "kind": "prelude",
       "score": {
         "file": "prelude.mxl",
@@ -100,6 +113,9 @@
       }
     },
     {
+      "movementId": "fugue",
+      "availability": "playable",
+      "verification": {"tier": 1},
       "kind": "fugue",
       "score": {
         "file": "fugue.mxl",

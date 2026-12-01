@@ -96,11 +96,11 @@ function measure(data: Uint8Array, brotliMode: number, compile: (data: Uint8Arra
 }
 
 function measureMovement(movement: Movement, expected: BaselineEntry, corpus: URL) {
-  const { bwv, id } = movement;
+  const { workId, id } = movement;
   const { json, binary, base64, performance: compiled } = validateCompactMovement(movement, expected);
   const notes = compiled.notes.length;
   const compiler = (score: ScoreIR) => performanceForMovement(score, movement);
-  const legacy = readFileSync(new URL(`bwv${bwv}/${id}.playback.json`, corpus));
+  const legacy = readFileSync(new URL(`${workId}/${id}.playback.json`, corpus));
   assert.equal(legacy.length, expected.legacyPlaybackBytes, `${id} changed the legacy playback file length`);
   assert.equal(sha256(legacy), expected.legacyPlaybackSha256, `${id} changed the legacy playback file`);
   const unpackLegacy = (data: Uint8Array) => decodePlayback(JSON.parse(decoder.decode(data)) as PlaybackAsset);

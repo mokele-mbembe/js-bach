@@ -3,8 +3,21 @@
   "key": "F minor",
   "composer": "Johann Sebastian Bach",
   "collection": "The Well-Tempered Clavier, Book II",
+  "workId": "bwv881",
+  "catalogue": {"number": "881", "label": "BWV 881", "sortKey": 881},
+  "title": "Prelude and Fugue in F minor",
+  "genre": "prelude-and-fugue",
+  "instrumentation": ["keyboard"],
+  "aliases": ["BWV 881"],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "prelude",
   "movements": [
     {
+      "movementId": "prelude",
+      "availability": "playable",
+      "verification": {"tier": 1},
       "kind": "prelude",
       "score": {
         "file": "prelude.mxl",
@@ -41,6 +54,9 @@
       }
     },
     {
+      "movementId": "fugue",
+      "availability": "playable",
+      "verification": {"tier": 1},
       "kind": "fugue",
       "score": {
         "file": "fugue.mxl",

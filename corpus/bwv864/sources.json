@@ -3,8 +3,21 @@
   "key": "A major",
   "composer": "Johann Sebastian Bach",
   "collection": "The Well-Tempered Clavier, Book I",
+  "workId": "bwv864",
+  "catalogue": {"number": "864", "label": "BWV 864", "sortKey": 864},
+  "title": "Prelude and Fugue in A major",
+  "genre": "prelude-and-fugue",
+  "instrumentation": ["keyboard"],
+  "aliases": ["BWV 864"],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "prelude",
   "movements": [
     {
+      "movementId": "prelude",
+      "availability": "playable",
+      "verification": {"tier": 1},
       "id": "bwv864-prelude",
       "kind": "prelude",
       "title": "Prelude in A major",
@@ -42,6 +55,9 @@
       }
     },
     {
+      "movementId": "fugue",
+      "availability": "playable",
+      "verification": {"tier": 1},
       "id": "bwv864-fugue",
       "kind": "fugue",
       "title": "Fugue in A major",

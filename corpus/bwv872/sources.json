@@ -3,8 +3,21 @@
   "key": "C-sharp major",
   "composer": "Johann Sebastian Bach",
   "collection": "The Well-Tempered Clavier, Book II",
+  "workId": "bwv872",
+  "catalogue": {"number": "872", "label": "BWV 872", "sortKey": 872},
+  "title": "Prelude and Fugue in C-sharp major",
+  "genre": "prelude-and-fugue",
+  "instrumentation": ["keyboard"],
+  "aliases": ["BWV 872"],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "prelude",
   "movements": [
     {
+      "movementId": "prelude",
+      "availability": "playable",
+      "verification": {"tier": 1},
       "id": "bwv872-prelude",
       "kind": "prelude",
       "title": "Prelude in C-sharp major",
@@ -56,6 +69,9 @@
       }
     },
     {
+      "movementId": "fugue",
+      "availability": "playable",
+      "verification": {"tier": 1},
       "id": "bwv872-fugue",
       "kind": "fugue",
       "title": "Fugue in C-sharp major",

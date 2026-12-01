@@ -3,8 +3,21 @@
   "key": "G minor",
   "composer": "Johann Sebastian Bach",
   "collection": "The Well-Tempered Clavier, Book II",
+  "workId": "bwv885",
+  "catalogue": {"number": "885", "label": "BWV 885", "sortKey": 885},
+  "title": "Prelude and Fugue in G minor",
+  "genre": "prelude-and-fugue",
+  "instrumentation": ["keyboard"],
+  "aliases": ["BWV 885"],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "prelude",
   "movements": [
     {
+      "movementId": "prelude",
+      "availability": "playable",
+      "verification": {"tier": 1},
       "kind": "prelude",
       "score": {
         "file": "prelude.mxl",
@@ -41,6 +54,9 @@
       }
     },
     {
+      "movementId": "fugue",
+      "availability": "playable",
+      "verification": {"tier": 1},
       "kind": "fugue",
       "score": {
         "file": "fugue.mxl",

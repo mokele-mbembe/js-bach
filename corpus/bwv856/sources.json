@@ -3,8 +3,21 @@
   "key": "F major",
   "composer": "Johann Sebastian Bach",
   "collection": "The Well-Tempered Clavier, Book I",
+  "workId": "bwv856",
+  "catalogue": {"number": "856", "label": "BWV 856", "sortKey": 856},
+  "title": "Prelude and Fugue in F major",
+  "genre": "prelude-and-fugue",
+  "instrumentation": ["keyboard"],
+  "aliases": ["BWV 856"],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "prelude",
   "movements": [
     {
+      "movementId": "prelude",
+      "availability": "playable",
+      "verification": {"tier": 1},
       "id": "bwv856-prelude",
       "kind": "prelude",
       "title": "Prelude in F major",
@@ -33,6 +46,9 @@
       }
     },
     {
+      "movementId": "fugue",
+      "availability": "playable",
+      "verification": {"tier": 1},
       "id": "bwv856-fugue",
       "kind": "fugue",
       "title": "Fugue in F major",

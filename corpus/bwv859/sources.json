@@ -3,8 +3,21 @@
   "key": "F-sharp minor",
   "composer": "Johann Sebastian Bach",
   "collection": "The Well-Tempered Clavier, Book I",
+  "workId": "bwv859",
+  "catalogue": {"number": "859", "label": "BWV 859", "sortKey": 859},
+  "title": "Prelude and Fugue in F-sharp minor",
+  "genre": "prelude-and-fugue",
+  "instrumentation": ["keyboard"],
+  "aliases": ["BWV 859"],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "prelude",
   "movements": [
     {
+      "movementId": "prelude",
+      "availability": "playable",
+      "verification": {"tier": 1},
       "id": "bwv859-prelude",
       "kind": "prelude",
       "title": "Prelude in F-sharp minor",
@@ -72,6 +85,9 @@
       }
     },
     {
+      "movementId": "fugue",
+      "availability": "playable",
+      "verification": {"tier": 1},
       "id": "bwv859-fugue",
       "kind": "fugue",
       "title": "Fugue in F-sharp minor",

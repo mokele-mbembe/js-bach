@@ -2,6 +2,7 @@ import { mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node:
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { compactCorpusManifest, compactManifestPath, compactMovementFiles, verifyOriginalScores, writeCompactModules } from "./compact-package.js";
+import { isStrictVerification, movements } from "./corpus.js";
 import { projectRoot } from "./release-files.js";
 
 const root = fileURLToPath(projectRoot);
@@ -29,3 +30,6 @@ try {
 }
 
 console.log(`Built ${compactMovementFiles.length} compact movement modules`);
+const byTier = [1, 2, 3].map((tier) => movements.filter(({ verification }) => verification.tier === tier).length);
+const verified = movements.filter(({ verification }) => isStrictVerification(verification)).length;
+console.log(`Playable movements by verification tier: ${byTier.join(" / ")} (Tier 1 / 2 / 3). ${verified} count towards playable completion.`);

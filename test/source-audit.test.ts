@@ -71,7 +71,8 @@ test("a candidate outside the corpus produces a raw difference report and reject
     else response.writeHead(404).end();
   });
   const candidate = {
-    bwv: "861", movements: [{ kind: "prelude", score: { download: `${origin}/score.mxl`, sha256: createHash("sha256").update(score).digest("hex"), license: "Public Domain" },
+    workId: "bwv1046a", catalogue: { number: "1046a", label: "BWV 1046a" },
+    movements: [{ kind: "dance", movementId: "dance-1", score: { download: `${origin}/score.mxl`, sha256: createHash("sha256").update(score).digest("hex"), license: "Public Domain" },
       referenceMidi: { download: `${origin}/reference.mid`, license: "CC0 1.0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/" } }],
   };
   const input = join(root, "candidate.json");
@@ -80,15 +81,19 @@ test("a candidate outside the corpus produces a raw difference report and reject
   await run();
   const output = join(root, "dist/source-audit");
   const [directory] = await readdir(output);
+  assert.match(directory, /^bwv1046a-/u);
   const report = JSON.parse(await readFile(join(output, directory, "attack-diff.json"), "utf8"));
+  assert.equal(report.workId, "bwv1046a");
   assert.equal(report.editionAndLicense, "manual review required");
   const [movement] = report.movements;
+  assert.equal(movement.movementId, "dance-1");
   assert.deepEqual(movement.scoreOnly, []);
   assert.deepEqual(movement.midiOnly.map(({ midiTick, midiPitch }: { midiTick: number; midiPitch: number }) => [midiTick, midiPitch]), [[0, 0]]);
   assert.equal(movement.referenceMidi.sha256, createHash("sha256").update(midi).digest("hex"));
   const markdown = await readFile(join(output, directory, "attack-diff.md"), "utf8");
-  assert.match(markdown, /MusicXML `prelude.mxl`[^\n]*\n  - License declared by the candidate — `Public Domain`/);
-  assert.match(markdown, /Reference MIDI `prelude.mid`[^\n]*\n  - License declared by the candidate — \[CC0 1.0\]/);
+  assert.match(markdown, /^# BWV 1046a source audit/);
+  assert.match(markdown, /MusicXML `dance-1.mxl`[^\n]*\n  - License declared by the candidate — `Public Domain`/);
+  assert.match(markdown, /Reference MIDI `dance-1.mid`[^\n]*\n  - License declared by the candidate — \[CC0 1.0\]/);
   candidate.movements[0].score.sha256 = "0".repeat(64);
   await writeFile(input, JSON.stringify(candidate));
   await assert.rejects(run(), /SHA-256 mismatch/);

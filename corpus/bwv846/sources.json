@@ -3,8 +3,21 @@
   "key": "C major",
   "composer": "Johann Sebastian Bach",
   "collection": "The Well-Tempered Clavier, Book I",
+  "workId": "bwv846",
+  "catalogue": {"number": "846", "label": "BWV 846", "sortKey": 846},
+  "title": "Prelude and Fugue in C major",
+  "genre": "prelude-and-fugue",
+  "instrumentation": ["keyboard"],
+  "aliases": ["BWV 846"],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "prelude",
   "movements": [
     {
+      "movementId": "prelude",
+      "availability": "playable",
+      "verification": {"tier": 1},
       "id": "bwv846-prelude",
       "kind": "prelude",
       "title": "Prelude in C major",
@@ -30,6 +43,9 @@
       "expected": { "measures": 35, "attacks": 549 }
     },
     {
+      "movementId": "fugue",
+      "availability": "playable",
+      "verification": {"tier": 1},
       "id": "bwv846-fugue",
       "kind": "fugue",
       "title": "Fugue in C major",

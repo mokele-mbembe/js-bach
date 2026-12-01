@@ -69,18 +69,22 @@ try {
 
   const notices = [
     "# Score licenses", "",
-    "Johann Sebastian Bach composed these works. The player code is GPL-3.0-only. Each digital score and its converted playback data retain the terms below.", "",
+    "The player code is GPL-3.0-only. Each digital score and its converted playback data retain the terms below.", "",
     "js-bach converts the MusicXML to compact Score IR, selects the documented measure ranges, and applies the note errata recorded in the corresponding source manifests. Noctave converted the credited Mutopia engravings into MusicXML for CC BY-SA 4.0 scores.", "",
     `The unmodified MusicXML and reference MIDI are in the [corresponding source archive](${sourceArchiveURL}).`, "",
     "| Movement | Edition credit | MusicXML and compact score data | Reference MIDI |",
     "| --- | --- | --- | --- |",
   ];
-  for (const { bwv, movements } of works) {
+  for (const { catalogue, movements } of works) {
     for (const { id, title, score, referenceMidi } of movements) {
+      if (!score) continue;
       if (score.license === "CC BY-SA 4.0") assert.ok(score.attribution, `Missing ShareAlike attribution for ${id}`);
       const credit = score.attribution ?? score.edition;
-      const midiCredit = referenceMidi.attribution ?? `${referenceMidi.typesetter} / ${referenceMidi.edition}`;
-      notices.push(`| BWV ${bwv} ${title} | ${credit} | ${scoreLicense(score, id)} · [MusicXML source](${score.source}) | ${midiCredit} · ${scoreLicense(referenceMidi, id)} · [MIDI source](${referenceMidi.source}) |`);
+      const midiCredit = referenceMidi && (referenceMidi.attribution ?? `${referenceMidi.typesetter} / ${referenceMidi.edition}`);
+      const midiNotice = referenceMidi
+        ? `${midiCredit} · ${scoreLicense(referenceMidi, id)} · [MIDI source](${referenceMidi.source})`
+        : "—";
+      notices.push(`| ${catalogue.label} ${title} | ${credit} | ${scoreLicense(score, id)} · [MusicXML source](${score.source}) | ${midiNotice} |`);
     }
   }
   write("SCORE-LICENSES.md", `${notices.join("\n")}\n`);

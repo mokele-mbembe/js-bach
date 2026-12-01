@@ -3,8 +3,21 @@
   "key": "C minor",
   "composer": "Johann Sebastian Bach",
   "collection": "The Well-Tempered Clavier, Book I",
+  "workId": "bwv847",
+  "catalogue": {"number": "847", "label": "BWV 847", "sortKey": 847},
+  "title": "Prelude and Fugue in C minor",
+  "genre": "prelude-and-fugue",
+  "instrumentation": ["keyboard"],
+  "aliases": ["BWV 847"],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "prelude",
   "movements": [
     {
+      "movementId": "prelude",
+      "availability": "playable",
+      "verification": {"tier": 1},
       "id": "bwv847-prelude",
       "kind": "prelude",
       "title": "Prelude in C minor",
@@ -34,6 +47,9 @@
       }
     },
     {
+      "movementId": "fugue",
+      "availability": "playable",
+      "verification": {"tier": 1},
       "id": "bwv847-fugue",
       "kind": "fugue",
       "title": "Fugue in C minor",

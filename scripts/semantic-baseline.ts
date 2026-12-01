@@ -57,8 +57,8 @@ if (checkPlayback) {
   const corpus = currentCorpus();
   assert.ok(corpus, "Run npm run build:analysis before passing --check-playback");
   const changedPlayback = movementIds.filter((id) => {
-    const { bwv } = byId.get(id)!;
-    const data = readFileSync(new URL(`bwv${bwv}/${id}.playback.json`, corpus));
+    const { workId } = byId.get(id)!;
+    const data = readFileSync(new URL(`${workId}/${id}.playback.json`, corpus));
     const { legacyPlaybackBytes, legacyPlaybackSha256 } = baseline.movements[id];
     return data.length !== legacyPlaybackBytes || sha256(data) !== legacyPlaybackSha256;
   });

@@ -3,8 +3,21 @@
   "key": "C major",
   "composer": "Johann Sebastian Bach",
   "collection": "The Well-Tempered Clavier, Book II",
+  "workId": "bwv870",
+  "catalogue": {"number": "870", "label": "BWV 870", "sortKey": 870},
+  "title": "Prelude and Fugue in C major",
+  "genre": "prelude-and-fugue",
+  "instrumentation": ["keyboard"],
+  "aliases": ["BWV 870"],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "prelude",
   "movements": [
     {
+      "movementId": "prelude",
+      "availability": "playable",
+      "verification": {"tier": 1},
       "id": "bwv870-prelude",
       "kind": "prelude",
       "title": "Prelude in C major",
@@ -40,6 +53,9 @@
       }
     },
     {
+      "movementId": "fugue",
+      "availability": "playable",
+      "verification": {"tier": 1},
       "id": "bwv870-fugue",
       "kind": "fugue",
       "title": "Fugue in C major",

@@ -71,7 +71,7 @@ export function createPolyphony(panel: HTMLElement, controls: MixerControls) {
   }
   setLoop({ enabled: false });
 
-  function show(performance: Performance, asset: CompactMovementAsset, bwv: string): void {
+  function show(performance: Performance, asset: CompactMovementAsset, workLabel: string, movementLabel: string): void {
     const { voices } = describeVoices(asset.voices);
     voiceIds = voices.map(({ id }) => id);
     const voiceColor = createPianoRollPalette(voiceIds);
@@ -83,8 +83,8 @@ export function createPolyphony(panel: HTMLElement, controls: MixerControls) {
     const notes = timeline.notes.flatMap((note) => note.voiceId === null ? [] : [{ ...note, voiceId: note.voiceId }]);
     const entries = getFugueEntrances(asset.id, notes);
     roll.setMovement({ ...timeline, notes, entries, voiceColor });
-    heading.textContent = `BWV ${bwv} ${asset.movementId} · piano roll`;
-    canvas.setAttribute("aria-label", `Playback position in the ${voices.length}-voice ${asset.movementId} piano roll`);
+    heading.textContent = `${workLabel} ${movementLabel} · piano roll`;
+    canvas.setAttribute("aria-label", `Playback position in the ${voices.length}-voice ${movementLabel} piano roll`);
 
     choices.replaceChildren(...voices.map(({ id, name }) => {
       const label = document.createElement("label");

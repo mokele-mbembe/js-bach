@@ -7,7 +7,7 @@ import { dirname, join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { chromium, type Page, type Request } from "playwright";
 import { checkBrowserApi } from "./browser-api-check.js";
-import { wtcMovementIds } from "./corpus-baseline.js";
+import { compactMovementFiles } from "./compact-package.js";
 import { checkPianoRoll } from "./piano-roll-check.js";
 import { checkPreviewRaces } from "./preview-races.js";
 
@@ -200,8 +200,8 @@ for (const path of ["LICENSE", "README.md", "SCORE-LICENSES.md", entry, "dist/ca
 }
 assert.ok([...paths].every((path) => !path.startsWith("source/") && !/\.(?:mxl|mid|playback\.json)$/u.test(path)),
   "The runtime package must leave originals and legacy playback files out of the tarball");
-const leaves = [...paths].filter((path) => /^dist\/works\/bwv\d+\/(?:prelude|fugue)\.js$/u.test(path)).sort();
-assert.deepEqual(leaves, wtcMovementIds.map((id) => `dist/works/${id.replace("-", "/")}.js`).sort());
+const leaves = [...paths].filter((path) => /^dist\/works\/[^/]+\/[^/]+\.js$/u.test(path) && !path.endsWith("/all.js")).sort();
+assert.deepEqual(leaves, [...compactMovementFiles].sort());
 const directory = mkdtempSync(join(tmpdir(), "js-bach-preview-report-"));
 try {
   execFileSync("tar", ["-xzf", tarball, "-C", directory]);

@@ -48,6 +48,20 @@ document.querySelector("#stop").addEventListener("click", stop);
 
 The root entry and metadata exports have no score payloads. Use a movement import for one score or `/all` for a complete work. The package includes TypeScript declarations for both metadata and assets.
 
+### Catalogue and verification
+
+The catalogue uses `catalogue.number`, `catalogue.label`, and `catalogue.sortKey` for display and ordering. It uses the manifest's `workId` for URLs and module paths. IDs can represent entries such as `bwv1046a`, `bwv-1046-1`, and `bwv-anh-114`. A work records its title, genre, instrumentation, collection, aliases, and any `versionOf`, `arrangementOf`, or `borrowsFrom` links. Attribution, survival, and asset availability are independent. A surviving fragment can have a playable asset, and a complete work can await digitization.
+
+The manifest supplies the ordered `movements` and sets `defaultMovementId` for a playable work. Each movement has a local `movementId` and a globally unique asset `id`. The reserved local IDs are `all` and `index`. Work and movement listings may include unavailable entries. Each has metadata, and only movements with locked score assets have leaf imports. The work’s `/all` export lists its available assets in manifest order.
+
+| Tier | Evidence | Counts towards playable completion |
+| --- | --- | --- |
+| 1 | Locked score and reference MIDI with checked onset counts and documented differences. | Yes |
+| 2 | Locked score, a named reviewer, a review source, and the complete list of written measures reviewed. | Yes |
+| 3 | Edition and an explicit list of unresolved issues. | Excluded |
+
+Catalogue and work exports show each movement’s tier. The movement asset’s `metadata.verification` includes the edition, the evidence for its tier, and the locations of any score errata. Unavailable movements with a review record expose it in their catalogue metadata. Source manifests retain the detailed expected differences and exact edits. All 96 WTC movements carry Tier 1 records.
+
 ## Load an asset on demand
 
 `createPlayer({ loadAsset })` creates an independent player. Its `play`, `getVoices`, and `getPerformance` methods accept an asset or a string ID resolved by your loader. When the loader receives an ID, return an asset with that same ID. Use the supplied abort signal to stop waiting when a playback start is superseded or stopped.
@@ -77,6 +91,8 @@ document.querySelector("#play-alto").addEventListener("click", async () => {
 ## Keep work-ID calls during migration
 
 When upgrading from `0.3.0`, move imports that use string IDs to `/library`. This entry makes the full WTC available through lazy imports. It shares playback, `signature()`, and `stop()` with the root entry.
+
+`play(workId, { movement })` accepts the work ID or a declared alias and the movement’s local ID. Omitting `movement` selects the work’s declared default, such as the prelude for BWV 846. An unavailable work or movement raises `RangeError`.
 
 ```js
 import { play, stop } from "@mokele-mbembe/js-bach/library";

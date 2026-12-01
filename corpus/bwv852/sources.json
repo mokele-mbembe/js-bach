@@ -3,8 +3,21 @@
   "key": "E-flat major",
   "composer": "Johann Sebastian Bach",
   "collection": "The Well-Tempered Clavier, Book I",
+  "workId": "bwv852",
+  "catalogue": {"number": "852", "label": "BWV 852", "sortKey": 852},
+  "title": "Prelude and Fugue in E-flat major",
+  "genre": "prelude-and-fugue",
+  "instrumentation": ["keyboard"],
+  "aliases": ["BWV 852"],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "prelude",
   "movements": [
     {
+      "movementId": "prelude",
+      "availability": "playable",
+      "verification": {"tier": 1},
       "id": "bwv852-prelude",
       "kind": "prelude",
       "title": "Prelude in E-flat major",
@@ -109,6 +122,9 @@
       }
     },
     {
+      "movementId": "fugue",
+      "availability": "playable",
+      "verification": {"tier": 1},
       "id": "bwv852-fugue",
       "kind": "fugue",
       "title": "Fugue in E-flat major",
