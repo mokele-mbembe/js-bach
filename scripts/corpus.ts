@@ -39,6 +39,7 @@ interface SourceConversion {
 
 type ScoreSource = CorpusFile & {
   upstream?: string;
+  licenseNotes?: string;
   measureRange?: [start: number, end: number];
   conversion?: SourceConversion;
 };
@@ -218,6 +219,7 @@ function scoreSource(value: unknown, id: string): ScoreSource {
   return {
     ...fileSource(score, `${id} score`),
     ...(score.upstream !== undefined && { upstream: text(score.upstream, `${id} score upstream`) }),
+    ...(score.licenseNotes !== undefined && { licenseNotes: text(score.licenseNotes, `${id} score license notes`) }),
     ...(score.measureRange !== undefined && { measureRange: range(score.measureRange, `${id} measure range`) }),
     ...(score.conversion !== undefined && { conversion: scoreConversion(score.conversion, id) }),
   };

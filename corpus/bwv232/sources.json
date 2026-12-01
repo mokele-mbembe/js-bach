@@ -1,0 +1,46 @@
+{
+  "workId": "bwv232",
+  "catalogue": { "number": "232", "label": "BWV 232", "sortKey": 232 },
+  "title": "Mass in B minor",
+  "key": "B minor",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Masses",
+  "genre": "mass",
+  "instrumentation": ["mixed choir", "two traversos", "two oboes d’amore", "bassoon", "strings", "continuo"],
+  "aliases": ["BWV 232", "B Minor Mass", "Messe in h-Moll"],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "kyrie-eleison-ii",
+  "movements": [
+    {
+      "id": "bwv232-kyrie-eleison-ii",
+      "movementId": "kyrie-eleison-ii",
+      "kind": "chorus",
+      "title": "Kyrie eleison II",
+      "key": "F-sharp minor",
+      "availability": "playable",
+      "score": {
+        "file": "Bach_BWV.232_03.mxl",
+        "edition": "OpenScore Orchestra / Hauptstimme, BWV 232, movement 03",
+        "source": "https://github.com/MarkGotham/Hauptstimme/blob/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/B_Minor_Mass%2C_BWV.232/03/Bach_BWV.232_03.mxl",
+        "upstream": "https://musescore.com/score/5073154",
+        "revision": "9309b15c44b8e1e8c5ebce5b88173a16f72dd243",
+        "sha256": "6d2e774cc2e76cf486e846a8e0343ade088c01c4a7be1bc9dfb2e45b49dd5297",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "OpenScore Orchestra and Hauptstimme contributors (Mark Gotham, Matthew Blessing, Sophie Thomason, Andreas Feilen, James L. S. Hui and Peter Jonas)",
+        "licenseNotes": "The archived MXL is unchanged. Upstream identifies the notation as CC0 1.0 and the embedded Hauptstimme theme labels as CC BY-SA without a version number. The js-bach compact adaptation is credited under CC BY-SA 4.0 and omits the analysis labels."
+      },
+      "verification": {
+        "tier": 3,
+        "pending": [
+          {
+            "kind": "score-review",
+            "description": "Complete a human measure-by-measure audit against the 1856 Bach-Gesellschaft print, or obtain a same-edition reference MIDI and complete attack and multiplicity verification."
+          }
+        ]
+      }
+    }
+  ]
+}

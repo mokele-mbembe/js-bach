@@ -41,6 +41,12 @@ const concertoWork = `${packageName}/works/${concerto.workId}`;
 const concertoTarget = `${concertoWork}/${concerto.defaultMovementId}`;
 // The four opening pitches come from the Mutopia MIDI's four parts that enter together.
 const concertoOpening = [62, 62, 65, 50];
+const mass = works.find(({ workId }) => workId === "bwv232") ?? assert.fail("BWV 232 is missing from the source catalogue");
+assert.equal(mass.defaultMovementId, "kyrie-eleison-ii");
+const massWork = `${packageName}/works/${mass.workId}`;
+const kyrieTarget = `${massWork}/${mass.defaultMovementId}`;
+// The bassoon, vocal bass and continuo enter on written F♯3 in the OpenScore file.
+const kyrieOpening = [54, 54, 54];
 const origin = "http://compact-package.test";
 
 function firstPitch(movement: ScoredMovement): number {
@@ -60,6 +66,8 @@ const scenarios = {
   "cello-all": { movements: celloMovementSpecs, pitches: celloMovements.map((movement) => [firstPitch(movement)]), all: `${celloWork}/all` },
   "concerto-movement": { movements: [concertoTarget], pitches: [concertoOpening] },
   "concerto-all": { movements: [concertoTarget], pitches: [concertoOpening], all: `${concertoWork}/all` },
+  "mass-movement": { movements: [kyrieTarget], pitches: [kyrieOpening] },
+  "mass-all": { movements: [kyrieTarget], pitches: [kyrieOpening], all: `${massWork}/all` },
 };
 type Scenario = keyof typeof scenarios;
 type Files = Map<string, string | Uint8Array>;
@@ -100,6 +108,7 @@ function fixture(directory: string, scenario: Scenario): void {
       import work from ${JSON.stringify(openingWork)};
       import cello from ${JSON.stringify(celloWork)};
       import concerto from ${JSON.stringify(concertoWork)};
+      import mass from ${JSON.stringify(massWork)};
       const state = window.compactPackageCheck;
       const summarize = ({ availability, defaultMovementId, movements }) => ({
         availability, defaultMovementId,
@@ -111,6 +120,7 @@ function fixture(directory: string, scenario: Scenario): void {
         openingMovements: work.movements.map(({ id, verificationTier }) => [id, verificationTier]),
         cello: summarize(cello),
         concerto: summarize(concerto),
+        mass: summarize(mass),
       };
       state.ready = true;
     `);
@@ -243,11 +253,11 @@ function checkGraph(label: string, scenario: Scenario, { modules }: Bundle, inst
   assert.deepEqual(loaded, [...scenarios[scenario].movements].sort(), `${label} unexpected movement modules in emitted JavaScript`);
   if (scenario === "signature" || scenario === "catalog") {
     const allowed = new Set(scenario === "catalog"
-      ? [catalogSpecifier, openingWork, celloWork, concertoWork].map((name) => exports.locations.get(name)!)
+      ? [catalogSpecifier, openingWork, celloWork, concertoWork, massWork].map((name) => exports.locations.get(name)!)
       : []);
     for (const path of allowed) assert.ok(installedModules.includes(path), `${label} should include metadata at ${path}`);
     const corpusCode = installedModules.filter((path) => (exports.aggregate.has(path) && !allowed.has(path)) ||
-      /(?:^|[/\\])(?:compact-(?:score(?:-bytes)?|performance|library)|performance|score-(?:ir|voices|ties|repeats))\.js$/.test(path));
+      /(?:^|[/\\])(?:compact-(?:score(?:-[\w-]+)?|performance|library)|performance|score-(?:ir|voices|ties|repeats))\.js$/.test(path));
     assert.deepEqual(corpusCode, [], `${label} included corpus or decoding modules`);
   }
   return loaded;
@@ -280,7 +290,7 @@ function checkPayloadRegression(files: Files, scores: ReadonlyMap<string, string
   assert.ok(preludeFile, "Expected the actual prelude payload in emitted JavaScript");
   const [name, contents] = preludeFile;
   // The contributing module paths stay the same when the existing prelude bundle also embeds another score.
-  for (const extra of [fugue, target, celloTarget, concertoTarget]) {
+  for (const extra of [fugue, target, celloTarget, concertoTarget, kyrieTarget]) {
     const score = scores.get(extra);
     assert.ok(score);
     const altered = new Map(files);
@@ -308,7 +318,7 @@ function checkInstalledApi(directory: string) {
     Object.defineProperty(globalThis, "AudioContext", { get() { throw new Error("Touched Web Audio during import or query"); } });
 
     const packageName = ${JSON.stringify(packageName)};
-    const nonWtcIds = ${JSON.stringify([cello.workId, concerto.workId])};
+    const nonWtcIds = ${JSON.stringify([cello.workId, concerto.workId, mass.workId])};
     const root = await import(packageName);
     const { default: catalog } = await import(packageName + "/catalog");
     const { default: work } = await import(packageName + "/works/bwv846");
@@ -340,6 +350,13 @@ function checkInstalledApi(directory: string) {
       attacksByPart.set(partId, attacksByPart.get(partId) + 1);
     }
     assert.deepEqual([...attacksByPart.values()], [860, 850, 384, 439, 401, 557], "Mutopia MIDI attack counts by part");
+    const { default: kyrie } = await import(${JSON.stringify(kyrieTarget)});
+    const kyrieVoices = await root.getVoices(kyrie);
+    assert.equal(kyrieVoices.length, 13);
+    assert.deepEqual(await legacy.getVoices("bwv232"), kyrieVoices);
+    assert.equal(kyrie.metadata.verification.tier, 3);
+    assert.ok(kyrie.metadata.verification.pending.length > 0);
+    assert.equal(kyrie.metadata.referenceMidi, undefined);
 
     const calls = [];
     const custom = root.createPlayer({ loadAsset(id, { signal }) {
@@ -366,7 +383,8 @@ function checkInstalledApi(directory: string) {
       assert.equal(detail.availability, availability);
       assert.deepEqual(detail.movements.map(({ id, movementId, availability, verificationTier, metadata }) =>
         ({ id, movementId, availability, verificationTier, review: metadata.verification })), movements.map(({ id, movementId, availability, verification }) =>
-        ({ id, movementId, availability, verificationTier: verification?.tier, review: availability === "unavailable" ? verification : undefined })));
+        ({ id, movementId, availability, verificationTier: verification?.tier,
+          review: availability === "unavailable" ? verification : undefined })));
       assert.deepEqual(assets.map(({ id }) => id), movements.filter(({ score }) => score).map(({ id }) => id));
       for (const source of movements) {
         const { id, movementId } = source;
@@ -391,7 +409,7 @@ function checkInstalledApi(directory: string) {
             assert.equal(metadata, undefined, id + " " + kind);
             continue;
           }
-          for (const key of ["sha256", "edition", "attribution", "source", "license", "licenseUrl"]) {
+          for (const key of ["sha256", "edition", "attribution", "source", "license", "licenseUrl", "licenseNotes"]) {
             assert.equal(metadata[key], source[kind][key], id + " " + kind + " " + key);
           }
           assert.ok(metadata.changes, id + " " + kind + " missing conversion notes");
@@ -416,7 +434,8 @@ function checkInstalledApi(directory: string) {
           };
           const hash = createHash("sha256").update(canonicalJson(performance)).digest("hex");
           assert.equal(hash, baseline[id], id);
-          assert.equal(asset.metadata.verification.tier, 1, id + " lost Tier 1 verification");
+          assert.equal(asset.metadata.verification.tier, specifier === ${JSON.stringify(kyrieTarget)} ? 3 : 1,
+            id + " changed verification tier");
           hashIds.push(id);
         }
         scores.push([specifier, asset.score]);
@@ -449,6 +468,9 @@ function checkTypes(directory: string): void {
     import concertoWork from ${JSON.stringify(concertoWork)};
     import vivace from ${JSON.stringify(concertoTarget)};
     import concertoAll from ${JSON.stringify(`${concertoWork}/all`)};
+    import massWork from ${JSON.stringify(massWork)};
+    import kyrie from ${JSON.stringify(kyrieTarget)};
+    import massAll from ${JSON.stringify(`${massWork}/all`)};
     // @ts-expect-error Unavailable movements have metadata and no payload export.
     import allegro from ${JSON.stringify(`${concertoWork}/allegro`)};
     import * as library from ${JSON.stringify(`${packageName}/library`)};
@@ -462,6 +484,11 @@ function checkTypes(directory: string): void {
     const suiteMovements: readonly PackagedCompactMovementAsset[] = celloAll;
     const concerto: CompactWorkMetadata = concertoWork;
     const concertoMovements: readonly PackagedCompactMovementAsset[] = concertoAll;
+    const mass: CompactWorkMetadata = massWork;
+    const massMovements: readonly PackagedCompactMovementAsset[] = massAll;
+    const kyrieReview: MovementVerification = kyrie.metadata.verification;
+    const kyrieLicenseNotes: string | undefined = kyrie.metadata.score.licenseNotes;
+    const kyriePerformance: Promise<PerformanceTimeline> = getPerformance(kyrie);
     const editionReview: MovementVerification = cello.metadata.verification;
     const options: PlayOptions = { tempoRate: 1.5, onNote(note) {
       const pitch: number = note.midiPitch;
@@ -557,6 +584,7 @@ declare global {
         workCount: number; movementCount: number; openingMovements: [string, number][];
         cello: ReturnType<typeof summarizeWork>;
         concerto: ReturnType<typeof summarizeWork>;
+        mass: ReturnType<typeof summarizeWork>;
       };
     };
   }
@@ -603,6 +631,7 @@ async function checkBrowser(browser: Browser, { files }: Bundle, scenario: Scena
         openingMovements: [["bwv846-prelude", 1], ["bwv846-fugue", 1]],
         cello: summarizeWork(cello),
         concerto: summarizeWork(concerto),
+        mass: summarizeWork(mass),
       });
     }
     for (const [index, expected] of scenarios[scenario].pitches.entries()) {

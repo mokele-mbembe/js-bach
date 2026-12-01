@@ -88,6 +88,7 @@ function toMetadata({ title, key, score, referenceMidi, noteErrata, verification
     score: {
       edition: score.edition, source: score.source, sha256: score.sha256, license: score.license, licenseUrl: score.licenseUrl,
       upstream: score.upstream, attribution: score.attribution,
+      ...(score.licenseNotes !== undefined && { licenseNotes: score.licenseNotes }),
       changes: [score.conversion
         ? `Converted from ${score.edition} LilyPond to MusicXML with ${score.conversion.tool.name} ${score.conversion.tool.version} and the documented normalization recipe, then to js-bach compact Score IR.`
         : `Converted from ${score.edition} MusicXML to js-bach compact Score IR.`,

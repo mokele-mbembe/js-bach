@@ -31,6 +31,8 @@ The source build also includes all six movements of **BWV 1007, Cello Suite No. 
 
 The source build includes **Vivace from BWV 1043, Concerto for Two Violins in D minor**. Open it offline at `?work=bwv1043&movement=vivace` and use the mixer to hear the two soloists and four orchestral parts together or separately. Largo ma non tanto and Allegro are listed in the catalogue while their score conversions await verification. [BWV 1043 source audit](docs/bwv1043-sources.md)
 
+The source build also includes **Kyrie eleison II from BWV 232, Mass in B minor**, as a playable Tier 3 preview. Open `?work=bwv232&movement=kyrie-eleison-ii` to hear the 13-part score offline and inspect its verification status. [BWV 232 source audit](docs/bwv232-sources.md)
+
 ### Build the static demo
 
 `npm run build:pages` writes the player and its compact catalog and movement modules to `dist/pages/`. The relative URLs work under a project path. `npm run test:pages` serves that directory under a nested path and checks playback in Chromium. Install the Playwright browser with `npm exec -- playwright install --only-shell chromium` when running this check for the first time.

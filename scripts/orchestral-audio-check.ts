@@ -4,26 +4,64 @@ import type { CompactMovementAsset } from "../src/asset-player.js";
 import type { BrowserPlayer } from "../src/browser-player.js";
 import type { EnsembleAudioCase } from "./ensemble-audio-check.js";
 
-export const concertoParts = [
-  { id: "P1", name: "Solo Violin I", notes: 860 },
-  { id: "P2", name: "Solo Violin II", notes: 850 },
-  { id: "P3", name: "Violin I", notes: 384 },
-  { id: "P4", name: "Violin II", notes: 439 },
-  { id: "P5", name: "Viola", notes: 401 },
-  { id: "P6", name: "Continuo", notes: 557 },
-] as const;
+interface OrchestralPart {
+  id: string;
+  name: string;
+  notes: number;
+  firstPitch?: { written: number; transpose: number };
+}
 
-export async function checkConcertoAudio(page: Page, libraryEntry: string): Promise<EnsembleAudioCase> {
-  const result = await page.evaluate(async (libraryEntry) => {
+export interface OrchestralScore {
+  workId: string;
+  movementId: string;
+  label: string;
+  durationSeconds: number;
+  parts: readonly OrchestralPart[];
+}
+
+export const concerto: OrchestralScore = {
+  workId: "bwv1043", movementId: "vivace", label: "BWV 1043 Vivace", durationSeconds: 211.2,
+  parts: [
+    { id: "P1", name: "Solo Violin I", notes: 860 },
+    { id: "P2", name: "Solo Violin II", notes: 850 },
+    { id: "P3", name: "Violin I", notes: 384 },
+    { id: "P4", name: "Violin II", notes: 439 },
+    { id: "P5", name: "Viola", notes: 401 },
+    { id: "P6", name: "Continuo", notes: 557 },
+  ],
+};
+
+export const kyrie: OrchestralScore = {
+  workId: "bwv232", movementId: "kyrie-eleison-ii", label: "BWV 232 Kyrie eleison II", durationSeconds: 164.65116279069767,
+  parts: [
+    { id: "P1", name: "Traverso 1", notes: 212 },
+    { id: "P2", name: "Traverso 2", notes: 212 },
+    // The original MusicXML's first pitched notes in P3 m.11 and P4 m.9 are E5 and A4.
+    { id: "P3", name: "Oboe d’amore 1", notes: 212, firstPitch: { written: 76, transpose: -3 } },
+    { id: "P4", name: "Oboe d’amore 2", notes: 225, firstPitch: { written: 69, transpose: -3 } },
+    { id: "P5", name: "Bassoon", notes: 221 },
+    { id: "P6", name: "Violin 1", notes: 212 },
+    { id: "P7", name: "Violin 2", notes: 225 },
+    { id: "P8", name: "Viola", notes: 275 },
+    { id: "P9", name: "Soprano", notes: 213 },
+    { id: "P10", name: "Alto", notes: 228 },
+    { id: "P11", name: "Tenor", notes: 279 },
+    { id: "P12", name: "Bass", notes: 220 },
+    { id: "P13", name: "Continuo", notes: 321 },
+  ],
+};
+
+export async function checkOrchestralAudio(page: Page, libraryEntry: string, score: OrchestralScore): Promise<EnsembleAudioCase> {
+  const result = await page.evaluate(async ({ libraryEntry, workId, movementId }) => {
     const library = await import(libraryEntry) as BrowserPlayer;
     const url = (file: string) => new URL(`./dist/${file}`, location.href).href;
     const [{ default: asset }, { compileCompactMovement }, { playPerformance }] = await Promise.all([
-      import(url("works/bwv1043/vivace.js")) as Promise<{ default: CompactMovementAsset }>,
+      import(url(`works/${workId}/${movementId}.js`)) as Promise<{ default: CompactMovementAsset }>,
       import(url("src/compact-performance.js")) as Promise<typeof import("../src/compact-performance.js")>,
       import(url("src/oscillator-player.js")) as Promise<typeof import("../src/oscillator-player.js")>,
     ]);
-    const voices = await library.getVoices("bwv1043");
-    const timeline = await library.getPerformance("bwv1043", { movement: "vivace" });
+    const voices = await library.getVoices(workId, { movement: movementId });
+    const timeline = await library.getPerformance(workId, { movement: movementId });
     const performance = compileCompactMovement(asset);
     const sampleRate = 48_000;
     const start = 0.05;
@@ -103,21 +141,22 @@ export async function checkConcertoAudio(page: Page, libraryEntry: string): Prom
     } finally {
       playback.stop();
     }
-  }, libraryEntry);
+  }, { libraryEntry, workId: score.workId, movementId: score.movementId });
 
-  assert.deepEqual(result.voices, concertoParts.map(({ id, name }) => ({ id, name, partId: id })));
-  assert.deepEqual(result.notes, concertoParts.map(({ notes }) => notes));
-  assert.ok(Math.abs(result.durationSeconds - 211.2) < 1e-9, "Vivace must use the Mutopia reference tempo over 88 bars");
+  const { label, parts, durationSeconds } = score;
+  assert.deepEqual(result.voices, parts.map(({ id, name }) => ({ id, name, partId: id })), label);
+  assert.deepEqual(result.notes, parts.map(({ notes }) => notes), label);
+  assert.ok(Math.abs(result.durationSeconds - durationSeconds) < 1e-9, `${label} must use its written tempo`);
   assert.equal(result.callbacks, result.notes.reduce((total, notes) => total + notes, 0));
-  assert.equal(result.mismatches, 0, "Every Vivace note callback must preserve its part and both clocks");
-  assert.equal(result.compressorCount, 1, "The six real parts should use the ensemble protection bus");
+  assert.equal(result.mismatches, 0, `Every ${label} note callback must preserve its part and both clocks`);
+  assert.equal(result.compressorCount, 1, `${label} should use the ensemble protection bus`);
   assert.equal(result.ended, 1);
   assert.equal(result.openOscillators, 0);
-  assert.ok(result.peak > 0.05 && result.peak < 0.9, `Vivace PCM peak ${result.peak} must leave headroom`);
-  assert.ok(result.stereoDelta < 1e-6, "Centered Vivace must render symmetrically");
-  assert.equal(result.tailPeak, 0, "Vivace must be silent after the final release");
+  assert.ok(result.peak > 0.05 && result.peak < 0.9, `${label} PCM peak ${result.peak} must leave headroom`);
+  assert.ok(result.stereoDelta < 1e-6, `Centered ${label} must render symmetrically`);
+  assert.equal(result.tailPeak, 0, `${label} must be silent after the final release`);
   return {
-    scenario: "BWV 1043 Vivace, full movement at 48 kHz",
+    scenario: `${label}, full movement at 48 kHz`,
     voiceCount: result.voices.length,
     oscillatorCount: result.callbacks,
     peak: result.peak,

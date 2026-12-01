@@ -136,7 +136,8 @@ function chooseWork(work: DemoWork, preferred?: string, updateUrl = false): Prom
   const movement = work.movements.find((entry) => entry.movementId === preferred)
     ?? work.movements.find((entry) => entry.movementId === work.defaultMovementId) ?? work.movements[0];
   movementChoices.replaceChildren(...work.movements.map((entry) => radioOption("movement", entry.movementId,
-    `${movementLabel(work, entry)}${entry.availability === "playable" ? "" : " · Unavailable"}`, entry === movement)));
+    `${movementLabel(work, entry)}${entry.availability === "unavailable" ? " · Unavailable" :
+      entry.verificationTier === 3 ? " · Tier 3 preview" : ""}`, entry === movement)));
   return loadSelection(updateUrl);
 }
 
@@ -150,20 +151,21 @@ function showMovement(movement: Movement): void {
     radioOption("voice", "", "All voices", true),
     ...groups.map(({ id, name }) => radioOption("voice", id, name, false)),
   );
-  catalogue.textContent = catalogueLabel(work, asset.metadata.key ?? work.key);
+  const { title, score, referenceMidi, verification } = asset.metadata;
+  catalogue.textContent = `${catalogueLabel(work, asset.metadata.key ?? work.key)}${verification?.tier === 3 ? " / Tier 3 preview" : ""}`;
 
-  const { title, score, referenceMidi } = asset.metadata;
   const attribution = score.attribution ?? (referenceMidi && `${referenceMidi.typesetter} (${referenceMidi.edition})`);
   const attributionUrl = score.upstream ?? referenceMidi?.source;
+  const license = score.licenseUrl ? link(score.license, score.licenseUrl) : score.license.toLowerCase();
   credits.replaceChildren(
-    `${work.composer}, ${title}, ${work.catalogue.label}. MusicXML from `,
+    `${work.composer}, ${title}, ${work.catalogue.label}. ${score.licenseNotes ? "Original MusicXML" : "MusicXML"} from `,
     link(score.edition, score.source),
-    " (",
-    score.licenseUrl ? link(score.license, score.licenseUrl) : score.license.toLowerCase(),
-    ")",
+    ...(score.licenseNotes ? [] : [" (", license, ")"]),
     ...(attribution ? [", based on the ", attributionUrl ? link(attribution, attributionUrl) : attribution] : []),
     ". ",
     score.changes,
+    ...(score.licenseNotes ? [" ", score.licenseNotes, " Compact adaptation license ", license, "."] : []),
+    ...(verification?.tier === 3 ? [" ", verification.pending.map(({ description }) => description).join(" ")] : []),
   );
 
   selected = movement;
