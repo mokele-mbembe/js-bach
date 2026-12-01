@@ -23,9 +23,16 @@ test("compact work directories expose metadata and package only scored movements
     ...wtc, workId: "sample.folio", aliases: ["Catalogue 17"], defaultMovementId: "slow",
     movements: [first, { id: "known-missing", movementId: "inner", title: "Inner movement", kind: "dance", availability: "unavailable" }, second],
   };
+  const lostVerification = {
+    tier: 3 as const, edition: { name: "Catalogue reference", source: "https://example.test/catalogue" }, errata: [],
+    pending: [{ kind: "survival", description: "Only the catalogue description survives." }],
+  };
   const lost: CorpusWork = {
     ...wtc, workId: "lost.folio", aliases: [], defaultMovementId: undefined, availability: "unavailable", survival: "lost",
-    movements: [{ id: "lost-reference", movementId: "opening", title: "Opening", kind: "dance", availability: "unavailable" }],
+    movements: [{
+      id: "lost-reference", movementId: "opening", title: "Opening", kind: "dance", availability: "unavailable",
+      verification: lostVerification,
+    }],
   };
   const files = new Map<string, string>();
   // Supply scored rows in a different order to check that the work drives publication order.
@@ -54,7 +61,9 @@ test("compact work directories expose metadata and package only scored movements
     ["folio-opening-token", "playable", 1], ["known-missing", "unavailable", undefined], ["later-appendix", "playable", 3],
   ]);
   assert.equal(directory[1].availability, "unavailable");
-  assert.doesNotMatch(moduleText("catalog.js"), /"score"|"verification"|"referenceMidi"/);
+  assert.equal(directory[1].movements[0].verificationTier, 3);
+  assert.deepEqual(directory[1].movements[0].metadata.verification, lostVerification);
+  assert.doesNotMatch(moduleText("catalog.js"), /"score"|"referenceMidi"/);
   assert.doesNotMatch(moduleText("works/sample.folio.js"), /"score"|"verification"|"referenceMidi"/);
 
   const firstLeaf = moduleData<PackagedCompactMovementAsset>("works/sample.folio/opening.js");

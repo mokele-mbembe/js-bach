@@ -135,7 +135,10 @@ export function writeCompactModules(
     const directory = `dist/works/${workId}`;
     for (const { id, movementId, title, key, kind, availability, verification } of work.movements) {
       const selector = { id, movementId };
-      metadata.push({ ...selector, kind, availability, verificationTier: verification?.tier, metadata: { title, key } });
+      metadata.push({
+        ...selector, kind, availability, verificationTier: verification?.tier,
+        metadata: { title, key, ...(availability === "unavailable" && { verification }) },
+      });
       if (availability !== "playable") {
         selectors.push(JSON.stringify(selector));
         continue;

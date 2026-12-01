@@ -60,7 +60,7 @@ The manifest supplies the ordered `movements` and sets `defaultMovementId` for a
 | 2 | Locked score, a named reviewer, a review source, and the complete list of written measures reviewed. | Yes |
 | 3 | Edition and an explicit list of unresolved issues. | Excluded |
 
-Catalogue and work exports show each movement’s tier. The movement asset’s `metadata.verification` includes the edition, the evidence for its tier, and the locations of any score errata. Source manifests retain the detailed expected differences and exact edits. All 96 WTC movements carry Tier 1 records.
+Catalogue and work exports show each movement’s tier. The movement asset’s `metadata.verification` includes the edition, the evidence for its tier, and the locations of any score errata. Unavailable movements with a review record expose it in their catalogue metadata. Source manifests retain the detailed expected differences and exact edits. All 96 WTC movements carry Tier 1 records.
 
 ## Load an asset on demand
 

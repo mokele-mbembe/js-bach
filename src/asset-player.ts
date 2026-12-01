@@ -28,9 +28,9 @@ export interface CompactMovementMetadata {
   readonly verification?: MovementVerification;
 }
 
-/** A catalog entry's movement listing and its verification tier. */
+/** A movement listing. Unavailable movements carry their review record here. */
 export interface CompactMovementSummary extends Omit<MovementMetadata, "title" | "key" | "verification"> {
-  readonly metadata: Pick<CompactMovementMetadata, "title" | "key">;
+  readonly metadata: Pick<CompactMovementMetadata, "title" | "key" | "verification">;
   readonly verificationTier?: MovementVerification["tier"];
 }
 

@@ -299,9 +299,9 @@ function checkInstalledApi(directory: string): Map<string, string> {
       assert.deepEqual(detail.catalogue, catalogue);
       assert.equal(detail.defaultMovementId, defaultMovementId);
       assert.equal(detail.availability, availability);
-      assert.deepEqual(detail.movements.map(({ id, movementId, availability, verificationTier }) =>
-        ({ id, movementId, availability, verificationTier })), movements.map(({ id, movementId, availability, verification }) =>
-        ({ id, movementId, availability, verificationTier: verification?.tier })));
+      assert.deepEqual(detail.movements.map(({ id, movementId, availability, verificationTier, metadata }) =>
+        ({ id, movementId, availability, verificationTier, review: metadata.verification })), movements.map(({ id, movementId, availability, verification }) =>
+        ({ id, movementId, availability, verificationTier: verification?.tier, review: availability === "unavailable" ? verification : undefined })));
       assert.deepEqual(assets.map(({ id }) => id), movements.filter(({ score }) => score).map(({ id }) => id));
       for (const source of movements) {
         const { id, movementId } = source;
