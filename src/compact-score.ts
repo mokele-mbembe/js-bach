@@ -533,5 +533,7 @@ export function decodeScoreIRBase64(text: string): ScoreIR {
   }
   if (text.length / 4 * 3 - padding > maxBytes) invalid("base64 size limit exceeded");
   const binary = atob(text);
-  return decodeScoreIR(Uint8Array.from(binary, (char) => char.charCodeAt(0)));
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < bytes.length; index++) bytes[index] = binary.charCodeAt(index);
+  return decodeScoreIR(bytes);
 }

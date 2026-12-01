@@ -96,6 +96,77 @@ function roundTrip(score: ScoreIR): ScoreIR {
   return decodeScoreIR(encodeScoreIR(score));
 }
 
+const oneMeasureScore: ScoreIR = {
+  partId: "P1",
+  ticksPerQuarter: 12,
+  tempoChanges: [],
+  measures: [{ number: "1", startTick: 0, durationTicks: 12, events: [note] }],
+};
+
+function assertPlaybackRejected(score: ScoreIR, message: RegExp) {
+  const decoded = roundTrip(score);
+  assert.deepEqual(decoded, score);
+  assert.throws(() => toPerformance(decoded), { name: "RangeError", message });
+  assert.deepEqual(decoded, score);
+}
+
+test("excessive repeats remain lossless on disk and fail before expanding the timeline", () => {
+  const [measure] = oneMeasureScore.measures;
+  assertPlaybackRejected({
+    ...oneMeasureScore, measures: [
+      { ...measure, repeatEnd: 50_000 },
+      { ...measure, number: "2", startTick: 12, repeatEnd: 50_001 },
+    ],
+  }, /Repeat expansion exceeds 100000 measures/);
+  const rest = { kind: "rest" as const, offsetTicks: 0, durationTicks: 12, staff: 1, voice: "1", notations: [] };
+  assertPlaybackRejected({
+    ...oneMeasureScore, measures: [{ ...measure, repeatEnd: 90_910, events: Array(11).fill(rest) }],
+  }, /Repeat expansion exceeds 1000000 events/);
+  assertPlaybackRejected({
+    ...oneMeasureScore,
+    tempoChanges: Array.from({ length: 12 }, (_, tick) => ({ tick, beatsPerMinute: 120 })),
+    measures: [{ ...measure, repeatEnd: 90_000 }],
+  }, /Repeat expansion exceeds 1000000 events/);
+  assertPlaybackRejected({
+    ...oneMeasureScore, measures: [{ ...measure, repeatEnd: 2, durationTicks: 2 ** 52 }],
+  }, /Repeat expansion exceeds 9007199254740991 ticks/);
+});
+
+test("notes outside the measure or without a duration are rejected only for playback", () => {
+  const [measure] = oneMeasureScore.measures;
+  for (const event of [
+    { ...note, offsetTicks: 13 },
+    { ...note, offsetTicks: 1 },
+    { ...note, durationTicks: 0 },
+  ]) {
+    assertPlaybackRejected({ ...oneMeasureScore, measures: [{ ...measure, events: [event] }] }, /Note interval outside measure 1/);
+  }
+  assert.throws(() => toPerformance({
+    ...oneMeasureScore, measures: [{ ...measure, events: [{ ...note, offsetTicks: -1 }] }],
+  }), /Note interval outside measure 1/);
+  const grace = { ...note, offsetTicks: 12, durationTicks: 0, grace: { attributes: {} } };
+  const playable = roundTrip({ ...oneMeasureScore, measures: [{ ...measure, events: [note, grace] }] });
+  assert.deepEqual(toPerformance(playable), { notes: [{ startSeconds: 0, endSeconds: 0.5, midiPitch: 60, voice: "1" }], durationSeconds: 0.5 });
+});
+
+test("unrepresentable playback clocks fail without losing written tempo values", () => {
+  for (const beatsPerMinute of [Number.MIN_VALUE, Number.MAX_VALUE]) {
+    assertPlaybackRejected({ ...oneMeasureScore, tempoChanges: [{ tick: 0, beatsPerMinute }] }, /Invalid playback tempo/);
+  }
+  assertPlaybackRejected({
+    ...oneMeasureScore, ticksPerQuarter: 1, tempoChanges: [{ tick: 0, beatsPerMinute: 1e-306 }],
+  }, /Playback duration is not finite/);
+  assertPlaybackRejected({
+    ...oneMeasureScore, tempoChanges: [{ tick: 13, beatsPerMinute: 120 }],
+  }, /Invalid playback tempo at tick 13/);
+  const [measure] = oneMeasureScore.measures;
+  assertPlaybackRejected({
+    ...oneMeasureScore,
+    tempoChanges: [{ tick: 0, beatsPerMinute: 1e-100 }, { tick: 1, beatsPerMinute: 120 }],
+    measures: [{ ...measure, events: [{ ...note, offsetTicks: 1, durationTicks: 1 }] }],
+  }, /Playback note has no duration at tick 1/);
+});
+
 test("decoded BWV 848 joins the written cross-number tie on the audited Alto timeline", () => {
   const movement = movementById("bwv848-fugue");
   const score = roundTrip(readMovementScore(movement));

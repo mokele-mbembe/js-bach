@@ -27,6 +27,39 @@ interface NoteSpan {
 
 export type ResolveVoice = (measure: string, scoreVoice: string, note: Readonly<NoteEvent>) => string | undefined;
 
+function checkWrittenTimeline({ ticksPerQuarter, measures, tempoChanges }: ScoreIR): void {
+  if (!Number.isSafeInteger(ticksPerQuarter) || ticksPerQuarter <= 0) {
+    throw new RangeError("Invalid ticks per quarter for playback");
+  }
+
+  let endTick = 0;
+  for (const { number, startTick, durationTicks, events } of measures) {
+    if (!Number.isSafeInteger(startTick) || startTick < endTick || !Number.isSafeInteger(durationTicks) ||
+        durationTicks < 0 || !Number.isSafeInteger(startTick + durationTicks)) {
+      throw new RangeError(`Invalid playback interval for measure ${number}`);
+    }
+    endTick = startTick + durationTicks;
+    for (const event of events) {
+      if (event.kind !== "note" || event.grace) continue;
+      const { offsetTicks, durationTicks: noteTicks, voice } = event;
+      if (!Number.isSafeInteger(offsetTicks) || offsetTicks < 0 || !Number.isSafeInteger(noteTicks) ||
+          noteTicks <= 0 || noteTicks > durationTicks - offsetTicks) {
+        throw new RangeError(`Note interval outside measure ${number}, voice ${voice}`);
+      }
+    }
+  }
+
+  let previousTick = 0;
+  for (const { tick, beatsPerMinute } of tempoChanges) {
+    const secondsPerTick = 60 / (beatsPerMinute * ticksPerQuarter);
+    if (!Number.isSafeInteger(tick) || tick < previousTick || tick > endTick ||
+        !Number.isFinite(secondsPerTick) || secondsPerTick <= 0) {
+      throw new RangeError(`Invalid playback tempo at tick ${tick}`);
+    }
+    previousTick = tick;
+  }
+}
+
 function joinTies(score: ScoreIR, resolveVoice?: ResolveVoice): NoteSpan[] {
   const segments = score.measures.flatMap((measure) => measure.events.flatMap((event) =>
     event.kind === "note" && !event.grace
@@ -91,22 +124,30 @@ function scoreClock({ ticksPerQuarter, tempoChanges }: ScoreIR): (tick: number) 
   }
 
   return (tick) => {
-    let index = segments.length - 1;
-    while (segments[index].tick > tick) index--;
-    const segment = segments[index];
+    let low = 0;
+    let high = segments.length;
+    while (high - low > 1) {
+      const middle = Math.floor((low + high) / 2);
+      if (segments[middle].tick <= tick) low = middle;
+      else high = middle;
+    }
+    const segment = segments[low];
     return segment.seconds + (tick - segment.tick) * segment.secondsPerTick;
   };
 }
 
 export function toPerformance(writtenScore: ScoreIR, resolveVoice?: ResolveVoice): Performance {
+  checkWrittenTimeline(writtenScore);
   const score = expandWrittenRepeats(writtenScore);
   const secondsAt = scoreClock(score);
-  const notes = joinTies(score, resolveVoice).map(({ startTick, endTick, ...note }) => ({
-    ...note,
-    startSeconds: secondsAt(startTick),
-    endSeconds: secondsAt(endTick),
-  }));
   const lastMeasure = score.measures.at(-1);
   const durationSeconds = lastMeasure ? secondsAt(lastMeasure.startTick + lastMeasure.durationTicks) : 0;
+  if (!Number.isFinite(durationSeconds)) throw new RangeError("Playback duration is not finite");
+  const notes = joinTies(score, resolveVoice).map(({ startTick, endTick, ...note }) => {
+    const startSeconds = secondsAt(startTick);
+    const endSeconds = secondsAt(endTick);
+    if (endSeconds <= startSeconds) throw new RangeError(`Playback note has no duration at tick ${startTick}`);
+    return { ...note, startSeconds, endSeconds };
+  });
   return { notes, durationSeconds };
 }

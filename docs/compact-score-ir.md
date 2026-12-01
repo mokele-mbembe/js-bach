@@ -40,12 +40,19 @@ available for information that affects sound or time. Even chunk tags can
 carry optional data. The decoder checks chunk lengths before reading the core,
 then checks counts and dictionary references within that core.
 
+Playback compilation validates measure and metered note intervals, tempo
+values, and whether the timeline can be represented in seconds. For scores
+with repeats it counts the expanded measures, events, and ticks before
+expansion, with limits of 100,000 measures, 1,000,000 events, and safe integer
+ticks. These checks leave the written score intact.
+
 ## Verify and measure
 
 ```sh
 npm test
 npm run build:corpus
 npm run report:compact
+npm exec -- playwright install --only-shell chromium
 npm run test:compact-browser
 ```
 
@@ -64,6 +71,7 @@ JSON retains its published attribution and analysis fields.
 
 The Node report records the toolchain and per-movement measurements.
 Chromium writes `dist/compact-browser-report.json` with the Base64
-decode-and-compile latency for each movement. Timing starts from in-memory
-data with warmup, so network latency and audio scheduling are outside the
-measurement.
+decode-and-compile latency for each movement. Timed samples start from in-memory
+data and include validation done by the decoder and compiler. Independent
+comparisons and hash assertions, warmup runs, network latency, and audio
+scheduling are outside the measurement.
