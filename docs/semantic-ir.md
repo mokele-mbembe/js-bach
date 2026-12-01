@@ -4,11 +4,12 @@ Score IR represents the written score for all 96 movements of the Well-Tempered 
 
 | MusicXML notation | Written Score IR |
 | --- | --- |
-| Key, time, and clef declarations | `measure.attributeChanges` orders changes by `offsetTicks` and preserves source order at the same offset. It keeps staff count, scoped traditional keys, paired beat groups and denominators, and clef sign, line, and octave. A movement sliced from a combined score starts with the inherited declarations still in effect. |
+| Key, time, and clef declarations | `measure.attributeChanges` orders changes by `offsetTicks` and preserves source order at the same offset. It keeps staff count, scoped traditional keys, paired beat groups and denominators, and clef sign, line, octave, and explicit additional-clef status. A slice inherits the declarations still in effect after accounting for its own tick-zero declarations. Additional clefs leave the active primary clef intact. |
 | Implicit measure and chord membership | `measure.implicit` preserves the implicit measure flag. `event.chord` identifies an explicit chord member that shares the previous note's onset. |
 | Note or rest value | `event.noteValue` preserves the written note type and dots. |
 | Note or rest `time-modification` | `event.timeModification` stores the ratio and normal note information where present. The source's `<duration>` determines elapsed ticks. |
 | Fermata | Note and rest fermatas are retained in `notations`. Barline fermatas are retained in `measure.barlineFermatas` with their location and tick offset. |
+| Ornament marks | `NotationMark.source: "ornaments"` identifies entries within `<ornaments>`. Direct marks omit `source`, keeping note-level accidentals distinct from ornament-relative accidentals. |
 
 The written IR also records pitches, voices, rests, ties, repeats, grace notes, and ornament marks. Optional score-context changes belong on the written measure timeline. Event-level notation belongs on the particular note or rest. Later semantics such as lyric syllables and figured bass can use their own anchors and typed blocks. `Performance` uses strict tie joining and repeat expansion. It reads the note durations directly and leaves the written fermata shape and tuplet ratio for score consumers. [MusicXML notation guide](https://www.w3.org/2021/06/musicxml40/tutorial/notation-basics/) · [Time modification](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/time-modification/)
 

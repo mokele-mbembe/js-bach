@@ -114,6 +114,97 @@ test("attribute changes follow written ticks and sliced movements inherit the ac
   assert.equal(score.measures[1].attributeChanges?.length, 1);
 });
 
+test("global opening declarations remove inherited key and meter scopes", () => {
+  const score = importMusicXml(scoreXml(`
+    <measure number="1">
+      <attributes>${divisions}
+        <key><fifths>0</fifths></key><key number="2"><fifths>2</fifths></key>
+        <time><beats>4</beats><beat-type>4</beat-type></time>
+        <time number="2"><beats>3</beats><beat-type>4</beat-type></time>
+        <staves>2</staves>
+      </attributes>${plainNote}
+    </measure>
+    <measure number="2">
+      <attributes>
+        <key><fifths>-1</fifths></key><time><beats>2</beats><beat-type>4</beat-type></time>
+        <staves>2</staves>
+      </attributes>${plainNote}
+    </measure>`));
+  const sliced = sliceScore(score, [1, 2], "global");
+  assert.deepEqual(sliced.measures[0].attributeChanges, score.measures[1].attributeChanges);
+});
+
+test("a staff-one opening key replaces the global default in an implicit one-staff score", () => {
+  const score = importMusicXml(scoreXml(`
+    <measure number="1">
+      <attributes>${divisions}<key><fifths>0</fifths></key></attributes>${plainNote}
+    </measure>
+    <measure number="2">
+      <attributes><key number="1"><fifths>-1</fifths></key></attributes>${plainNote}
+    </measure>`));
+  const sliced = sliceScore(score, [1, 2], "one staff");
+  assert.deepEqual(sliced.measures[0].attributeChanges, score.measures[1].attributeChanges);
+});
+
+test("scoped opening settings remove shadows and retain defaults for other staves", () => {
+  const score = importMusicXml(scoreXml(`
+    <measure number="1">
+      <attributes>${divisions}
+        <key><fifths>0</fifths></key><key number="2"><fifths>2</fifths></key>
+        <time><beats>4</beats><beat-type>4</beat-type></time>
+        <time number="2"><beats>3</beats><beat-type>4</beat-type></time>
+        <staves>2</staves>
+        <clef number="1"><sign>G</sign><line>2</line></clef>
+        <clef number="2"><sign>F</sign><line>4</line></clef>
+      </attributes>${plainNote}
+    </measure>
+    <measure number="2">
+      <attributes>
+        <key number="2"><fifths>-1</fifths></key>
+        <time number="2"><beats>6</beats><beat-type>8</beat-type></time>
+        <clef><sign>C</sign><line>3</line></clef>
+        <clef number="2" additional="yes"><sign>G</sign></clef>
+      </attributes>${plainNote}
+      <attributes><clef number="2"><sign>G</sign><line>2</line></clef></attributes>
+      ${plainNote}
+    </measure>`));
+  const sliced = sliceScore(score, [1, 2], "scoped");
+  assert.deepEqual(sliced.measures[0].attributeChanges, [
+    {
+      offsetTicks: 0, staves: 2, keys: [{ fifths: 0 }], meters: [{ groups: [{ beats: [4], beatType: 4 }] }],
+      clefs: [{ staff: 2, sign: "F", line: 4 }],
+    },
+    ...score.measures[1].attributeChanges!,
+  ]);
+});
+
+test("fully scoped opening signatures keep a global fallback for a later staff", () => {
+  const score = importMusicXml(scoreXml(`
+    <measure number="1">
+      <attributes>${divisions}
+        <key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><staves>2</staves>
+      </attributes>${plainNote}
+    </measure>
+    <measure number="2">
+      <attributes>
+        <key number="1"><fifths>1</fifths></key><key number="2"><fifths>-1</fifths></key>
+        <time number="1"><beats>3</beats><beat-type>4</beat-type></time>
+        <time number="2"><beats>6</beats><beat-type>8</beat-type></time>
+      </attributes>${plainNote}
+    </measure>
+    <measure number="3"><attributes><staves>3</staves></attributes>${plainNote}</measure>`));
+  const short = sliceScore(score, [1, 2], "two staves");
+  const long = sliceScore(score, [1, 3], "three staves");
+  assert.deepEqual(short.measures[0].attributeChanges, [
+    { offsetTicks: 0, staves: 2 },
+    ...score.measures[1].attributeChanges!,
+  ]);
+  assert.deepEqual(long.measures[0].attributeChanges, [
+    { offsetTicks: 0, staves: 2, keys: [{ fifths: 0 }], meters: [{ groups: [{ beats: [4], beatType: 4 }] }] },
+    ...score.measures[1].attributeChanges!,
+  ]);
+});
+
 test("invalid written declarations identify the part and measure", () => {
   for (const invalid of [
     xml.replace("<beats>3+2", "<beats>3++2"),

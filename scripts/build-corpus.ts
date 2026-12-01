@@ -85,6 +85,7 @@ const scores = movements.map((movement) => {
     measures: written.measures.map(({ implicit, attributeChanges, barlineFermatas, ...measure }) => ({
       ...measure,
       events: measure.events.map(({ noteValue, timeModification, ...event }) => {
+        event.notations = event.notations.map(({ source, ...mark }) => mark);
         if (event.kind === "rest") return event;
         const { chord, ...note } = event;
         return note;

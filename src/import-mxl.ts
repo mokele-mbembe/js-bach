@@ -91,17 +91,17 @@ function readMark(mark: Element, retain?: Retain): NotationMark {
 
 function readNotations(event: Element, retain?: Retain): NotationMark[] {
   return children(event, "notations").flatMap((notations) => {
-    const marks = children(notations).flatMap((mark) => {
+    const marks = children(notations).flatMap((mark): NotationMark[] => {
       if (mark.localName === "tied") return [];
       if (mark.localName === "ornaments") {
         const ornaments = children(mark);
         if (ornaments.length) retain?.(mark);
-        return ornaments;
+        return ornaments.map((ornament) => ({ ...readMark(ornament, retain), source: "ornaments" }));
       }
-      return [mark];
+      return [readMark(mark, retain)];
     });
     if (marks.length) retain?.(notations);
-    return marks.map((mark) => readMark(mark, retain));
+    return marks;
   });
 }
 
@@ -148,8 +148,14 @@ function readAttributeChange(element: Element, offsetTicks: number, retain?: Ret
     if (!sign) throw new Error("Missing clef sign");
     const line = optionalInteger(content(clef, "line", retain), "clef line", 1);
     const octaveChange = optionalInteger(content(clef, "clef-octave-change", retain), "clef octave change");
+    const additional = clef.getAttribute("additional");
+    if (additional !== null && additional !== "yes" && additional !== "no") {
+      throw new Error(`Invalid clef additional flag: ${additional}`);
+    }
+    retain?.(clef, ["additional"]);
     return {
       ...staffScope(clef, retain), sign, ...(line !== undefined && { line }), ...(octaveChange !== undefined && { octaveChange }),
+      ...(additional !== null && { additional: additional === "yes" }),
     };
   });
   if (staves === undefined && keys.length === 0 && meters.length === 0 && clefs.length === 0) return undefined;

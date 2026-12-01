@@ -10,6 +10,8 @@ export interface NotationMark {
   kind: string;
   attributes: Record<string, string>;
   text: string;
+  /** Absent for a direct mark. Some marks are relative to an ornament. */
+  source?: "ornaments";
 }
 
 /** Written attributes at a measure-relative tick. Omitted attributes inherit. */
@@ -18,7 +20,7 @@ export interface ScoreAttributeChange {
   staves?: number;
   keys?: { staff?: number; fifths: number; mode?: string }[];
   meters?: { staff?: number; groups: { beats: number[]; beatType: number }[] }[];
-  clefs?: { staff?: number; sign: string; line?: number; octaveChange?: number }[];
+  clefs?: { staff?: number; sign: string; line?: number; octaveChange?: number; additional?: boolean }[];
 }
 
 export interface WrittenNoteValue {
