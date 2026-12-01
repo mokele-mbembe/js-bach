@@ -50,6 +50,8 @@ document.querySelector("#stop").addEventListener("click", stop);
 
 The first call starts the prelude and downloads its playback data on demand. To hear just the alto of the BWV 846 fugue, call `play("bwv846", { movement: "fugue", voice: "Alto" })`. [Browser API and installed preview guide](docs/npm-preview.md)
 
+The separate experimental tarball offers compact score imports by work and movement. [Compact package guide](docs/compact-package.md)
+
 The preview also exports `getVoices` and `getPerformance` for voice controls and visualization. `play` returns a handle with `setVoiceMuted` for movements with named voices. [Programmable voices](docs/npm-preview.md#programmable-voices)
 
 ```js

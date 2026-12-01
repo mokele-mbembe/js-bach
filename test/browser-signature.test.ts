@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test, { type TestContext } from "node:test";
+import { createPlayer, type CompactMovementAsset } from "../src/asset-player.js";
 import { createBrowserPlayer } from "../src/browser-player.js";
+import { encodeScoreIRBase64 } from "../src/compact-score.js";
 
 class FakeOscillator extends EventTarget {
   type = "sine";
@@ -105,4 +107,65 @@ test("signature replaces a pending movement and stop cancels a signature waiting
   assert.equal(contexts(), 1, "Both entry points should share the audio context");
   assert.equal(context.resumes, 2);
   assert.equal(oscillatorStarts.length, 0);
+});
+
+const compactMovement: CompactMovementAsset = {
+  id: "example-first", workId: "example", movementId: "first",
+  metadata: {
+    title: "First",
+    score: { edition: "Test", source: "fixture", license: "Public Domain", changes: "Encoded" },
+    referenceMidi: { edition: "Test", typesetter: "Test", source: "fixture" },
+  },
+  score: encodeScoreIRBase64({
+    partId: "P1", ticksPerQuarter: 1, tempoChanges: [],
+    measures: [{ number: "1", startTick: 0, durationTicks: 1, events: [{
+      kind: "note", voice: "1", staff: 1, offsetTicks: 0, durationTicks: 1,
+      pitch: { step: "C", octave: 4, alter: 0 }, tieStart: false, tieStop: false, notations: [],
+    }] }],
+  }),
+};
+
+test("an asset player accepts direct assets and validates the IDs returned by its loader", async () => {
+  const requests: string[] = [];
+  const player = createPlayer({ loadAsset: (id) => {
+    requests.push(id);
+    return compactMovement;
+  } });
+  const direct = await player.getPerformance(compactMovement);
+  assert.equal(direct.durationSeconds, 0.5);
+  assert.deepEqual(direct.notes, [{ midiPitch: 60, startSeconds: 0, endSeconds: 0.5, scoreVoice: "1", voiceId: null }]);
+  assert.deepEqual(requests, []);
+  assert.deepEqual(await player.getPerformance(compactMovement.id), direct);
+  await assert.rejects(player.getVoices("wrong-id"), /Unexpected playback asset for wrong-id/);
+  assert.deepEqual(requests, [compactMovement.id, "wrong-id"]);
+});
+
+test("signature cancels an in-progress asset lookup and ignores its late arrival", async (t) => {
+  const { context, oscillatorStarts, resumeAudio, contexts } = fakeBrowserAudio(t);
+  let signal: AbortSignal | undefined;
+  let finishLoad!: (asset: CompactMovementAsset) => void;
+  const lookup = new Promise<CompactMovementAsset>((resolve) => { finishLoad = resolve; });
+  const player = createPlayer({ loadAsset: (id, options) => {
+    assert.equal(id, compactMovement.id);
+    signal = options.signal;
+    return lookup;
+  } });
+
+  const canceled = assert.rejects(player.play(compactMovement.id), { name: "AbortError" });
+  assert.equal(context.resumes, 1, "Resume must be requested before loading the asset");
+  await Promise.resolve();
+  assert.ok(signal);
+  const signature = player.signature();
+  assert.equal(signal.aborted, true);
+  finishLoad(compactMovement);
+  resumeAudio();
+  await canceled;
+  const handle = await signature;
+  try {
+    t.mock.timers.tick(25);
+    assert.equal(contexts(), 1);
+    assert.deepEqual(oscillatorStarts.map(({ frequency }) => Math.round(69 + 12 * Math.log2(frequency.value / 440))), [70]);
+  } finally {
+    handle.stop();
+  }
 });
