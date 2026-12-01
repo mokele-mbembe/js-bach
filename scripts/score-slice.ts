@@ -1,5 +1,5 @@
 import { applyTranspositions, transpositionChanges, type MeasureIR, type ScoreAttributeChange, type ScoreIR, type Transpositions } from "../src/score-ir.js";
-import { writtenRepeats } from "../src/score-repeats.js";
+import { assertNavigationSlice } from "../src/score-navigation.js";
 
 function lastStaffInSlice(measures: readonly MeasureIR[], openingStaves: number, partId: string | undefined): number {
   let lastStaff = openingStaves;
@@ -85,11 +85,7 @@ export function sliceScore(score: ScoreIR, [start, end]: [number, number], id: s
   if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || start >= end || end > score.measures.length) {
     throw new Error(`Invalid measure range for ${id}`);
   }
-  for (const repeat of writtenRepeats(score.measures)) {
-    if (start < repeat.end && repeat.start < end && (start > repeat.start || end < repeat.end)) {
-      throw new Error(`Measure range for ${id} cuts through a repeat`);
-    }
-  }
+  assertNavigationSlice(score.measures, start, end, id);
   const firstTick = score.measures[start].startTick;
   const last = score.measures[end - 1];
   const endTick = last.startTick + last.durationTicks;

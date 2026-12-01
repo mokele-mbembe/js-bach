@@ -108,12 +108,12 @@ test("required part capabilities and chunks cannot be missing, unadvertised or d
   missing[5] = 3;
   assert.throws(() => decodeScoreIR(missing), /missing part chunk for required capability/);
   const unsupported = base.slice();
-  unsupported[5] = 9;
+  unsupported[5] = 33;
   assert.throws(() => decodeScoreIR(unsupported), /unsupported required capabilities/);
   const withParts = withPartBlock(base, [1, 0]);
   assert.deepEqual(decodeScoreIR(withParts), { ...legacy, parts: undefined });
   assert.deepEqual(decodeScoreIR(Uint8Array.from([...withParts, 4, 1, 0])), { ...legacy, parts: undefined });
-  assert.throws(() => decodeScoreIR(Uint8Array.from([...withParts, 7, 1, 0])), /unknown required chunk 7/);
+  assert.throws(() => decodeScoreIR(Uint8Array.from([...withParts, 11, 1, 0])), /unknown required chunk 11/);
   assert.throws(() => decodeScoreIR(withPartBlock(base, [1, 0], 1)), /without its required capability/);
   assert.throws(() => decodeScoreIR(withPartBlock(withParts, [1, 0])), /duplicate part chunk/);
   assert.throws(() => decodeScoreIR(withParts.subarray(0, -1)), /truncated payload/);

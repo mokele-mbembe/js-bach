@@ -17,6 +17,8 @@ The source checkout also includes the six-part Vivace from BWV 1043. Open `?work
 
 The source checkout includes a Tier 3 preview of Kyrie eleison II from BWV 232, a 13-part score. Open `?work=bwv232&movement=kyrie-eleison-ii` offline or import `@mokele-mbembe/js-bach/works/bwv232/kyrie-eleison-ii`. The preview preserves written lyrics and figured bass. Playback uses the written pitches and the documented instrument transpositions. [BWV 232 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv232-sources.md)
 
+The source checkout includes BWV 639, a Tier 1 organ chorale with numbered alternate endings. Open `?work=bwv639&movement=chorale` offline or import `@mokele-mbembe/js-bach/works/bwv639/chorale`. `getVoices()` identifies the two manual channels and the pedal channel by `partId`, `staff`, `scoreVoice` and `role`. `getPerformance()` and `onNote` retain the staff number alongside the part and voice IDs. [BWV 639 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv639-sources.md)
+
 ## Use the browser API
 
 In an ESM app, import the player from the root and the desired movement from its own path. Both include TypeScript declarations.

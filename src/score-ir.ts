@@ -19,6 +19,15 @@ export interface ScorePart {
   instruments?: ScoreInstrument[];
 }
 
+export type StaffRole = "manual" | "pedal";
+
+/** Audited roles for organ staves, independent of score voice labels. */
+export interface ScoreStaffRole {
+  partId: string;
+  staff: number;
+  role: StaffRole;
+}
+
 export interface ScoreTranspose {
   /** The affected staff, or all staves in the part when absent. */
   staff?: number;
@@ -126,12 +135,30 @@ export interface RestEvent extends TimedEvent {
   kind: "rest";
 }
 
+export interface ScoreEnding {
+  type: "start" | "stop" | "discontinue";
+  passes: number[];
+  text?: string;
+}
+
+/** Targets are attached to the start of a measure, commands to its end. */
+export type ScoreNavigation =
+  | { kind: "segno"; label: string }
+  | { kind: "coda"; label: string }
+  | { kind: "dacapo"; passes?: number[] }
+  | { kind: "fine"; passes?: number[] }
+  | { kind: "dalsegno"; label: string; passes?: number[] }
+  | { kind: "tocoda"; label: string; passes?: number[] };
+
 export interface MeasureIR {
   number: string;
   startTick: number;
   durationTicks: number;
   repeatStart?: true;
   repeatEnd?: number;
+  repeatAfterJump?: boolean;
+  endings?: ScoreEnding[];
+  navigation?: ScoreNavigation[];
   implicit?: boolean;
   attributeChanges?: ScoreAttributeChange[];
   /** Fermatas retain their source position and part without changing the measured timeline. */
@@ -154,6 +181,7 @@ export interface ScoreIR {
   partId: string;
   /** Ordered declarations for a multipart score. Events and attributes carry their part ID. */
   parts?: ScorePart[];
+  staffRoles?: ScoreStaffRole[];
   ticksPerQuarter: number;
   tempoChanges: { tick: number; beatsPerMinute: number }[];
   measures: MeasureIR[];
@@ -162,6 +190,36 @@ export interface ScoreIR {
 export interface Attack {
   tick: number;
   midiPitch: number;
+}
+
+export function scoreStaffRoles({ partId, parts, measures, staffRoles }: ScoreIR): Map<string, Map<number, StaffRole>> {
+  const byPart = new Map<string, Map<number, StaffRole>>();
+  if (staffRoles === undefined) return byPart;
+  if (staffRoles.length === 0) throw new RangeError("Empty score staff roles");
+
+  const staves = new Map((parts?.map(({ id }) => id) ?? [partId]).map((id) => [id, 1]));
+  for (const { attributeChanges = [], events } of measures) {
+    for (const change of attributeChanges) {
+      const scope = change.partId ?? partId;
+      if (staves.has(scope)) staves.set(scope, Math.max(staves.get(scope)!, change.staves ?? 0));
+    }
+    for (const event of events) {
+      const scope = event.partId ?? partId;
+      if (staves.has(scope)) staves.set(scope, Math.max(staves.get(scope)!, event.staff));
+    }
+  }
+
+  for (const { partId: scope, staff, role } of staffRoles) {
+    if (!Number.isSafeInteger(staff) || staff < 1 || staff > (staves.get(scope) ?? 0) ||
+      (role !== "manual" && role !== "pedal")) {
+      throw new RangeError(`Invalid score staff role ${role} for part ${scope}, staff ${staff}`);
+    }
+    const roles = byPart.get(scope) ?? new Map<number, StaffRole>();
+    if (roles.has(staff)) throw new RangeError(`Duplicate score staff role for part ${scope}, staff ${staff}`);
+    roles.set(staff, role);
+    byPart.set(scope, roles);
+  }
+  return byPart;
 }
 
 export function midiPitch({ step, alter, octave }: WrittenPitch): number {

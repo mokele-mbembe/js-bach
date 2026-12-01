@@ -2,11 +2,10 @@ import assert from "node:assert/strict";
 import type { Page } from "playwright";
 import type { CompactMovementAsset } from "../src/asset-player.js";
 import type { BrowserPlayer } from "../src/browser-player.js";
+import type { Voice } from "../src/playback-asset.js";
 import type { EnsembleAudioCase } from "./ensemble-audio-check.js";
 
-interface OrchestralPart {
-  id: string;
-  name: string;
+interface OrchestralPart extends Voice {
   notes: number;
   firstPitch?: { written: number; transpose: number };
 }
@@ -17,6 +16,7 @@ export interface OrchestralScore {
   label: string;
   durationSeconds: number;
   parts: readonly OrchestralPart[];
+  usesCompressor?: boolean;
 }
 
 export const concerto: OrchestralScore = {
@@ -48,6 +48,18 @@ export const kyrie: OrchestralScore = {
     { id: "P11", name: "Tenor", notes: 279 },
     { id: "P12", name: "Bass", notes: 220 },
     { id: "P13", name: "Continuo", notes: 321 },
+  ],
+};
+
+export const organ: OrchestralScore = {
+  workId: "bwv639", movementId: "chorale", label: "BWV 639 Ich ruf zu dir", durationSeconds: 172.8, usesCompressor: false,
+  parts: [
+    { id: "P1:1:1", name: "Manual 1 · voice 1", partId: "P1", staff: 1, role: "manual", scoreVoice: "1",
+      notes: 97, firstPitch: { written: 72, transpose: 0 } },
+    { id: "P1:2:5", name: "Manual 2 · voice 5", partId: "P1", staff: 2, role: "manual", scoreVoice: "5",
+      notes: 287, firstPitch: { written: 56, transpose: 0 } },
+    { id: "P1:3:9", name: "Pedal 3 · voice 9", partId: "P1", staff: 3, role: "pedal", scoreVoice: "9",
+      notes: 143, firstPitch: { written: 29, transpose: 0 } },
   ],
 };
 
@@ -99,6 +111,7 @@ export async function checkOrchestralAudio(page: Page, libraryEntry: string, sco
         voices.map(({ id }) => id), { onNote(note) {
           const expected = timeline.notes[callbacks++];
           if (!expected || note.partId !== expected.partId || note.voiceId !== expected.voiceId ||
+              note.staff !== expected.staff ||
               note.scoreVoice !== expected.scoreVoice || note.midiPitch !== expected.midiPitch ||
               note.startSeconds !== expected.startSeconds || note.endSeconds !== expected.endSeconds ||
               Math.abs(note.audioStartTime - start - expected.startSeconds) > 1e-9 ||
@@ -144,12 +157,13 @@ export async function checkOrchestralAudio(page: Page, libraryEntry: string, sco
   }, { libraryEntry, workId: score.workId, movementId: score.movementId });
 
   const { label, parts, durationSeconds } = score;
-  assert.deepEqual(result.voices, parts.map(({ id, name }) => ({ id, name, partId: id })), label);
+  assert.deepEqual(result.voices, parts.map(({ notes: _notes, firstPitch: _firstPitch, ...voice }) =>
+    ({ ...voice, partId: voice.partId ?? voice.id })), label);
   assert.deepEqual(result.notes, parts.map(({ notes }) => notes), label);
   assert.ok(Math.abs(result.durationSeconds - durationSeconds) < 1e-9, `${label} must use its written tempo`);
   assert.equal(result.callbacks, result.notes.reduce((total, notes) => total + notes, 0));
   assert.equal(result.mismatches, 0, `Every ${label} note callback must preserve its part and both clocks`);
-  assert.equal(result.compressorCount, 1, `${label} should use the ensemble protection bus`);
+  assert.equal(result.compressorCount, Number(score.usesCompressor ?? true), `${label} compressor use`);
   assert.equal(result.ended, 1);
   assert.equal(result.openOscillators, 0);
   assert.ok(result.peak > 0.05 && result.peak < 0.9, `${label} PCM peak ${result.peak} must leave headroom`);

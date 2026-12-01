@@ -1,19 +1,25 @@
 import type { Performance } from "./performance.js";
+import type { StaffRole } from "./score-ir.js";
 
 export interface Voice {
   readonly id: string;
   readonly name: string;
   readonly partId?: string;
+  readonly staff?: number;
+  readonly role?: StaffRole;
+  readonly scoreVoice?: string;
 }
 
 export interface PerformanceEvent {
   readonly midiPitch: number;
   readonly startSeconds: number;
   readonly endSeconds: number;
-  /** The musical voice ID or the mixer channel for a multipart score. */
+  /** The musical voice ID or an automatic part or staff mixer channel. */
   readonly voiceId: string | null;
-  /** The part that owns the source voice label in a multipart score. */
+  /** The part that owns the source voice label in a multipart or staff-role score. */
   readonly partId?: string;
+  /** The written attack staff when staff roles are available. */
+  readonly staff?: number;
   /** The score export's voice label at the attack, including for tied notes. */
   readonly scoreVoice: string;
 }

@@ -4,7 +4,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { importMxl } from "../src/import-mxl.js";
-import type { Attack, NoteEvent, ScoreIR } from "../src/score-ir.js";
+import { scoreStaffRoles, type Attack, type NoteEvent, type ScoreIR, type ScoreStaffRole } from "../src/score-ir.js";
 import { meteredNotesAt, type MovementVoiceMapping, type NoteLocation } from "../src/score-voices.js";
 import {
   isMovementId, isWorkId, normalizeWorkAlias, type MovementMetadata, type MovementVerification, type VerificationEdition, type WorkMetadata,
@@ -74,6 +74,7 @@ interface SourceMovement extends Omit<MovementMetadata, "id" | "verification">, 
   referenceMidi?: ReferenceMidiSource;
   expected?: ExpectedAttacks;
   noteErrata?: NoteErratum[];
+  staffRoles?: ScoreStaffRole[];
 }
 
 type MovementSource = SourceMovement & { verification?: VerificationInput };
@@ -339,6 +340,20 @@ function voiceMapping(movement: Record<string, unknown>, id: string): MovementVo
   };
 }
 
+function parseStaffRoles(value: unknown, id: string): ScoreStaffRole[] {
+  const label = `${id} staff roles`;
+  const roles = array(value, label).map((item) => {
+    const role = object(item, label);
+    return {
+      partId: text(role.partId, `${label} part ID`),
+      staff: count(role.staff, `${label} staff`, 1),
+      role: oneOf(role.role, ["manual", "pedal"], label),
+    };
+  });
+  assert.ok(roles.length > 0, `Empty ${label}`);
+  return roles;
+}
+
 function editionEvidence(value: unknown, id: string): VerificationEdition {
   const edition = object(value, `${id} verification edition`);
   return {
@@ -420,8 +435,12 @@ function parseMovement(value: unknown, workId: string): NormalizedMovement {
     ...(input.referenceMidi !== undefined && { referenceMidi: midiSource(input.referenceMidi, id) }),
     ...(input.expected !== undefined && { expected: expectedAttacks(input.expected, id) }),
     ...(input.noteErrata !== undefined && { noteErrata: array(input.noteErrata, `${id} note errata`).map((item) => noteErratum(item, id)) }),
+    ...(input.staffRoles !== undefined && { staffRoles: parseStaffRoles(input.staffRoles, id) }),
   };
   assert.ok(score || movement.noteErrata === undefined, `Note errata require a score for ${id}`);
+  assert.ok(score || movement.staffRoles === undefined, `Staff roles require a score for ${id}`);
+  assert.ok(!movement.staffRoles || !(movement.voices?.length || movement.voiceOverrides?.length || movement.noteOverrides?.length),
+    `Staff roles require automatic voice channels for ${id}`);
   assert.ok(score || movement.referenceMidi === undefined, `Reference MIDI requires a score for ${id}`);
   assert.ok(score || movement.expected === undefined, `An expected MIDI baseline requires a score for ${id}`);
   if (input.verification === undefined) {
@@ -542,7 +561,7 @@ export function verifyReviewedMeasures(score: ScoreIR, verification: MovementVer
 }
 
 export function readMovementScore(
-  { catalogue, id, title, composer, score: input, noteErrata, verification }: ScoredMovement,
+  { catalogue, id, title, composer, score: input, noteErrata, verification, staffRoles }: ScoredMovement,
   options?: Parameters<typeof importMxl>[1],
 ): ScoreIR {
   const original = importMxl(readCorpusFile(input), options);
@@ -550,12 +569,15 @@ export function readMovementScore(
   const movement = input.measureRange ? sliceScore(original, input.measureRange, id) : original;
   const score = applyNoteErrata(movement, id, noteErrata);
   verifyReviewedMeasures(score, verification, id);
-  return {
+  const result: ScoreIR = {
     ...score,
     workNumber: score.workNumber ?? catalogue.label,
     title: input.measureRange ? title : score.title ?? title,
     composer: score.composer ?? composer,
+    ...(staffRoles !== undefined && { staffRoles }),
   };
+  if (staffRoles !== undefined) scoreStaffRoles(result);
+  return result;
 }
 
 export function applyNoteErrata(score: ScoreIR, id: string, errata: readonly NoteErratum[] = []): ScoreIR {

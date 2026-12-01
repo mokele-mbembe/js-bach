@@ -144,7 +144,9 @@ function chooseWork(work: DemoWork, preferred?: string, updateUrl = false): Prom
 function showMovement(movement: Movement): void {
   const { asset, work, entry } = movement;
   const groups = selectableVoices(movement);
-  voiceLegend.textContent = movement.performance.voices ? "Parts" : entry.kind === "fugue" ? "Fugue voices" : "Voices";
+  const organVoices = groups.some(({ role }) => role !== undefined);
+  voiceLegend.textContent = organVoices ? "Organ voices" : movement.performance.voices ? "Parts" :
+    entry.kind === "fugue" ? "Fugue voices" : "Voices";
   voices.hidden = groups.length === 0;
   voices.disabled = groups.length === 0;
   voiceChoices.replaceChildren(

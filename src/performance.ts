@@ -1,4 +1,4 @@
-import { soundingNotes, type NoteEvent, type ScoreIR } from "./score-ir.js";
+import { scoreStaffRoles, soundingNotes, type NoteEvent, type ScoreIR } from "./score-ir.js";
 import { expandWrittenRepeats } from "./score-repeats.js";
 import { soleInstrumentsByPart, tieKey, tieStartVoice } from "./score-ties.js";
 import type { Voice } from "./playback-asset.js";
@@ -11,17 +11,18 @@ export interface PerformanceNote {
   midiPitch: number;
   voice: string;
   partId?: string;
+  staff?: number;
   voiceId?: string;
 }
 
 export interface Performance {
   notes: PerformanceNote[];
   durationSeconds: number;
-  /** Automatic mixer channels for multipart scores. */
+  /** Automatic mixer channels for multipart and staff-role scores. */
   voices?: readonly Voice[];
 }
 
-interface NoteSpan extends Pick<PerformanceNote, "midiPitch" | "voice" | "partId" | "voiceId"> {
+interface NoteSpan extends Pick<PerformanceNote, "midiPitch" | "voice" | "partId" | "staff" | "voiceId"> {
   startTick: number;
   endTick: number;
 }
@@ -90,7 +91,7 @@ function checkWrittenTimeline({ ticksPerQuarter, measures, tempoChanges, partId,
   }
 }
 
-function joinTies(score: ScoreIR, resolveVoice?: ResolveVoice): NoteSpan[] {
+function joinTies(score: ScoreIR, resolveVoice?: ResolveVoice, staffRoles?: ReturnType<typeof scoreStaffRoles>): NoteSpan[] {
   const segments = Array.from(soundingNotes(score), ({ measure, note, pitch }) =>
     ({ note, measure: measure.number, startTick: measure.startTick + note.offsetTicks, pitch }))
     .filter(({ note }) => !note.grace).sort((a, b) => a.startTick - b.startTick);
@@ -103,11 +104,12 @@ function joinTies(score: ScoreIR, resolveVoice?: ResolveVoice): NoteSpan[] {
     const { durationTicks, pitch, voice, partId, tieStart, tieStop } = note;
     const scope = partId ?? score.partId;
     const instrumentId = note.instrumentId ?? soleInstruments.get(scope);
+    const staff = staffRoles?.get(scope)?.has(note.staff) ? note.staff : undefined;
     const endTick = startTick + durationTicks;
     const voiceId = resolveVoice?.(measure, voice, note) ?? (score.parts && scope);
     let span: NoteSpan;
     if (tieStop) {
-      const key = tieKey(startTick, pitch, scope, soundingPitch, instrumentId);
+      const key = tieKey(startTick, pitch, scope, soundingPitch, instrumentId, staff);
       const continuations = pending.get(key);
       const previousVoice = tieStartVoice(continuations, voice);
       const previous = previousVoice === undefined ? undefined : continuations?.get(previousVoice);
@@ -123,12 +125,13 @@ function joinTies(score: ScoreIR, resolveVoice?: ResolveVoice): NoteSpan[] {
       span = previous;
     } else {
       span = { startTick, endTick, midiPitch: soundingPitch, voice,
-        ...(partId !== undefined && { partId }), ...(voiceId !== undefined && { voiceId }) };
+        ...(score.staffRoles ? { partId: scope, staff: note.staff } : partId !== undefined && { partId }),
+        ...(voiceId !== undefined && { voiceId }) };
       spans.push(span);
     }
 
     if (tieStart) {
-      const key = tieKey(endTick, pitch, scope, soundingPitch, instrumentId);
+      const key = tieKey(endTick, pitch, scope, soundingPitch, instrumentId, staff);
       const continuations = pending.get(key) ?? new Map<string, NoteSpan>();
       if (continuations.has(voice)) throw new Error(`Ambiguous tie in measure ${measure}, voice ${voice}`);
       continuations.set(voice, span);
@@ -168,19 +171,47 @@ function scoreClock({ ticksPerQuarter, tempoChanges }: ScoreIR): (tick: number) 
   };
 }
 
+function staffMixer(score: ScoreIR, roles: ReturnType<typeof scoreStaffRoles>) {
+  const parts = score.parts ?? [{ id: score.partId }];
+  const partNames = new Map(parts.map(({ id, name }) => [id, name ?? id]));
+  const channels = new Map<string, Voice>();
+  const resolveVoice: ResolveVoice = (_measure, scoreVoice, note) => {
+    const partId = note.partId ?? score.partId;
+    const { staff } = note;
+    const role = roles.get(partId)?.get(staff);
+    const id = role ? `${encodeURIComponent(partId)}:${staff}:${encodeURIComponent(scoreVoice)}` : partId;
+    const existing = channels.get(id);
+    if (existing && (existing.partId !== partId || existing.staff !== (role ? staff : undefined))) {
+      throw new RangeError(`Duplicate playback voice ID ${id}`);
+    }
+    if (!existing) {
+      const partName = partNames.get(partId)!;
+      const label = `${role === "manual" ? "Manual" : "Pedal"} ${staff} · voice ${scoreVoice}`;
+      const name = role ? (score.parts ? `${partName} · ${label}` : label) : partName;
+      channels.set(id, Object.freeze({ id, name, partId, ...(role && { staff, role, scoreVoice }) }));
+    }
+    return id;
+  };
+  return { resolveVoice, voices: () => parts.flatMap(({ id }) => [...channels.values()]
+    .filter(({ partId }) => partId === id).sort((a, b) => (a.staff ?? 0) - (b.staff ?? 0))) };
+}
+
 export function toPerformance(writtenScore: ScoreIR, resolveVoice?: ResolveVoice): Performance {
   checkWrittenTimeline(writtenScore);
+  const staffRoles = writtenScore.staffRoles && scoreStaffRoles(writtenScore);
+  if (staffRoles && resolveVoice) throw new RangeError("Manual voice mappings are unsupported on staff-role scores");
+  const mixer = staffRoles && staffMixer(writtenScore, staffRoles);
   const score = expandWrittenRepeats(writtenScore);
   const secondsAt = scoreClock(score);
   const lastMeasure = score.measures.at(-1);
   const durationSeconds = lastMeasure ? secondsAt(lastMeasure.startTick + lastMeasure.durationTicks) : 0;
   if (!Number.isFinite(durationSeconds)) throw new RangeError("Playback duration is not finite");
-  const notes = joinTies(score, resolveVoice).map(({ startTick, endTick, ...note }) => {
+  const notes = joinTies(score, mixer?.resolveVoice ?? resolveVoice, staffRoles).map(({ startTick, endTick, ...note }) => {
     const startSeconds = secondsAt(startTick);
     const endSeconds = secondsAt(endTick);
     if (endSeconds <= startSeconds) throw new RangeError(`Playback note has no duration at tick ${startTick}`);
     return { ...note, startSeconds, endSeconds };
   });
-  const voices = score.parts?.map(({ id, name }) => Object.freeze({ id, name: name ?? id, partId: id }));
+  const voices = mixer?.voices() ?? score.parts?.map(({ id, name }) => Object.freeze({ id, name: name ?? id, partId: id }));
   return { notes, durationSeconds, ...(voices && { voices: Object.freeze(voices) }) };
 }

@@ -8,8 +8,10 @@ export function soleInstrumentsByPart(parts: ScoreIR["parts"]): ReadonlyMap<stri
   return ids;
 }
 
-export function tieKey(tick: number, { step, alter, octave }: WrittenPitch, partId: string, soundingPitch: number, instrumentId?: string): string {
-  return JSON.stringify([tick, partId, instrumentId, step, alter, octave, soundingPitch]);
+export function tieKey(
+  tick: number, { step, alter, octave }: WrittenPitch, partId: string, soundingPitch: number, instrumentId?: string, staff?: number,
+): string {
+  return JSON.stringify([tick, partId, instrumentId, step, alter, octave, soundingPitch, staff]);
 }
 
 export function tieStartVoice(continuations: ReadonlyMap<string, unknown> | undefined, voice: string): string | undefined {

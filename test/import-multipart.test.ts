@@ -123,7 +123,7 @@ test("multipart import rejects undeclared instruments, doubles, fractions and un
     [second.replace('</transpose>', '<double/></transpose>'), /Part P2, measure 0: Doubled instrument transposition/],
     [second.replace('<chromatic>-2</chromatic>', '<chromatic>-1.5</chromatic>'), /Part P2, measure 0: Invalid chromatic transposition/],
     [second.replace('<sound tempo="72"/>', '<sound tempo="72"><midi-instrument id="P2-I1"><midi-program>5</midi-program></midi-instrument></sound>'), /Part P2, measure 0: Unsupported playback direction/],
-    [second.replace('<sound tempo="72"/>', '<sound tempo="72" dacapo="yes"/>'), /Part P2, measure 0: Unsupported playback direction/],
+    [second.replace('<sound tempo="72"/>', '<sound tempo="72" pizzicato="yes"/>'), /Part P2, measure 0: Unsupported playback direction/],
   ] as const) {
     assert.throws(() => importMusicXml(xmlWithParts(first, changedPart)), message);
   }
