@@ -29,6 +29,8 @@ The player loads the catalog and selects the BWV 846 prelude by default. It requ
 
 The source build also includes all six movements of **BWV 1007, Cello Suite No. 1 in G major**. Choose the suite in the catalogue, or append `?work=bwv1007&movement=gigue` to the local player URL to open a single movement. Work and movement selections update the address so it can be opened again from the offline CLI. [BWV 1007 score audit](docs/bwv1007-sources.md)
 
+The source build includes **Vivace from BWV 1043, Concerto for Two Violins in D minor**. Open it offline at `?work=bwv1043&movement=vivace` and use the mixer to hear the two soloists and four orchestral parts together or separately. Largo ma non tanto and Allegro are listed in the catalogue while their score conversions await verification. [BWV 1043 source audit](docs/bwv1043-sources.md)
+
 ### Build the static demo
 
 `npm run build:pages` writes the player and its compact catalog and movement modules to `dist/pages/`. The relative URLs work under a project path. `npm run test:pages` serves that directory under a nested path and checks playback in Chromium. Install the Playwright browser with `npm exec -- playwright install --only-shell chromium` when running this check for the first time.

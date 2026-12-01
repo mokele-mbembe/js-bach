@@ -54,7 +54,7 @@ try {
     "",
     `[Download the corresponding source for js-bach ${version}](${sourceArchiveURL}).`,
     "",
-    "The archive includes the code, locked dependencies, build instructions, source manifests, original MusicXML and reference MIDI.",
+    "The archive includes the code, locked dependencies, build instructions, source manifests, MusicXML build inputs and reference MIDI. Where js-bach converts a source to MusicXML, it also includes the upstream notation files and conversion recipe.",
     "",
   ].join("\n"));
 
@@ -71,7 +71,7 @@ try {
     "# Score licenses", "",
     "The player code is GPL-3.0-only. Each digital score and its converted playback data retain the terms below.", "",
     "js-bach converts the MusicXML to compact Score IR, selects the documented measure ranges, and applies the note errata recorded in the corresponding source manifests. Noctave converted the credited Mutopia engravings into MusicXML for CC BY-SA 4.0 scores.", "",
-    `The unmodified MusicXML and reference MIDI are in the [corresponding source archive](${sourceArchiveURL}).`, "",
+    `The MusicXML build inputs, unmodified reference MIDI, and original notation files and recipes for local conversions are in the [corresponding source archive](${sourceArchiveURL}).`, "",
     "| Movement | Edition credit | MusicXML and compact score data | Reference MIDI |",
     "| --- | --- | --- | --- |",
   ];
@@ -84,7 +84,10 @@ try {
       const midiNotice = referenceMidi
         ? `${midiCredit} · ${scoreLicense(referenceMidi, id)} · [MIDI source](${referenceMidi.source})`
         : "—";
-      notices.push(`| ${catalogue.label} ${title} | ${credit} | ${scoreLicense(score, id)} · [MusicXML source](${score.source}) | ${midiNotice} |`);
+      const scoreNotice = score.conversion
+        ? `[LilyPond source](${score.source}) · MusicXML conversion with ${score.conversion.tool.name} ${score.conversion.tool.version} · Recipe in the corresponding source archive`
+        : `[MusicXML source](${score.source})`;
+      notices.push(`| ${catalogue.label} ${title} | ${credit} | ${scoreLicense(score, id)} · ${scoreNotice} | ${midiNotice} |`);
     }
   }
   write("SCORE-LICENSES.md", `${notices.join("\n")}\n`);

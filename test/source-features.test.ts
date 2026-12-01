@@ -66,6 +66,34 @@ test("source feature reporting does not inherit retention from a parsed note or 
   assert.equal(dispositions.get(`${root}/notations/ornaments/trill-mark/custom-playback`), "unreviewed");
 });
 
+test("printed dynamics and staccato are explicitly deferred without hiding unknown marks", () => {
+  const xml = `<score-partwise version="4.0"><part id="P1"><measure number="1">
+    <attributes><divisions>1</divisions></attributes>
+    <direction><direction-type><dynamics><p/><f/><custom-dynamic/></dynamics></direction-type></direction>
+    <note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration>
+      <notations><articulations><staccato/><custom-articulation/></articulations></notations>
+    </note>
+  </measure></part></score-partwise>`;
+  let report: SourceFeatureReport | undefined;
+  importMusicXml(xml, { onSourceFeatures: (inventory) => { report = inventory; } });
+  assert.ok(report);
+  const entries = new Map(report.features.map((entry) => [entry.path, entry]));
+  const measure = "/score-partwise/part/measure";
+  for (const field of [
+    "direction/direction-type/dynamics", "direction/direction-type/dynamics/p", "direction/direction-type/dynamics/f",
+    "note/notations/articulations/staccato",
+  ]) {
+    const entry = entries.get(`${measure}/${field}`);
+    assert.equal(entry?.disposition, "deferred", field);
+    assert.ok(entry.reason);
+  }
+  for (const field of [
+    "direction/direction-type/dynamics/custom-dynamic", "note/notations/articulations/custom-articulation",
+  ]) {
+    assert.equal(entries.get(`${measure}/${field}`)?.disposition, "unreviewed", field);
+  }
+});
+
 test("every checked-in corpus source feature has reader evidence or a reviewed disposition", () => {
   const scores = new Map(movements.map(({ score }) => [score.url.href, score]));
   const unreviewed = new Map<string, { first: string; count: number }>();

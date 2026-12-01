@@ -8,6 +8,7 @@ import type { BrowserPlayer } from "../src/browser-player.js";
 import { encodeScoreIRBase64 } from "../src/compact-score.js";
 import type { Instrument, ScheduledNote } from "../src/oscillator-player.js";
 import type { PerformanceEvent } from "../src/playback-asset.js";
+import { checkConcertoAudio, concertoParts } from "./concerto-audio-check.js";
 import { checkEnsembleAudio, type EnsembleAudioCase } from "./ensemble-audio-check.js";
 
 const packageName = "@mokele-mbembe/js-bach";
@@ -362,6 +363,82 @@ async function checkTransposedPart(page: Page): Promise<void> {
   const comma = (3 / 2) ** 12 / 2 ** 7;
   assert.ok(Math.abs(starts[0].frequency - 432.25 * (16 / 27) * comma ** (3 / 6)) < 0.001,
     "Written C4 becomes MIDI 58, then user transpose selects Vallotti C4 at the chosen A4");
+}
+
+async function checkConcertoSolos(page: Page, entry: string): Promise<void> {
+  await page.evaluate(async (entry) => {
+    const { getVoices, play } = await import(entry) as BrowserPlayer;
+    const voices = await getVoices("bwv1043", { movement: "vivace" });
+    const button = document.createElement("button");
+    button.id = "concerto-solo";
+    button.textContent = "Play Vivace solo";
+    let index = 0;
+    button.onclick = async () => {
+      const part = voices[index++];
+      const audio = window.jsBachApiAudio;
+      audio.starts = [];
+      const notes: ScheduledNote[] = [];
+      try {
+        let firstNote!: () => void;
+        const scheduled = new Promise<void>((resolve) => { firstNote = resolve; });
+        const pan = index % 2 === 0 ? 1 : -1;
+        const playback = await play("bwv1043", { voice: part.name, muted: [part.id], pan: { [part.name]: pan },
+          onNote(note) {
+            notes.push(note);
+            firstNote();
+          },
+        });
+        try {
+          await scheduled;
+          playback.setVoiceMuted(part.name, false);
+          playback.setVoicePan(part.id, 0);
+          const otherPart = voices.find(({ id }) => id !== part.id)!;
+          const rejectsOtherPart = [() => playback.setVoiceMuted(otherPart.id, true),
+            () => playback.setVoicePan(otherPart.name, 0)].every((call) => {
+            try {
+              call();
+              return false;
+            } catch (error) {
+              return error instanceof RangeError;
+            }
+          });
+          button.dataset.result = JSON.stringify({ notes, starts: audio.starts, rejectsOtherPart });
+        } finally {
+          playback.stop();
+        }
+      } catch (error) {
+        button.dataset.result = JSON.stringify({ error: String(error) });
+      } finally {
+        button.dataset.done = String(index);
+      }
+    };
+    document.body.append(button);
+  }, entry);
+
+  for (const [index, { id, name }] of concertoParts.entries()) {
+    const button = page.locator("#concerto-solo");
+    await button.click();
+    const completed = await page.waitForFunction((index) => {
+      const { dataset } = document.querySelector<HTMLButtonElement>("#concerto-solo")!;
+      return dataset.done === String(index) ? dataset.result : undefined;
+    }, index + 1);
+    const result: { error?: string; notes: ScheduledNote[]; starts: OscillatorStart[]; rejectsOtherPart: boolean } =
+      JSON.parse((await completed.jsonValue())!);
+    await completed.dispose();
+    assert.equal(result.error, undefined, name);
+    assert.ok(result.notes.length > 0 && result.notes.every((note) => note.partId === id && note.voiceId === id), name);
+    assert.equal(result.notes[0].startSeconds, 0, `${name} solo should start at its own entrance`);
+    assert.equal(result.rejectsOtherPart, true, `${name} solo should expose only its own bus`);
+    assert.equal(result.starts.length, result.notes.length, name);
+    for (const [noteIndex, note] of result.notes.entries()) {
+      const oscillator = result.starts[noteIndex];
+      assert.equal(oscillator.onset, note.audioStartTime, name);
+      assert.equal(oscillator.end, note.audioEndTime, name);
+      assert.equal(Math.round(69 + 12 * Math.log2(oscillator.frequency / 440)), note.midiPitch, name);
+      assert.equal(oscillator.voiceGain, 0, `${name} must start muted`);
+      assert.equal(oscillator.voicePan, index % 2 === 0 ? -1 : 1, `${name} must start panned`);
+    }
+  }
 }
 
 export async function checkBrowserApi(browser: Browser, address: string, packageRoot: string): Promise<EnsembleAudioCase[]> {
@@ -765,7 +842,10 @@ export async function checkBrowserApi(browser: Browser, address: string, package
     await checkRenderedInstruments(page);
     await checkLongHarpsichordDecay(page, imports[libraryName]);
     await checkTransposedPart(page);
-    return await checkEnsembleAudio(page);
+    await checkConcertoSolos(page, imports[libraryName]);
+    const ensemble = await checkEnsembleAudio(page);
+    ensemble.push(await checkConcertoAudio(page, imports[libraryName]));
+    return ensemble;
   } finally {
     releaseSlow();
     await page.close();
