@@ -1,12 +1,16 @@
+import type { DemoWork } from "../scripts/demo-assets.js";
+import type { CompactMovementAsset } from "../src/asset-player.js";
 import { playPerformance, type MixedPlayback, type PlayOptions } from "../src/oscillator-player.js";
 import type { Performance } from "../src/performance.js";
-import { decodePlayback, describeVoices, soloMusicalVoice, type PlaybackAsset } from "../src/playback-asset.js";
+import { describeVoices, soloMusicalVoice } from "../src/playback-asset.js";
+import type { DemoAnalysis } from "./encoding.js";
 import type { createPolyphony, createPracticeLoop } from "./polyphony.js";
 
 const corpus = new URL("../corpus/", import.meta.url);
 
 interface Movement {
-  asset: PlaybackAsset;
+  asset: CompactMovementAsset;
+  work: DemoWork;
   performance: Performance;
 }
 
@@ -36,16 +40,11 @@ const elapsed = element("#elapsed");
 const duration = element("#duration");
 const credits = element("#credits");
 const encodingPanel = element("#encoding");
-const measureMap = element("#measure-map");
-const fragmentMap = element("#fragment-map");
-const rhythmSummary = element("#rhythm-summary");
-const fragmentSummary = element("#fragment-summary");
-const eventBytes = element("#event-bytes");
-const templateBytes = element("#template-bytes");
-const fragmentBytes = element("#fragment-bytes");
 const polyphonyPanel = element("#polyphony");
 
+const works = new Map<string, DemoWork>();
 const movements = new Map<string, Movement>();
+const analysisEnabled = document.body.hasAttribute("data-analysis");
 let pendingMovement: { id: string; controller: AbortController; promise: Promise<Movement> } | undefined;
 let selected: Movement | undefined;
 let selectionAttempt = 0;
@@ -110,103 +109,19 @@ function radioOption(name: string, value: string, label: string, checked: boolea
   return option;
 }
 
-function showRhythmTemplates({ templateCount, measures }: PlaybackAsset["analysis"]["rhythm"]): void {
-  const reusedMeasures = measures.filter(([, templateId]) => templateId !== undefined).length;
-  const measureCount = measures.length;
-  rhythmSummary.textContent = templateCount > 0
-    ? `${reusedMeasures} of ${measureCount} measures use shared rhythm templates.`
-    : `All ${measureCount} measures are stored as individual events.`;
-
-  measureMap.hidden = templateCount === 0;
-  measureMap.replaceChildren(...(templateCount === 0 ? [] : measures.map(([measureNumber, templateId]) => {
-    const item = document.createElement("li");
-    const number = document.createElement("span");
-    const label = document.createElement("small");
-    number.textContent = measureNumber;
-    if (templateId !== undefined) {
-      const templateNumber = templateId + 1;
-      item.dataset.template = String(templateNumber);
-      item.setAttribute("aria-label", `Measure ${measureNumber}, template ${templateNumber}`);
-      label.textContent = `T${templateNumber}`;
-    } else {
-      item.setAttribute("aria-label", `Measure ${measureNumber}, individual events`);
-      label.textContent = "Events";
-    }
-    item.append(number, label);
-    return item;
-  })));
-}
-
-function showTransposedFragments(
-  { ticksPerQuarter, measures, fragments }: PlaybackAsset["analysis"]["transposed"],
-  { voices: groups, scopedScoreVoices }: PlaybackAsset["source"],
-): void {
-  const count = fragments.reduce((sum, [, , occurrences]) => sum + occurrences.length, 0);
-  const voiceNames = new Map(groups?.flatMap(({ name, ids }) => ids.map((id) => [id, name] as const)));
-  for (const scoreVoice of scopedScoreVoices ?? []) voiceNames.delete(scoreVoice);
-  fragmentSummary.textContent = count > 0
-    ? `${count} occurrences of ${fragments.length} shared fragments. Shifts are measured from the first occurrence shown for each fragment.`
-    : "The fragment search kept the ordinary event stream.";
-  fragmentMap.hidden = count === 0;
-
-  const containingMeasure = (tick: number) => measures.find(([, start, duration]) =>
-    tick >= start && tick < start + duration,
-  );
-
-  fragmentMap.replaceChildren(...fragments.map(([noteCount, length, occurrences], index) => {
-    const item = document.createElement("li");
-    item.className = "fragment-group";
-    const title = document.createElement("h3");
-    title.textContent = `Fragment ${index + 1} · ${noteCount} notes`;
-    const locations = document.createElement("ul");
-    locations.className = "fragment-locations";
-    const originPitch = occurrences[0][2];
-
-    for (const [voice, start, pitch] of occurrences) {
-      const first = containingMeasure(start);
-      const last = containingMeasure(start + length - 1);
-      if (!first || !last) throw new Error(`Missing measure for fragment at tick ${start}`);
-      const location = first === last ? `m. ${first[0]}` : `mm. ${first[0]}–${last[0]}`;
-      const part = voiceNames.get(voice) ?? `Score voice ${voice}`;
-      const beat = 1 + (start - first[1]) / ticksPerQuarter;
-      const shift = pitch - originPitch;
-      const marker = document.createElement("li");
-      marker.title = `${part}, ${location}, starts on beat ${beat}, ${shift} semitones`;
-      const interval = document.createElement("span");
-      interval.textContent = `${shift > 0 ? "+" : ""}${shift} st`;
-      marker.append(`${part} · ${location}`, interval);
-      locations.append(marker);
-    }
-
-    item.append(title, locations);
-    return item;
-  }));
-}
-
-function showEncoding({ analysis, sizes, source }: PlaybackAsset): void {
-  showRhythmTemplates(analysis.rhythm);
-  showTransposedFragments(analysis.transposed, source);
-  eventBytes.textContent = `${sizes.eventStream.brotliBytes.toLocaleString("en-US")} B`;
-  templateBytes.textContent = `${sizes.rhythmEncoding.brotliBytes.toLocaleString("en-US")} B`;
-  fragmentBytes.textContent = `${sizes.transposedEncoding.brotliBytes.toLocaleString("en-US")} B`;
-  encodingPanel.hidden = false;
-}
-
 function showMovement(movement: Movement): void {
-  const { asset } = movement;
-  const { source, work } = asset;
-  const groups = source.voices ?? [];
-  showEncoding(asset);
+  const { asset, work } = movement;
+  const groups = asset.voices ?? [];
   voices.hidden = groups.length === 0;
   voices.disabled = groups.length === 0;
   voiceChoices.replaceChildren(
     radioOption("voice", "all", "All voices", true),
     ...groups.map(({ name }) => radioOption("voice", name, name, false)),
   );
-  catalogue.textContent = `BWV ${work.bwv} / ${source.key ?? work.key} / ${work.collection}`;
+  catalogue.textContent = `BWV ${work.bwv} / ${asset.metadata.key ?? work.key} / ${work.collection}`;
 
-  const { title, score, referenceMidi } = source;
-  const attribution = score.attribution ?? `${referenceMidi.typesetter} / Mutopia Project (${referenceMidi.edition})`;
+  const { title, score, referenceMidi } = asset.metadata;
+  const attribution = score.attribution ?? `${referenceMidi.typesetter} (${referenceMidi.edition})`;
   credits.replaceChildren(
     `${work.composer}, ${title}, BWV ${work.bwv}. MusicXML from `,
     link(score.edition, score.source),
@@ -225,11 +140,11 @@ function showMovement(movement: Movement): void {
 function updateVoice(): void {
   if (!selected) return;
   stopPlayback();
-  const { source } = selected.asset;
+  const { movementId, voices } = selected.asset;
   const voice = element<HTMLInputElement>('input[name="voice"]:checked').value;
-  const { voices: groups } = describeVoices(source.voices);
+  const { voices: groups } = describeVoices(voices);
   const group = groups.find(({ name }) => name === voice);
-  const label = source.kind === "fugue" ? "Fugue" : "Prelude";
+  const label = movementId === "fugue" ? "Fugue" : "Prelude";
   current = {
     performance: group ? soloMusicalVoice(selected.performance, group.id) : selected.performance,
     label: group ? `${label} · ${group.name}` : label,
@@ -350,13 +265,18 @@ retry.addEventListener("click", () => {
   else void loadCatalog();
 });
 
-async function fetchJson<T>(file: string, signal?: AbortSignal): Promise<T> {
+async function fetchModuleData<T>(file: string, signal?: AbortSignal): Promise<T> {
   const response = await fetch(new URL(file, corpus), { signal });
   if (!response.ok) throw new Error(`Could not load ${file}`);
-  return response.json() as Promise<T>;
+  // The generated ESM files contain one JSON literal. Fetching that literal
+  // preserves cancellation and retry without executing modules as code.
+  const prefix = "export default ";
+  const text = (await response.text()).trimEnd();
+  if (!text.startsWith(prefix) || !text.endsWith(";")) throw new Error(`Unexpected data in ${file}`);
+  return JSON.parse(text.slice(prefix.length, -1)) as T;
 }
 
-async function fetchMovement(bwv: string, id: string): Promise<Movement> {
+async function fetchMovement(work: DemoWork, movementId: string, id: string): Promise<Movement> {
   if (pendingMovement?.id === id) return pendingMovement.promise;
   pendingMovement?.controller.abort();
   pendingMovement = undefined;
@@ -365,10 +285,13 @@ async function fetchMovement(bwv: string, id: string): Promise<Movement> {
   if (cached) return cached;
 
   const controller = new AbortController();
-  const promise = fetchJson<PlaybackAsset>(`bwv${bwv}/${id}.playback.json`, controller.signal).then((asset) => {
+  const promise = Promise.all([
+    fetchModuleData<CompactMovementAsset>(`works/${work.id}/${movementId}.js`, controller.signal),
+    import("../src/compact-performance.js"),
+  ]).then(([asset, { compileCompactMovement }]) => {
     controller.signal.throwIfAborted();
-    if (asset.source.id !== id) throw new Error(`Unexpected score for ${id}`);
-    const movement = { asset, performance: decodePlayback(asset) };
+    if (asset.id !== id || asset.workId !== work.id || asset.movementId !== movementId) throw new Error(`Unexpected score for ${id}`);
+    const movement = { asset, work, performance: compileCompactMovement(asset) };
     movements.set(id, movement);
     return movement;
   }).finally(() => {
@@ -378,11 +301,26 @@ async function fetchMovement(bwv: string, id: string): Promise<Movement> {
   return promise;
 }
 
+async function loadAnalysis(asset: CompactMovementAsset, request: number): Promise<void> {
+  try {
+    const response = await fetch(new URL(`analysis/${asset.workId}/${asset.movementId}.json`, corpus));
+    if (!response.ok || request !== selectionAttempt) return;
+    const data = await response.json() as DemoAnalysis;
+    if (!data.sizes || !data.analysis || request !== selectionAttempt) return;
+    const { showEncoding } = await import("./encoding.js");
+    if (request === selectionAttempt) showEncoding(data, asset);
+  } catch {
+    // Analysis is optional. Score playback and its transport status stay available.
+  }
+}
+
 async function loadSelection(): Promise<void> {
   const bwv = document.querySelector<HTMLInputElement>('input[name="work"]:checked')?.value;
   if (!bwv) return;
+  const work = works.get(bwv);
+  if (!work) return;
   const kind = element<HTMLInputElement>('input[name="movement"]:checked').value;
-  const id = `bwv${bwv}-${kind}`;
+  const id = `${work.id}-${kind}`;
   const request = ++selectionAttempt;
   stopPlayback();
   if (practice) {
@@ -401,9 +339,9 @@ async function loadSelection(): Promise<void> {
   retry.hidden = true;
   setTransport(false, `Loading BWV ${bwv} ${kind}…`);
   try {
-    const movement = await fetchMovement(bwv, id);
+    const movement = await fetchMovement(work, kind, id);
     if (request !== selectionAttempt) return;
-    const hasVoices = Boolean(movement.asset.source.voices?.length);
+    const hasVoices = Boolean(movement.asset.voices?.length);
     if (hasVoices) {
       if (!polyphony) {
         const roll = await import("./polyphony.js").catch(() => undefined);
@@ -418,10 +356,11 @@ async function loadSelection(): Promise<void> {
         });
         polyphony?.setTranspose(playbackOptions.transpose);
       }
-      polyphony?.show(movement.performance, movement.asset);
+      polyphony?.show(movement.performance, movement.asset, work.bwv);
     }
     showMovement(movement);
     if (hasVoices && !polyphony) setTransport(false, "Ready. Piano roll unavailable.");
+    if (analysisEnabled) void loadAnalysis(movement.asset, request);
   } catch (error) {
     if (request !== selectionAttempt) return;
     movements.delete(id);
@@ -435,10 +374,11 @@ async function loadCatalog(): Promise<void> {
   retry.hidden = true;
   setTransport(false, "Loading catalog…");
   try {
-    const { works } = await fetchJson<{ works: Pick<PlaybackAsset["work"], "bwv" | "key">[] }>("catalog.json");
-    const mainWork = works.find(({ bwv }) => bwv === "846") ?? works[0];
+    const catalog = await fetchModuleData<DemoWork[]>("catalog.js");
+    const mainWork = catalog.find(({ bwv }) => bwv === "846") ?? catalog[0];
     if (!mainWork) throw new Error("The catalog contains no works");
-    workChoices.replaceChildren(...works.map(({ bwv, key }) => radioOption("work", bwv, `BWV ${bwv} · ${key}`, bwv === mainWork.bwv)));
+    for (const work of catalog) works.set(work.bwv, work);
+    workChoices.replaceChildren(...catalog.map(({ bwv, key }) => radioOption("work", bwv, `BWV ${bwv} · ${key}`, bwv === mainWork.bwv)));
     await loadSelection();
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not read the catalog";

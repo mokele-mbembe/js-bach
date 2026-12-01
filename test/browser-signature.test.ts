@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import test, { type TestContext } from "node:test";
 import { createPlayer, type CompactMovementAsset, type Playback } from "../src/asset-player.js";
 import { createBrowserPlayer } from "../src/browser-player.js";
+import { createCompactLibrary } from "../src/compact-library.js";
 import { encodeScoreIRBase64 } from "../src/compact-score.js";
+import { signature, stop } from "../src/default-player.js";
 
 class FakeOscillator extends EventTarget {
   type = "sine";
@@ -212,4 +214,31 @@ test("playback started in the abort listener supersedes the start that dispatche
   } finally {
     handle.stop();
   }
+});
+
+test("the root and library cancel and stop playback on the same session", async (t) => {
+  const { context, contexts, oscillatorStarts, resumeAudio } = fakeBrowserAudio(t);
+  const library = createCompactLibrary((id) => {
+    assert.equal(id, "bwv846-prelude");
+    return () => new Promise(() => {});
+  });
+
+  const loading = assert.rejects(library.play("bwv846"), { name: "AbortError" });
+  await Promise.resolve();
+  const motif = signature();
+  await loading;
+  resumeAudio();
+  await motif;
+  assert.equal(contexts(), 1, "Root and library must use the same audio context");
+  assert.equal(oscillatorStarts.length, 1);
+  library.stop();
+  assert.equal(oscillatorStarts[0].stops.length, 2, "The library must stop a motif started at the root");
+
+  const next = assert.rejects(library.play("bwv846"), { name: "AbortError" });
+  await Promise.resolve();
+  stop();
+  await next;
+  context.currentTime = 1;
+  t.mock.timers.tick(1000);
+  assert.equal(oscillatorStarts.length, 1);
 });

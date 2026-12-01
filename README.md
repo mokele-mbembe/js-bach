@@ -12,7 +12,7 @@ document.querySelector("button").onclick = () => signature();
 
 ## Play the complete Well-Tempered Clavier
 
-With Node.js 22 or later, install the dependencies and start the local demo.
+With Node.js 22.12 or later, install the dependencies and start the local demo.
 
 ```sh
 npm ci
@@ -25,39 +25,39 @@ For these fugues, choose **Fugue → All voices** to see the parts on one piano 
 
 The player follows simple written repeats, joins tied notes across measures, and schedules triangle oscillators with Web Audio. At a repeat jump, a tie continues when the next performed measure supplies its matching continuation. A tie stop whose start was skipped sounds as a new note. Playback uses the selected score's tempo and plays the main written notes at ornaments. The Score IR preserves grace notes as zero-duration events, which the demo skips during playback. [Performance conversion](src/performance.ts) · [Web Audio scheduler](src/oscillator-player.ts)
 
-The player loads the catalog and selects the BWV 846 prelude by default. It requests one playback file at a time, cancels an unfinished download on selection changes, and keeps completed downloads available for return visits. The measure map marks rhythm template references. The fragment list shows each selected fragment’s voice, measure range, and transposition in semitones. Every movement displays the ordinary event stream and both encoded Brotli sizes.
+The player loads the catalog and selects the BWV 846 prelude by default. It requests one compact score at a time, cancels an unfinished download on selection changes, and keeps completed movements available for return visits. The rhythm template, transposition, and Brotli comparison panels are available in the development demo after an analysis build. Run `npm run build:analysis` and then `npm run demo:serve -- --analysis` to load those panels.
 
 ### Build the static demo
 
-`npm run build:pages` writes the player and its catalog and playback files to `dist/pages/`. The relative URLs work under a project path. `npm run test:pages` serves that directory under a nested path and checks playback in Chromium. Install the Playwright browser with `npm exec -- playwright install --only-shell chromium` when running this check for the first time.
+`npm run build:pages` writes the player and its compact catalog and movement modules to `dist/pages/`. The relative URLs work under a project path. `npm run test:pages` serves that directory under a nested path and checks playback in Chromium. Install the Playwright browser with `npm exec -- playwright install --only-shell chromium` when running this check for the first time.
 
-The **Verify corpus** workflow builds and tests the static demo from the verified corpus generation. On `main`, **Deploy browser demo** uses that workflow and deploys the checked artifact to GitHub Pages. The live player links to its license and the corresponding source archive for the deployed commit. [Pages deployment workflow](.github/workflows/pages.yml)
+The **Verify corpus** workflow builds and tests the static demo from the verified compact corpus. On `main`, **Deploy browser demo** uses that workflow and deploys the checked artifact to GitHub Pages. The live player links to its license and the corresponding source archive for the deployed commit. [Pages deployment workflow](.github/workflows/pages.yml)
 
 ## Play from a browser app
 
-The `0.3.0` npm preview includes all 96 movements, a browser ESM entry, and TypeScript declarations. Install `@mokele-mbembe/js-bach@preview` in your browser app and call `play` from a user interaction.
+The `0.4.0` candidate includes all 96 movements, offline CLI playback, and TypeScript declarations. Install the local candidate tarball and call `play` from a user interaction. The root API accepts a compact movement asset. Move existing `play("bwv846")` imports to `@mokele-mbembe/js-bach/library` when upgrading from `0.3.0`. Both entries share playback and `stop()`.
 
 ```js
 import { play, stop } from "@mokele-mbembe/js-bach";
+import prelude from "@mokele-mbembe/js-bach/works/bwv846/prelude";
 
 document.querySelector("#play").addEventListener("click", () => {
-  play("bwv846").catch((error) => {
+  play(prelude).catch((error) => {
     if (error.name !== "AbortError") console.error(error);
   });
 });
 document.querySelector("#stop").addEventListener("click", stop);
 ```
 
-The first call starts the prelude and downloads its playback data on demand. To hear just the alto of the BWV 846 fugue, call `play("bwv846", { movement: "fugue", voice: "Alto" })`. [Browser API and installed preview guide](docs/npm-preview.md)
-
-The separate experimental tarball offers compact score imports by work and movement. [Compact package guide](docs/compact-package.md)
+Import `/catalog` for metadata, a movement path for one score, or a work’s `/all` path for all its movements. To hear just the alto, import the fugue and pass `{ voice: "Alto" }`. The compact format remains experimental through the cross-genre validation scheduled for `0.6.x`. [Compact package guide](docs/compact-package.md)
 
 The preview also exports `getVoices` and `getPerformance` for voice controls and visualization. `play` returns a handle with `setVoiceMuted` for movements with named voices. [Programmable voices](docs/npm-preview.md#programmable-voices)
 
 ```js
+import fugue from "@mokele-mbembe/js-bach/works/bwv846/fugue";
+
 const scheduled = [];
-const playback = await play("bwv846", {
-  movement: "fugue",
+const playback = await play(fugue, {
   muted: ["Alto"],
   onNote: (note) => scheduled.push(note),
 });
@@ -65,11 +65,11 @@ const playback = await play("bwv846", {
 
 Run this from a user interaction. `onNote` runs up to 150 ms before the oscillator starts, including for muted voices. Scheduling continues while a callback promise is pending. A thrown error or rejected promise stops that playback. Compare `startSeconds` and `endSeconds` with `playback.position()` to highlight the notes as they sound. `audioStartTime` and `audioEndTime` give the Web Audio times for scheduling against the same audio clock. [Callback, mute, and solo semantics](docs/npm-preview.md#programmable-voices)
 
-Use `play("bwv846", { movement: "fugue", startSeconds: 20, pan: { Alto: -0.6, bass: 0.6 } })` to start 20 seconds into the fugue with two voices panned apart. Change a voice live with `playback.setVoicePan("Alto", 0)`. In the demo, select **Spread voices** to widen the stereo field and click the piano roll to choose a start time. Clicking during playback continues from that point with the current mute and pan settings. [Seek and stereo pan](docs/npm-preview.md#seek-and-stereo-pan)
+Use `play(fugue, { startSeconds: 20, pan: { Alto: -0.6, bass: 0.6 } })` to start 20 seconds into the fugue with two voices panned apart. Change a voice live with `playback.setVoicePan("Alto", 0)`. In the demo, select **Spread voices** to widen the stereo field and click the piano roll to choose a start time. Clicking during playback continues from that point with the current mute and pan settings. [Seek and stereo pan](docs/npm-preview.md#seek-and-stereo-pan)
 
 In the demo, click a subject or answer entrance to jump to it. To repeat a passage, move the playhead and use **Set A** and **Set B**, then turn on **Loop A–B**. Both controls use the full fugue timeline at any playback speed. [Practice with the piano roll](docs/npm-preview.md#practice-with-the-piano-roll)
 
-Use **Tempo** and **Transpose** in the demo to change the speed and sounding pitch during playback. The browser API accepts the same settings when starting playback, for example `play("bwv848", { movement: "fugue", tempoRate: 1.5, transpose: 2 })`. Seek and note positions stay on the movement timeline. [Tempo and transposition](docs/npm-preview.md#tempo-and-transposition)
+Use **Tempo** and **Transpose** in the demo to change the speed and sounding pitch during playback. The browser API accepts the same settings when starting playback, for example `play(fugue, { tempoRate: 1.5, transpose: 2 })`. Seek and note positions stay on the movement timeline. [Tempo and transposition](docs/npm-preview.md#tempo-and-transposition)
 
 Use the **Temperament** and **Concert pitch (A4)** controls to compare twelve-tone equal temperament, Werckmeister III, Kirnberger III, and Vallotti at 415 or 440 Hz. Equal temperament at A4 = 440 Hz is the default. [Historical temperaments](docs/npm-preview.md#historical-temperaments)
 
@@ -77,19 +77,19 @@ Choose **Harpsichord** in the demo or pass `instrument: "harpsichord"` to `play(
 
 ## Pack the npm preview
 
-Run `npm run pack:preview` to build and write the installable tarball to `dist/npm/`. The tarball includes the player, one generated corpus, the corresponding source, and per-movement license notices. After installing the tarball, run `npm exec -- js-bach` from the installation directory. [Installed preview guide](docs/npm-preview.md)
+Run `npm run pack:preview` to build the tarball in `dist/npm/`. It includes the compact corpus, player, and per-movement licensing. Run `npm run pack:source:built` to create the corresponding source and original score archive in `dist/source/`, then run `npm run verify:source:built` to reproduce the package from that archive. After installation, run `npm exec --offline -- js-bach`. [Installed preview guide](docs/npm-preview.md)
 
 ### Release a preview on npm
 
-Set a new version in `package.json` and `package-lock.json` with `npm version <version> --no-git-tag-version` and merge the release commit into `main`. The **Verify corpus** workflow uploads the tarball, the `npm pack --dry-run` file list, and `size-report.md` as the `npm-preview` artifact. The job summary reports the tarball download size, unpacked size, and response sizes for requests Playwright observes through the first scheduled oscillator in the BWV 846 prelude. Review the size report and the bundled `SCORE-LICENSES.md`.
+Set the version with `npm version <version> --no-git-tag-version` and merge the reviewed commit to `main`. Use the workflow artifacts built for that exact commit. **Verify corpus** uploads `npm-preview` with the packed tarball and cold-playback comparison, `compact-package-consumers` with bundler measurements, and `corresponding-source` with the source archive and its rebuild report.
 
-For the first release through GitHub Actions, add a Trusted Publisher in the npm settings for `@mokele-mbembe/js-bach`. Select GitHub Actions, use `mokele-mbembe` as the owner, `js-bach` as the repository, and `publish.yml` as the workflow filename. Enable **Allow npm publish**. Complete the first release within two days of saving the binding. [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)
+Enable immutable releases for the repository. Create a draft Release tagged `v<version>` at the checked commit, attach `js-bach-<version>-source.tar.gz` from **corresponding-source**, and publish the Release. Check that its archive downloads without signing in. [GitHub immutable releases](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases)
 
-From GitHub Actions, select **Publish npm preview**, choose `main`, and click **Run workflow**. It verifies the corpus and publishes the checked tarball to `preview` using the workflow's OIDC identity. [Release workflow](.github/workflows/publish.yml)
+Configure npm Trusted Publishing for repository `mokele-mbembe/js-bach` and workflow `publish.yml`. Run **Publish npm preview** on `main` after the archive is public. The workflow rebuilds the artifacts, verifies the immutable Release and its public source download against the rebuilt archive, and publishes the matching tarball to `preview` through OIDC. [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/) · [Release workflow](.github/workflows/publish.yml)
 
 ## Import the corpus
 
-With Node.js 22 or later installed, run `npm ci` from the repository root. To add a work, create `corpus/bwv<NUMBER>/` with the original `.mxl` files, reference MIDI, and `sources.json`. The scripts discover works by directory and check that the manifest identifies both movements. Use an existing [split-score manifest](corpus/bwv861/sources.json) or [combined-score manifest](corpus/bwv862/sources.json) as a guide. Review the edition, redistribution terms, and expected MIDI differences before adding a source.
+With Node.js 22.12 or later installed, run `npm ci` from the repository root. To add a work, create `corpus/bwv<NUMBER>/` with the original `.mxl` files, reference MIDI, and `sources.json`. The scripts discover works by directory and check that the manifest identifies both movements. Use an existing [split-score manifest](corpus/bwv861/sources.json) or [combined-score manifest](corpus/bwv862/sources.json) as a guide. Review the edition, redistribution terms, and expected MIDI differences before adding a source.
 
 ### Audit candidate sources
 
@@ -175,20 +175,20 @@ Mutopia audit batches two through seven deferred voice assignments for the fugue
 
 ### Verify and build
 
-Check just the works you are reviewing, then regenerate the complete comparison and demo data.
+Check just the works you are reviewing, then rebuild the compact demo data.
 
 ```sh
 npm run check:corpus -- 876 877
 npm run build:corpus
 ```
 
-Omit the BWV numbers to check every work's attack baseline. The build reuses each unchanged movement's transposition search and still checks both round-trips and recalculates the Brotli sizes. Use `npm run build:corpus -- --fresh` to rerun every search. For demo changes using already generated scores, `npm run demo:serve` recompiles the TypeScript and starts the player with the most recently published catalog. Restart the demo after publishing new scores.
+Omit the BWV numbers to check every work’s attack baseline. `npm run build:corpus` generates the compact modules. For demo changes using already generated scores, `npm run demo:serve` recompiles TypeScript and starts the player with those modules.
 
-`npm run verify` runs all tests and recomputes every transposition search. `npm run verify:cached` runs the same tests and keeps transposition search records in `dist/transposition-cache/`. The build checks each record against the imported Score IR, the encoder fingerprint, and its checksum. On a hit, it still checks both lossless round trips and playback decoding and recomputes the Brotli sizes. It reports cache hits and recomputes searches for movements with missing or invalid records.
+`npm run verify` runs the test suite, builds compact modules and checks the semantic baseline. `npm run build:analysis` runs the q11 experiments separately. It validates cached transposition records against the imported score, encoder fingerprint and checksum, checks both lossless round trips, and recomputes Brotli sizes. Pass `-- --fresh` to recompute every transposition search.
 
-GitHub Actions restores only those search records for verification and Pages builds. Successful branch pushes can save them in GitHub's branch-scoped cache, and pull requests only restore them. For a cold Pages rebuild on `main`, manually run **Deploy browser demo** with **Recompute all transposition searches** enabled. The npm publish workflow always runs cold verification. The comparison table is attached to the verification run.
+Routine CI verifies the compact corpus and package. To include q11 analysis in the deployed demo, manually run **Deploy browser demo** on `main` with **Include optional q11 analysis by recomputing all transposition searches** enabled.
 
-The build writes one playback JSON per movement, the catalog, the comparison report, and the local manifest snapshots and transposition cache to a new directory under `dist/corpus/builds/`. It atomically updates `dist/corpus/current` once every file is ready. Older directories remain available to running demos. The importer accepts the pitched, single-part MusicXML 3.1 and 4.0 subsets used by the corpus. For works published in a single MusicXML archive, the manifest gives the measure ranges for the two movements. Score IR uses integer ticks and retains each note’s written pitch, voice, staff, ties, and notation marks. The build expands repeats and joins ties once when producing playback data, then checks that decoding the playback file preserves each note’s exact timing, pitch, and voice. [MVP plan](docs/mvp.md)
+The optional analysis build writes one comparison JSON per movement, the catalog, the report, and the local manifest snapshots and transposition cache to a new directory under `dist/corpus/builds/`. It atomically updates `dist/corpus/current` once every file is ready. Older directories remain available to running demos. The importer accepts the pitched, single-part MusicXML 3.1 and 4.0 subsets used by the corpus. For works published in a single MusicXML archive, the manifest gives the measure ranges for the two movements. Score IR uses integer ticks and retains each note’s written pitch, voice, staff, ties, and notation marks. The compiler expands repeats and joins ties when preparing a movement for playback. [MVP plan](docs/mvp.md)
 
 For the fugues with voice groups, the manifest maps exported labels to musical voices. `voiceOverrides` records cases where the same exported label belongs to a different musical voice in specific written measures. The BWV 847–849 and BWV 855 assignments were checked against the independently written lines in the credited Mutopia engravings. A tied note keeps the export label of its attack, and the build checks that the continuation stays in the same musical voice. [BWV 847 engraving](https://www.mutopiaproject.org/ftp/BachJS/BWV847/fuga2/fuga2.ly) · [BWV 848 engraving](https://www.mutopiaproject.org/ftp/BachJS/BWV848/bwv848b/bwv848b.ly) · [BWV 849 engraving](https://www.mutopiaproject.org/ftp/BachJS/BWV849/bwv849b/bwv849b.ly) · [BWV 855 engraving](https://www.mutopiaproject.org/ftp/BachJS/BWV855/bwv855b/bwv855b.ly)
 
@@ -198,9 +198,9 @@ The tests check the original file hashes and compare distinct metered `(start ti
 
 ## Compare rhythm encoding
 
-`npm run build:corpus` expands the rhythm encoding and checks every field against the original Score IR. A template shares timing, rests, voices, ties, and notation marks only when those fields match. Each reference stores its own written pitches in event order. [Rhythm codec](src/rhythm-templates.ts) · [Round-trip tests](test/rhythm-templates.test.ts)
+`npm run build:analysis` expands the rhythm encoding and checks every field against the original Score IR. A template shares timing, rests, voices, ties, and notation marks only when those fields match. Each reference stores its own written pitches in event order. [Rhythm codec](src/rhythm-templates.ts) · [Round-trip tests](test/rhythm-templates.test.ts)
 
-The build prints the Brotli sizes and the path to the published `compression.md` table for all 96 movements. The comparison uses compact UTF-8 JSON for the event stream and each encoding, with Brotli text mode and quality 11. The playback files carry the numbers used in the demo.
+The build prints the Brotli sizes and the path to the published `compression.md` table for all 96 movements. The comparison uses compact UTF-8 JSON for the event stream and each encoding, with Brotli text mode and quality 11. The optional analysis panels display these measurements after an analysis build.
 
 ## Compare transposed fragments
 

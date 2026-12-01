@@ -78,17 +78,22 @@ async function checkPages(url: URL, local: boolean) {
     });
 
     const corpusRequests: Request[] = [];
+    const analysisRequests: Request[] = [];
+    const externalRequests: string[] = [];
     page.on("request", (request) => {
-      const path = new URL(request.url()).pathname;
-      if (path.includes("/corpus/")) corpusRequests.push(request);
+      const requested = new URL(request.url());
+      if (requested.origin !== url.origin) externalRequests.push(request.url());
+      if (requested.pathname.includes("/corpus/analysis/")) analysisRequests.push(request);
+      else if (requested.pathname.includes("/corpus/")) corpusRequests.push(request);
     });
     const checkCorpus = (paths: string[]) => assert.deepEqual(
       corpusRequests.map((request) => request.url()), paths.map((path) => new URL(`corpus/${path}`, url).href),
     );
-    const initial = ["catalog.json", "bwv846/bwv846-prelude.playback.json"];
+    const initial = ["catalog.js", "works/bwv846/prelude.js"];
 
     const response = await page.goto(url.href);
     assert.ok(response?.ok(), `Could not open ${url.href}`);
+    const analysis = await page.locator("body").getAttribute("data-analysis") !== null;
     await play(page, "Prelude");
     checkCorpus(initial);
     const sizes = await Promise.all(corpusRequests.map((request) => request.sizes()));
@@ -107,7 +112,12 @@ async function checkPages(url: URL, local: boolean) {
     await play(page, "Prelude");
     await stop(page);
     assert.match(await page.locator("#credits").innerText(), /BWV 869/);
-    checkCorpus([...initial, "bwv846/bwv846-fugue.playback.json", "bwv869/bwv869-prelude.playback.json"]);
+    checkCorpus([...initial, "works/bwv846/fugue.js", "works/bwv869/prelude.js"]);
+    assert.deepEqual(externalRequests, [], "Playing from Pages should only request local assets");
+    if (!analysis) {
+      assert.deepEqual(analysisRequests, [], "Default Pages playback should not request analysis");
+      assert.ok(!await page.locator("#encoding").isVisible());
+    }
 
     const licenseHref = await page.locator("#project-license").getAttribute("href");
     const licenseURL = new URL(licenseHref ?? "", url);
@@ -123,7 +133,11 @@ async function checkPages(url: URL, local: boolean) {
       if (source) assert.equal(sourceHref, new URL(source).href);
     }
 
-    if (local) assert.equal((await page.request.get(new URL("/corpus/catalog.json", url).href)).status(), 404);
+    if (local) {
+      for (const path of ["corpus/catalog.json", "corpus/bwv846/bwv846-prelude.playback.json"]) {
+        assert.equal((await page.request.get(new URL(path, url).href)).status(), 404);
+      }
+    }
     console.log(`Pages smoke passed at ${url.href}: ${initial.length} initial corpus requests, ${firstScoreBytes} response bytes with headers, playback, stop, voice solo, work switch, and licensing.`);
   } finally {
     await browser.close();

@@ -55,7 +55,7 @@ const changedPerformance = changed("performanceSha256");
 assert.ok(changedPerformance.length === 0, `Legacy Performance changed for ${changedPerformance.join(", ")}`);
 if (checkPlayback) {
   const corpus = currentCorpus();
-  assert.ok(corpus, "Build the corpus before passing --check-playback");
+  assert.ok(corpus, "Run npm run build:analysis before passing --check-playback");
   const changedPlayback = movementIds.filter((id) => {
     const { bwv } = byId.get(id)!;
     const data = readFileSync(new URL(`bwv${bwv}/${id}.playback.json`, corpus));

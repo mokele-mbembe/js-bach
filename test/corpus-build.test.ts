@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { createHash } from "node:crypto";
 import { once } from "node:events";
-import { appendFileSync, cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
@@ -61,7 +61,8 @@ function setup(t: TestContext, configure?: (manifest: WorkSource) => void) {
     rmSync(root, { force: true, recursive: true });
   });
 
-  for (const path of ["package.json", `corpus/${work}`, "node_modules/@xmldom/xmldom", "node_modules/fflate", "dist/src", "dist/scripts", "demo/demo.css"]) {
+  for (const path of ["package.json", "LICENSE", `corpus/${work}`, "node_modules/@xmldom/xmldom", "node_modules/fflate",
+    "dist/src", "dist/scripts", "demo/index.html", "demo/demo.css"]) {
     cpSync(new URL(`../../${path}`, import.meta.url), join(root, path), { recursive: true });
   }
   const output = join(root, "dist/corpus");
@@ -77,6 +78,16 @@ function setup(t: TestContext, configure?: (manifest: WorkSource) => void) {
     return text;
   };
   const initial = saveManifest("Fixture credit A");
+  const demoCatalog = [{
+    id: work, bwv: manifest.bwv, key: manifest.key, composer: manifest.composer, collection: manifest.collection,
+    movements: manifest.movements.map(({ id, kind }) => ({ id, movementId: kind })),
+  }];
+  writeFileSync(join(root, "dist/catalog.js"), `export default ${JSON.stringify(demoCatalog)};\n`);
+  mkdirSync(join(root, "dist/works", work), { recursive: true });
+  for (const { id, kind } of manifest.movements) {
+    const asset = { id, workId: work, movementId: kind };
+    writeFileSync(join(root, "dist/works", work, `${kind}.js`), `export default ${JSON.stringify(asset)};\n`);
+  }
   const current = () => join(output, "builds", readFileSync(join(output, "current"), "utf8").trim());
   const build = (...args: string[]) => {
     const result = spawnSync(process.execPath, [buildScript, ...args], { cwd: root, encoding: "utf8", timeout: 10_000 });
@@ -99,8 +110,8 @@ function setup(t: TestContext, configure?: (manifest: WorkSource) => void) {
     await until(() => existsSync(join(root, "paused")), running);
     return running;
   };
-  const startDemo = async () => {
-    const server = start(["dist/scripts/serve-demo.js"], { PORT: "0" });
+  const startDemo = async (...args: string[]) => {
+    const server = start(["dist/scripts/serve-demo.js", ...args], { PORT: "0" });
     let address: string | undefined;
     await until(() => {
       address = server.output().match(/Demo at (http:\/\/127\.0\.0\.1:\d+)\//)?.[1];
@@ -232,13 +243,13 @@ test("publishing uses the same manifest bytes as the score import", async (t) =>
   assertGeneration(f.current(), edited);
 });
 
-test("overlapping builds publish whole generations and the demo stays pinned to its catalog", async (t) => {
+test("overlapping research builds publish whole generations and optional demo analysis stays pinned", async (t) => {
   const f = setup(t);
   f.build();
   const initial = f.current();
-  const address = await f.startDemo();
+  const address = await f.startDemo("--analysis");
 
-  const second = f.saveManifest("Fixture credit B");
+  const second = f.saveManifest("Fixture credit B for the alternate approved edition of the Well-Tempered Clavier");
   const running = await f.startPausedBuild("stage");
   assert.equal(f.current(), initial);
   assertGeneration(initial, f.initial);
@@ -255,20 +266,29 @@ test("overlapping builds publish whole generations and the demo stays pinned to 
   assertGeneration(other, third);
 
   rmSync(join(f.root, "corpus"), { recursive: true });
-  const oldResponse = await fetch(`${address}/corpus/${work}/${prelude}.playback.json`);
+  const analysisContents = (directory: string) => {
+    const { analysis, sizes } = JSON.parse(readFileSync(join(directory, work, `${prelude}.playback.json`), "utf8")) as PlaybackAsset;
+    return { analysis, sizes };
+  };
+  assert.notDeepEqual(analysisContents(initial), analysisContents(f.current()));
+  const sidecar = `/corpus/analysis/${work}/prelude.json`;
+  const oldResponse = await fetch(`${address}${sidecar}`);
   assert.equal(oldResponse.status, 200);
-  assert.equal(await oldResponse.text(), readFileSync(join(initial, work, `${prelude}.playback.json`), "utf8"));
-  const nextAddress = await f.startDemo();
-  const catalog = await fetch(`${nextAddress}/corpus/catalog.json`);
+  assert.deepEqual(await oldResponse.json(), analysisContents(initial));
+  const nextAddress = await f.startDemo("--analysis");
+  const catalog = await fetch(`${nextAddress}/corpus/catalog.js`);
   assert.equal(catalog.status, 200);
-  assert.deepEqual(await catalog.json(), { works: [{ bwv: "862", key: "A-flat major" }] });
-  const playback = await fetch(`${nextAddress}/corpus/${work}/${prelude}.playback.json`);
+  assert.equal(await catalog.text(), readFileSync(join(f.root, "dist/catalog.js"), "utf8"));
+  const playback = await fetch(`${nextAddress}/corpus/works/${work}/prelude.js`);
   assert.equal(playback.status, 200);
-  assert.equal(await playback.text(), readFileSync(join(f.current(), work, `${prelude}.playback.json`), "utf8"));
-  const internal = await fetch(`${nextAddress}/corpus/${work}/sources.json`);
-  assert.equal(internal.status, 404);
-  const oldEncoding = await fetch(`${nextAddress}/corpus/${work}/${prelude}.transposed.json`);
-  assert.equal(oldEncoding.status, 404);
+  assert.equal(await playback.text(), readFileSync(join(f.root, "dist/works", work, "prelude.js"), "utf8"));
+  const optional = await fetch(`${nextAddress}${sidecar}`);
+  assert.equal(optional.status, 200);
+  assert.deepEqual(await optional.json(), analysisContents(f.current()));
+  assert.match(await (await fetch(nextAddress)).text(), /<body data-analysis>/);
+  for (const path of ["catalog.json", `${work}/${prelude}.playback.json`, `${work}/sources.json`, `${work}/${prelude}.transposed.json`]) {
+    assert.equal((await fetch(`${nextAddress}/corpus/${path}`)).status, 404);
+  }
 });
 
 test("an interrupted staging write leaves the previous generation usable", async (t) => {
@@ -287,14 +307,17 @@ test("an interrupted staging write leaves the previous generation usable", async
   assertGeneration(f.current(), edited);
 });
 
-test("the demo negotiates gzip and identity for scripts and styles with weighted requests", async (t) => {
+test("the demo negotiates gzip and identity for scripts, styles and compact data without a research build", async (t) => {
   const f = setup(t);
-  f.build();
   const address = await f.startDemo();
+  assert.doesNotMatch(await (await fetch(address)).text(), /<body data-analysis>/);
+  assert.equal((await fetch(`${address}/corpus/analysis/${work}/prelude.json`)).status, 404);
 
   for (const [route, asset] of [
     ["src/oscillator-player.js", "dist/src/oscillator-player.js"],
     ["demo.css", "demo/demo.css"],
+    ["corpus/catalog.js", "dist/catalog.js"],
+    [`corpus/works/${work}/prelude.js`, `dist/works/${work}/prelude.js`],
   ] as const) {
     const url = `${address}/${route}`;
     const original = readFileSync(join(f.root, asset), "utf8");
@@ -324,11 +347,18 @@ test("the demo negotiates gzip and identity for scripts and styles with weighted
   }
 });
 
-test("the demo reports how to rebuild a generation without playback files", (t) => {
+test("the demo reports how to rebuild when a compact movement module is missing", (t) => {
   const f = setup(t);
-  f.build();
-  for (const id of [prelude, fugue]) rmSync(join(f.current(), work, `${id}.playback.json`));
+  rmSync(join(f.root, "dist/works", work, "prelude.js"));
   const result = spawnSync(process.execPath, ["dist/scripts/serve-demo.js"], { cwd: f.root, encoding: "utf8", timeout: 10_000 });
   assert.equal(result.status, 1, result.stderr || String(result.error));
-  assert.match(result.stderr, /Rebuild it with npm run build:corpus/);
+  assert.match(result.stderr, /Rebuild with npm run build:corpus/);
+});
+
+test("explicit analysis remains optional when no research generation is installed", async (t) => {
+  const f = setup(t);
+  const address = await f.startDemo("--analysis");
+  assert.doesNotMatch(await (await fetch(address)).text(), /<body data-analysis>/);
+  assert.equal((await fetch(`${address}/corpus/analysis/${work}/prelude.json`)).status, 404);
+  assert.equal((await fetch(`${address}/corpus/works/${work}/prelude.js`)).status, 200);
 });

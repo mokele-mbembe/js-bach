@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       fresh-corpus:
-        description: Recompute all transposition searches
+        description: Include optional q11 analysis by recomputing all transposition searches
         type: boolean
         default: false
 
@@ -23,7 +23,7 @@ jobs:
     uses: ./.github/workflows/verify.yml
     with:
       upload-pages: true
-      reuse-transposition-cache: ${{ github.event_name != 'workflow_dispatch' || !inputs.fresh-corpus }}
+      include-analysis: ${{ github.event_name == 'workflow_dispatch' && inputs.fresh-corpus }}
 
   deploy:
     needs: verify

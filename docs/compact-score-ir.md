@@ -11,9 +11,8 @@ cross-genre samples scheduled for 0.6.x have passed validation.
 The `src/compact-score.ts` module provides `encodeScoreIR`, `decodeScoreIR`,
 `encodeScoreIRBase64`, and `decodeScoreIRBase64`. Binary inputs and outputs are
 `Uint8Array`. The text carrier uses standard padded Base64. Both paths use
-standard browser and Node 22 APIs. The compact browser modules are available in
-the [experimental tarball](compact-package.md). The published preview and the
-demo use the existing playback JSON.
+standard browser and Node 22 APIs. The [npm candidate](compact-package.md) and
+its demo consume these compact movement modules.
 
 ## Envelope
 
@@ -54,10 +53,9 @@ Use Node.js 22.12 or later for the checkout and consumer tooling.
 ```sh
 npm test
 npm run build:corpus
-npm run report:compact
 npm exec -- playwright install --only-shell chromium
 npm run test:compact-browser
-npm run pack:compact:built
+npm run pack:preview:built
 npm run test:compact-package
 ```
 
@@ -67,11 +65,12 @@ browser check imports the decoder and compiler as native modules in Chromium
 and checks the same performance hashes. The compact-package check installs the
 actual tarball in a clean directory and verifies Vite, Rollup, esbuild, and
 TypeScript's `Bundler` and `NodeNext` resolution modes. It writes
-`dist/compact-package-consumer-report.json`. The preview checks verify the
-published package shape and its local CLI.
+`dist/compact-package-consumer-report.json`. The preview checks verify the installed
+CLI and measure the default movement’s cold playback.
 
-The compact report compares the written JSON, binary, Base64, and existing
-playback JSON over the same movements. Size totals sum independently measured
+The optional research command `npm run report:compact` compares the written
+JSON, binary, Base64, and legacy playback JSON. Run `npm run build:analysis`
+first to generate the legacy comparison inputs. Size totals sum independently measured
 movements, including those compressed with gzip level 9 and Brotli quality 11.
 The Base64 ESM estimate includes a standalone literal export. It measures
 movement data, excluding shared runtime code and package metadata. Playback

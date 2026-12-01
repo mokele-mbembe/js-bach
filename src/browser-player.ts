@@ -27,9 +27,8 @@ export interface BrowserPlayer {
 
 export function createBrowserLibrary(
   findMovement: (id: string) => (() => Promise<MovementPlayback>) | undefined,
+  session = createPlaybackSession(),
 ): BrowserPlayer {
-  const session = createPlaybackSession();
-
   function movementLoader(bwv: string, movement: MovementOptions["movement"] = "prelude") {
     if (typeof bwv !== "string" || !/^bwv\d+$/i.test(bwv.trim())) {
       throw new RangeError("Enter a work ID such as bwv846.");

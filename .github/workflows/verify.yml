@@ -10,8 +10,8 @@ on:
         description: Upload the verified demo for deployment
         type: boolean
         default: false
-      reuse-transposition-cache:
-        description: Reuse validated transposition searches
+      include-analysis:
+        description: Recompute the optional q11 analysis for Pages
         type: boolean
         default: false
 
@@ -21,67 +21,37 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
-    env:
-      REUSE_TRANSPOSITION_CACHE: ${{ inputs.reuse-transposition-cache || (!inputs.upload-pages && (github.event_name == 'push' || github.event_name == 'pull_request')) }}
-      VERIFY_COMPACT_PACKAGE: ${{ !inputs.upload-pages && (github.event_name == 'push' || github.event_name == 'pull_request') }}
+    timeout-minutes: ${{ inputs.include-analysis && 55 || 20 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        id: node
         with:
-          node-version: 22
+          node-version: 22.23.5
           cache: ${{ github.event_name != 'workflow_dispatch' && 'npm' || '' }}
           package-manager-cache: false
       - run: npm ci
-      - name: Restore transposition search cache
-        if: env.REUSE_TRANSPOSITION_CACHE == 'true'
-        id: transposition-cache
-        continue-on-error: true
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: dist/transposition-cache
-          key: transposition-search-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.node.outputs.node-version }}-${{ hashFiles('corpus/**', 'src/**', 'scripts/**', 'tsconfig.json', 'package-lock.json') }}
-          restore-keys: |
-            transposition-search-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.node.outputs.node-version }}-
-      - name: Verify corpus with transposition cache
-        if: env.REUSE_TRANSPOSITION_CACHE == 'true'
-        shell: bash
-        run: |
-          npm run verify:cached | tee "$RUNNER_TEMP/corpus-verification.log"
-          grep -E '^Transposition search cache: [0-9]+/[0-9]+ hits$' "$RUNNER_TEMP/corpus-verification.log" >> "$GITHUB_STEP_SUMMARY" || true
-      - name: Verify corpus with a fresh search
-        if: env.REUSE_TRANSPOSITION_CACHE != 'true'
+      - name: Verify corpus and compile compact assets
         run: npm run verify
-      - name: Verify the semantic and legacy playback baselines
-        run: node dist/scripts/semantic-baseline.js --check-playback
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: semantic-baseline
           path: dist/semantic-baseline.json
           if-no-files-found: error
-      - name: Verify and measure the compact Score IR experiment
-        run: node dist/scripts/compact-score-report.js
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: compact-score-report
-          path: dist/compact-score-report.json
-          if-no-files-found: error
-      - name: Locate the published Brotli report
-        id: corpus
-        run: echo "report=dist/corpus/builds/$(cat dist/corpus/current)/compression.md" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: corpus-compression
-          path: ${{ steps.corpus.outputs.report }}
-          if-no-files-found: error
-      - name: Pack the npm preview
+      - name: Pack the runtime and corresponding source
         run: |
           npm run pack:preview:built
           npm pack --dry-run --ignore-scripts --json ./dist/npm/*.tgz > dist/npm/pack.json
-      - name: Install Chromium for the playback check
+          npm run pack:source:built
+      - name: Rebuild the runtime from the corresponding source archive
+        run: npm run verify:source:built
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: corresponding-source
+          path: dist/source/
+          if-no-files-found: error
+      - name: Install Chromium for the playback checks
         run: npm exec -- playwright install --with-deps --only-shell chromium
       - name: Verify the compact decoder and compiler in Chromium
         run: node dist/scripts/compact-browser-check.js
@@ -90,43 +60,37 @@ jobs:
           name: compact-browser-report
           path: dist/compact-browser-report.json
           if-no-files-found: error
-      - name: Verify playback and report download sizes
+      - name: Verify installed consumers and report bundle sizes
+        run: npm run test:compact-package
+      - name: Verify playback and report download and cold-playback sizes
         run: npm run report:preview
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: npm-preview
+          path: dist/npm/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: compact-package-consumers
+          path: dist/compact-package-consumer-report.json
+          if-no-files-found: error
+      - name: Generate optional q11 analysis for Pages
+        if: inputs.upload-pages && inputs.include-analysis
+        run: npm run build:analysis -- --fresh
       - name: Build and verify the static demo
         env:
           JS_BACH_PAGES_SOURCE_URL: ${{ github.server_url }}/${{ github.repository }}/archive/${{ github.sha }}.tar.gz
+          INCLUDE_ANALYSIS: ${{ inputs.include-analysis || false }}
+        shell: bash
         run: |
-          npm run build:pages:built
+          if [[ "$INCLUDE_ANALYSIS" == true ]]; then
+            npm run build:pages:built -- --analysis
+          else
+            npm run build:pages:built
+          fi
           npm run test:pages
       - name: Upload GitHub Pages artifact
         if: inputs.upload-pages && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: dist/pages
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: npm-preview
-          path: dist/npm/
-          if-no-files-found: error
-      - name: Save transposition search cache
-        if: >-
-          env.REUSE_TRANSPOSITION_CACHE == 'true' && github.event_name == 'push' && github.ref_type == 'branch' &&
-          steps.transposition-cache.outputs.cache-primary-key != '' && steps.transposition-cache.outputs.cache-hit != 'true'
-        continue-on-error: true
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: dist/transposition-cache
-          key: ${{ steps.transposition-cache.outputs.cache-primary-key }}
-      - name: Pack and verify the experimental compact package
-        if: env.VERIFY_COMPACT_PACKAGE == 'true'
-        run: |
-          npm run pack:compact:built
-          npm run test:compact-package
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: env.VERIFY_COMPACT_PACKAGE == 'true'
-        with:
-          name: compact-package
-          path: |
-            dist/npm-compact/*.tgz
-            dist/compact-package-consumer-report.json
-          if-no-files-found: error

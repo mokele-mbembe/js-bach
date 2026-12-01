@@ -9,8 +9,8 @@ export async function checkPreviewRaces(browser: Browser, address: string): Prom
   const work847 = page.locator("#works").getByText(/^BWV 847 · /);
   const work846 = page.locator("#works").getByText(/^BWV 846 · /);
   const panel = page.locator("#polyphony");
-  const fugue847 = "**/bwv847-fugue.playback.json";
-  const fugue848 = "/corpus/bwv848/bwv848-fugue.playback.json";
+  const fugue847 = "**/corpus/works/bwv847/fugue.js";
+  const fugue848 = "/corpus/works/bwv848/fugue.js";
   const polyphonyModule = "**/demo/polyphony.js";
   let closing = false;
   let releaseCatalog!: () => void;
@@ -21,7 +21,7 @@ export async function checkPreviewRaces(browser: Browser, address: string): Prom
   const pendingFugue847 = new Promise<void>((resolve) => { releaseFugue847 = resolve; });
 
   try {
-    await page.route("**/corpus/catalog.json", async (route) => {
+    await page.route("**/corpus/catalog.js", async (route) => {
       await pendingCatalog;
       if (!closing) await route.continue();
     }, { times: 1 });
@@ -89,6 +89,22 @@ export async function checkPreviewRaces(browser: Browser, address: string): Prom
   }
 
   await checkMissingPianoRoll(browser, address);
+  await checkRetry(browser, address);
+}
+
+async function checkRetry(browser: Browser, address: string): Promise<void> {
+  const page = await browser.newPage();
+  page.setDefaultTimeout(10_000);
+  const path = "**/corpus/works/bwv846/prelude.js";
+  try {
+    await page.route(path, (route) => route.fulfill({ status: 503 }), { times: 1 });
+    await page.goto(address);
+    await page.getByRole("button", { name: "Retry" }).click();
+    await page.getByText("Ready", { exact: true }).waitFor();
+    assert.ok(await page.getByRole("button", { name: "Play", exact: true }).isEnabled());
+  } finally {
+    await page.close();
+  }
 }
 
 async function checkMissingPianoRoll(browser: Browser, address: string): Promise<void> {
@@ -101,7 +117,7 @@ async function checkMissingPianoRoll(browser: Browser, address: string): Promise
 
   try {
     page.on("request", (request) => {
-      if (request.url().endsWith("/bwv846-fugue.playback.json")) scoreRequests++;
+      if (request.url().endsWith("/corpus/works/bwv846/fugue.js")) scoreRequests++;
     });
     await page.route("**/demo/polyphony.js", async (route) => {
       moduleRequests++;

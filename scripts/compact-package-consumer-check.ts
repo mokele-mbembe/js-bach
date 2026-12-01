@@ -14,10 +14,19 @@ import { rollup, VERSION as rollupVersion } from "rollup";
 import { build as viteBuild, version as viteVersion } from "vite";
 
 const packageName = "@mokele-mbembe/js-bach";
+const catalogSpecifier = `${packageName}/catalog`;
 const target = `${packageName}/works/bwv846/prelude`;
+const secondTarget = `${packageName}/works/bwv847/fugue`;
+const wholeWork = `${packageName}/works/bwv848`;
 const origin = "http://compact-package.test";
-const scenarios = ["signature", "one-movement"] as const;
-type Scenario = (typeof scenarios)[number];
+const scenarios = {
+  signature: { movements: [], pitches: [[70, 69, 72, 71]] },
+  catalog: { movements: [], pitches: [] },
+  "one-movement": { movements: [target], pitches: [[60]] },
+  "two-movements": { movements: [target, secondTarget], pitches: [[60], [72]] },
+  "work-all": { movements: [`${wholeWork}/prelude`, `${wholeWork}/fugue`], pitches: [[77], [68]] },
+};
+type Scenario = keyof typeof scenarios;
 type Files = Map<string, string | Uint8Array>;
 
 interface Bundle {
@@ -43,19 +52,48 @@ function html(entry: string): string {
 function fixture(directory: string, scenario: Scenario): void {
   mkdirSync(directory);
   writeFileSync(join(directory, "index.html"), html("./app.js"));
-  const setup = scenario === "signature"
-    ? `import { signature } from ${JSON.stringify(packageName)};\nconst start = () => signature();`
-    : `import { play } from ${JSON.stringify(packageName)};\nimport asset from ${JSON.stringify(target)};\nconst start = () => play(asset);`;
-  writeFileSync(join(directory, "app.js"), `${setup}
+  if (scenario === "catalog") {
+    writeFileSync(join(directory, "app.js"), `
+      import catalog from ${JSON.stringify(catalogSpecifier)};
+      const state = window.compactPackageCheck;
+      const work = catalog.find(({ id }) => id === "bwv846");
+      state.catalog = {
+        workCount: catalog.length,
+        movementCount: catalog.flatMap(({ movements }) => movements).length,
+        openingMovements: work.movements.map(({ id }) => id),
+      };
+      state.ready = true;
+    `);
+    return;
+  }
+
+  const movements = scenarios[scenario].movements;
+  const setup = {
+    signature: `import { signature } from ${JSON.stringify(packageName)};\nconst start = [() => signature()];`,
+    "work-all": `import { play } from ${JSON.stringify(packageName)};\nimport all from ${JSON.stringify(`${wholeWork}/all`)};\nconst start = all.map((asset) => () => play(asset));`,
+    leaves: `import { play } from ${JSON.stringify(packageName)};\n${movements.map((name, index) =>
+      `import asset${index} from ${JSON.stringify(name)};`).join("\n")}\nconst start = [${movements.map((_, index) =>
+      `() => play(asset${index})`).join(", ")}];`,
+  };
+  const source = scenario === "signature" || scenario === "work-all" ? setup[scenario] : setup.leaves;
+  writeFileSync(join(directory, "app.js"), `${source}
     const state = window.compactPackageCheck;
-    document.querySelector("#play").onclick = async () => {
-      try {
-        const playback = await start();
-        state.stop = () => playback.stop();
-      } catch (error) {
-        state.error = String(error);
+    start.forEach((play, index) => {
+      const button = index === 0 ? document.querySelector("#play") : document.createElement("button");
+      if (index > 0) {
+        button.id = "play-" + (index + 1);
+        button.textContent = "Play next";
+        document.body.append(button);
       }
-    };
+      button.onclick = async () => {
+        try {
+          const playback = await play();
+          state.stop = () => playback.stop();
+        } catch (error) {
+          state.error = String(error);
+        }
+      };
+    });
     state.ready = true;
   `);
 }
@@ -133,7 +171,7 @@ function runNode(directory: string, code: string): string {
 function resolveExports(directory: string) {
   const works = Array.from({ length: 48 }, (_, index) => `${packageName}/works/bwv${846 + index}`);
   const movementSpecifiers = works.flatMap((work) => [`${work}/prelude`, `${work}/fugue`]);
-  const aggregateSpecifiers = [`${packageName}/catalog`, `${packageName}/library`, ...works.flatMap((work) => [work, `${work}/all`])];
+  const aggregateSpecifiers = [catalogSpecifier, `${packageName}/library`, ...works.flatMap((work) => [work, `${work}/all`])];
   const specifiers = [...movementSpecifiers, ...aggregateSpecifiers];
   const entries = JSON.parse(runNode(directory, `
     import { fileURLToPath } from "node:url";
@@ -144,16 +182,20 @@ function resolveExports(directory: string) {
   return {
     movements: new Map(movementSpecifiers.map((specifier) => [locations.get(specifier)!, specifier])),
     aggregate: new Set(aggregateSpecifiers.map((specifier) => locations.get(specifier)!)),
+    locations,
   };
 }
 
 function checkGraph(label: string, scenario: Scenario, { modules }: Bundle, installed: string, exports: ReturnType<typeof resolveExports>): string[] {
   const installedModules = [...modules].filter((path) => path.startsWith(installed + sep));
   assert.ok(installedModules.length > 0, `${label} expected contributing modules from the installed archive`);
-  const loaded = installedModules.flatMap((path) => exports.movements.get(path) ?? []);
-  assert.deepEqual(loaded, scenario === "signature" ? [] : [target], `${label} unexpected movement modules in emitted JavaScript`);
-  if (scenario === "signature") {
-    const corpusCode = installedModules.filter((path) => exports.aggregate.has(path) ||
+  const loaded = installedModules.flatMap((path) => exports.movements.get(path) ?? []).sort();
+  assert.deepEqual(loaded, [...scenarios[scenario].movements].sort(), `${label} unexpected movement modules in emitted JavaScript`);
+  if (scenario === "signature" || scenario === "catalog") {
+    const catalogModule = exports.locations.get(catalogSpecifier)!;
+    const allowed = scenario === "catalog" ? catalogModule : undefined;
+    if (allowed) assert.ok(installedModules.includes(allowed), `${label} should include the installed catalog metadata`);
+    const corpusCode = installedModules.filter((path) => (exports.aggregate.has(path) && path !== allowed) ||
       /(?:^|[/\\])(?:compact-(?:score(?:-bytes)?|performance|library)|performance|score-(?:ir|voices|ties|repeats))\.js$/.test(path));
     assert.deepEqual(corpusCode, [], `${label} included corpus or decoding modules`);
   }
@@ -174,7 +216,8 @@ function checkScorePayloads(label: string, scenario: Scenario, files: Files, sco
       }
     }
   }
-  assert.deepEqual(embedded, scenario === "signature" ? [] : [target], `${label} embedded unexpected score payloads`);
+  embedded.sort();
+  assert.deepEqual(embedded, [...scenarios[scenario].movements].sort(), `${label} embedded unexpected score payloads`);
   return embedded;
 }
 
@@ -200,6 +243,7 @@ function checkPayloadRegression(files: Files, scores: ReadonlyMap<string, string
 function checkInstalledApi(directory: string, modules: ReturnType<typeof resolveExports>): Map<string, string> {
   const canonical = new URL("./canonical-json.js", import.meta.url).href;
   const baseline = fileURLToPath(new URL("../../corpus/wtc-semantic-baseline.json", import.meta.url));
+  const corpus = new URL("../../corpus/", import.meta.url).href;
   const inventory = join(directory, "installed-score-payloads.json");
   const movementSpecifiers = [...modules.movements.values()];
   runNode(directory, `
@@ -239,13 +283,25 @@ function checkInstalledApi(directory: string, modules: ReturnType<typeof resolve
     assert.deepEqual(calls, ["bwv846-prelude"]);
 
     const baseline = JSON.parse(readFileSync(${JSON.stringify(baseline)}, "utf8"));
+    const corpus = ${JSON.stringify(corpus)};
     const specifiers = ${JSON.stringify(movementSpecifiers)};
     const scores = [];
     for (const specifier of specifiers) {
       const { default: asset } = await import(specifier);
-      const id = specifier.split("/").slice(-2).join("-");
+      const [workId, movementId] = specifier.split("/").slice(-2);
+      const id = workId + "-" + movementId;
       assert.equal(asset.id, id);
       assert.ok(typeof asset.score === "string" && asset.score.length > 0, specifier);
+      const manifest = JSON.parse(readFileSync(new URL(workId + "/sources.json", corpus), "utf8"));
+      const source = manifest.movements.find((movement) => movement.id === id);
+      assert.ok(source, id);
+      for (const kind of ["score", "referenceMidi"]) {
+        const metadata = asset.metadata[kind];
+        for (const key of ["sha256", "edition", "attribution", "source", "license", "licenseUrl"]) {
+          assert.equal(metadata[key], source[kind][key], id + " " + kind + " " + key);
+        }
+        assert.ok(metadata.changes, id + " " + kind + " missing conversion notes");
+      }
       const { durationSeconds, notes } = await root.getPerformance(asset);
       const performance = { durationSeconds, notes: notes.map(({ scoreVoice, voiceId, ...note }) => ({
         ...note, voice: scoreVoice, ...(voiceId === null ? {} : { voiceId }),
@@ -306,9 +362,9 @@ function checkTypes(directory: string): void {
   }
 }
 
-async function checkCli(installed: string, entry: string): Promise<void> {
+async function checkCli(directory: string, installed: string, entry: string, exports: ReturnType<typeof resolveExports>): Promise<number> {
   const child = spawn(process.execPath, [join(installed, entry)], {
-    env: { ...process.env, PORT: "0" }, stdio: ["ignore", "pipe", "inherit"],
+    cwd: directory, env: { ...process.env, PORT: "0" }, stdio: ["ignore", "pipe", "inherit"],
   });
   const output = createInterface({ input: child.stdout });
   const closed = once(child, "close");
@@ -319,13 +375,28 @@ async function checkCli(installed: string, entry: string): Promise<void> {
     ]);
     const address = /^Demo at (http:\/\/127\.0\.0\.1:\d+\/)$/u.exec(line)?.[1];
     assert.ok(address, `Unrecognized installed CLI address: ${line}`);
-    const [catalog, playback] = await Promise.all([
-      fetch(`${address}corpus/catalog.json`, { signal: AbortSignal.timeout(5_000) }),
-      fetch(`${address}corpus/bwv846/bwv846-prelude.playback.json`, { signal: AbortSignal.timeout(5_000) }),
+    const request = (path: string) => fetch(new URL(path, address), { signal: AbortSignal.timeout(5_000) });
+    async function checkModule(path: string, file: string) {
+      const response = await request(path);
+      assert.ok(response.ok, `Installed CLI failed to serve ${path}`);
+      assert.match(response.headers.get("content-type") ?? "", /javascript/i, `${path} must be a JavaScript module`);
+      assert.deepEqual(Buffer.from(await response.arrayBuffer()), readFileSync(file), `${path} did not match the installed module`);
+    }
+    const [legacyCatalog, legacyMovement] = await Promise.all([
+      request("corpus/catalog.json"),
+      request("corpus/bwv846/bwv846-prelude.playback.json"),
+      checkModule("corpus/catalog.js", exports.locations.get(catalogSpecifier)!),
     ]);
-    assert.ok(catalog.ok && playback.ok, "Installed compact package CLI failed to serve the legacy demo files");
-    assert.equal((await catalog.json()).works.length, 48);
-    assert.equal((await playback.json()).source.id, "bwv846-prelude");
+    assert.equal(legacyCatalog.status, 404, "The legacy catalog route should be unavailable");
+    assert.equal(legacyMovement.status, 404, "The legacy playback route should be unavailable");
+
+    const movements = [...exports.movements];
+    const simultaneousRequests = 12;
+    for (let index = 0; index < movements.length; index += simultaneousRequests) {
+      await Promise.all(movements.slice(index, index + simultaneousRequests).map(([file, specifier]) =>
+        checkModule(`corpus/${specifier.slice(packageName.length + 1)}.js`, file)));
+    }
+    return movements.length;
   } finally {
     output.close();
     child.kill();
@@ -335,7 +406,14 @@ async function checkCli(installed: string, entry: string): Promise<void> {
 
 declare global {
   interface Window {
-    compactPackageCheck: { contexts: number; pitches: number[]; ready: boolean; stop?(): void; error?: string };
+    compactPackageCheck: {
+      contexts: number;
+      pitches: number[];
+      ready: boolean;
+      stop?(): void;
+      error?: string;
+      catalog?: { workCount: number; movementCount: number; openingMovements: string[] };
+    };
   }
 }
 
@@ -372,33 +450,56 @@ async function checkBrowser(browser: Browser, { files }: Bundle, scenario: Scena
     await page.waitForFunction(() => window.compactPackageCheck.ready, undefined, { timeout: 5_000 });
     assert.equal(await page.evaluate(() => window.compactPackageCheck.contexts), 0, "Import created an AudioContext");
     const before = requests.length;
-    await page.locator("#play").click();
-    const minimum = scenario === "signature" ? 4 : 1;
-    await page.waitForFunction((notes) => {
-      const { error, pitches, stop } = window.compactPackageCheck;
-      return error !== undefined || (stop !== undefined && pitches.length >= notes);
-    }, minimum, { timeout: 5_000 });
-    const result = await page.evaluate((notes) => {
-      const { pitches, contexts, stop, error } = window.compactPackageCheck;
-      stop?.();
-      return { pitches: pitches.slice(0, notes), contexts, error };
-    }, minimum);
+    const pitches: number[] = [];
+    if (scenario === "catalog") {
+      assert.deepEqual(await page.evaluate(() => window.compactPackageCheck.catalog), {
+        workCount: 48, movementCount: 96, openingMovements: ["bwv846-prelude", "bwv846-fugue"],
+      });
+    }
+    for (const [index, expected] of scenarios[scenario].pitches.entries()) {
+      await page.locator(index === 0 ? "#play" : `#play-${index + 1}`).click();
+      await page.waitForFunction((notes) => {
+        const { error, pitches, stop } = window.compactPackageCheck;
+        return error !== undefined || (stop !== undefined && pitches.length >= notes);
+      }, expected.length, { timeout: 5_000 });
+      const result = await page.evaluate((notes) => {
+        const state = window.compactPackageCheck;
+        state.stop?.();
+        const sample = { pitches: state.pitches.slice(0, notes), contexts: state.contexts, error: state.error };
+        state.stop = undefined;
+        state.pitches = [];
+        return sample;
+      }, expected.length);
+      assert.equal(result.error, undefined);
+      assert.equal(result.contexts, 1);
+      assert.deepEqual(result.pitches, expected);
+      pitches.push(...result.pitches);
+    }
     assert.deepEqual(errors, []);
-    assert.equal(result.error, undefined);
-    assert.equal(result.contexts, 1);
-    assert.deepEqual(result.pitches, scenario === "signature" ? [70, 69, 72, 71] : [60]);
     assert.ok(requests.every((file) => files.has(file)), `Requested something outside the bundle: ${requests.join(", ")}`);
     if (scenario === "signature") assert.equal(requests.length, before, "Motif playback requested more files");
-    return { requestsBeforePlay: before, requestsAfterPlay: requests.length - before, pitches: result.pitches };
+    return { requestsBeforePlay: before, requestsAfterPlay: requests.length - before, pitches };
   } finally {
     await page.close();
   }
 }
 
+function checkArchive(tarball: string): void {
+  const files = execFileSync("tar", ["-tzf", tarball], { encoding: "utf8" }).trimEnd().split("\n")
+    .map((path) => path.replace(/^package\//, ""));
+  const excluded = files.filter((path) => path === "source" || path.startsWith("source/") ||
+    /\.(?:mxl|musicxml|mid|midi|playback\.json)$/i.test(path) || /(?:^|\/)catalog\.json$/.test(path));
+  assert.deepEqual(excluded, [], "Compact npm archive contains source scores or legacy JSON assets");
+  for (const notice of ["LICENSE", "SCORE-LICENSES.md", "CORRESPONDING-SOURCE.md"]) {
+    assert.ok(files.includes(notice), `Missing ${notice} from runtime tarball`);
+  }
+}
+
 const project = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8"));
 const artifactName = `mokele-mbembe-js-bach-${project.version}.tgz`;
-const tarball = resolve(process.argv[2] ?? fileURLToPath(new URL(`../npm-compact/${artifactName}`, import.meta.url)));
-assert.ok(existsSync(tarball), "Run npm run pack:compact:built before checking compact package consumers");
+const tarball = resolve(process.argv[2] ?? fileURLToPath(new URL(`../npm/${artifactName}`, import.meta.url)));
+assert.ok(existsSync(tarball), "Run npm run pack:preview:built before checking compact package consumers");
+checkArchive(tarball);
 const npm = process.env.npm_execpath;
 assert.ok(npm, "Run through npm run test:compact-package");
 const directory = realpathSync(mkdtempSync(join(tmpdir(), "js-bach-compact-consumer-")));
@@ -410,18 +511,20 @@ try {
   const manifest = JSON.parse(readFileSync(join(installed, "package.json"), "utf8"));
   assert.equal(manifest.name, packageName);
   assert.equal(manifest.version, project.version);
+  assert.equal(typeof manifest.bin?.["js-bach"], "string", "The installed archive must declare its js-bach CLI entry");
   const exports = resolveExports(directory);
   assert.equal(exports.movements.size, 96, "Each movement should resolve to its own module");
   const scores = checkInstalledApi(directory, exports);
   const movements = scores.size;
   assert.equal(movements, 96);
   checkTypes(directory);
-  await checkCli(installed, manifest.bin["js-bach"]);
+  const cliMovements = await checkCli(directory, installed, manifest.bin["js-bach"], exports);
+  assert.equal(cliMovements, movements);
 
   const browser = await chromium.launch({ channel: process.env.JS_BACH_BROWSER_CHANNEL });
   const results = [];
   try {
-    for (const scenario of scenarios) {
+    for (const scenario of Object.keys(scenarios) as Scenario[]) {
       const app = join(directory, scenario);
       fixture(app, scenario);
       for (const { name, version, build } of bundlers) {
@@ -442,10 +545,10 @@ try {
   }
 
   writeFileSync(new URL("../compact-package-consumer-report.json", import.meta.url), `${JSON.stringify({
-    packageVersion: manifest.version, movements, typeModes, cli: "legacy catalog and playback JSON", results,
+    packageVersion: manifest.version, movements, typeModes, cli: { catalog: "compact ESM", movements: cliMovements }, results,
   }, null, 2)}\n`);
   const summary = ["## Installed compact npm package", "",
-    `Verified ${movements} installed movement exports against the WTC performance baseline, checked declarations with Bundler and NodeNext, and started the installed legacy CLI.`, "",
+    `Verified ${movements} installed movement exports against the WTC performance baseline, checked declarations with Bundler and NodeNext, and matched the installed CLI's catalog and ${cliMovements} movement routes to the package modules.`, "",
     "| Bundler | Consumer | JavaScript files | JavaScript bytes | Movement modules | Score payloads | Requests after play |",
     "| --- | --- | ---: | ---: | ---: | ---: | ---: |",
     ...results.map(({ bundler, version, scenario, javascriptFiles, javascriptBytes, movementModules, scorePayloads, requestsAfterPlay }) =>
