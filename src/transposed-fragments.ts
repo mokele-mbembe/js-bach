@@ -8,6 +8,7 @@ const shortlistSize = 24;
 type FragmentNote = [
   offsetTicks: number, durationTicks: number, scaleSteps: number, semitones: number,
   ties?: number, notations?: NoteEvent["notations"], staffOffset?: number,
+  written?: Pick<NoteEvent, "noteValue" | "timeModification" | "chord">,
 ];
 type Occurrence = [
   voice: string, staff: number, startTick: number, diatonicPitch: number, midiPitch: number, slotDeltas: number[],
@@ -56,9 +57,14 @@ function relativeNotes(window: IndexedNote[]): FragmentNote[] {
     const row: FragmentNote = [tick - anchor.tick, note.durationTicks, diatonic - anchor.diatonic, midi - anchor.midi];
     const ties = Number(note.tieStart) | (Number(note.tieStop) << 1);
     const staffOffset = note.staff - anchor.note.staff;
-    if (ties || note.notations.length || staffOffset) row.push(ties);
-    if (note.notations.length || staffOffset) row.push(note.notations);
-    if (staffOffset) row.push(staffOffset);
+    const { noteValue, timeModification, chord } = note;
+    const written = noteValue || timeModification || chord
+      ? { ...(noteValue && { noteValue }), ...(timeModification && { timeModification }), ...(chord && { chord }) }
+      : undefined;
+    if (ties || note.notations.length || staffOffset || written) row.push(ties);
+    if (note.notations.length || staffOffset || written) row.push(note.notations);
+    if (staffOffset || written) row.push(staffOffset);
+    if (written) row.push(written);
     return row;
   });
 }
@@ -170,13 +176,14 @@ export function expandTransposedFragments(encoded: TransposedScore): ScoreIR {
     for (const [voice, staff, tick, diatonic, midi, slots] of occurrences) {
       if (slots.length !== notes.length) throw new Error("Fragment length does not match its event slots");
       let slot = 0;
-      for (const [index, [offset, durationTicks, scaleSteps, semitones, ties = 0, notations = [], staffOffset = 0]] of notes.entries()) {
+      for (const [index, [offset, durationTicks, scaleSteps, semitones, ties = 0, notations = [], staffOffset = 0, written]] of notes.entries()) {
         slot += slots[index];
         if (events[slot] !== null) throw new Error(`Invalid or reused fragment slot ${slot}`);
         events[slot] = {
           kind: "note", offsetTicks: tick + offset - measureStarts[slot], durationTicks, voice, staff: staff + staffOffset,
           pitch: spellPitch(diatonic + scaleSteps, midi + semitones),
           tieStart: (ties & 1) !== 0, tieStop: (ties & 2) !== 0, notations: structuredClone(notations),
+          ...(written && structuredClone(written)),
         };
       }
     }

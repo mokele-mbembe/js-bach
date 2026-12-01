@@ -77,7 +77,21 @@ const previous = cacheDirectory ?? (fresh ? undefined : currentCorpus());
 const catalog = new Map(works.map(({ bwv, key, composer, collection }) => [bwv, { bwv, key, composer, collection }]));
 const scores = movements.map((movement) => {
   const { id, bwv, title, score: input } = movement;
-  const score = readMovementScore(movement);
+  const written = readMovementScore(movement);
+  // The 0.3.0 playback asset embeds research results over the old score
+  // projection. Measure the richer written IR separately in baseline:semantic.
+  const score = {
+    ...written,
+    measures: written.measures.map(({ implicit, attributeChanges, barlineFermatas, ...measure }) => ({
+      ...measure,
+      events: measure.events.map(({ noteValue, timeModification, ...event }) => {
+        event.notations = event.notations.map(({ source, ...mark }) => mark);
+        if (event.kind === "rest") return event;
+        const { chord, ...note } = event;
+        return note;
+      }),
+    })),
+  };
   const attribution = input.attribution && {
     credit: input.attribution,
     edition: input.edition,
@@ -105,7 +119,7 @@ const scores = movements.map((movement) => {
 
   const work = catalog.get(bwv);
   assert.ok(work, `Missing catalog entry for BWV ${bwv}`);
-  const performance = performanceForMovement(original, movement);
+  const performance = performanceForMovement(written, movement);
   const { kind, key, voices, voiceOverrides, noteOverrides } = movement;
   const scopedScoreVoices = voiceOverrides || noteOverrides
     ? [...new Set([...(voiceOverrides ?? []), ...(noteOverrides ?? [])].map(({ scoreVoice }) => scoreVoice))]
