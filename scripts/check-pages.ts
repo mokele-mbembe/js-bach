@@ -133,6 +133,14 @@ async function checkPages(url: URL, local: boolean) {
       if (source) assert.equal(sourceHref, new URL(source).href);
     }
 
+    const celloLink = new URL("?work=bwv1007&movement=gigue", url);
+    corpusRequests.length = 0;
+    assert.ok((await page.goto(celloLink.href))?.ok(), "Open the movement deep link under the project path");
+    assert.equal(await play(page, "Gigue"), 50, "The BWV 1007 Gigue should begin on D3");
+    await stop(page);
+    checkCorpus(["catalog.js", "works/bwv1007/gigue.js"]);
+    assert.deepEqual(externalRequests, [], "The deep link should only request local assets");
+
     if (local) {
       for (const path of ["corpus/catalog.json", "corpus/bwv846/bwv846-prelude.playback.json"]) {
         assert.equal((await page.request.get(new URL(path, url).href)).status(), 404);

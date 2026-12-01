@@ -12,7 +12,7 @@ import { build as esbuild, version as esbuildVersion } from "esbuild";
 import { chromium, type Browser } from "playwright";
 import { rollup, VERSION as rollupVersion } from "rollup";
 import { build as viteBuild, version as viteVersion } from "vite";
-import { works } from "./corpus.js";
+import { movements as scoredMovements, performanceForMovement, readMovementScore, works, type ScoredMovement } from "./corpus.js";
 
 const packageName = "@mokele-mbembe/js-bach";
 const catalogSpecifier = `${packageName}/catalog`;
@@ -20,13 +20,33 @@ const openingWork = `${packageName}/works/bwv846`;
 const target = `${packageName}/works/bwv846/prelude`;
 const secondTarget = `${packageName}/works/bwv847/fugue`;
 const wholeWork = `${packageName}/works/bwv848`;
+const cello = works.find(({ workId }) => workId === "bwv1007") ?? assert.fail("BWV 1007 is missing from the source catalogue");
+assert.deepEqual(cello.movements.map(({ movementId }) => movementId), [
+  "prelude", "allemande", "courante", "sarabande", "menuet", "gigue",
+], "BWV 1007 must list all six movements in suite order");
+assert.equal(cello.defaultMovementId, "prelude");
+const celloWork = `${packageName}/works/${cello.workId}`;
+const celloMovements = scoredMovements.filter(({ workId }) => workId === cello.workId);
+const celloDefault = celloMovements.find(({ movementId }) => movementId === cello.defaultMovementId) ??
+  assert.fail("BWV 1007 must have a playable default");
+const celloTarget = `${celloWork}/${celloDefault.movementId}`;
 const origin = "http://compact-package.test";
+
+function firstPitch(movement: ScoredMovement): number {
+  const [first] = performanceForMovement(readMovementScore(movement), movement).notes;
+  assert.ok(first, `${movement.id} has no note to audition`);
+  return first.midiPitch;
+}
+
+const celloMovementSpecs = celloMovements.map(({ movementId }) => `${celloWork}/${movementId}`);
 const scenarios = {
   signature: { movements: [], pitches: [[70, 69, 72, 71]] },
   catalog: { movements: [], pitches: [] },
   "one-movement": { movements: [target], pitches: [[60]] },
   "two-movements": { movements: [target, secondTarget], pitches: [[60], [72]] },
-  "work-all": { movements: [`${wholeWork}/prelude`, `${wholeWork}/fugue`], pitches: [[77], [68]] },
+  "work-all": { movements: [`${wholeWork}/prelude`, `${wholeWork}/fugue`], pitches: [[77], [68]], all: `${wholeWork}/all` },
+  "cello-movement": { movements: [celloTarget], pitches: [[43, 50, 59, 57]] },
+  "cello-all": { movements: celloMovementSpecs, pitches: celloMovements.map((movement) => [firstPitch(movement)]), all: `${celloWork}/all` },
 };
 type Scenario = keyof typeof scenarios;
 type Files = Map<string, string | Uint8Array>;
@@ -58,26 +78,31 @@ function fixture(directory: string, scenario: Scenario): void {
     writeFileSync(join(directory, "app.js"), `
       import catalog from ${JSON.stringify(catalogSpecifier)};
       import work from ${JSON.stringify(openingWork)};
+      import cello from ${JSON.stringify(celloWork)};
       const state = window.compactPackageCheck;
       state.catalog = {
         workCount: catalog.length,
         movementCount: catalog.flatMap(({ movements }) => movements).length,
         openingMovements: work.movements.map(({ id, verificationTier }) => [id, verificationTier]),
+        cello: {
+          availability: cello.availability,
+          defaultMovementId: cello.defaultMovementId,
+          movements: cello.movements.map(({ id, availability, verificationTier }) => [id, availability, verificationTier ?? null]),
+        },
       };
       state.ready = true;
     `);
     return;
   }
 
-  const movements = scenarios[scenario].movements;
-  const setup = {
-    signature: `import { signature } from ${JSON.stringify(packageName)};\nconst start = [() => signature()];`,
-    "work-all": `import { play } from ${JSON.stringify(packageName)};\nimport all from ${JSON.stringify(`${wholeWork}/all`)};\nconst start = all.map((asset) => () => play(asset));`,
-    leaves: `import { play } from ${JSON.stringify(packageName)};\n${movements.map((name, index) =>
-      `import asset${index} from ${JSON.stringify(name)};`).join("\n")}\nconst start = [${movements.map((_, index) =>
-      `() => play(asset${index})`).join(", ")}];`,
-  };
-  const source = scenario === "signature" || scenario === "work-all" ? setup[scenario] : setup.leaves;
+  const config = scenarios[scenario];
+  const assets = "all" in config
+    ? `import assets from ${JSON.stringify(config.all)};`
+    : `${config.movements.map((name, index) => `import asset${index} from ${JSON.stringify(name)};`).join("\n")}
+      const assets = [${config.movements.map((_, index) => `asset${index}`).join(", ")}];`;
+  const source = scenario === "signature"
+    ? `import { signature } from ${JSON.stringify(packageName)};\nconst start = [() => signature()];`
+    : `import { play } from ${JSON.stringify(packageName)};\n${assets}\nconst start = assets.map((asset) => () => play(asset));`;
   writeFileSync(join(directory, "app.js"), `${source}
     const state = window.compactPackageCheck;
     start.forEach((play, index) => {
@@ -195,7 +220,7 @@ function checkGraph(label: string, scenario: Scenario, { modules }: Bundle, inst
   const loaded = installedModules.flatMap((path) => exports.movements.get(path) ?? []).sort();
   assert.deepEqual(loaded, [...scenarios[scenario].movements].sort(), `${label} unexpected movement modules in emitted JavaScript`);
   if (scenario === "signature" || scenario === "catalog") {
-    const allowed = new Set(scenario === "catalog" ? [catalogSpecifier, openingWork].map((name) => exports.locations.get(name)!) : []);
+    const allowed = new Set(scenario === "catalog" ? [catalogSpecifier, openingWork, celloWork].map((name) => exports.locations.get(name)!) : []);
     for (const path of allowed) assert.ok(installedModules.includes(path), `${label} should include metadata at ${path}`);
     const corpusCode = installedModules.filter((path) => (exports.aggregate.has(path) && !allowed.has(path)) ||
       /(?:^|[/\\])(?:compact-(?:score(?:-bytes)?|performance|library)|performance|score-(?:ir|voices|ties|repeats))\.js$/.test(path));
@@ -231,7 +256,7 @@ function checkPayloadRegression(files: Files, scores: ReadonlyMap<string, string
   assert.ok(preludeFile, "Expected the actual prelude payload in emitted JavaScript");
   const [name, contents] = preludeFile;
   // The contributing module paths stay the same when the existing prelude bundle also embeds another score.
-  for (const extra of [fugue, target]) {
+  for (const extra of [fugue, target, celloTarget]) {
     const score = scores.get(extra);
     assert.ok(score);
     const altered = new Map(files);
@@ -242,12 +267,12 @@ function checkPayloadRegression(files: Files, scores: ReadonlyMap<string, string
   }
 }
 
-function checkInstalledApi(directory: string): Map<string, string> {
+function checkInstalledApi(directory: string) {
   const canonical = new URL("./canonical-json.js", import.meta.url).href;
   const baseline = fileURLToPath(new URL("../../corpus/wtc-semantic-baseline.json", import.meta.url));
   const inventory = join(directory, "installed-score-payloads.json");
-  const expected = works.map(({ workId, catalogue, availability, defaultMovementId, movements }) => ({
-    workId, catalogue, availability, defaultMovementId,
+  const expected = works.map(({ workId, catalogue, aliases, availability, defaultMovementId, movements }) => ({
+    workId, catalogue, aliases, availability, defaultMovementId,
     movements: movements.map(({ id, movementId, availability, score, referenceMidi, verification }) =>
       ({ id, movementId, availability, score, referenceMidi, verification })),
   }));
@@ -259,6 +284,7 @@ function checkInstalledApi(directory: string): Map<string, string> {
     Object.defineProperty(globalThis, "AudioContext", { get() { throw new Error("Touched Web Audio during import or query"); } });
 
     const packageName = ${JSON.stringify(packageName)};
+    const celloId = ${JSON.stringify(cello.workId)};
     const root = await import(packageName);
     const { default: catalog } = await import(packageName + "/catalog");
     const { default: work } = await import(packageName + "/works/bwv846");
@@ -291,12 +317,13 @@ function checkInstalledApi(directory: string): Map<string, string> {
     const scores = [];
     const hashIds = [];
     assert.deepEqual(catalog.map(({ workId }) => workId), expected.map(({ workId }) => workId));
-    for (const { workId, catalogue, defaultMovementId, availability, movements } of expected) {
+    for (const { workId, catalogue, aliases, defaultMovementId, availability, movements } of expected) {
       const workSpecifier = packageName + "/works/" + workId;
       const { default: detail } = await import(workSpecifier);
       const { default: assets } = await import(workSpecifier + "/all");
       assert.deepEqual(detail, catalog.find((item) => item.workId === workId));
       assert.deepEqual(detail.catalogue, catalogue);
+      assert.deepEqual(detail.aliases, aliases);
       assert.equal(detail.defaultMovementId, defaultMovementId);
       assert.equal(detail.availability, availability);
       assert.deepEqual(detail.movements.map(({ id, movementId, availability, verificationTier, metadata }) =>
@@ -308,9 +335,11 @@ function checkInstalledApi(directory: string): Map<string, string> {
         const specifier = workSpecifier + "/" + movementId;
         if (!source.score) {
           await assert.rejects(import(specifier), { code: "ERR_MODULE_NOT_FOUND" });
+          if (workId === celloId) await assert.rejects(legacy.getPerformance(workId, { movement: movementId }), /No playback data available/);
           continue;
         }
         const { default: asset } = await import(specifier);
+        assert.strictEqual(assets.find((item) => item.id === id), asset, specifier + " must be exported by /all");
         assert.equal(asset.id, id);
         assert.equal(asset.workId, workId);
         assert.equal(asset.movementId, movementId);
@@ -327,8 +356,16 @@ function checkInstalledApi(directory: string): Map<string, string> {
           }
           assert.ok(metadata.changes, id + " " + kind + " missing conversion notes");
         }
-        const { durationSeconds, notes } = await root.getPerformance(asset);
+        const timeline = await root.getPerformance(asset);
+        const { durationSeconds, notes } = timeline;
         assert.ok(notes.length > 0, id);
+        if (workId === celloId) {
+          assert.deepEqual(await legacy.getPerformance(workId, { movement: movementId }), timeline);
+          if (movementId === defaultMovementId) {
+            assert.deepEqual(await legacy.getPerformance(workId), timeline);
+            for (const alias of aliases) assert.deepEqual(await legacy.getPerformance(alias), timeline);
+          }
+        }
         if (Object.hasOwn(baseline.movements, id)) {
           const performance = { durationSeconds, notes: notes.map(({ scoreVoice, voiceId, ...note }) => ({
             ...note, voice: scoreVoice, ...(voiceId === null ? {} : { voiceId }),
@@ -342,9 +379,12 @@ function checkInstalledApi(directory: string): Map<string, string> {
       }
     }
     assert.deepEqual(hashIds.sort(), Object.keys(baseline.movements).sort());
-    writeFileSync(${JSON.stringify(inventory)}, JSON.stringify(scores));
+    writeFileSync(${JSON.stringify(inventory)}, JSON.stringify({ scores, wtcBaselineMovements: hashIds.length }));
   `);
-  return new Map(JSON.parse(readFileSync(inventory, "utf8")) as [string, string][]);
+  const { scores, wtcBaselineMovements } = JSON.parse(readFileSync(inventory, "utf8")) as {
+    scores: [string, string][]; wtcBaselineMovements: number;
+  };
+  return { scores: new Map(scores), wtcBaselineMovements };
 }
 
 const typeModes = [{ module: "ESNext", moduleResolution: "Bundler" }, { module: "NodeNext", moduleResolution: "NodeNext" }];
@@ -352,12 +392,16 @@ const typeModes = [{ module: "ESNext", moduleResolution: "Bundler" }, { module: 
 function checkTypes(directory: string): void {
   writeFileSync(join(directory, "consumer.ts"), `
     import { createPlayer, getPerformance, getVoices, play, signature, stop,
-      type AssetLoader, type AssetPlayer, type CompactMovementAsset, type MixedPlayback, type PerformanceTimeline, type Playback,
+      type AssetLoader, type AssetPlayer, type CompactMovementAsset, type CompactWorkMetadata, type MixedPlayback,
+      type MovementVerification, type PackagedCompactMovementAsset, type PerformanceTimeline, type Playback,
       type PlayOptions, type Voice } from ${JSON.stringify(packageName)};
     import catalog from ${JSON.stringify(`${packageName}/catalog`)};
     import work from ${JSON.stringify(`${packageName}/works/bwv846`)};
     import prelude from ${JSON.stringify(target)};
     import all from ${JSON.stringify(`${packageName}/works/bwv846/all`)};
+    import celloWork from ${JSON.stringify(celloWork)};
+    import cello from ${JSON.stringify(celloTarget)};
+    import celloAll from ${JSON.stringify(`${celloWork}/all`)};
     import * as library from ${JSON.stringify(`${packageName}/library`)};
 
     const asset: CompactMovementAsset = prelude;
@@ -365,6 +409,9 @@ function checkTypes(directory: string): void {
     const firstId: string = catalog[0].workId;
     const tier: 1 | 2 | 3 = prelude.metadata.verification.tier;
     const pieces: readonly CompactMovementAsset[] = all;
+    const suite: CompactWorkMetadata = celloWork;
+    const suiteMovements: readonly PackagedCompactMovementAsset[] = celloAll;
+    const editionReview: MovementVerification = cello.metadata.verification;
     const options: PlayOptions = { tempoRate: 1.5, onNote(note) {
       const pitch: number = note.midiPitch;
       // @ts-expect-error Scheduled note timing is readonly.
@@ -378,7 +425,7 @@ function checkTypes(directory: string): void {
     const voices: Promise<readonly Voice[]> = getVoices(asset);
     const performance: Promise<PerformanceTimeline> = getPerformance(asset);
     const old: Promise<MixedPlayback> = library.play("bwv846", { movement: "fugue" });
-    const general: Promise<MixedPlayback> = library.play("bwv-anh-114", { movement: "chorale" });
+    const general: Promise<MixedPlayback> = library.play(celloWork.workId, { movement: cello.movementId });
     // @ts-expect-error The root API requires an imported movement asset.
     play("bwv846");
     // @ts-expect-error The exported array is readonly.
@@ -446,7 +493,10 @@ declare global {
       ready: boolean;
       stop?(): void;
       error?: string;
-      catalog?: { workCount: number; movementCount: number; openingMovements: [string, number][] };
+      catalog?: {
+        workCount: number; movementCount: number; openingMovements: [string, number][];
+        cello: { availability: string; defaultMovementId?: string; movements: [string, string, number | null][] };
+      };
     };
   }
 }
@@ -490,6 +540,11 @@ async function checkBrowser(browser: Browser, { files }: Bundle, scenario: Scena
         workCount: works.length,
         movementCount: works.reduce((count, { movements }) => count + movements.length, 0),
         openingMovements: [["bwv846-prelude", 1], ["bwv846-fugue", 1]],
+        cello: {
+          availability: cello.availability,
+          defaultMovementId: cello.defaultMovementId,
+          movements: cello.movements.map(({ id, availability, verification }) => [id, availability, verification?.tier ?? null]),
+        },
       });
     }
     for (const [index, expected] of scenarios[scenario].pitches.entries()) {
@@ -549,7 +604,7 @@ try {
   assert.equal(manifest.version, project.version);
   assert.equal(typeof manifest.bin?.["js-bach"], "string", "The installed archive must declare its js-bach CLI entry");
   const exports = resolveExports(directory);
-  const scores = checkInstalledApi(directory);
+  const { scores, wtcBaselineMovements } = checkInstalledApi(directory);
   const movements = scores.size;
   assert.equal(movements, exports.movements.size, "Each playable movement should resolve to its own module");
   checkTypes(directory);
@@ -580,10 +635,11 @@ try {
   }
 
   writeFileSync(new URL("../compact-package-consumer-report.json", import.meta.url), `${JSON.stringify({
-    packageVersion: manifest.version, movements, typeModes, cli: { catalog: "compact ESM", movements: cliMovements }, results,
+    packageVersion: manifest.version, movements, wtcBaselineMovements, typeModes,
+    cli: { catalog: "compact ESM", movements: cliMovements }, results,
   }, null, 2)}\n`);
   const summary = ["## Installed compact npm package", "",
-    `Verified ${movements} installed movement exports against the WTC performance baseline, checked declarations with Bundler and NodeNext, and matched the installed CLI's catalog and ${cliMovements} movement routes to the package modules.`, "",
+    `Checked ${movements} installed movement exports, including ${wtcBaselineMovements} WTC performance baseline matches. Bundler and NodeNext resolved the declarations. The installed CLI served the catalog and ${cliMovements} byte-matched movement modules.`, "",
     "| Bundler | Consumer | JavaScript files | JavaScript bytes | Movement modules | Score payloads | Requests after play |",
     "| --- | --- | ---: | ---: | ---: | ---: | ---: |",
     ...results.map(({ bundler, version, scenario, javascriptFiles, javascriptBytes, movementModules, scorePayloads, requestsAfterPlay }) =>

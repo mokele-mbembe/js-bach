@@ -27,6 +27,8 @@ The player follows simple written repeats, joins tied notes across measures, and
 
 The player loads the catalog and selects the BWV 846 prelude by default. It requests one compact score at a time, cancels an unfinished download on selection changes, and keeps completed movements available for return visits. The rhythm template, transposition, and Brotli comparison panels are available in the development demo after an analysis build. Run `npm run build:analysis` and then `npm run demo:serve -- --analysis` to load those panels.
 
+The source build also includes all six movements of **BWV 1007, Cello Suite No. 1 in G major**. Choose the suite in the catalogue, or append `?work=bwv1007&movement=gigue` to the local player URL to open a single movement. Work and movement selections update the address so it can be opened again from the offline CLI. [BWV 1007 score audit](docs/bwv1007-sources.md)
+
 ### Build the static demo
 
 `npm run build:pages` writes the player and its compact catalog and movement modules to `dist/pages/`. The relative URLs work under a project path. `npm run test:pages` serves that directory under a nested path and checks playback in Chromium. Install the Playwright browser with `npm exec -- playwright install --only-shell chromium` when running this check for the first time.
@@ -35,7 +37,7 @@ The **Verify corpus** workflow builds and tests the static demo from the verifie
 
 ## Play from a browser app
 
-The `0.4.0` candidate includes all 96 movements, offline CLI playback, and TypeScript declarations. Install the local candidate tarball and call `play` from a user interaction. The root API accepts a compact movement asset. Move existing `play("bwv846")` imports to `@mokele-mbembe/js-bach/library` when upgrading from `0.3.0`. Both entries share playback and `stop()`.
+A local tarball built from this checkout includes the 96 WTC movements and all six BWV 1007 movements, offline CLI playback, and TypeScript declarations. Call `play` from a user interaction. The root API accepts a compact movement asset. Move existing `play("bwv846")` imports to `@mokele-mbembe/js-bach/library` when upgrading from `0.3.0`. Both entries share playback and `stop()`.
 
 ```js
 import { play, stop } from "@mokele-mbembe/js-bach";

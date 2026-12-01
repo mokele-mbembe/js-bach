@@ -9,7 +9,9 @@ npm install @mokele-mbembe/js-bach@preview
 npm exec -- js-bach
 ```
 
-Open the loopback address printed in the terminal. Choose a work and select Prelude or Fugue, then click **Play**. Changing the selection stops playback. The default address is `http://127.0.0.1:4173/`. Set `PORT` to use another port.
+Open the loopback address printed in the terminal. Choose a work and a movement, then click **Play**. Changing the selection stops playback. The default address is `http://127.0.0.1:4173/`. Set `PORT` to use another port.
+
+A tarball built from the source checkout also includes the six movements of BWV 1007. Append `?work=bwv1007&movement=gigue` to the local player URL to open Gigue directly. [BWV 1007 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1007-sources.md)
 
 ## Use the browser API
 
