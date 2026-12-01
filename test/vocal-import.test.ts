@@ -84,6 +84,25 @@ test("figures attached to a written rest stay at that rest and add no sound", ()
   roundTrip(score);
 });
 
+test("fractional figured bass durations must map exactly to the written integer tick grid", () => {
+  const figure = (duration: string) =>
+    `<figured-bass><figure><figure-number>6</figure-number></figure><duration>${duration}</duration></figured-bass>`;
+  const attributes = `<attributes>${divisions}</attributes>`;
+  const nextMeasure = `<attributes><divisions>8</divisions></attributes>${note("D", 8)}`;
+  const scoreWithFigures = (first: string, second: string) =>
+    xml([[attributes + figure(first) + figure(second) + note("C", 4), nextMeasure]]);
+  const score = importMusicXml(scoreWithFigures("+1.50", ".5"));
+  assert.equal(score.ticksPerQuarter, 8);
+  assert.deepEqual(score.measures[0].figuredBass, [
+    { anchorEvent: 0, offsetTicks: 0, durationTicks: 3, figures: [{ number: "6" }] },
+    { anchorEvent: 0, offsetTicks: 3, durationTicks: 1, figures: [{ number: "6" }] },
+  ]);
+  roundTrip(score);
+  for (const invalid of [".25", "1.50000000000000001"]) {
+    assert.throws(() => importMusicXml(scoreWithFigures(invalid, ".5")), /off the integer tick grid/);
+  }
+});
+
 test("grace chords retain their written grouping and principal note without stealing playback ticks", () => {
   const otherPart = `<attributes>${divisions}</attributes>${note("A", 8)}`;
   const lead = `<attributes>${divisions}</attributes>${note("C", 4)}`;
@@ -105,6 +124,27 @@ test("a trailing grace chord can explicitly anchor to its preceding note", () =>
     grace("D", 'steal-time-previous="20"') + grace("F", "", true) + note("G", 4)]));
   assert.deepEqual(score.measures[0].graceGroups, [{ eventIndices: [1, 2], anchorEvent: 0 }]);
   roundTrip(score);
+});
+
+test("consecutive grace chords at the same tick keep their separate borrow directions", () => {
+  const first = `<attributes>${divisions}</attributes>${note("C", 4)}`;
+  const afterPrevious = grace("D", 'steal-time-previous="20"') + grace("F", "", true);
+  const beforeNext = grace("E", 'steal-time-following="20"') + grace("B", "", true);
+  const last = note("G", 4);
+  const score = importMusicXml(xml([[first, afterPrevious + beforeNext + last]]));
+  assert.deepEqual(score.measures[1].graceGroups, [
+    { eventIndices: [0, 1], anchorEvent: 0, anchorMeasureOffset: -1 },
+    { eventIndices: [2, 3], anchorEvent: 4 },
+  ]);
+  assert.deepEqual(score.measures[1].events.slice(0, 4).map(({ offsetTicks }) => offsetTicks), [0, 0, 0, 0]);
+  assert.deepEqual(toPerformance(score), toPerformance(importMusicXml(xml([[first, last]]))));
+  roundTrip(score);
+
+  const sameMeasure = importMusicXml(xml([first + beforeNext + afterPrevious + last]));
+  assert.deepEqual(sameMeasure.measures[0].graceGroups, [
+    { eventIndices: [1, 2], anchorEvent: 5 }, { eventIndices: [3, 4], anchorEvent: 0 },
+  ]);
+  roundTrip(sameMeasure);
 });
 
 test("barline grace chords link across the boundary with the target measure's multipart indices", () => {

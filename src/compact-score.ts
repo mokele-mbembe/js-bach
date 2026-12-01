@@ -421,11 +421,17 @@ function validateGraceGroup(group: ScoreGraceGroup, score: ScoreIR, measureIndex
   const anchor = anchorMeasure?.events[anchorIndex];
   if (anchor?.kind !== "note" || anchor.grace || anchor.chord) invalid("grace group anchor must be a principal note");
   if (!group.eventIndices.length) invalid("empty grace group");
+  const followsAnchor = relative === -1 || (relative === 0 && anchorIndex < group.eventIndices[0]);
+  const anchorTick = unsigned(anchorMeasure.startTick + anchor.offsetTicks + (followsAnchor ? anchor.durationTicks : 0));
   const boundaryTick = relative === 1 ? unsigned(measure.startTick + measure.durationTicks) : measure.startTick;
-  if (relative !== 0) {
-    const anchorTick = unsigned(anchorMeasure.startTick + anchor.offsetTicks + (relative === -1 ? anchor.durationTicks : 0));
-    if (anchorTick !== boundaryTick) invalid("grace group anchor does not meet the measure boundary");
-  }
+  if (relative !== 0 && anchorTick !== boundaryTick) invalid("grace group anchor does not meet the measure boundary");
+  const expectedDirection = followsAnchor ? "previous" : "following";
+  let attackDirection: "previous" | "following" | undefined;
+  const validateAttackDirection = () => {
+    if (attackDirection !== undefined && attackDirection !== expectedDirection) {
+      invalid("grace group anchor contradicts the explicit steal-time direction");
+    }
+  };
   let previous = -1;
   for (const index of group.eventIndices) {
     const event = measure.events[unsigned(index)];
@@ -434,12 +440,25 @@ function validateGraceGroup(group: ScoreGraceGroup, score: ScoreIR, measureIndex
         (event.partId ?? score.partId) !== (anchor.partId ?? score.partId) || event.voice !== anchor.voice) {
       invalid("grace group member must be a grace note in its anchor's part and voice");
     }
-    if (relative !== 0 && measure.startTick + event.offsetTicks !== boundaryTick) {
-      invalid("grace group member does not meet the measure boundary");
+    if (measure.startTick + event.offsetTicks !== anchorTick) {
+      invalid(relative === 0 ? "grace group anchor does not meet the member's written tick" :
+        "grace group member does not meet the measure boundary");
     }
+    if (relative === 0 && (anchorIndex < index) !== followsAnchor) {
+      invalid("grace group anchor must precede or follow all its members");
+    }
+    if (!event.chord) {
+      validateAttackDirection();
+      attackDirection = undefined;
+    }
+    // A grace chord borrows as a single attack. A following marker takes precedence when both are present.
+    const attributes = event.grace.attributes;
+    if ("steal-time-following" in attributes) attackDirection = "following";
+    else if (attackDirection === undefined && "steal-time-previous" in attributes) attackDirection = "previous";
     seen.add(index);
     previous = index;
   }
+  validateAttackDirection();
 }
 
 function writeSemanticExtension(tables: WriterTables, score: ScoreIR): Uint8Array | undefined {

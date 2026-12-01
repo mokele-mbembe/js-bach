@@ -156,16 +156,15 @@ function showMovement(movement: Movement): void {
 
   const attribution = score.attribution ?? (referenceMidi && `${referenceMidi.typesetter} (${referenceMidi.edition})`);
   const attributionUrl = score.upstream ?? referenceMidi?.source;
+  const license = score.licenseUrl ? link(score.license, score.licenseUrl) : score.license.toLowerCase();
   credits.replaceChildren(
-    `${work.composer}, ${title}, ${work.catalogue.label}. MusicXML from `,
+    `${work.composer}, ${title}, ${work.catalogue.label}. ${score.licenseNotes ? "Original MusicXML" : "MusicXML"} from `,
     link(score.edition, score.source),
-    " (",
-    score.licenseUrl ? link(score.license, score.licenseUrl) : score.license.toLowerCase(),
-    ")",
+    ...(score.licenseNotes ? [] : [" (", license, ")"]),
     ...(attribution ? [", based on the ", attributionUrl ? link(attribution, attributionUrl) : attribution] : []),
     ". ",
     score.changes,
-    ...(score.licenseNotes ? [" ", score.licenseNotes] : []),
+    ...(score.licenseNotes ? [" ", score.licenseNotes, " Compact adaptation license ", license, "."] : []),
     ...(verification?.tier === 3 ? [" ", verification.pending.map(({ description }) => description).join(" ")] : []),
   );
 

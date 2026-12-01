@@ -120,12 +120,18 @@ async function checkOrchestralDemo(page: Page, address: string, requests: Reques
     if (provenance.licenseNotes) {
       await credits.filter({ hasText: provenance.licenseNotes }).waitFor();
     }
+    const sourceLink = credits.getByRole("link", { name: provenance.edition, exact: true });
+    assert.equal(await sourceLink.getAttribute("href"), provenance.source, "The preview must identify the pinned source");
     if (provenance.licenseUrl) {
-      assert.equal(await credits.getByRole("link", { name: provenance.license, exact: true }).getAttribute("href"),
-        provenance.licenseUrl, "The preview must link to the score licence");
+      const licenseLink = credits.getByRole("link", { name: provenance.license, exact: true });
+      assert.equal(await licenseLink.getAttribute("href"), provenance.licenseUrl, "The preview must link to the score licence");
+      if (provenance.licenseNotes) {
+        assert.match(await sourceLink.evaluate((anchor) => anchor.previousSibling?.textContent ?? ""),
+          /Original MusicXML from $/);
+        assert.match(await licenseLink.evaluate((anchor) => anchor.previousSibling?.textContent ?? ""),
+          /Compact adaptation license $/);
+      }
     }
-    assert.equal(await credits.getByRole("link", { name: provenance.edition, exact: true }).getAttribute("href"),
-      provenance.source, "The preview must identify the pinned source");
   }
   const panel = page.locator("#polyphony");
   await panel.getByRole("heading", { name: `${label} · piano roll` }).waitFor();

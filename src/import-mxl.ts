@@ -260,6 +260,19 @@ function readLyrics(note: Element, retain?: Retain): ScoreLyric[] {
 
 type PendingFigure = Omit<ScoreFiguredBass, "anchorEvent" | "offsetTicks">;
 
+function figuredBassDuration(value: string | undefined, divisions: number | undefined, ticksPerQuarter: number): number {
+  if (divisions === undefined) throw new Error("Missing divisions before timed content");
+  const decimal = value?.match(/^\+?(?:(\d+)(?:\.(\d*))?|\.(\d+))$/);
+  if (!decimal) throw new Error(`Invalid figured-bass duration: ${value ?? "missing"}`);
+  // Work in decimal units so rounding cannot turn an off-grid duration into a whole tick.
+  const fraction = (decimal[2] ?? decimal[3] ?? "").replace(/0+$/, "");
+  const divisor = 10n ** BigInt(fraction.length);
+  const scaled = BigInt((decimal[1] ?? "0") + fraction) * BigInt(ticksPerQuarter / divisions);
+  if (scaled === 0n) throw new Error(`Invalid figured-bass duration: ${value}`);
+  if (scaled % divisor !== 0n) throw new Error(`Figured-bass duration is off the integer tick grid: ${value}`);
+  return safeTicks(Number(scaled / divisor));
+}
+
 function readFiguredBass(element: Element, divisions: number | undefined, ticksPerQuarter: number,
   partId: string | undefined, retain?: Retain): PendingFigure {
   const figures = children(element, "figure").map((figure) => {
@@ -279,7 +292,8 @@ function readFiguredBass(element: Element, divisions: number | undefined, ticksP
   if (figures.length === 0) throw new Error("Expected at least one figured bass figure");
   const durations = children(element, "duration");
   if (durations.length > 1) throw new Error("Duplicate figured bass duration");
-  const durationTicks = durations.length > 0 ? durationOf(element, divisions, ticksPerQuarter, retain) : undefined;
+  const durationTicks = durations.length > 0
+    ? figuredBassDuration(content(element, "duration", retain), divisions, ticksPerQuarter) : undefined;
   const parentheses = element.getAttribute("parentheses");
   if (parentheses !== null && parentheses !== "yes" && parentheses !== "no") throw new Error("Invalid figured bass parentheses");
   retain?.(element, ["parentheses"]);
@@ -313,20 +327,34 @@ function readGraceChordGroups(measures: readonly MeasureIR[], measureIndex: numb
   while (index < events.length) {
     const first = events[index];
     const start = index;
-    index++;
-    if (first.kind !== "note" || !first.grace) continue;
-    const eventIndices = [start];
+    if (first.kind !== "note" || !first.grace) {
+      index++;
+      continue;
+    }
+    const eventIndices: number[] = [];
     let hasChord = false;
-    let stealsFromPrevious = "steal-time-previous" in first.grace.attributes;
-    let stealsFromFollowing = "steal-time-following" in first.grace.attributes;
+    let borrowDirection: "previous" | "following" | undefined;
     while (index < events.length) {
-      const item = events[index];
-      if (item.kind !== "note" || !item.grace || item.offsetTicks !== first.offsetTicks ||
-        item.voice !== first.voice || (!item.chord && item.staff !== first.staff)) break;
-      eventIndices.push(index++);
-      hasChord ||= item.chord === true;
-      stealsFromPrevious ||= "steal-time-previous" in item.grace.attributes;
-      stealsFromFollowing ||= "steal-time-following" in item.grace.attributes;
+      const leader = events[index];
+      if (leader.kind !== "note" || !leader.grace || leader.offsetTicks !== first.offsetTicks ||
+        leader.voice !== first.voice || leader.staff !== first.staff) break;
+      let end = index + 1;
+      let stealsFromPrevious = "steal-time-previous" in leader.grace.attributes;
+      let stealsFromFollowing = "steal-time-following" in leader.grace.attributes;
+      // Keep each chord intact, including tones on other staves.
+      while (end < events.length) {
+        const tone = events[end];
+        if (tone.kind !== "note" || !tone.grace || !tone.chord) break;
+        stealsFromPrevious ||= "steal-time-previous" in tone.grace.attributes;
+        stealsFromFollowing ||= "steal-time-following" in tone.grace.attributes;
+        end++;
+      }
+      // A chord specifying both directions retains both flags and links to the following principal.
+      const direction = stealsFromFollowing ? "following" : stealsFromPrevious ? "previous" : undefined;
+      if (direction && borrowDirection && direction !== borrowDirection) break;
+      borrowDirection ??= direction;
+      hasChord ||= end > index + 1;
+      while (index < end) eventIndices.push(index++);
     }
     // A plain sequence is already encoded by the written zero-duration events.
     if (!hasChord) continue;
@@ -335,7 +363,7 @@ function readGraceChordGroups(measures: readonly MeasureIR[], measureIndex: numb
       !item.grace && !item.chord && item.voice === first.voice && item.staff === first.staff;
     let anchorEvent = -1;
     let anchorMeasureOffset: ScoreGraceGroup["anchorMeasureOffset"];
-    if (!stealsFromPrevious || stealsFromFollowing) {
+    if (borrowDirection !== "previous") {
       const next = measures[measureIndex + 1];
       anchorEvent = events.findIndex((item, candidate) =>
         candidate >= index && sameVoice(item) && item.offsetTicks === first.offsetTicks);
@@ -344,7 +372,7 @@ function readGraceChordGroups(measures: readonly MeasureIR[], measureIndex: numb
         if (anchorEvent >= 0) anchorMeasureOffset = 1;
       }
     }
-    if (anchorEvent < 0 && !stealsFromFollowing) {
+    if (anchorEvent < 0 && borrowDirection !== "following") {
       const previous = measures[measureIndex - 1];
       for (let candidate = start - 1; candidate >= 0; candidate--) {
         const item = events[candidate];

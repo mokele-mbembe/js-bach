@@ -19,6 +19,7 @@ const grace: NoteEvent = {
   ...note, durationTicks: 0, pitch: { step: "B", alter: 0, octave: 3 },
   grace: { type: "16th", attributes: { slash: "yes", "steal-time-following": "15.5" } },
 };
+const backwardGrace: NoteEvent = { ...grace, grace: { attributes: { "steal-time-previous": "20" } } };
 const rich: ScoreIR = {
   ...legacy,
   parts: [{ id: "P1", name: "Stimme" }, { id: "P2", name: "Continuo" }],
@@ -102,7 +103,7 @@ test("grace groups keep adjacent principal notes and their barline boundaries", 
       graceGroups: [{ anchorEvent: 2, anchorMeasureOffset: 1, eventIndices: [1, 2] }],
     }, {
       ...legacy.measures[0], number: "2", startTick: 12,
-      events: [grace, chord, note],
+      events: [backwardGrace, { ...backwardGrace, chord: true }, note],
       graceGroups: [{ anchorEvent: 0, anchorMeasureOffset: -1, eventIndices: [0, 1] }],
     }],
   };
@@ -113,11 +114,45 @@ test("grace groups keep adjacent principal notes and their barline boundaries", 
     /grace group anchor does not meet the measure boundary/);
 });
 
-function withSemantics(payload: number[], capability = 5): Uint8Array {
-  const base = encodeScoreIR(legacy);
+function withSemantics(payload: number[], capability = 5, score = legacy): Uint8Array {
+  const base = encodeScoreIR(score);
   base[5] = capability;
   return Uint8Array.from([...base, 5, payload.length, ...payload]);
 }
+
+test("within a measure grace groups meet their principal's onset or release in their borrow direction", () => {
+  const measure = {
+    ...legacy.measures[0],
+    events: [
+      { ...note, durationTicks: 4 },
+      { ...backwardGrace, offsetTicks: 4 },
+      { ...backwardGrace, offsetTicks: 4, chord: true as const },
+      { ...grace, offsetTicks: 4 },
+      { ...backwardGrace, offsetTicks: 4, chord: true as const },
+      { ...note, offsetTicks: 4, durationTicks: 4 },
+      { ...note, offsetTicks: 8, durationTicks: 4 },
+    ],
+  };
+  const score = { ...legacy, measures: [measure] };
+  const backward = { anchorEvent: 0, eventIndices: [1, 2] };
+  const forward = { anchorEvent: 5, eventIndices: [3, 4] };
+  const grouped = { ...score, measures: [{ ...measure, graceGroups: [backward, forward] }] };
+  assert.deepEqual(decodeScoreIR(encodeScoreIR(grouped)), grouped);
+
+  const wrongTick = { ...forward, anchorEvent: 6 };
+  const wrongDirection = { ...backward, anchorEvent: 5 };
+  const mixedDirections = { ...forward, eventIndices: [1, 2, 3, 4] };
+  for (const [group, error] of [
+    [wrongTick, /anchor does not meet the member's written tick/],
+    [wrongDirection, /anchor contradicts the explicit steal-time direction/],
+    [mixedDirections, /anchor contradicts the explicit steal-time direction/],
+  ] as const) {
+    assert.throws(() => encodeScoreIR({ ...score, measures: [{ ...measure, graceGroups: [group] }] }), error);
+    const { anchorEvent, eventIndices } = group;
+    const chunk = [1, 0, 0, 0, 2, 1, anchorEvent, 0, eventIndices.length, ...eventIndices, 0];
+    assert.throws(() => decodeScoreIR(withSemantics(chunk, 5, score)), error);
+  }
+});
 
 test("malformed semantic chunks and foreign row positions are rejected", () => {
   const base = encodeScoreIR(legacy);
