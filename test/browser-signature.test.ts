@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test, { type TestContext } from "node:test";
-import { createPlayer, type CompactMovementAsset } from "../src/asset-player.js";
+import { createPlayer, type CompactMovementAsset, type Playback } from "../src/asset-player.js";
 import { createBrowserPlayer } from "../src/browser-player.js";
 import { encodeScoreIRBase64 } from "../src/compact-score.js";
 
@@ -164,6 +164,50 @@ test("signature cancels an in-progress asset lookup and ignores its late arrival
   try {
     t.mock.timers.tick(25);
     assert.equal(contexts(), 1);
+    assert.deepEqual(oscillatorStarts.map(({ frequency }) => Math.round(69 + 12 * Math.log2(frequency.value / 440))), [70]);
+  } finally {
+    handle.stop();
+  }
+});
+
+test("a second stop cancels playback started in the loader's abort listener", async (t) => {
+  const { oscillatorStarts, resumeAudio } = fakeBrowserAudio(t);
+  let replacement: Promise<Playback> | undefined;
+  const player = createPlayer({ loadAsset: (_id, { signal }) => {
+    signal.addEventListener("abort", () => { replacement = player.signature(); }, { once: true });
+    return new Promise(() => {});
+  } });
+
+  const first = assert.rejects(player.play(compactMovement.id), { name: "AbortError" });
+  await Promise.resolve();
+  player.stop();
+  assert.ok(replacement, "The listener should start the replacement synchronously");
+  const second = assert.rejects(replacement.then((handle) => handle.stop()), { name: "AbortError" });
+  player.stop();
+  resumeAudio();
+
+  await Promise.all([first, second]);
+  t.mock.timers.tick(25);
+  assert.equal(oscillatorStarts.length, 0);
+});
+
+test("playback started in the abort listener supersedes the start that dispatched it", async (t) => {
+  const { oscillatorStarts, resumeAudio } = fakeBrowserAudio(t);
+  let replacement: Promise<Playback> | undefined;
+  const player = createPlayer({ loadAsset: (_id, { signal }) => {
+    signal.addEventListener("abort", () => { replacement = player.signature(); }, { once: true });
+    return new Promise(() => {});
+  } });
+
+  const first = assert.rejects(player.play(compactMovement.id), { name: "AbortError" });
+  await Promise.resolve();
+  const superseded = assert.rejects(player.play(compactMovement).then((handle) => handle.stop()), { name: "AbortError" });
+  assert.ok(replacement);
+  resumeAudio();
+
+  const handle = await replacement;
+  try {
+    await Promise.all([first, superseded]);
     assert.deepEqual(oscillatorStarts.map(({ frequency }) => Math.round(69 + 12 * Math.log2(frequency.value / 440))), [70]);
   } finally {
     handle.stop();

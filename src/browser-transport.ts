@@ -43,10 +43,18 @@ export function createPlaybackSession() {
   let pending: AbortController | undefined;
   let active: Playback | undefined;
 
+  function replacePlayback(next?: AbortController): void {
+    const previousRequest = pending;
+    const previousPlayback = active;
+    // Abort listeners can synchronously start or stop playback again.
+    pending = next;
+    active = undefined;
+    previousPlayback?.stop();
+    previousRequest?.abort();
+  }
+
   function stop(): void {
-    pending?.abort();
-    pending = undefined;
-    active?.stop();
+    replacePlayback();
   }
 
   async function startPlayback<Data, Handle extends Playback>(
@@ -55,11 +63,11 @@ export function createPlaybackSession() {
   ): Promise<Handle> {
     if (typeof AudioContext !== "function") throw new Error("Playback requires a browser with Web Audio.");
 
-    stop();
     const request = new AbortController();
     const { signal } = request;
-    pending = request;
     try {
+      replacePlayback(request);
+      signal.throwIfAborted();
       const context = audio ??= new AudioContext();
       // Request audio access while still inside the user's click or key handler.
       const resumed = context.resume();

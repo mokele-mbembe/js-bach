@@ -160,14 +160,52 @@ function checkGraph(label: string, scenario: Scenario, { modules }: Bundle, inst
   return loaded;
 }
 
-function checkInstalledApi(directory: string, modules: ReturnType<typeof resolveExports>): number {
+function fileText(contents: string | Uint8Array): string {
+  return typeof contents === "string" ? contents : Buffer.from(contents).toString("utf8");
+}
+
+function checkScorePayloads(label: string, scenario: Scenario, files: Files, scores: ReadonlyMap<string, string>): string[] {
+  const embedded: string[] = [];
+  for (const contents of files.values()) {
+    const text = fileText(contents);
+    for (const [specifier, score] of scores) {
+      for (let index = text.indexOf(score); index !== -1; index = text.indexOf(score, index + score.length)) {
+        embedded.push(specifier);
+      }
+    }
+  }
+  assert.deepEqual(embedded, scenario === "signature" ? [] : [target], `${label} embedded unexpected score payloads`);
+  return embedded;
+}
+
+function checkPayloadRegression(files: Files, scores: ReadonlyMap<string, string>): void {
+  const fugue = `${packageName}/works/bwv846/fugue`;
+  const preludeScore = scores.get(target);
+  assert.ok(preludeScore);
+  const preludeFile = [...files].find(([name, contents]) => name.endsWith(".js") && fileText(contents).includes(preludeScore));
+  assert.ok(preludeFile, "Expected the actual prelude payload in emitted JavaScript");
+  const [name, contents] = preludeFile;
+  // The contributing module paths stay the same when the existing prelude bundle also embeds another score.
+  for (const extra of [fugue, target]) {
+    const score = scores.get(extra);
+    assert.ok(score);
+    const altered = new Map(files);
+    altered.set(name, `${fileText(contents)}\nconst extraScore = ${JSON.stringify(score)};\n`);
+    assert.throws(() => checkScorePayloads("Esbuild regression fixture", "one-movement", altered, scores), (error) =>
+      error instanceof assert.AssertionError && error.message.includes("embedded unexpected score payloads") &&
+      Array.isArray(error.actual) && error.actual.length === 2 && error.actual.includes(extra));
+  }
+}
+
+function checkInstalledApi(directory: string, modules: ReturnType<typeof resolveExports>): Map<string, string> {
   const canonical = new URL("./canonical-json.js", import.meta.url).href;
   const baseline = fileURLToPath(new URL("../../corpus/wtc-semantic-baseline.json", import.meta.url));
+  const inventory = join(directory, "installed-score-payloads.json");
   const movementSpecifiers = [...modules.movements.values()];
-  return Number(runNode(directory, `
+  runNode(directory, `
     import assert from "node:assert/strict";
     import { createHash } from "node:crypto";
-    import { readFileSync } from "node:fs";
+    import { readFileSync, writeFileSync } from "node:fs";
     import { canonicalJson } from ${JSON.stringify(canonical)};
     Object.defineProperty(globalThis, "AudioContext", { get() { throw new Error("Touched Web Audio during import or query"); } });
 
@@ -202,19 +240,23 @@ function checkInstalledApi(directory: string, modules: ReturnType<typeof resolve
 
     const baseline = JSON.parse(readFileSync(${JSON.stringify(baseline)}, "utf8"));
     const specifiers = ${JSON.stringify(movementSpecifiers)};
+    const scores = [];
     for (const specifier of specifiers) {
       const { default: asset } = await import(specifier);
       const id = specifier.split("/").slice(-2).join("-");
       assert.equal(asset.id, id);
+      assert.ok(typeof asset.score === "string" && asset.score.length > 0, specifier);
       const { durationSeconds, notes } = await root.getPerformance(asset);
       const performance = { durationSeconds, notes: notes.map(({ scoreVoice, voiceId, ...note }) => ({
         ...note, voice: scoreVoice, ...(voiceId === null ? {} : { voiceId }),
       })) };
       const hash = createHash("sha256").update(canonicalJson(performance)).digest("hex");
       assert.equal(hash, baseline.movements[id].performanceSha256, id);
+      scores.push([specifier, asset.score]);
     }
-    console.log(specifiers.length);
-  `));
+    writeFileSync(${JSON.stringify(inventory)}, JSON.stringify(scores));
+  `);
+  return new Map(JSON.parse(readFileSync(inventory, "utf8")) as [string, string][]);
 }
 
 const typeModes = [{ module: "ESNext", moduleResolution: "Bundler" }, { module: "NodeNext", moduleResolution: "NodeNext" }];
@@ -370,7 +412,8 @@ try {
   assert.equal(manifest.version, project.version);
   const exports = resolveExports(directory);
   assert.equal(exports.movements.size, 96, "Each movement should resolve to its own module");
-  const movements = checkInstalledApi(directory, exports);
+  const scores = checkInstalledApi(directory, exports);
+  const movements = scores.size;
   assert.equal(movements, 96);
   checkTypes(directory);
   await checkCli(installed, manifest.bin["js-bach"]);
@@ -386,10 +429,12 @@ try {
         console.log(`Checking ${label}`);
         const bundle = await build(app);
         const movementModules = checkGraph(label, scenario, bundle, installed, exports);
+        const scorePayloads = checkScorePayloads(label, scenario, bundle.files, scores);
+        if (scenario === "one-movement" && name === "esbuild") checkPayloadRegression(bundle.files, scores);
         const playback = await checkBrowser(browser, bundle, scenario);
         const scripts = [...bundle.files].filter(([file]) => file.endsWith(".js"));
         const javascriptBytes = scripts.reduce((sum, [, body]) => sum + Buffer.byteLength(body), 0);
-        results.push({ bundler: name, version, scenario, movementModules, javascriptFiles: scripts.length, javascriptBytes, ...playback });
+        results.push({ bundler: name, version, scenario, movementModules, scorePayloads, javascriptFiles: scripts.length, javascriptBytes, ...playback });
       }
     }
   } finally {
@@ -401,10 +446,10 @@ try {
   }, null, 2)}\n`);
   const summary = ["## Installed compact npm package", "",
     `Verified ${movements} installed movement exports against the WTC performance baseline, checked declarations with Bundler and NodeNext, and started the installed legacy CLI.`, "",
-    "| Bundler | Consumer | JavaScript files | JavaScript bytes | Movement modules | Requests after play |",
-    "| --- | --- | ---: | ---: | ---: | ---: |",
-    ...results.map(({ bundler, version, scenario, javascriptFiles, javascriptBytes, movementModules, requestsAfterPlay }) =>
-      `| ${bundler} ${version} | ${scenario} | ${javascriptFiles} | ${javascriptBytes} | ${movementModules.length} | ${requestsAfterPlay} |`),
+    "| Bundler | Consumer | JavaScript files | JavaScript bytes | Movement modules | Score payloads | Requests after play |",
+    "| --- | --- | ---: | ---: | ---: | ---: | ---: |",
+    ...results.map(({ bundler, version, scenario, javascriptFiles, javascriptBytes, movementModules, scorePayloads, requestsAfterPlay }) =>
+      `| ${bundler} ${version} | ${scenario} | ${javascriptFiles} | ${javascriptBytes} | ${movementModules.length} | ${scorePayloads.length} | ${requestsAfterPlay} |`),
   ].join("\n");
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${summary}\n`);
   console.log(summary);
