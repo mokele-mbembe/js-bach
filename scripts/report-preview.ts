@@ -8,8 +8,8 @@ import { createInterface } from "node:readline";
 import { chromium, type Page, type Request } from "playwright";
 import { checkBrowserApi } from "./browser-api-check.js";
 import { compactMovementFiles } from "./compact-package.js";
-import { concertoParts } from "./concerto-audio-check.js";
 import { works } from "./corpus.js";
+import { concerto, kyrie, type OrchestralScore } from "./orchestral-audio-check.js";
 import { checkPianoRoll } from "./piano-roll-check.js";
 import { checkPreviewRaces } from "./preview-races.js";
 
@@ -36,6 +36,8 @@ const fugue847 = "/corpus/works/bwv847/fugue.js";
 const fugue848 = "/corpus/works/bwv848/fugue.js";
 const repeatPrelude = "/corpus/works/bwv869/prelude.js";
 const published030 = { download: 2_393_654, unpacked: 6_135_660, count: 7, body: 41_380, transfer: 42_929 };
+// The sparse semantic decoder and the Tier 3 catalog record add about 2.5 KB to the compact preview.
+const compactFirstPlay = { count: 15, transferBudget: 46_000 };
 
 async function measure(requests: Request[]) {
   const sizes = await Promise.all(requests.map(async (request) => {
@@ -96,50 +98,69 @@ async function checkCelloDemo(page: Page, address: string, requests: Request[]):
   assert.ok(suiteRequests().every(({ origin }) => origin === url.origin), "Cello playback should work offline");
 }
 
-async function checkConcertoDemo(page: Page, address: string, requests: Request[]): Promise<void> {
-  const concerto = works.find(({ workId }) => workId === "bwv1043");
-  assert.ok(concerto);
-  assert.deepEqual(concerto.movements.map(({ movementId, availability }) => [movementId, availability]), [
-    ["vivace", "playable"], ["largo-ma-non-tanto", "unavailable"], ["allegro", "unavailable"],
-  ]);
-  const url = new URL("?work=bwv1043&movement=vivace", address);
+async function checkOrchestralDemo(page: Page, address: string, requests: Request[], score: OrchestralScore): Promise<void> {
+  const { workId, movementId, label, parts } = score;
+  const work = works.find((entry) => entry.workId === workId);
+  const movement = work?.movements.find((entry) => entry.movementId === movementId);
+  assert.ok(work && movement?.score);
+  const { title, score: provenance, verification } = movement;
+  const url = new URL(address);
+  url.search = new URLSearchParams({ work: workId, movement: movementId }).toString();
   const requestIndex = requests.length;
   await page.route((urlToLoad) => urlToLoad.origin !== url.origin, (route) => route.abort());
   await page.goto(url.href);
-  await page.getByRole("heading", { name: concerto.title }).waitFor();
+  await page.getByRole("heading", { name: work.title }).waitFor();
+  if (verification?.tier === 3) {
+    await page.locator("#movement-choices").getByText(`${title} · Tier 3 preview`, { exact: true }).waitFor();
+    await page.locator("#catalogue").filter({ hasText: "Tier 3 preview" }).waitFor();
+    const credits = page.locator("#credits");
+    for (const { description } of verification.pending) {
+      await credits.filter({ hasText: description }).waitFor();
+    }
+    if (provenance.licenseNotes) {
+      await credits.filter({ hasText: provenance.licenseNotes }).waitFor();
+    }
+    if (provenance.licenseUrl) {
+      assert.equal(await credits.getByRole("link", { name: provenance.license, exact: true }).getAttribute("href"),
+        provenance.licenseUrl, "The preview must link to the score licence");
+    }
+    assert.equal(await credits.getByRole("link", { name: provenance.edition, exact: true }).getAttribute("href"),
+      provenance.source, "The preview must identify the pinned source");
+  }
   const panel = page.locator("#polyphony");
-  await panel.getByRole("heading", { name: "BWV 1043 Vivace · piano roll" }).waitFor();
+  await panel.getByRole("heading", { name: `${label} · piano roll` }).waitFor();
   const muteButtons = panel.locator('input[type="checkbox"]');
   assert.deepEqual(await muteButtons.evaluateAll((inputs) => inputs.map((input) => (input as HTMLInputElement).value)),
-    concertoParts.map(({ id }) => id));
+    parts.map(({ id }) => id));
   const swatches = await panel.locator("#mute-choices label").evaluateAll((labels: HTMLLabelElement[]) =>
     labels.map((label) => label.style.getPropertyValue("--voice-color")));
-  assert.equal(new Set(swatches).size, concertoParts.length, "Each part must have its own piano-roll color");
+  assert.equal(new Set(swatches).size, parts.length, "Each part must have its own piano-roll color");
   const gainBefore = await page.evaluate(() => window.jsBachVoiceGainChanges.length);
   const panBefore = await page.evaluate(() => window.jsBachVoicePanChanges.length);
-  await play(page, "Vivace");
+  await play(page, title);
   const spread = panel.getByRole("button", { name: "Spread voices" });
   await spread.click();
   assert.equal(await spread.getAttribute("aria-pressed"), "true");
-  for (const { name } of concertoParts) await panel.getByText(`Mute ${name}`, { exact: true }).click();
+  for (const { name } of parts) await panel.getByText(`Mute ${name}`, { exact: true }).click();
   await page.waitForFunction(() => document.querySelector<HTMLProgressElement>("#progress")!.value > 0);
-  for (const { name } of concertoParts) await panel.getByText(`Mute ${name}`, { exact: true }).click();
+  for (const { name } of parts) await panel.getByText(`Mute ${name}`, { exact: true }).click();
   await spread.click();
   const { gains, pans } = await page.evaluate(({ gainBefore, panBefore }) => ({
     gains: window.jsBachVoiceGainChanges.slice(gainBefore), pans: window.jsBachVoicePanChanges.slice(panBefore),
   }), { gainBefore, panBefore });
-  const buses = gains.slice(0, concertoParts.length).map(({ bus }) => bus);
-  assert.equal(new Set(buses).size, concertoParts.length, "Each part checkbox must update a separate GainNode");
+  const buses = gains.slice(0, parts.length).map(({ bus }) => bus);
+  assert.equal(new Set(buses).size, parts.length, "Each part checkbox must update a separate GainNode");
   assert.deepEqual(gains, [0, 1].flatMap((target) => buses.map((bus) => ({ bus, target, initialGain: 1 }))));
-  assert.deepEqual(pans, [true, false].flatMap((spread) => concertoParts.map((_, bus) => ({
-    bus: panBefore + bus, target: spread ? 2 * bus / (concertoParts.length - 1) - 1 : 0,
+  assert.deepEqual(pans, [true, false].flatMap((spread) => parts.map((_, bus) => ({
+    bus: panBefore + bus, target: spread ? 2 * bus / (parts.length - 1) - 1 : 0,
   }))), "Spread and reset must update each independent stereo panner");
   await page.locator("#stop").click();
 
-  const solo = concertoParts[1];
+  const solo = parts.find(({ firstPitch }) => firstPitch) ?? parts[1];
   await page.locator("#voice-choices").getByText(solo.name, { exact: true }).click();
-  await play(page, `Vivace · ${solo.name}`);
-  for (const entry of concerto.movements.slice(1)) {
+  await play(page, `${title} · ${solo.name}`);
+  const unavailable = work.movements.filter(({ availability }) => availability === "unavailable");
+  for (const entry of unavailable) {
     await page.locator("#movement-choices").getByText(`${entry.title} · Unavailable`, { exact: true }).click();
     await page.getByText(`${entry.title} is unavailable for playback.`, { exact: true }).waitFor();
     assert.ok(await page.locator("#play").isDisabled());
@@ -147,13 +168,15 @@ async function checkConcertoDemo(page: Page, address: string, requests: Request[
     assert.ok(await panel.isHidden());
     assert.equal(new URL(page.url()).searchParams.get("movement"), entry.movementId);
   }
-  await page.locator("#movement-choices").getByText("Vivace", { exact: true }).click();
-  await play(page, "Vivace");
+  if (unavailable.length > 0) {
+    await page.locator("#movement-choices").getByText(title, { exact: true }).click();
+    await play(page, title);
+  }
   await page.locator("#stop").click();
   const requested = requests.slice(requestIndex).map((request) => new URL(request.url()));
-  assert.ok(requested.every(({ origin }) => origin === url.origin), "The concerto must work offline");
+  assert.ok(requested.every(({ origin }) => origin === url.origin), `${label} must work offline`);
   assert.deepEqual(requested.map(({ pathname }) => pathname).filter((path) => path.startsWith("/corpus/")),
-    [catalog, "/corpus/works/bwv1043/vivace.js"], "Unavailable movements must not fetch score files");
+    [catalog, `/corpus/works/${workId}/${movementId}.js`], "The demo must fetch only the selected score");
 }
 
 async function checkDemo(address: string, packageRoot: string) {
@@ -207,10 +230,13 @@ async function checkDemo(address: string, packageRoot: string) {
 
     await page.goto(address);
     await play(page, "Prelude");
+    assert.doesNotMatch(await page.locator("#catalogue").textContent() ?? "", /Tier 3 preview/,
+      "The verified WTC prelude must not appear as a Tier 3 preview");
     assert.deepEqual(scorePaths(), [catalog, prelude], "Cold playback should request only the catalog and BWV 846 prelude");
     const [firstPlay, firstScore] = await Promise.all([measure(requests.slice()), measure(scoreRequests())]);
-    assert.ok(firstPlay.transfer <= published030.transfer,
-      `Cold playback transferred ${firstPlay.transfer} B across ${firstPlay.count} requests, above the ${published030.transfer} B baseline`);
+    assert.equal(firstPlay.count, compactFirstPlay.count, "Cold playback request count changed");
+    assert.ok(firstPlay.transfer <= compactFirstPlay.transferBudget,
+      `Cold playback transferred ${firstPlay.transfer} B, above the ${compactFirstPlay.transferBudget} B budget`);
     assert.ok(requests.every((request) => new URL(request.url()).origin === new URL(address).origin),
       "The installed demo should play without network access beyond the local CLI");
     assert.ok(requests.every((request) => !/\/demo\/(?:polyphony|practice-loop)\.js$/u.test(request.url())),
@@ -287,7 +313,7 @@ async function checkDemo(address: string, packageRoot: string) {
     assert.deepEqual(scorePaths(), [catalog, prelude, fugue, fugue847, fugue848, repeatPrelude],
       "Work changes should fetch only the current movement and cache prior loads");
     await checkCelloDemo(page, address, requests);
-    await checkConcertoDemo(page, address, requests);
+    for (const score of [concerto, kyrie]) await checkOrchestralDemo(page, address, requests, score);
     await checkPreviewRaces(browser, address);
     const ensembleAudio = await checkBrowserApi(browser, address, packageRoot);
     await checkPianoRoll(browser, address);
@@ -350,6 +376,7 @@ try {
       "Chromium verified the packaged signature API's four triangle oscillator pitches in order, early stop, and playback without score requests.", "",
       "The installed CLI opened a BWV 1007 movement deep link with only the local catalog and selected score. Chromium then played every available movement from the suite.", "",
       "The installed CLI opened the BWV 1043 Vivace deep link and mixed six independent part buses offline. The other two concerto movements showed their unavailable state without requesting score payloads. The packaged browser API scheduled and isolated each part in solo and checked every full-movement note callback against the published timeline.", "",
+      "The installed CLI opened the BWV 232 Kyrie eleison II deep link offline, marked it Tier 3, and independently muted and panned all thirteen parts. The browser API isolated every solo and confirmed both oboes d’amore sounded three semitones below their first written pitches.", "",
       "Offline Chromium rendering confirmed that centered pan and the no-panner fallback match the direct output level, and that hard pan isolates the intended channel at constant stereo power.", "",
       "Chromium checked that tempo changes scale the audio clock while seeking, note callbacks, and the Canvas playhead retain their movement positions. The transposed oscillator and highlighted pitch were checked for BWV 848's cross-voice tie.", "",
       "Chromium measured oscillator frequencies for BWV 846 in equal temperament, Kirnberger III and Vallotti, and for the transposed BWV 848 tie in Werckmeister III. The tests exercised both A4 reference pitches.", "",

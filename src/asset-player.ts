@@ -17,7 +17,10 @@ export type {
 export interface CompactMovementMetadata {
   readonly title: string;
   readonly key?: string;
-  readonly score: PlaybackAsset["source"]["score"] & { readonly sha256?: string };
+  readonly score: PlaybackAsset["source"]["score"] & {
+    readonly sha256?: string;
+    readonly licenseNotes?: string;
+  };
   readonly referenceMidi?: PlaybackAsset["source"]["referenceMidi"] & {
     readonly sha256?: string;
     readonly license?: string;

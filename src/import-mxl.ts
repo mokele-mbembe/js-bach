@@ -1,7 +1,8 @@
 import { DOMParser, onErrorStopParsing, type Element } from "@xmldom/xmldom";
 import { unzipSync } from "fflate";
-import { midiPitch, naturalSemitones, type MeasureIR, type NotationMark, type ScoreAttributeChange, type ScoreInstrument,
-  type ScoreIR, type ScorePart, type ScoreTranspose, type TimeModification, type WrittenPitch } from "./score-ir.js";
+import { midiPitch, naturalSemitones, type LyricElement, type MeasureIR, type NotationMark, type NoteEvent,
+  type ScoreAttributeChange, type ScoreExtend, type ScoreFiguredBass, type ScoreGraceGroup, type ScoreInstrument,
+  type ScoreIR, type ScoreLyric, type ScorePart, type ScoreTranspose, type TimeModification, type WrittenPitch } from "./score-ir.js";
 import { createSourceFeatureInventory, type SourceFeatureReport } from "./source-features.js";
 
 interface ImportOptions {
@@ -155,9 +156,15 @@ function readAttributeChange(element: Element, offsetTicks: number, partId: stri
     const mode = content(key, "mode", retain);
     return [{ ...staffScope(key, retain), fifths, ...(mode !== undefined && { mode }) }];
   });
-  const meters = children(element, "time").flatMap((time) => {
-    if (child(time, "senza-misura")) return [];
+  const meters = children(element, "time").map((time): NonNullable<ScoreAttributeChange["meters"]>[number] => {
+    const scope = staffScope(time, retain);
     const pairs = children(time).filter(({ localName }) => localName === "beats" || localName === "beat-type");
+    const free = children(time, "senza-misura");
+    if (free.length > 0) {
+      if (free.length !== 1 || pairs.length > 0) throw new Error("Expected a single senza-misura with no beat groups");
+      retain?.(free[0]);
+      return { ...scope, groups: [], senzaMisura: free[0].textContent?.trim() ?? "" };
+    }
     if (pairs.length === 0 || pairs.length % 2 !== 0) throw new Error("Expected paired beats and beat-type");
     const groups = [];
     for (let index = 0; index < pairs.length; index += 2) {
@@ -172,7 +179,7 @@ function readAttributeChange(element: Element, offsetTicks: number, partId: stri
       retain?.(beats);
       retain?.(beatType);
     }
-    return [{ ...staffScope(time, retain), groups }];
+    return { ...scope, groups };
   });
   const clefs = children(element, "clef").map((clef) => {
     const sign = content(clef, "sign", retain);
@@ -200,6 +207,165 @@ function readAttributeChange(element: Element, offsetTicks: number, partId: stri
     ...(clefs.length > 0 && { clefs }),
     ...(transposes.length > 0 && { transposes }),
   };
+}
+
+function readExtend(element: Element, retain?: Retain): ScoreExtend {
+  const type = element.getAttribute("type");
+  if (type !== null && type !== "start" && type !== "continue" && type !== "stop") {
+    throw new Error(`Invalid extension type: ${type}`);
+  }
+  retain?.(element, ["type"]);
+  return type === null ? {} : { type };
+}
+
+function readLyrics(note: Element, retain?: Retain): ScoreLyric[] {
+  return children(note, "lyric").map((lyric) => {
+    const number = lyric.getAttribute("number");
+    const name = lyric.getAttribute("name");
+    const elements: LyricElement[] = [];
+    for (const item of children(lyric)) {
+      const kind = item.localName;
+      switch (kind) {
+        case "syllabic": {
+          const text = item.textContent?.trim() ?? "";
+          if (text !== "single" && text !== "begin" && text !== "middle" && text !== "end") {
+            throw new Error(`Invalid lyric syllabic value: ${text}`);
+          }
+          retain?.(item);
+          elements.push({ kind, text });
+          break;
+        }
+        case "text":
+        case "elision":
+          retain?.(item);
+          elements.push({ kind, text: item.textContent ?? "" });
+          break;
+        case "extend":
+          elements.push({ kind, ...readExtend(item, retain) });
+          break;
+        case "end-line":
+        case "end-paragraph":
+        case "laughing":
+        case "humming":
+          retain?.(item);
+          elements.push({ kind });
+          break;
+      }
+    }
+    if (elements.length === 0) throw new Error("Expected lyric content");
+    retain?.(lyric, ["number", "name"]);
+    return { ...(number !== null && { number }), ...(name !== null && { name }), elements };
+  });
+}
+
+type PendingFigure = Omit<ScoreFiguredBass, "anchorEvent" | "offsetTicks">;
+
+function readFiguredBass(element: Element, divisions: number | undefined, ticksPerQuarter: number,
+  partId: string | undefined, retain?: Retain): PendingFigure {
+  const figures = children(element, "figure").map((figure) => {
+    for (const name of ["prefix", "figure-number", "suffix", "extend"]) {
+      if (children(figure, name).length > 1) throw new Error(`Duplicate figured bass ${name}`);
+    }
+    const prefix = content(figure, "prefix", retain);
+    const number = content(figure, "figure-number", retain);
+    const suffix = content(figure, "suffix", retain);
+    const extend = child(figure, "extend");
+    retain?.(figure);
+    return {
+      ...(prefix !== undefined && { prefix }), ...(number !== undefined && { number }), ...(suffix !== undefined && { suffix }),
+      ...(extend && { extend: readExtend(extend, retain) }),
+    };
+  });
+  if (figures.length === 0) throw new Error("Expected at least one figured bass figure");
+  const durations = children(element, "duration");
+  if (durations.length > 1) throw new Error("Duplicate figured bass duration");
+  const durationTicks = durations.length > 0 ? durationOf(element, divisions, ticksPerQuarter, retain) : undefined;
+  const parentheses = element.getAttribute("parentheses");
+  if (parentheses !== null && parentheses !== "yes" && parentheses !== "no") throw new Error("Invalid figured bass parentheses");
+  retain?.(element, ["parentheses"]);
+  return {
+    figures, ...(durationTicks !== undefined && { durationTicks }), ...(partId !== undefined && { partId }),
+    ...(parentheses !== null && { parentheses: parentheses === "yes" }),
+  };
+}
+
+function anchorFiguredBass(measure: MeasureIR, note: Pick<NoteEvent, "offsetTicks" | "durationTicks">, pending: PendingFigure[]): void {
+  const anchorEvent = measure.events.length;
+  let offsetTicks = note.offsetTicks;
+  const figures = measure.figuredBass ??= [];
+  for (const [index, figure] of pending.entries()) {
+    if (figure.durationTicks === undefined && index + 1 < pending.length) {
+      throw new Error("Expected a duration before the next figured bass change on the same note");
+    }
+    if (offsetTicks >= note.offsetTicks + note.durationTicks) {
+      throw new Error("Figured bass change starts outside its anchored note");
+    }
+    figures.push({ ...figure, offsetTicks, anchorEvent });
+    offsetTicks = safeTicks(offsetTicks + (figure.durationTicks ?? 0));
+  }
+  pending.length = 0;
+}
+
+function readGraceChordGroups(measures: readonly MeasureIR[], measureIndex: number): ScoreGraceGroup[] {
+  const { events, startTick } = measures[measureIndex];
+  const groups: ScoreGraceGroup[] = [];
+  let index = 0;
+  while (index < events.length) {
+    const first = events[index];
+    const start = index;
+    index++;
+    if (first.kind !== "note" || !first.grace) continue;
+    const eventIndices = [start];
+    let hasChord = false;
+    let stealsFromPrevious = "steal-time-previous" in first.grace.attributes;
+    let stealsFromFollowing = "steal-time-following" in first.grace.attributes;
+    while (index < events.length) {
+      const item = events[index];
+      if (item.kind !== "note" || !item.grace || item.offsetTicks !== first.offsetTicks ||
+        item.voice !== first.voice || (!item.chord && item.staff !== first.staff)) break;
+      eventIndices.push(index++);
+      hasChord ||= item.chord === true;
+      stealsFromPrevious ||= "steal-time-previous" in item.grace.attributes;
+      stealsFromFollowing ||= "steal-time-following" in item.grace.attributes;
+    }
+    // A plain sequence is already encoded by the written zero-duration events.
+    if (!hasChord) continue;
+    const graceTick = startTick + first.offsetTicks;
+    const sameVoice = (item: MeasureIR["events"][number]): item is NoteEvent => item.kind === "note" &&
+      !item.grace && !item.chord && item.voice === first.voice && item.staff === first.staff;
+    let anchorEvent = -1;
+    let anchorMeasureOffset: ScoreGraceGroup["anchorMeasureOffset"];
+    if (!stealsFromPrevious || stealsFromFollowing) {
+      const next = measures[measureIndex + 1];
+      anchorEvent = events.findIndex((item, candidate) =>
+        candidate >= index && sameVoice(item) && item.offsetTicks === first.offsetTicks);
+      if (anchorEvent < 0 && next?.startTick === graceTick) {
+        anchorEvent = next.events.findIndex((item) => sameVoice(item) && item.offsetTicks === 0);
+        if (anchorEvent >= 0) anchorMeasureOffset = 1;
+      }
+    }
+    if (anchorEvent < 0 && !stealsFromFollowing) {
+      const previous = measures[measureIndex - 1];
+      for (let candidate = start - 1; candidate >= 0; candidate--) {
+        const item = events[candidate];
+        if (!sameVoice(item) || item.offsetTicks + item.durationTicks !== first.offsetTicks) continue;
+        anchorEvent = candidate;
+        break;
+      }
+      if (anchorEvent < 0 && previous && first.offsetTicks === 0) {
+        for (let candidate = previous.events.length - 1; candidate >= 0; candidate--) {
+          const item = previous.events[candidate];
+          if (!sameVoice(item) || item.offsetTicks + item.durationTicks !== previous.durationTicks) continue;
+          anchorEvent = candidate;
+          anchorMeasureOffset = -1;
+          break;
+        }
+      }
+    }
+    if (anchorEvent < 0) throw new Error("Grace chord group has no principal note at this written position in its voice");
+    groups.push({ eventIndices, anchorEvent, ...(anchorMeasureOffset !== undefined && { anchorMeasureOffset }) });
+  }
+  return groups;
 }
 
 function readTimeModification(element: Element, retain?: Retain): TimeModification {
@@ -365,6 +531,7 @@ type PartData = Pick<ScoreIR, "measures" | "tempoChanges">;
 function mergePart(first: PartData, part: PartData, id: string): void {
   if (part.measures.length !== first.measures.length) throw new Error(`Part ${id} has a different measure count`);
   const repeatsInPart = part.measures.some(({ repeatStart, repeatEnd }) => repeatStart || repeatEnd !== undefined);
+  const eventOffsets = first.measures.map(({ events }) => events.length);
   for (const [index, measure] of part.measures.entries()) {
     const shared = first.measures[index];
     try {
@@ -377,9 +544,17 @@ function mergePart(first: PartData, part: PartData, id: string): void {
     } catch (cause) {
       throw measureError(id, measure.number, cause);
     }
+    const eventOffset = eventOffsets[index];
     for (const event of measure.events) shared.events.push(event);
     if (measure.attributeChanges) (shared.attributeChanges ??= []).push(...measure.attributeChanges);
     if (measure.barlineFermatas) (shared.barlineFermatas ??= []).push(...measure.barlineFermatas);
+    if (measure.figuredBass) (shared.figuredBass ??= []).push(...measure.figuredBass.map((figure) =>
+      ({ ...figure, anchorEvent: figure.anchorEvent + eventOffset })));
+    if (measure.graceGroups) (shared.graceGroups ??= []).push(...measure.graceGroups.map((group) => ({
+      ...group,
+      anchorEvent: group.anchorEvent + eventOffsets[index + (group.anchorMeasureOffset ?? 0)],
+      eventIndices: group.eventIndices.map((eventIndex) => eventIndex + eventOffset),
+    })));
     shared.attributeChanges?.sort((a, b) => a.offsetTicks - b.offsetTicks);
   }
   const tempos = new Map(first.tempoChanges.map(({ tick, beatsPerMinute }) => [tick, beatsPerMinute]));
@@ -410,7 +585,8 @@ function readPart({ id: partId, measures }: { id: string; measures: readonly Ele
       if (controlling !== null && controlling !== "no") throw new Error("Non-controlling measure bars are unsupported");
       retain?.(measure, ["number", "implicit"]);
       let cursor = 0;
-      let chordOnset: number | undefined;
+      let chordBase: NoteEvent | undefined;
+      const pendingFigures: PendingFigure[] = [];
 
       for (const element of children(measure)) {
         switch (element.localName) {
@@ -429,9 +605,12 @@ function readPart({ id: partId, measures }: { id: string; measures: readonly Ele
             retain?.(element);
             cursor = safeTicks(cursor + (element.localName === "forward" ? duration : -duration));
             result.durationTicks = Math.max(result.durationTicks, cursor);
-            chordOnset = undefined;
+            chordBase = undefined;
             break;
           }
+          case "figured-bass":
+            pendingFigures.push(readFiguredBass(element, divisions, ticksPerQuarter, multipart ? partId : undefined, retain));
+            break;
           case "note": {
             if (child(element, "cue") || element.hasAttribute("attack") || element.hasAttribute("release") || element.hasAttribute("time-only")) {
               throw new Error("Cue and explicitly retimed notes are unsupported");
@@ -442,9 +621,11 @@ function readPart({ id: partId, measures }: { id: string; measures: readonly Ele
             const grace = child(element, "grace");
             const rest = child(element, "rest");
             const chord = child(element, "chord");
-            if (grace && (rest || chord || child(element, "duration"))) throw new Error("Expected a pitched grace note without duration");
-            const onset = chord ? chordOnset : cursor;
-            if (onset === undefined || (rest && chord)) throw new Error("Chord tone has no preceding pitched note");
+            if (grace && (rest || child(element, "duration"))) throw new Error("Expected a pitched grace note without duration");
+            const onset = chord ? chordBase?.offsetTicks : cursor;
+            if (onset === undefined || (chord && (rest || Boolean(grace) !== Boolean(chordBase?.grace)))) {
+              throw new Error("Chord tone has no preceding pitched note of the same grace status");
+            }
             const duration = grace ? 0 : durationOf(element, divisions, ticksPerQuarter, retain);
             const end = safeTicks(onset + duration);
             const noteType = content(element, "type", retain);
@@ -454,6 +635,7 @@ function readPart({ id: partId, measures }: { id: string; measures: readonly Ele
               ...(type !== undefined && { type }), ...(dots.length > 0 && { dots: dots.length }),
             } : undefined;
             const modification = child(element, "time-modification");
+            const lyrics = readLyrics(element, retain);
             for (const dot of dots) retain?.(dot);
             retain?.(element);
             retain?.(chord);
@@ -464,17 +646,19 @@ function readPart({ id: partId, measures }: { id: string; measures: readonly Ele
               staff: integer(content(element, "staff", retain) ?? "1", "staff", 1),
               ...(multipart && { partId }),
               notations: readNotations(element, retain),
+              ...(lyrics.length > 0 && { lyrics }),
               ...(noteValue && { noteValue }),
               ...(modification && { timeModification: readTimeModification(modification, retain) }),
             };
             if (!chord) cursor = end;
             result.durationTicks = Math.max(result.durationTicks, end);
+            if (!grace && !chord && pendingFigures.length > 0) anchorFiguredBass(result, timed, pendingFigures);
 
             if (rest) {
               if (child(element, "instrument")) throw new Error("Instrument assignments on rests are unsupported");
               retain?.(rest);
               result.events.push({ kind: "rest", ...timed });
-              chordOnset = undefined;
+              chordBase = undefined;
             } else {
               const pitch = child(element, "pitch");
               if (!pitch) throw new Error("Expected a pitched note");
@@ -488,14 +672,16 @@ function readPart({ id: partId, measures }: { id: string; measures: readonly Ele
                 return type;
               });
               const graceMark = grace && readMark(grace, retain);
-              result.events.push({
+              if (grace && chord && timed.voice !== chordBase?.voice) throw new Error("Grace chord tones have different voices");
+              const event: NoteEvent = {
                 kind: "note", ...timed, pitch: readPitch(pitch, retain),
                 tieStart: ties.includes("start"), tieStop: ties.includes("stop"),
                 ...(graceMark && { grace: { type: noteType, attributes: graceMark.attributes } }),
                 ...(chord && { chord: true }),
                 ...(multipart && instrumentId !== undefined && { instrumentId }),
-              });
-              chordOnset = grace ? undefined : onset;
+              };
+              if (!chord) chordBase = event;
+              result.events.push(event);
             }
             break;
           }
@@ -559,6 +745,7 @@ function readPart({ id: partId, measures }: { id: string; measures: readonly Ele
         }
       }
 
+      if (pendingFigures.length > 0) throw new Error("Figured bass has no following regular note in the same measure");
       if (result.durationTicks === 0) throw new Error("Measure has no timed content");
       result.attributeChanges?.sort((a, b) => a.offsetTicks - b.offsetTicks);
       for (const fermata of result.barlineFermatas ?? []) {
@@ -571,6 +758,14 @@ function readPart({ id: partId, measures }: { id: string; measures: readonly Ele
     }
   }
 
+  for (const [index, measure] of score.measures.entries()) {
+    try {
+      const graceGroups = readGraceChordGroups(score.measures, index);
+      if (graceGroups.length) measure.graceGroups = graceGroups;
+    } catch (cause) {
+      throw measureError(partId, measure.number, cause);
+    }
+  }
   score.tempoChanges.sort((a, b) => a.tick - b.tick);
   return score;
 }

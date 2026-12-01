@@ -1,0 +1,130 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { DOMParser, type Element } from "@xmldom/xmldom";
+import { canonicalJson, readPerformanceHashes, sha256 } from "../scripts/corpus-baseline.js";
+import { movements, performanceForMovement, readCorpusFile, readMovementScore, works } from "../scripts/corpus.js";
+import { decodeScoreIR, encodeScoreIR } from "../src/compact-score.js";
+import { readMxlMusicXml } from "../src/import-mxl.js";
+import type { SourceFeatureReport } from "../src/source-features.js";
+import { isStrictVerification } from "../src/work-catalog.js";
+
+const id = "bwv232-kyrie-eleison-ii";
+const movement = movements.find((item) => item.id === id);
+assert.ok(movement, "Kyrie eleison II is missing from the corpus");
+
+function children(element: Element, tag?: string): Element[] {
+  return Array.from(element.children).filter((child) => tag === undefined || child.localName === tag);
+}
+
+function entry(element: Element, key: string, attribute?: string): Record<string, string> {
+  const value = attribute === undefined ? element.textContent : element.getAttribute(attribute);
+  return value === null ? {} : { [key]: value };
+}
+
+test("Kyrie eleison II is a playable Tier 3 preview with its annotated OpenScore original", () => {
+  const work = works.find(({ workId }) => workId === "bwv232");
+  assert.equal(work?.defaultMovementId, "kyrie-eleison-ii");
+  assert.equal(work.movements.length, 1);
+  assert.equal(movement.availability, "playable");
+  assert.equal(movement.verification.tier, 3);
+  assert.equal(isStrictVerification(movement.verification), false);
+  assert.equal(movement.referenceMidi, undefined);
+  assert.match(movement.verification.pending[0].description, /1856 Bach-Gesellschaft print/);
+  assert.match(movement.score.source, /9309b15c44b8e1e8c5ebce5b88173a16f72dd243/);
+  assert.equal(movement.score.license, "CC BY-SA 4.0");
+  assert.match(movement.score.licenseNotes ?? "", /CC0 1\.0.*CC BY-SA without a version number/);
+  const original = readMxlMusicXml(readCorpusFile(movement.score));
+  assert.match(original, /<rights>Score: CC0 1\.0 Universal; Annotations: CC-By-SA<\/rights>/);
+  assert.equal([...original.matchAll(/<words(?:\s[^>]*)?>[abc]<\/words>/g)].length, 48);
+});
+
+test("the compact Kyrie preserves each lyric and bass figure at its written note", () => {
+  let inventory: SourceFeatureReport | undefined;
+  const score = readMovementScore(movement, { onSourceFeatures: (report) => { inventory = report; } });
+  const decoded = decodeScoreIR(encodeScoreIR(score));
+  assert.deepEqual(decoded, score);
+  assert.ok(inventory);
+  assert.deepEqual(inventory.features.filter(({ disposition }) => disposition === "unreviewed"), []);
+  assert.equal(decoded.measures.length, 59);
+  assert.equal(decoded.parts?.length, 13);
+
+  const xml = new DOMParser().parseFromString(readMxlMusicXml(readCorpusFile(movement.score)), "application/xml").documentElement;
+  assert.ok(xml);
+  const counts = { lyrics: 0, figures: 0 };
+  for (const sourcePart of children(xml, "part")) {
+    const partId = sourcePart.getAttribute("id");
+    let divisions = 0;
+    for (const [index, sourceMeasure] of children(sourcePart, "measure").entries()) {
+      const measure = decoded.measures[index];
+      assert.equal(measure.number, sourceMeasure.getAttribute("number"));
+      const written = measure.events.map((event, index) => ({ event, index })).filter(({ event }) => event.partId === partId);
+      const anchors = new Map<number, NonNullable<typeof measure.figuredBass>>();
+      for (const bass of measure.figuredBass?.filter((bass) => bass.partId === partId) ?? []) {
+        const atNote = anchors.get(bass.anchorEvent) ?? [];
+        atNote.push(bass);
+        anchors.set(bass.anchorEvent, atNote);
+      }
+      let noteIndex = 0;
+      const pending: Element[] = [];
+      for (const element of children(sourceMeasure)) {
+        if (element.localName === "attributes") {
+          const value = children(element, "divisions")[0];
+          if (value) divisions = Number(value.textContent);
+        } else if (element.localName === "figured-bass") {
+          pending.push(element);
+        } else if (element.localName === "note") {
+          const { event, index: anchorEvent } = written[noteIndex++];
+          const lyrics = children(element, "lyric").map((lyric) => ({
+            ...entry(lyric, "number", "number"), ...entry(lyric, "name", "name"),
+            elements: children(lyric).map((item) => item.localName === "extend"
+              ? { kind: "extend", ...entry(item, "type", "type") }
+              : { kind: item.localName, text: item.textContent }),
+          }));
+          assert.deepEqual(event.lyrics ?? [], lyrics, `${partId} m.${measure.number} event ${noteIndex}`);
+          counts.lyrics += lyrics.length;
+
+          if (event.kind !== "note" || event.grace || event.chord) continue;
+          let offsetTicks = event.offsetTicks;
+          const figures = pending.splice(0).map((bass) => {
+            const rawDuration = children(bass, "duration")[0];
+            const durationTicks = rawDuration ? Number(rawDuration.textContent) * decoded.ticksPerQuarter / divisions : undefined;
+            const parentheses = bass.getAttribute("parentheses");
+            const figure = {
+              anchorEvent, offsetTicks, partId,
+              ...(durationTicks !== undefined && { durationTicks }),
+              ...(parentheses !== null && { parentheses: parentheses === "yes" }),
+              figures: children(bass, "figure").map((figure) => Object.fromEntries(children(figure).map((item) => {
+                switch (item.localName) {
+                  case "figure-number": return ["number", item.textContent];
+                  case "extend": return ["extend", entry(item, "type", "type")];
+                  default: return [item.localName, item.textContent];
+                }
+              }))),
+            };
+            offsetTicks += durationTicks ?? 0;
+            return figure;
+          });
+          assert.deepEqual(anchors.get(anchorEvent) ?? [], figures, `${partId} m.${measure.number} bass event ${noteIndex}`);
+          anchors.delete(anchorEvent);
+          counts.figures += figures.length;
+        }
+      }
+      assert.equal(noteIndex, written.length);
+      assert.equal(pending.length, 0);
+      assert.equal(anchors.size, 0, "Bass figures must belong to regular note anchors");
+    }
+  }
+  assert.deepEqual(counts, { lyrics: 603, figures: 284 });
+
+  const transpositions = decoded.measures.flatMap(({ attributeChanges }) => (attributeChanges ?? [])
+    .flatMap(({ partId, transposes }) => (transposes ?? []).map(({ chromatic, diatonic }) => ({ partId, chromatic, diatonic }))));
+  assert.deepEqual(transpositions, [
+    { partId: "P3", chromatic: -3, diatonic: -2 },
+    { partId: "P4", chromatic: -3, diatonic: -2 },
+  ]);
+  const performance = performanceForMovement(decoded, movement);
+  assert.equal(performance.voices?.length, 13);
+  assert.equal(performance.notes.length, 3055);
+  assert.deepEqual(["P3", "P4"].map((partId) => performance.notes.find((note) => note.partId === partId)?.midiPitch), [73, 66]);
+  assert.equal(sha256(canonicalJson(performance)), readPerformanceHashes()[id]);
+});

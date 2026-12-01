@@ -41,7 +41,12 @@ export interface ScoreAttributeChange {
   partId?: string;
   staves?: number;
   keys?: { staff?: number; fifths: number; mode?: string }[];
-  meters?: { staff?: number; groups: { beats: number[]; beatType: number }[] }[];
+  meters?: {
+    staff?: number;
+    groups: { beats: number[]; beatType: number }[];
+    /** Free meter. An empty string represents the unlabelled symbol. */
+    senzaMisura?: string;
+  }[];
   clefs?: { staff?: number; sign: string; line?: number; octaveChange?: number; additional?: boolean }[];
   transposes?: ScoreTranspose[];
 }
@@ -59,6 +64,42 @@ export interface TimeModification {
   normalDots?: number;
 }
 
+export interface ScoreExtend {
+  type?: "start" | "continue" | "stop";
+}
+
+export type LyricElement =
+  | { kind: "syllabic" | "text" | "elision"; text: string }
+  | ({ kind: "extend" } & ScoreExtend)
+  | { kind: "end-line" | "end-paragraph" | "laughing" | "humming" };
+
+/** Elements in source order, including separately written parts of a syllable. */
+export interface ScoreLyric {
+  number?: string;
+  name?: string;
+  elements: LyricElement[];
+}
+
+export interface ScoreFiguredBass {
+  /** Index of the regular note or rest in the measure's events. */
+  anchorEvent: number;
+  /** Start on the written timeline, potentially within the anchored note. */
+  offsetTicks: number;
+  durationTicks?: number;
+  partId?: string;
+  parentheses?: boolean;
+  /** Figures in printed top-to-bottom order. */
+  figures: { prefix?: string; number?: string; suffix?: string; extend?: ScoreExtend }[];
+}
+
+/** A grace group needing an explicit principal-note link, in written order. */
+export interface ScoreGraceGroup {
+  eventIndices: number[];
+  anchorEvent: number;
+  /** The preceding or following written measure when the principal is across a barline. */
+  anchorMeasureOffset?: -1 | 1;
+}
+
 interface TimedEvent {
   offsetTicks: number;
   durationTicks: number;
@@ -66,6 +107,7 @@ interface TimedEvent {
   partId?: string;
   staff: number;
   notations: NotationMark[];
+  lyrics?: ScoreLyric[];
   noteValue?: WrittenNoteValue;
   timeModification?: TimeModification;
 }
@@ -92,13 +134,16 @@ export interface MeasureIR {
   repeatEnd?: number;
   implicit?: boolean;
   attributeChanges?: ScoreAttributeChange[];
-  /** Fermatas attached to barlines. Note/rest fermatas live in event notations. */
+  /** Fermatas retain their source position and part without changing the measured timeline. */
   barlineFermatas?: {
     offsetTicks: number;
     partId?: string;
     location: "left" | "middle" | "right";
     mark: NotationMark;
   }[];
+  figuredBass?: ScoreFiguredBass[];
+  /** Simultaneous grace tones are indicated by the chord flags in each group. */
+  graceGroups?: ScoreGraceGroup[];
   events: (NoteEvent | RestEvent)[];
 }
 

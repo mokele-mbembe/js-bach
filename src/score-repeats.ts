@@ -65,10 +65,19 @@ function planExpansion({ measures, tempoChanges }: ScoreIR, repeats: ReturnType<
   return { tempoRanges, performedEvents };
 }
 
+function dropSkippedGraceAnchors(measure: MeasureIR, direction: -1 | 1): void {
+  if (!measure.graceGroups?.some(({ anchorMeasureOffset }) => anchorMeasureOffset === direction)) return;
+  const linked = measure.graceGroups.filter(({ anchorMeasureOffset }) => anchorMeasureOffset !== direction);
+  if (linked.length) measure.graceGroups = linked;
+  else delete measure.graceGroups;
+}
+
 function followRepeatJump(previous: MeasureIR, next: MeasureIR, partId: string, soleInstruments: ReadonlyMap<string, string>,
   previousPitches?: ReadonlyMap<NoteEvent, number>, nextPitches?: ReadonlyMap<NoteEvent, number>,
   writtenPrevious = previous, writtenNext = next) {
   // A jump can skip a written tie partner. Preserve every tie outside that boundary.
+  dropSkippedGraceAnchors(previous, 1);
+  dropSkippedGraceAnchors(next, -1);
   const boundary = next.startTick;
   const keyAtBoundary = (note: NoteEvent, pitch: number | undefined) => {
     const scope = note.partId ?? partId;

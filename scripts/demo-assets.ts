@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
+import type { CompactMovementSummary } from "../src/asset-player.js";
 import type { PlaybackAsset } from "../src/playback-asset.js";
-import { isMovementId, isWorkId, type MovementMetadata, type WorkMetadata } from "../src/work-catalog.js";
+import { isMovementId, isWorkId, type WorkMetadata } from "../src/work-catalog.js";
 
 export const demoAssets = {
   "/": "demo/index.html",
@@ -25,9 +26,7 @@ export const demoAssets = {
   "/src/playback-asset.js": "dist/src/playback-asset.js",
 };
 
-export interface DemoMovement extends Pick<MovementMetadata, "id" | "movementId" | "kind" | "availability"> {
-  readonly metadata: Pick<MovementMetadata, "title" | "key">;
-}
+export type DemoMovement = CompactMovementSummary;
 
 export interface DemoWork extends Pick<WorkMetadata,
   "workId" | "catalogue" | "title" | "collection" | "composer" | "genre" | "key" | "availability" | "defaultMovementId"> {

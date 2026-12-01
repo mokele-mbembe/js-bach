@@ -1,12 +1,17 @@
 import { invalid, maxBytes, maxItems, positive, Reader, unsigned, Writer } from "./compact-score-bytes.js";
-import type { MeasureIR, NotationMark, ScoreAttributeChange, ScoreIR, TimeModification, WrittenNoteValue, WrittenPitch } from "./score-ir.js";
+import type {
+  LyricElement, MeasureIR, NotationMark, ScoreAttributeChange, ScoreFiguredBass, ScoreGraceGroup, ScoreIR, ScoreLyric,
+  TimeModification, WrittenNoteValue, WrittenPitch,
+} from "./score-ir.js";
 
 const magic = [0x4a, 0x42, 0x49, 0x52]; // JBIR
 const version = 1;
 const coreCapability = 1;
 const partCapability = 2;
+const semanticCapability = 4;
 const coreChunk = 1;
 const partChunk = 3;
+const semanticChunk = 5;
 const steps = ["C", "D", "E", "F", "G", "A", "B"] as const;
 const barlineLocations = ["left", "middle", "right"] as const;
 const base64Alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
@@ -200,15 +205,17 @@ function writeIndexed<T>(out: Writer, rows: readonly Indexed<T>[], write: (value
   });
 }
 
-function readIndexed<T>(input: Reader, values: readonly T[], itemSize: number, read: (value: T) => void): number {
+function readIndexed<T>(
+  input: Reader, values: readonly T[], itemSize: number, read: (value: T, index: number) => void, label = "part row",
+): number {
   const count = input.count(itemSize + 1);
-  if (count > values.length) invalid("part row count exceeds target collection");
+  if (count > values.length) invalid(`${label} count exceeds target collection`);
   let next = 0;
   for (let row = 0; row < count; row++) {
     const gap = input.u();
-    if (gap >= values.length - next) invalid("part row index exceeds target collection");
+    if (gap >= values.length - next) invalid(`${label} index exceeds target collection`);
     const index = next + gap;
-    read(values[index]);
+    read(values[index], index);
     next = index + 1;
   }
   return count;
@@ -315,6 +322,204 @@ function copyAttributes(attributes: Record<string, string>, tables: ReaderTables
 
 function copyMark(mark: NotationMark, tables: ReaderTables): NotationMark {
   return { ...mark, attributes: copyAttributes(mark.attributes, tables) };
+}
+
+const lyricKinds = ["syllabic", "text", "elision", "extend", "end-line", "end-paragraph", "laughing", "humming"] as const;
+const extendTypes = ["start", "stop", "continue"] as const;
+type Extend = { type?: typeof extendTypes[number] };
+
+function writeExtend(out: Writer, extend: Extend): void {
+  writeOptional(out, extend, "type", (type) => out.u(extendTypes.indexOf(type)));
+}
+
+function readExtend(input: Reader): Extend {
+  return optional(input.u(), "type", () => lookup(extendTypes, input.u(), "extension type"));
+}
+
+function writeLyrics(out: Writer, tables: WriterTables, lyrics: ScoreLyric[], budget: ItemBudget): void {
+  writeList(out, lyrics, (lyric) => {
+    out.u(tables.optionalString(lyric, "number"));
+    out.u(tables.optionalString(lyric, "name"));
+    writeList(out, lyric.elements, (element) => {
+      out.u(lyricKinds.indexOf(element.kind));
+      if ("text" in element) out.u(tables.string(element.text));
+      else if (element.kind === "extend") writeExtend(out, element);
+    }, budget);
+  }, budget);
+}
+
+function readLyrics(input: Reader, strings: readonly string[], budget: ItemBudget): ScoreLyric[] {
+  return readList(input, 3, () => ({
+    ...optionalString(input, strings, "number"),
+    ...optionalString(input, strings, "name"),
+    elements: readList(input, 1, (): LyricElement => {
+      const kind = lookup(lyricKinds, input.u(), "lyric element");
+      if (kind === "syllabic" || kind === "text" || kind === "elision") {
+        return { kind, text: lookup(strings, input.u(), "lyric text") };
+      }
+      return kind === "extend" ? { kind, ...readExtend(input) } : { kind };
+    }, budget),
+  }), budget);
+}
+
+function validateBassAnchor(
+  bass: ScoreFiguredBass, measure: MeasureIR, defaultPart: string, parts: ReadonlySet<string>,
+): void {
+  if (unsigned(bass.offsetTicks) >= measure.durationTicks) invalid("figured bass starts outside its measure");
+  const anchor = measure.events[unsigned(bass.anchorEvent)];
+  if (!anchor || (anchor.kind === "note" && (anchor.grace || anchor.chord)) || anchor.offsetTicks > bass.offsetTicks ||
+      bass.offsetTicks >= anchor.offsetTicks + anchor.durationTicks ||
+      (anchor.partId ?? defaultPart) !== (bass.partId ?? defaultPart)) {
+    invalid("figured bass anchor must be a regular timed event in the same part");
+  }
+  if (bass.durationTicks !== undefined) {
+    unsigned(measure.startTick + bass.offsetTicks + positive(bass.durationTicks));
+  }
+  if (bass.partId !== undefined && !parts.has(bass.partId)) invalid("unknown figured bass part");
+}
+
+function writeFiguredBass(out: Writer, tables: WriterTables, bass: ScoreFiguredBass, budget: ItemBudget): void {
+  out.u(bass.offsetTicks);
+  out.u(bass.anchorEvent);
+  writeOptional(out, bass, "durationTicks", (duration) => out.u(positive(duration)));
+  out.u(tables.optionalString(bass, "partId"));
+  writeOptional(out, bass, "parentheses", (parentheses) => writeBool(out, parentheses));
+  writeList(out, bass.figures, (figure) => {
+    out.u(tables.optionalString(figure, "prefix"));
+    out.u(tables.optionalString(figure, "number"));
+    out.u(tables.optionalString(figure, "suffix"));
+    writeOptional(out, figure, "extend", (extend) => writeExtend(out, extend));
+  }, budget);
+}
+
+function readFiguredBass(input: Reader, strings: readonly string[], budget: ItemBudget): ScoreFiguredBass {
+  return {
+    offsetTicks: input.u(),
+    anchorEvent: input.u(),
+    ...optional(input.u(), "durationTicks", () => positive(input.u())),
+    ...optionalString(input, strings, "partId"),
+    ...optional(input.u(), "parentheses", () => readBool(input)),
+    figures: readList(input, 4, () => ({
+      ...optionalString(input, strings, "prefix"),
+      ...optionalString(input, strings, "number"),
+      ...optionalString(input, strings, "suffix"),
+      ...optional(input.u(), "extend", () => readExtend(input)),
+    }), budget),
+  };
+}
+
+function adjacentMeasure(value: number): -1 | 1 {
+  if (value !== -1 && value !== 1) invalid("grace group anchor must be in the same or an adjacent measure");
+  return value;
+}
+
+function validateGraceGroup(group: ScoreGraceGroup, score: ScoreIR, measureIndex: number, seen: Set<number>): void {
+  const relative = group.anchorMeasureOffset === undefined ? 0 : adjacentMeasure(group.anchorMeasureOffset);
+  const measure = score.measures[measureIndex];
+  const anchorMeasure = score.measures[measureIndex + relative];
+  const anchorIndex = unsigned(group.anchorEvent);
+  const anchor = anchorMeasure?.events[anchorIndex];
+  if (anchor?.kind !== "note" || anchor.grace || anchor.chord) invalid("grace group anchor must be a principal note");
+  if (!group.eventIndices.length) invalid("empty grace group");
+  const boundaryTick = relative === 1 ? unsigned(measure.startTick + measure.durationTicks) : measure.startTick;
+  if (relative !== 0) {
+    const anchorTick = unsigned(anchorMeasure.startTick + anchor.offsetTicks + (relative === -1 ? anchor.durationTicks : 0));
+    if (anchorTick !== boundaryTick) invalid("grace group anchor does not meet the measure boundary");
+  }
+  let previous = -1;
+  for (const index of group.eventIndices) {
+    const event = measure.events[unsigned(index)];
+    if (index <= previous || seen.has(index)) invalid("grace group indices must be ordered and distinct");
+    if (event?.kind !== "note" || !event.grace || event.durationTicks !== 0 ||
+        (event.partId ?? score.partId) !== (anchor.partId ?? score.partId) || event.voice !== anchor.voice) {
+      invalid("grace group member must be a grace note in its anchor's part and voice");
+    }
+    if (relative !== 0 && measure.startTick + event.offsetTicks !== boundaryTick) {
+      invalid("grace group member does not meet the measure boundary");
+    }
+    seen.add(index);
+    previous = index;
+  }
+}
+
+function writeSemanticExtension(tables: WriterTables, score: ScoreIR): Uint8Array | undefined {
+  const rows = score.measures.flatMap((measure, index) => {
+    const lyrics = selectRows(measure.events, (event) => Object.hasOwn(event, "lyrics"));
+    const changes = (measure.attributeChanges ?? []).flatMap(({ meters }, changeIndex) => {
+      const freeMeters = selectRows(meters ?? [], (meter) => Object.hasOwn(meter, "senzaMisura"));
+      return freeMeters.length ? [{ index: changeIndex, value: freeMeters }] : [];
+    });
+    const hasDetails = lyrics.length > 0 || changes.length > 0 ||
+      Object.hasOwn(measure, "figuredBass") || Object.hasOwn(measure, "graceGroups");
+    return hasDetails ? [{ index, value: { measure, measureIndex: index, lyrics, changes } }] : [];
+  });
+  if (rows.length === 0) return undefined;
+
+  const out = new Writer();
+  const parts = new Set(score.parts?.map(({ id }) => id) ?? [score.partId]);
+  const budget = new ItemBudget("semantic detail");
+  writeIndexed(out, rows, ({ measure, measureIndex, lyrics, changes }) => {
+    writeIndexed(out, lyrics, (event) =>
+      writeOptional(out, event, "lyrics", (values) => writeLyrics(out, tables, values, budget)));
+    writeOptional(out, measure, "figuredBass", (basses) => writeList(out, basses, (bass) => {
+      validateBassAnchor(bass, measure, score.partId, parts);
+      writeFiguredBass(out, tables, bass, budget);
+    }, budget));
+    const seen = new Set<number>();
+    writeOptional(out, measure, "graceGroups", (groups) => writeList(out, groups, (group) => {
+      validateGraceGroup(group, score, measureIndex, seen);
+      out.u(group.anchorEvent);
+      writeOptional(out, group, "anchorMeasureOffset", (offset) => out.s(adjacentMeasure(offset)));
+      writeList(out, group.eventIndices, (index) => out.u(index), budget);
+    }, budget));
+    writeIndexed(out, changes, (meters) => writeIndexed(out, meters, (meter) => {
+      if (meter.senzaMisura !== undefined && meter.groups.length) invalid("free meter cannot specify beat groups");
+      out.u(tables.optionalString(meter, "senzaMisura"));
+    }));
+  });
+  return out.finish();
+}
+
+function readSemanticExtension(input: Reader, score: ScoreIR, strings: readonly string[]): void {
+  const parts = new Set(score.parts?.map(({ id }) => id) ?? [score.partId]);
+  const budget = new ItemBudget("semantic detail");
+  const measures = readIndexed(input, score.measures, 4, (measure, measureIndex) => {
+    const lyrics = readIndexed(input, measure.events, 1, (event) => {
+      const entry = optional(input.u(), "lyrics", () => readLyrics(input, strings, budget));
+      if (!Object.hasOwn(entry, "lyrics")) invalid("empty lyric row");
+      Object.assign(event, entry);
+    }, "lyric row");
+    const basses = optional(input.u(), "figuredBass", () => readList(input, 6, () => {
+      const bass = readFiguredBass(input, strings, budget);
+      validateBassAnchor(bass, measure, score.partId, parts);
+      return bass;
+    }, budget));
+    const seen = new Set<number>();
+    const graceGroups = optional(input.u(), "graceGroups", () => readList(input, 3, () => {
+      const group = {
+        anchorEvent: input.u(),
+        ...optional(input.u(), "anchorMeasureOffset", () => adjacentMeasure(input.s())),
+        eventIndices: readList(input, 1, () => input.u(), budget),
+      };
+      validateGraceGroup(group, score, measureIndex, seen);
+      return group;
+    }, budget));
+    const changes = readIndexed(input, measure.attributeChanges ?? [], 1, (change) => {
+      const meters = readIndexed(input, change.meters ?? [], 1, (meter) => {
+        const free = optionalString(input, strings, "senzaMisura");
+        if (!Object.hasOwn(free, "senzaMisura")) invalid("empty free meter row");
+        if (free.senzaMisura !== undefined && meter.groups.length) invalid("free meter cannot specify beat groups");
+        Object.assign(meter, free);
+      }, "free meter row");
+      if (meters === 0) invalid("empty free meter change");
+    }, "free meter change");
+    if (lyrics === 0 && changes === 0 && !Object.hasOwn(basses, "figuredBass") && !Object.hasOwn(graceGroups, "graceGroups")) {
+      invalid("empty measure semantic row");
+    }
+    Object.assign(measure, basses, graceGroups);
+  }, "measure semantic row");
+  if (measures === 0) invalid("empty required semantic chunk");
+  if (input.remaining !== 0) invalid("extra bytes in semantic chunk");
 }
 
 function writeAttributeChange(out: Writer, tables: WriterTables, change: ScoreAttributeChange): void {
@@ -608,6 +813,7 @@ export function encodeScoreIR(score: ScoreIR): Uint8Array {
   writeCore(body, tables, score);
   const content = body.finish();
   const partDetails = writePartExtension(tables, score);
+  const semantics = writeSemanticExtension(tables, score);
   const metadata = new Writer();
   tables.write(metadata);
   const dictionaries = metadata.finish();
@@ -615,7 +821,7 @@ export function encodeScoreIR(score: ScoreIR): Uint8Array {
   const out = new Writer();
   for (const byte of magic) out.byte(byte);
   out.byte(version);
-  out.u(coreCapability + (partDetails ? partCapability : 0));
+  out.u(coreCapability + (partDetails ? partCapability : 0) + (semantics ? semanticCapability : 0));
   out.u(coreChunk);
   out.u(dictionaries.length + content.length);
   out.raw(dictionaries);
@@ -624,6 +830,11 @@ export function encodeScoreIR(score: ScoreIR): Uint8Array {
     out.u(partChunk);
     out.u(partDetails.length);
     out.raw(partDetails);
+  }
+  if (semantics) {
+    out.u(semanticChunk);
+    out.u(semantics.length);
+    out.raw(semantics);
   }
   return out.finish();
 }
@@ -634,10 +845,14 @@ export function decodeScoreIR(bytes: Uint8Array): ScoreIR {
   for (const expected of magic) if (input.byte() !== expected) invalid("wrong magic header");
   if (input.byte() !== version) invalid("unsupported version");
   const capabilities = input.u();
-  const requiresParts = capabilities === coreCapability + partCapability;
-  if (capabilities !== coreCapability && !requiresParts) invalid("unsupported required capabilities");
+  if (capabilities > coreCapability + partCapability + semanticCapability || !(capabilities & coreCapability)) {
+    invalid("unsupported required capabilities");
+  }
+  const requiresParts = Boolean(capabilities & partCapability);
+  const requiresSemantics = Boolean(capabilities & semanticCapability);
   let core: Uint8Array | undefined;
   let partDetails: Uint8Array | undefined;
+  let semantics: Uint8Array | undefined;
   while (input.remaining > 0) {
     const tag = input.u();
     const payload = input.take(input.u());
@@ -648,12 +863,18 @@ export function decodeScoreIR(bytes: Uint8Array): ScoreIR {
       if (!requiresParts) invalid("part chunk without its required capability");
       if (partDetails !== undefined) invalid("duplicate part chunk");
       partDetails = payload;
+    } else if (tag === semanticChunk) {
+      if (!requiresSemantics) invalid("semantic chunk without its required capability");
+      if (semantics !== undefined) invalid("duplicate semantic chunk");
+      semantics = payload;
     } else if (tag === 0 || tag % 2 !== 0) invalid(`unknown required chunk ${tag}`);
   }
   if (core === undefined) invalid("missing core chunk");
   if (requiresParts && partDetails === undefined) invalid("missing part chunk for required capability");
+  if (requiresSemantics && semantics === undefined) invalid("missing semantic chunk for required capability");
   const { score, strings } = readCore(new Reader(core));
   if (partDetails) readPartExtension(new Reader(partDetails), score, strings);
+  if (semantics) readSemanticExtension(new Reader(semantics), score, strings);
   return score;
 }
 

@@ -98,6 +98,14 @@ export function sliceScore(score: ScoreIR, [start, end]: [number, number], id: s
   const inheritedTempo = score.tempoChanges.filter(({ tick }) => tick < firstTick).at(-1);
   if (inheritedTempo && tempoChanges[0]?.tick !== 0) tempoChanges.unshift({ ...inheritedTempo, tick: 0 });
   const selected = score.measures.slice(start, end);
+  for (const [index, measure] of selected.entries()) {
+    for (const { anchorMeasureOffset = 0 } of measure.graceGroups ?? []) {
+      const target = index + anchorMeasureOffset;
+      if (target < 0 || target >= selected.length) {
+        throw new Error(`Measure range for ${id} omits a grace group anchor in measure ${measure.number}`);
+      }
+    }
+  }
   const before = score.measures.slice(0, start);
   const state: Transpositions = new Map();
   for (const measure of before) {

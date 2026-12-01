@@ -70,9 +70,9 @@ try {
   const notices = [
     "# Score licenses", "",
     "The player code is GPL-3.0-only. Each digital score and its converted playback data retain the terms below.", "",
-    "js-bach converts the MusicXML to compact Score IR, selects the documented measure ranges, and applies the note errata recorded in the corresponding source manifests. Noctave converted the credited Mutopia engravings into MusicXML for CC BY-SA 4.0 scores.", "",
+    "js-bach converts MusicXML to compact Score IR, selects the documented measure ranges, and applies the note errata recorded in the corresponding source manifests. The source manifests credit upstream engravers and document any additional changes.", "",
     `The MusicXML build inputs, unmodified reference MIDI, and original notation files and recipes for local conversions are in the [corresponding source archive](${sourceArchiveURL}).`, "",
-    "| Movement | Edition credit | MusicXML and compact score data | Reference MIDI |",
+    "| Movement | Edition credit | Compact score terms and MusicXML source | Reference MIDI |",
     "| --- | --- | --- | --- |",
   ];
   for (const { catalogue, movements } of works) {
@@ -87,7 +87,8 @@ try {
       const scoreNotice = score.conversion
         ? `[LilyPond source](${score.source}) · MusicXML conversion with ${score.conversion.tool.name} ${score.conversion.tool.version} · Recipe in the corresponding source archive`
         : `[MusicXML source](${score.source})`;
-      notices.push(`| ${catalogue.label} ${title} | ${credit} | ${scoreLicense(score, id)} · ${scoreNotice} | ${midiNotice} |`);
+      const licenseNotes = score.licenseNotes ? ` · ${score.licenseNotes}` : "";
+      notices.push(`| ${catalogue.label} ${title} | ${credit} | ${scoreLicense(score, id)} · ${scoreNotice}${licenseNotes} | ${midiNotice} |`);
     }
   }
   write("SCORE-LICENSES.md", `${notices.join("\n")}\n`);
