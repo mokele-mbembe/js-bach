@@ -13,6 +13,8 @@ Open the loopback address printed in the terminal. Choose a work and a movement,
 
 A tarball built from the source checkout also includes the six movements of BWV 1007. Append `?work=bwv1007&movement=gigue` to the local player URL to open Gigue directly. [BWV 1007 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1007-sources.md)
 
+The source checkout also includes the six-part Vivace from BWV 1043. Open `?work=bwv1043&movement=vivace` in the offline player, or import `@mokele-mbembe/js-bach/works/bwv1043/vivace` in a browser app. Each part has its own mute, solo and pan controls. `getVoices()`, `getPerformance()` and `onNote` include `partId` for this score. The other two movements are listed as unavailable pending conversion verification. [BWV 1043 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1043-sources.md)
+
 ## Use the browser API
 
 In an ESM app, import the player from the root and the desired movement from its own path. Both include TypeScript declarations.

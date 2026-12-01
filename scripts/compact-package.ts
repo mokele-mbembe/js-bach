@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { unzipSync } from "fflate";
 import type { CompactWorkMetadata, PackagedCompactMovementAsset } from "../src/asset-player.js";
 import { encodeScoreIRBase64 } from "../src/compact-score.js";
 import { sha256 } from "./corpus-baseline.js";
-import { movements, readCorpusFile, readMovementScore, works, type CorpusWork, type ScoredMovement } from "./corpus.js";
+import { conversionFiles, movements, readCorpusFile, readMovementScore, works, type CorpusWork, type ScoredMovement } from "./corpus.js";
 import { projectRoot, releaseManifest } from "./release-files.js";
 
 function entry(path: string) {
@@ -87,7 +88,9 @@ function toMetadata({ title, key, score, referenceMidi, noteErrata, verification
     score: {
       edition: score.edition, source: score.source, sha256: score.sha256, license: score.license, licenseUrl: score.licenseUrl,
       upstream: score.upstream, attribution: score.attribution,
-      changes: [`Converted from ${score.edition} MusicXML to js-bach compact Score IR.`,
+      changes: [score.conversion
+        ? `Converted from ${score.edition} LilyPond to MusicXML with ${score.conversion.tool.name} ${score.conversion.tool.version} and the documented normalization recipe, then to js-bach compact Score IR.`
+        : `Converted from ${score.edition} MusicXML to js-bach compact Score IR.`,
         ...(score.measureRange ? ["Selected the documented measure range."] : []),
         ...(noteErrata?.length ? ["Applied the documented note errata."] : []),
       ].join(" "),
@@ -204,13 +207,28 @@ export function writeCompactModules(
 
 export function verifyOriginalScores() {
   const checked = new Set<string>();
-  for (const movement of movements) {
-    for (const file of [movement.score, movement.referenceMidi]) {
-      if (!file) continue;
-      const key = JSON.stringify([file.url.href, file.sha256]);
-      if (checked.has(key)) continue;
-      readCorpusFile(file);
-      checked.add(key);
+  function verify(url: URL, sha: string, member?: { file: string; sha256: string }) {
+    const key = JSON.stringify([url.href, sha, member]);
+    if (checked.has(key)) return;
+    const data = readCorpusFile({ url, sha256: sha });
+    if (member) {
+      const entries = unzipSync(data, { filter: ({ name }) => name === member.file });
+      assert.ok(Object.hasOwn(entries, member.file), `Missing ${member.file} in ${url.pathname}`);
+      assert.equal(sha256(entries[member.file]), member.sha256, `SHA-256 mismatch for ${member.file} in ${url.pathname}`);
+    }
+    checked.add(key);
+  }
+
+  for (const { manifestFile, movements } of works) {
+    for (const { score, referenceMidi } of movements) {
+      for (const file of [score, referenceMidi]) {
+        if (file) verify(new URL(file.file, manifestFile), file.sha256);
+      }
+      if (score?.conversion) {
+        for (const { url, sha256, archiveMember } of conversionFiles(manifestFile, score.conversion)) {
+          verify(url, sha256, archiveMember);
+        }
+      }
     }
   }
 }

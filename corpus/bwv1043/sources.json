@@ -1,0 +1,123 @@
+{
+  "workId": "bwv1043",
+  "catalogue": {
+    "number": "1043",
+    "label": "BWV 1043",
+    "sortKey": 1043
+  },
+  "title": "Concerto for Two Violins in D minor",
+  "key": "D minor",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Violin Concertos",
+  "genre": "concerto",
+  "instrumentation": ["two solo violins", "two orchestral violins", "viola", "continuo"],
+  "aliases": ["BWV 1043", "Double Violin Concerto"],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "vivace",
+  "movements": [
+    {
+      "id": "bwv1043-vivace",
+      "movementId": "vivace",
+      "kind": "vivace",
+      "title": "Vivace",
+      "key": "D minor",
+      "availability": "playable",
+      "score": {
+        "file": "vivace.mxl",
+        "edition": "Bach-Gesellschaft, Leipzig, 1874 (Mutopia #3)",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=3",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "David Chan / Mutopia (Mutopia-2015/09/02-3)",
+        "upstream": "https://www.mutopiaproject.org/ftp/BachJS/BWV1043/concerto-in-d-minor/concerto-in-d-minor-lys.zip",
+        "sha256": "ba3ea4415859f8c08bec2de1799c549e351884d531d1e9759237b3a5c5916943",
+        "conversion": {
+          "tool": { "name": "python-ly", "version": "0.9.10" },
+          "sources": [
+            {
+              "file": "mutopia-lys.zip",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1043/concerto-in-d-minor/concerto-in-d-minor-lys.zip",
+              "sha256": "479aa1995fe3bc70f285cdb90987eb3c7246391ed6b846f7bae789e803af2d72",
+              "archiveMember": {
+                "file": "concerto-in-d-minor-lys/score.ly",
+                "sha256": "3474bd306b99b69437d6c4851f929c19840b18810e2704dcd8ac5245a7a4cf41"
+              }
+            }
+          ],
+          "recipe": {
+            "file": "convert-vivace.py",
+            "sha256": "abb91bbb0b5dee8faa38102861121b1c42af1946ae95823b16302f953797c792"
+          },
+          "steps": [
+            "Extract the six Vivace voice declarations with their source key, meter and clefs and convert with python-ly 0.9.10.",
+            "Restore source quarter-note tempo 100, printed solo/tutti directions and the closing light-heavy barline.",
+            "Remove only the converter-generated terminal backups in measure 1 and the trailing empty measure 89 after checking their structure.",
+            "Normalize metadata and write a deterministic MusicXML container. No individual notes are edited."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "vivace.mid",
+        "edition": "Bach-Gesellschaft, Leipzig, 1874 (Mutopia #3)",
+        "source": "https://www.mutopiaproject.org/ftp/BachJS/BWV1043/concerto-in-d-minor/concerto-in-d-minor-mids.zip",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "David Chan / Mutopia (Mutopia-2015/09/02-3)",
+        "typesetter": "David Chan",
+        "archiveMember": "score.mid",
+        "sha256": "c9d73adb64480a600010cd3d57e61024674c68eca70cb9be81839ad0e338094e"
+      },
+      "expected": {
+        "measures": 88,
+        "attacks": 2711
+      },
+      "verification": { "tier": 1 }
+    },
+    {
+      "id": "bwv1043-largo-ma-non-tanto",
+      "movementId": "largo-ma-non-tanto",
+      "kind": "largo",
+      "title": "Largo ma non tanto",
+      "key": "F major",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Bach-Gesellschaft, Leipzig, 1874 (Mutopia #3)",
+          "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=3"
+        },
+        "pending": [
+          {
+            "kind": "conversion",
+            "measure": "30",
+            "description": "The experimental MusicXML conversion leaves part P2 (Solo Violin II) with a different measure duration from the other parts. Align against the LilyPond score and audit against the unchanged Mutopia MIDI before playback."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1043-allegro",
+      "movementId": "allegro",
+      "kind": "allegro",
+      "title": "Allegro",
+      "key": "D minor",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Bach-Gesellschaft, Leipzig, 1874 (Mutopia #3)",
+          "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=3"
+        },
+        "pending": [
+          {
+            "kind": "conversion",
+            "measure": "135",
+            "description": "The experimental MusicXML conversion emits a chord tone without a preceding pitched note in part P2 (Solo Violin II). Resolve the converted chord structure and verify measure alignment and MIDI attacks before playback."
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -25,7 +25,23 @@ interface CorpusFile {
   attribution?: string;
 }
 
-type ScoreSource = CorpusFile & { upstream?: string; measureRange?: [start: number, end: number] };
+interface LockedSourceFile {
+  file: string;
+  sha256: string;
+}
+
+interface SourceConversion {
+  tool: { name: string; version: string };
+  sources: (LockedSourceFile & { url: string; archiveMember?: LockedSourceFile })[];
+  recipe: LockedSourceFile;
+  steps: string[];
+}
+
+type ScoreSource = CorpusFile & {
+  upstream?: string;
+  measureRange?: [start: number, end: number];
+  conversion?: SourceConversion;
+};
 type ReferenceMidiSource = CorpusFile & MidiReferenceTiming & { typesetter: string; engraving?: string };
 
 interface NoteErratum extends NoteLocation {
@@ -169,12 +185,41 @@ function fileSource(value: unknown, label: string): CorpusFile {
   };
 }
 
+function scoreConversion(value: unknown, id: string): SourceConversion {
+  const label = `${id} score conversion`;
+  const conversion = object(value, label);
+  const lock = (input: unknown, description: string) => {
+    const file = object(input, description);
+    return { file: sourcePath(file.file, description), sha256: hash(file.sha256, `${description} SHA-256`) };
+  };
+  const tool = object(conversion.tool, `${label} tool`);
+  const sources = array(conversion.sources, `${label} sources`).map((input) => {
+    const source = object(input, `${label} source`);
+    const url = new URL(text(source.url, `${label} source URL`));
+    assert.ok(url.protocol === "https:" && !url.username && !url.password, `Invalid ${label} source URL`);
+    return {
+      ...lock(source, `${label} source`), url: url.href,
+      ...(source.archiveMember !== undefined && { archiveMember: lock(source.archiveMember, `${label} member`) }),
+    };
+  });
+  const recipe = lock(conversion.recipe, `${label} recipe`);
+  const steps = strings(conversion.steps, `${label} steps`);
+  const paths = [...sources, recipe].map(({ file }) => file.toLowerCase());
+  assert.ok(sources.length && steps.length, `Missing ${label} sources or steps`);
+  assert.equal(new Set(paths).size, paths.length, `Duplicate ${label} files`);
+  return {
+    tool: { name: text(tool.name, `${label} tool name`), version: text(tool.version, `${label} tool version`) },
+    sources, recipe, steps,
+  };
+}
+
 function scoreSource(value: unknown, id: string): ScoreSource {
   const score = object(value, `${id} score`);
   return {
     ...fileSource(score, `${id} score`),
     ...(score.upstream !== undefined && { upstream: text(score.upstream, `${id} score upstream`) }),
     ...(score.measureRange !== undefined && { measureRange: range(score.measureRange, `${id} measure range`) }),
+    ...(score.conversion !== undefined && { conversion: scoreConversion(score.conversion, id) }),
   };
 }
 
@@ -473,7 +518,14 @@ export const movements: ScoredMovement[] = works.flatMap(({ workId, bwv, catalog
   })),
 );
 
-export function readCorpusFile({ url, sha256 }: CorpusFile & { url: URL }): Buffer {
+export function conversionFiles(workManifest: URL, conversion: SourceConversion) {
+  return [
+    ...conversion.sources.map(({ file, sha256, archiveMember }) => ({ file, sha256, archiveMember })),
+    { ...conversion.recipe, archiveMember: undefined },
+  ].map((file) => ({ ...file, url: new URL(file.file, workManifest) }));
+}
+
+export function readCorpusFile({ url, sha256 }: { url: URL; sha256: string }): Buffer {
   const data = readFileSync(url);
   if (createHash("sha256").update(data).digest("hex") !== sha256) {
     throw new Error(`SHA-256 mismatch for ${url.pathname}`);

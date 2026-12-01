@@ -129,7 +129,7 @@ async function assertNoHighlights(page: Page, colors: Map<string, string>): Prom
 }
 
 async function checkPausedFallbackContrast(page: Page): Promise<void> {
-  const { note, background } = await page.evaluate(async () => {
+  const { notes, background, colors } = await page.evaluate(async () => {
     const moduleUrl = new URL("./demo/piano-roll.js", location.href).href;
     const { createPianoRoll, createPianoRollPalette } = await import(moduleUrl) as typeof import("../demo/piano-roll.js");
     const canvas = document.createElement("canvas");
@@ -137,11 +137,15 @@ async function checkPausedFallbackContrast(page: Page): Promise<void> {
     canvas.style.height = "160px";
     document.body.append(canvas);
     try {
-      const voiceIds = ["one", "two", "three", "four", "five"];
+      const voiceIds = ["soprano", "alto", "tenor", "baritone", "bass", "mezzo", "one", "two", "three", "four", "five", "six"];
+      const voiceColor = createPianoRollPalette(voiceIds);
       const roll = createPianoRoll(canvas);
       roll.setMovement({
-        durationSeconds: 4, entries: [], voiceColor: createPianoRollPalette(voiceIds),
-        notes: [{ voiceId: "five", midiPitch: 61, startSeconds: 1, endSeconds: 3 }],
+        durationSeconds: 4, entries: [], voiceColor,
+        notes: [
+          { voiceId: "five", midiPitch: 61, startSeconds: 0.75, endSeconds: 1.75 },
+          { voiceId: "six", midiPitch: 61, startSeconds: 2.25, endSeconds: 3.25 },
+        ],
       });
       await new Promise<void>((resolve) => {
         const observer = new ResizeObserver(() => {
@@ -151,11 +155,11 @@ async function checkPausedFallbackContrast(page: Page): Promise<void> {
         observer.observe(canvas);
       });
       const context = canvas.getContext("2d")!;
-      // The sole C-sharp row is centered, with the note spanning the middle half of the timeline.
+      // The sole C-sharp row is centered. Sample each note and an unpainted part of the same row.
       const pixelAt = (fraction: number) => Array.from(context.getImageData(
         Math.floor(canvas.width * fraction), Math.floor(canvas.height / 2), 1, 1,
       ).data.slice(0, 3));
-      return { note: pixelAt(0.5), background: pixelAt(0.9) };
+      return { notes: [pixelAt(0.35), pixelAt(0.68)], background: pixelAt(0.9), colors: voiceIds.map(voiceColor) };
     } finally {
       canvas.remove();
     }
@@ -167,11 +171,14 @@ async function checkPausedFallbackContrast(page: Page): Promise<void> {
     });
     return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
   };
-  const noteLight = luminance(note);
+  assert.equal(colors.length, new Set(colors).size, "The six fallback swatches must differ from all named swatches");
   const backgroundLight = luminance(background);
-  const contrast = (Math.max(noteLight, backgroundLight) + 0.05) / (Math.min(noteLight, backgroundLight) + 0.05);
-  assert.ok(contrast >= 3, `Paused fallback blue on a black-key row should reach 3:1 contrast, got ${contrast.toFixed(2)}:1`);
-  assert.notDeepEqual(note, [245, 245, 235], "The composited note must differ from the playhead");
+  for (const [index, note] of notes.entries()) {
+    const noteLight = luminance(note);
+    const contrast = (Math.max(noteLight, backgroundLight) + 0.05) / (Math.min(noteLight, backgroundLight) + 0.05);
+    assert.ok(contrast >= 3, `Paused fallback color ${index + 5} on a black-key row should reach 3:1 contrast, got ${contrast.toFixed(2)}:1`);
+    assert.notDeepEqual(note, [245, 245, 235], "The composited note must differ from the playhead");
+  }
 }
 
 export async function checkPianoRoll(browser: Browser, address: string): Promise<void> {
