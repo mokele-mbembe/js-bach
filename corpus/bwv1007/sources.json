@@ -1,0 +1,322 @@
+{
+  "workId": "bwv1007",
+  "catalogue": {
+    "number": "1007",
+    "label": "BWV 1007",
+    "sortKey": 1007
+  },
+  "title": "Cello Suite No. 1 in G major",
+  "key": "G major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Cello Suites",
+  "genre": "suite",
+  "instrumentation": [
+    "cello"
+  ],
+  "aliases": [
+    "BWV 1007",
+    "Cello Suite No. 1"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "prelude",
+  "movements": [
+    {
+      "id": "bwv1007-prelude",
+      "movementId": "prelude",
+      "kind": "prelude",
+      "title": "Prelude",
+      "availability": "playable",
+      "score": {
+        "file": "suite.mxl",
+        "edition": "PDMX v9, MuseScore 1107316",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/5/1107316.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/5/16/QmfD5zzy8rbdzTyKeWzbNsQKhAzSWZ2uTi8Aby7NQ55kUX.mxl",
+        "sha256": "f483084ab99206ddda96aad6f5d4f281053efbc947be12ffb4b3708338c6977b",
+        "measureRange": [
+          0,
+          42
+        ],
+        "editionNotes": "The tenth sixteenth of m. 26 is B-natural in the selected MusicXML and reference MIDI, consistent with the Anna Magdalena Bach copy. The printed Dörffel and Schirmer/Mutopia editions use B-flat.",
+        "upstream": "https://musescore.com/user/13172/scores/1107316"
+      },
+      "referenceMidi": {
+        "file": "suite.reference.mid",
+        "edition": "PDMX v9, MuseScore 1107316",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/5/1107316.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/5/16/QmfD5zzy8rbdzTyKeWzbNsQKhAzSWZ2uTi8Aby7NQ55kUX.mid",
+        "sha256": "befeca476d5322742a8c75a2c756c1158b78a4435316a793c37722909907baa9",
+        "typesetter": "verits99",
+        "repeatMode": "written",
+        "tickRange": [
+          0,
+          80640
+        ]
+      },
+      "expected": {
+        "measures": 42,
+        "attacks": 656
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv1007-allemande",
+      "movementId": "allemande",
+      "kind": "allemande",
+      "title": "Allemande",
+      "availability": "playable",
+      "score": {
+        "file": "suite.mxl",
+        "edition": "PDMX v9, MuseScore 1107316",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/5/1107316.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/5/16/QmfD5zzy8rbdzTyKeWzbNsQKhAzSWZ2uTi8Aby7NQ55kUX.mxl",
+        "sha256": "f483084ab99206ddda96aad6f5d4f281053efbc947be12ffb4b3708338c6977b",
+        "measureRange": [
+          42,
+          107
+        ],
+        "upstream": "https://musescore.com/user/13172/scores/1107316"
+      },
+      "referenceMidi": {
+        "file": "suite.reference.mid",
+        "edition": "PDMX v9, MuseScore 1107316",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/5/1107316.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/5/16/QmfD5zzy8rbdzTyKeWzbNsQKhAzSWZ2uTi8Aby7NQ55kUX.mid",
+        "sha256": "befeca476d5322742a8c75a2c756c1158b78a4435316a793c37722909907baa9",
+        "typesetter": "verits99",
+        "repeatMode": "written",
+        "tickRange": [
+          80640,
+          205440
+        ]
+      },
+      "expected": {
+        "measures": 65,
+        "attacks": 937
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv1007-courante",
+      "movementId": "courante",
+      "kind": "courante",
+      "title": "Courante",
+      "availability": "playable",
+      "score": {
+        "file": "suite.mxl",
+        "edition": "PDMX v9, MuseScore 1107316",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/5/1107316.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/5/16/QmfD5zzy8rbdzTyKeWzbNsQKhAzSWZ2uTi8Aby7NQ55kUX.mxl",
+        "sha256": "f483084ab99206ddda96aad6f5d4f281053efbc947be12ffb4b3708338c6977b",
+        "measureRange": [
+          107,
+          192
+        ],
+        "upstream": "https://musescore.com/user/13172/scores/1107316"
+      },
+      "referenceMidi": {
+        "file": "suite.reference.mid",
+        "edition": "PDMX v9, MuseScore 1107316",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/5/1107316.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/5/16/QmfD5zzy8rbdzTyKeWzbNsQKhAzSWZ2uTi8Aby7NQ55kUX.mid",
+        "sha256": "befeca476d5322742a8c75a2c756c1158b78a4435316a793c37722909907baa9",
+        "typesetter": "verits99",
+        "repeatMode": "written",
+        "tickRange": [
+          205440,
+          327840
+        ]
+      },
+      "expected": {
+        "measures": 85,
+        "attacks": 816
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv1007-sarabande",
+      "movementId": "sarabande",
+      "kind": "sarabande",
+      "title": "Sarabande",
+      "availability": "playable",
+      "score": {
+        "file": "suite.mxl",
+        "edition": "PDMX v9, MuseScore 1107316",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/5/1107316.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/5/16/QmfD5zzy8rbdzTyKeWzbNsQKhAzSWZ2uTi8Aby7NQ55kUX.mxl",
+        "sha256": "f483084ab99206ddda96aad6f5d4f281053efbc947be12ffb4b3708338c6977b",
+        "measureRange": [
+          192,
+          225
+        ],
+        "upstream": "https://musescore.com/user/13172/scores/1107316"
+      },
+      "referenceMidi": {
+        "file": "suite.reference.mid",
+        "edition": "PDMX v9, MuseScore 1107316",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/5/1107316.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/5/16/QmfD5zzy8rbdzTyKeWzbNsQKhAzSWZ2uTi8Aby7NQ55kUX.mid",
+        "sha256": "befeca476d5322742a8c75a2c756c1158b78a4435316a793c37722909907baa9",
+        "typesetter": "verits99",
+        "repeatMode": "written",
+        "tickRange": [
+          327840,
+          375360
+        ]
+      },
+      "expected": {
+        "measures": 33,
+        "attacks": 336
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv1007-menuet",
+      "movementId": "menuet",
+      "kind": "menuet",
+      "title": "Menuet I / II",
+      "availability": "playable",
+      "score": {
+        "file": "suite.mxl",
+        "edition": "PDMX v9, MuseScore 1107316",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/5/1107316.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/5/16/QmfD5zzy8rbdzTyKeWzbNsQKhAzSWZ2uTi8Aby7NQ55kUX.mxl",
+        "sha256": "f483084ab99206ddda96aad6f5d4f281053efbc947be12ffb4b3708338c6977b",
+        "measureRange": [
+          225,
+          345
+        ],
+        "editionNotes": "Menuet I, Menuet II, and the un-repeated return of Menuet I occupy 48, 48, and 24 bars in the source. Reprises and the return are written out.",
+        "upstream": "https://musescore.com/user/13172/scores/1107316"
+      },
+      "referenceMidi": {
+        "file": "suite.reference.mid",
+        "edition": "PDMX v9, MuseScore 1107316",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/5/1107316.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/5/16/QmfD5zzy8rbdzTyKeWzbNsQKhAzSWZ2uTi8Aby7NQ55kUX.mid",
+        "sha256": "befeca476d5322742a8c75a2c756c1158b78a4435316a793c37722909907baa9",
+        "typesetter": "verits99",
+        "repeatMode": "written",
+        "tickRange": [
+          375360,
+          548160
+        ]
+      },
+      "expected": {
+        "measures": 120,
+        "attacks": 654
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv1007-gigue",
+      "movementId": "gigue",
+      "kind": "gigue",
+      "title": "Gigue",
+      "availability": "playable",
+      "score": {
+        "file": "suite.mxl",
+        "edition": "PDMX v9, MuseScore 1107316",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/5/1107316.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/5/16/QmfD5zzy8rbdzTyKeWzbNsQKhAzSWZ2uTi8Aby7NQ55kUX.mxl",
+        "sha256": "f483084ab99206ddda96aad6f5d4f281053efbc947be12ffb4b3708338c6977b",
+        "measureRange": [
+          345,
+          414
+        ],
+        "upstream": "https://musescore.com/user/13172/scores/1107316"
+      },
+      "referenceMidi": {
+        "file": "suite.reference.mid",
+        "edition": "PDMX v9, MuseScore 1107316",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/5/1107316.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/5/16/QmfD5zzy8rbdzTyKeWzbNsQKhAzSWZ2uTi8Aby7NQ55kUX.mid",
+        "sha256": "befeca476d5322742a8c75a2c756c1158b78a4435316a793c37722909907baa9",
+        "typesetter": "verits99",
+        "repeatMode": "written",
+        "tickRange": [
+          548160,
+          647520
+        ]
+      },
+      "expected": {
+        "measures": 69,
+        "attacks": 468
+      },
+      "verification": {
+        "tier": 1
+      }
+    }
+  ]
+}

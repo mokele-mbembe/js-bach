@@ -129,15 +129,15 @@ function catalogueLabel(work: DemoWork, key = work.key): string {
   return [work.catalogue.label, key, work.collection].filter(Boolean).join(" / ");
 }
 
-function chooseWork(work: DemoWork, preferred?: string): Promise<void> {
+function chooseWork(work: DemoWork, preferred?: string, updateUrl = false): Promise<void> {
   activeWork = work;
   composer.textContent = work.composer;
   workTitle.textContent = work.genre === keyboardPair ? "Prelude & Fugue" : work.title;
-  const movement = work.movements.find((entry) => entry.movementId === preferred && entry.availability === "playable")
+  const movement = work.movements.find((entry) => entry.movementId === preferred)
     ?? work.movements.find((entry) => entry.movementId === work.defaultMovementId) ?? work.movements[0];
   movementChoices.replaceChildren(...work.movements.map((entry) => radioOption("movement", entry.movementId,
     `${movementLabel(work, entry)}${entry.availability === "playable" ? "" : " · Unavailable"}`, entry === movement)));
-  return loadSelection();
+  return loadSelection(updateUrl);
 }
 
 function showMovement(movement: Movement): void {
@@ -296,9 +296,9 @@ selection.addEventListener("change", ({ target }) => {
     if (!work) return;
     const preferred = activeWork?.genre === keyboardPair && work.genre === keyboardPair
       ? movementChoices.querySelector<HTMLInputElement>('input:checked')?.value : undefined;
-    void chooseWork(work, preferred);
+    void chooseWork(work, preferred, true);
   } else if (target.name === "movement") {
-    if (activeWork) void loadSelection();
+    if (activeWork) void loadSelection(true);
     else startupMovement = target.value;
   }
 });
@@ -358,11 +358,18 @@ async function loadAnalysis(asset: CompactMovementAsset, request: number): Promi
   }
 }
 
-async function loadSelection(): Promise<void> {
+async function loadSelection(updateUrl = false): Promise<void> {
   const work = activeWork;
   if (!work) return;
   const selectedId = movementChoices.querySelector<HTMLInputElement>('input:checked')?.value;
   const entry = work.movements.find(({ movementId }) => movementId === selectedId);
+  if (updateUrl) {
+    const url = new URL(location.href);
+    url.searchParams.set("work", work.workId);
+    if (entry) url.searchParams.set("movement", entry.movementId);
+    else url.searchParams.delete("movement");
+    history.replaceState(history.state, "", url);
+  }
   const request = ++selectionAttempt;
   stopPlayback();
   if (practice) {
@@ -425,16 +432,19 @@ async function loadCatalog(): Promise<void> {
   setTransport(false, "Loading catalog…");
   try {
     const catalog = await fetchModuleData<DemoWork[]>("catalog.js");
-    const mainWork = catalog.find(({ workId, availability }) => workId === "bwv846" && availability === "playable")
+    for (const work of catalog) works.set(work.workId, work);
+    const query = new URLSearchParams(location.search);
+    const linkedWork = works.get(query.get("work") ?? "");
+    const mainWork = linkedWork ?? catalog.find(({ workId, availability }) => workId === "bwv846" && availability === "playable")
       ?? catalog.find(({ availability }) => availability === "playable") ?? catalog[0];
     if (!mainWork) throw new Error("The catalog contains no works");
-    for (const work of catalog) works.set(work.workId, work);
     workChoices.replaceChildren(...catalog.map((work) => {
       const detail = work.genre === keyboardPair && work.key ? work.key : work.title;
       const unavailable = work.availability === "unavailable" ? " · Unavailable" : "";
       return radioOption("work", work.workId, `${work.catalogue.label} · ${detail}${unavailable}`, work === mainWork);
     }));
-    await chooseWork(mainWork, mainWork.genre === keyboardPair ? startupMovement : undefined);
+    const preferred = linkedWork ? query.get("movement") ?? undefined : mainWork.genre === keyboardPair ? startupMovement : undefined;
+    await chooseWork(mainWork, preferred);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not read the catalog";
     setTransport(false, `${message}. Retry to load the catalog.`);

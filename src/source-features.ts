@@ -33,6 +33,7 @@ function paths(parent: string, fields: readonly string[]): string[] {
 // notation container still needs its own review or reader evidence.
 const layoutPaths = new Set([
   ...paths(score, ["credit/@page", "defaults"]),
+  `${partList}/score-part/part-abbreviation`,
   ...paths(defaults, ["lyric-font", "word-font", "page-layout", "scaling"]),
   ...paths(`${defaults}/page-layout`, ["page-width", "page-height", "page-margins"]),
   ...paths(`${defaults}/page-layout/page-margins`, ["@type", "bottom-margin", "left-margin", "right-margin", "top-margin"]),

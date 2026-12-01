@@ -42,7 +42,10 @@ test("source feature evidence applies to individual fields and counts unread occ
 });
 
 test("source feature reporting does not inherit retention from a parsed note or notation", () => {
-  const xml = `<score-partwise version="4.0"><part id="P1"><measure number="3">
+  const xml = `<score-partwise version="4.0">
+    <part-list><score-part id="P1"><part-name>Cello</part-name>
+      <part-abbreviation custom-label="1">Vc.</part-abbreviation>
+    </score-part></part-list><part id="P1"><measure number="3">
     <attributes><divisions>1</divisions></attributes>
     <note custom-timing="1"><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration>
       <notations><ornaments><trill-mark placement="above"><custom-playback/></trill-mark></ornaments></notations>
@@ -54,6 +57,9 @@ test("source feature reporting does not inherit retention from a parsed note or 
   assert.ok(report);
   const root = "/score-partwise/part/measure/note";
   const dispositions = new Map(report.features.map(({ path, disposition }) => [path, disposition]));
+  const abbreviation = "/score-partwise/part-list/score-part/part-abbreviation";
+  assert.equal(dispositions.get(abbreviation), "layout-drop");
+  assert.equal(dispositions.get(`${abbreviation}/@custom-label`), "unreviewed");
   assert.equal(dispositions.get(`${root}/@custom-timing`), "unreviewed");
   assert.equal(dispositions.get(`${root}/pitch/step`), "retained");
   assert.equal(dispositions.get(`${root}/notations/ornaments/trill-mark/@placement`), "retained");

@@ -1,6 +1,6 @@
 # js-bach compact package
 
-The `0.4.0` package includes the complete Well-Tempered Clavier, with 48 works and 96 movements. The installed package works offline. Its compact Score IR format remains experimental pending the cross-genre validation scheduled for `0.6.x`. [Npm preview guide](npm-preview.md)
+The published `0.4.0` package includes the complete Well-Tempered Clavier, with 48 works and 96 movements. A tarball built from this checkout also includes the six movements of BWV 1007. The installed player works offline. Its compact Score IR format remains experimental pending the cross-genre validation scheduled for `0.6.x`. [Npm preview guide](npm-preview.md) · [BWV 1007 score audit](bwv1007-sources.md)
 
 ## Install the candidate
 
@@ -41,12 +41,14 @@ document.querySelector("#stop").addEventListener("click", stop);
 
 | Subpath | Default export |
 | --- | --- |
-| `/catalog` | Metadata for the 48 works and their movements. |
+| `/catalog` | Metadata for all included works and their movements. |
 | `/works/bwv846` | Metadata for a single work, including its movement IDs. |
 | `/works/bwv846/prelude` or `/works/bwv846/fugue` | One compact movement asset with its source credits and verified voice mapping where available. |
 | `/works/bwv846/all` | A readonly array of the work's movement assets. |
 
 The root entry and metadata exports have no score payloads. Use a movement import for one score or `/all` for a complete work. The package includes TypeScript declarations for both metadata and assets.
+
+For the cello suite, import `/works/bwv1007/gigue` for one score or `/works/bwv1007/all` for the six movements in order. In `/library`, `play("bwv1007")` selects Prelude and `play("bwv1007", { movement: "gigue" })` selects Gigue.
 
 ### Catalogue and verification
 
@@ -115,4 +117,4 @@ Open the loopback address printed in the terminal. The CLI serves the installed 
 
 The runtime package includes `LICENSE` for GPL-3.0-only and `SCORE-LICENSES.md` for the scores and reference MIDI. Movement exports carry their own attribution, license, conversion notes, and source checksums. The package points to the immutable Release archive with the matching source, manifests, MusicXML, MIDI, and rebuild instructions.
 
-To verify a candidate, run `npm run pack:source:built` after packing the npm tarball. Run `npm run verify:source:built` to extract the resulting source archive in a clean directory, install locked dependencies, rebuild, and compare the 96 compiled modules and npm tarball byte for byte. See the [release steps](../README.md#release-a-preview-on-npm) before publishing. [GPLv3 §6](https://www.gnu.org/licenses/gpl-3.0.en.html#section6) · [CC BY-SA 4.0 §3](https://creativecommons.org/licenses/by-sa/4.0/legalcode.en#s3)
+To verify a candidate, run `npm run pack:source:built` after packing the npm tarball. Run `npm run verify:source:built` to extract the resulting source archive in a clean directory, install locked dependencies, rebuild, and compare every compiled movement module and the npm tarball byte for byte. See the [release steps](../README.md#release-a-preview-on-npm) before publishing. [GPLv3 §6](https://www.gnu.org/licenses/gpl-3.0.en.html#section6) · [CC BY-SA 4.0 §3](https://creativecommons.org/licenses/by-sa/4.0/legalcode.en#s3)

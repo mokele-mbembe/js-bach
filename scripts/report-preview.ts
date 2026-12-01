@@ -8,6 +8,7 @@ import { createInterface } from "node:readline";
 import { chromium, type Page, type Request } from "playwright";
 import { checkBrowserApi } from "./browser-api-check.js";
 import { compactMovementFiles } from "./compact-package.js";
+import { works } from "./corpus.js";
 import { checkPianoRoll } from "./piano-roll-check.js";
 import { checkPreviewRaces } from "./preview-races.js";
 
@@ -50,6 +51,47 @@ async function play(page: Page, title: string): Promise<void> {
   await page.locator("#play").click();
   await page.getByText(`Playing ${title}`, { exact: true }).waitFor();
   await page.waitForFunction(() => window.jsBachOscillatorStarts > 0);
+}
+
+async function checkCelloDemo(page: Page, address: string, requests: Request[]): Promise<void> {
+  const suite = works.find(({ workId }) => workId === "bwv1007");
+  assert.ok(suite);
+  const available = suite.movements.filter(({ availability }) => availability === "playable");
+  const linked = available.at(-1);
+  assert.ok(linked);
+  const url = new URL(address);
+  url.searchParams.set("work", suite.workId);
+  url.searchParams.set("movement", linked.movementId);
+  const firstRequest = requests.length;
+  const route = (id: string) => `/corpus/works/${suite.workId}/${id}.js`;
+  const suiteRequests = () => requests.slice(firstRequest).map((request) => new URL(request.url()));
+  const scorePaths = () => suiteRequests().map(({ pathname }) => pathname).filter((path) => path.startsWith("/corpus/"));
+  const choices = page.locator("#movement-choices");
+
+  await page.goto(url.href);
+  await page.getByRole("heading", { name: suite.title }).waitFor();
+  assert.deepEqual(await choices.locator("input").evaluateAll((inputs) => inputs.map((input) => (input as HTMLInputElement).value)),
+    suite.movements.map(({ movementId }) => movementId));
+  await play(page, linked.title);
+  await page.locator("#stop").click();
+  assert.deepEqual(scorePaths(), ["/corpus/catalog.js", route(linked.movementId)], "Cold deep link must fetch only the requested score");
+
+  for (const entry of suite.movements) {
+    const playable = entry.availability === "playable";
+    await choices.getByText(`${entry.title}${playable ? "" : " · Unavailable"}`, { exact: true }).click();
+    if (playable) {
+      await play(page, entry.title);
+      assert.match(await page.locator("#credits").innerText(), /BWV 1007/);
+      await page.locator("#stop").click();
+    } else {
+      await page.getByText(`${entry.title} is unavailable for playback.`, { exact: true }).waitFor();
+      assert.ok(await page.locator("#play").isDisabled());
+    }
+    assert.equal(new URL(page.url()).searchParams.get("movement"), entry.movementId);
+  }
+  assert.deepEqual(scorePaths(), ["/corpus/catalog.js", route(linked.movementId),
+    ...available.filter((entry) => entry !== linked).map(({ movementId }) => route(movementId))]);
+  assert.ok(suiteRequests().every(({ origin }) => origin === url.origin), "Cello playback should work offline");
 }
 
 async function checkDemo(address: string, packageRoot: string) {
@@ -174,6 +216,7 @@ async function checkDemo(address: string, packageRoot: string) {
     await play(page, "Prelude");
     assert.deepEqual(scorePaths(), [catalog, prelude, fugue, fugue847, fugue848, repeatPrelude],
       "Work changes should fetch only the current movement and cache prior loads");
+    await checkCelloDemo(page, address, requests);
     await checkPreviewRaces(browser, address);
     await checkBrowserApi(browser, address, packageRoot);
     await checkPianoRoll(browser, address);
@@ -234,6 +277,7 @@ try {
       "Chromium checked subject and answer jumps and marking after the movement finished in BWV 846. A 1.5× loop in BWV 848 covered the carry-in Alto tie, releases and highlights at B, mute and pan across the wrap, and switching works while the loop was active.", "",
       "The packaged /library API passed Node import, read-only voice and event queries including the BWV 848 tie across source voice IDs, and TypeScript declaration checks. Chromium verified scheduled note clocks and seeking, initial mute and stereo pan, name and ID voice controls, callback stops and rejections, and cancellation.", "",
       "Chromium verified the packaged signature API's four triangle oscillator pitches in order, early stop, and playback without score requests.", "",
+      "The installed CLI opened a BWV 1007 movement deep link with only the local catalog and selected score. Chromium then played every available movement from the suite.", "",
       "Offline Chromium rendering confirmed that centered pan and the no-panner fallback match the direct output level, and that hard pan isolates the intended channel at constant stereo power.", "",
       "Chromium checked that tempo changes scale the audio clock while seeking, note callbacks, and the Canvas playhead retain their movement positions. The transposed oscillator and highlighted pitch were checked for BWV 848's cross-voice tie.", "",
       "Chromium measured oscillator frequencies for BWV 846 in equal temperament, Kirnberger III and Vallotti, and for the transposed BWV 848 tie in Werckmeister III. The tests exercised both A4 reference pitches.", "",

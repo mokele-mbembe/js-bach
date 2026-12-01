@@ -47,6 +47,13 @@ const scores = movementIds.map((id) => {
   };
 });
 
+for (const movement of movements) {
+  const source = movement.score.url.href;
+  if (!sourceInventories.has(source)) {
+    readMovementScore(movement, { onSourceFeatures: (inventory) => { sourceInventories.set(source, inventory); } });
+  }
+}
+
 function changed(field: "scoreIrSha256" | "performanceSha256"): string[] {
   return scores.flatMap((score) => score[field] === baseline.movements[score.id][field] ? [] : [score.id]);
 }
@@ -80,7 +87,7 @@ interface SourceFeatureSummary extends SourceFeatureEntry {
 }
 
 function summarizeSourceInventories() {
-  assert.equal(sourceInventories.size, new Set([...byId.values()].map(({ score }) => score.url.href)).size,
+  assert.equal(sourceInventories.size, new Set(movements.map(({ score }) => score.url.href)).size,
     "Collect a feature inventory for every distinct MusicXML file");
   const features = new Map<string, SourceFeatureSummary>();
   const sources = [...sourceInventories].map(([source, { features: entries }]) => {
