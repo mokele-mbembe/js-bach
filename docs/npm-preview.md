@@ -1,15 +1,15 @@
 # js-bach npm preview
 
-The `0.4.0` candidate includes all 48 works and 96 movements of The Well-Tempered Clavier, Book I (BWV 846–869) and Book II (BWV 870–893). The offline player requires Node.js 22 or later and a browser with Web Audio. The compact Score IR format remains experimental pending the cross-genre checks planned for `0.6.x`.
+The `0.4.0` preview includes all 48 works and 96 movements of The Well-Tempered Clavier, Book I (BWV 846–869) and Book II (BWV 870–893). The offline player requires Node.js 22 or later and a browser with Web Audio. The compact Score IR format remains experimental pending the cross-genre checks planned for `0.6.x`.
 
-Install the candidate tarball and run the local player from its installation directory.
+Install the npm preview and run the player from the same directory.
 
 ```sh
-npm install --offline --no-audit /absolute/path/to/mokele-mbembe-js-bach-0.4.0.tgz
-npm exec --offline -- js-bach
+npm install @mokele-mbembe/js-bach@preview
+npm exec -- js-bach
 ```
 
-After release, the version is available as `@mokele-mbembe/js-bach@preview`. Open the loopback address printed in the terminal. Choose a work and select Prelude or Fugue, then click **Play**. Changing the selection stops playback. The default address is `http://127.0.0.1:4173/`. Set `PORT` to use another port.
+Open the loopback address printed in the terminal. Choose a work and select Prelude or Fugue, then click **Play**. Changing the selection stops playback. The default address is `http://127.0.0.1:4173/`. Set `PORT` to use another port.
 
 ## Use the browser API
 
@@ -156,6 +156,6 @@ The instrument uses the selected tuning and transposition with the same note tim
 
 ## Rebuild and licenses
 
-The TypeScript source, build scripts, and original score files are in `source/`. To rebuild from source, run `npm ci` and `npm run pack:preview` in that directory.
+The installed package's `CORRESPONDING-SOURCE.md` links to the external source archive for the same version. That archive contains the TypeScript source, build scripts, original MusicXML, and reference MIDI. Extract it and follow `REBUILD.md` to reproduce the npm package.
 
 The player code is licensed under [GPL-3.0-only](LICENSE). The [score licenses and credits](SCORE-LICENSES.md) apply to the bundled score data and the original MusicXML and MIDI files.

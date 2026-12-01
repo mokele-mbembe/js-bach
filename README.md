@@ -175,7 +175,7 @@ Mutopia audit batches two through seven deferred voice assignments for the fugue
 
 ### Verify and build
 
-Check just the works you are reviewing, then regenerate the complete comparison and demo data.
+Check just the works you are reviewing, then rebuild the compact demo data.
 
 ```sh
 npm run check:corpus -- 876 877
@@ -186,9 +186,9 @@ Omit the BWV numbers to check every work’s attack baseline. `npm run build:cor
 
 `npm run verify` runs the test suite, builds compact modules and checks the semantic baseline. `npm run build:analysis` runs the q11 experiments separately. It validates cached transposition records against the imported score, encoder fingerprint and checksum, checks both lossless round trips, and recomputes Brotli sizes. Pass `-- --fresh` to recompute every transposition search.
 
-GitHub Actions restores only those search records for verification and Pages builds. Successful branch pushes can save them in GitHub's branch-scoped cache, and pull requests only restore them. For a cold Pages rebuild on `main`, manually run **Deploy browser demo** with **Recompute all transposition searches** enabled. The npm publish workflow always runs cold verification. The comparison table is attached to the verification run.
+Routine CI verifies the compact corpus and package. To include q11 analysis in the deployed demo, manually run **Deploy browser demo** on `main` with **Include optional q11 analysis by recomputing all transposition searches** enabled.
 
-The build writes one playback JSON per movement, the catalog, the comparison report, and the local manifest snapshots and transposition cache to a new directory under `dist/corpus/builds/`. It atomically updates `dist/corpus/current` once every file is ready. Older directories remain available to running demos. The importer accepts the pitched, single-part MusicXML 3.1 and 4.0 subsets used by the corpus. For works published in a single MusicXML archive, the manifest gives the measure ranges for the two movements. Score IR uses integer ticks and retains each note’s written pitch, voice, staff, ties, and notation marks. The build expands repeats and joins ties once when producing playback data, then checks that decoding the playback file preserves each note’s exact timing, pitch, and voice. [MVP plan](docs/mvp.md)
+The optional analysis build writes one comparison JSON per movement, the catalog, the report, and the local manifest snapshots and transposition cache to a new directory under `dist/corpus/builds/`. It atomically updates `dist/corpus/current` once every file is ready. Older directories remain available to running demos. The importer accepts the pitched, single-part MusicXML 3.1 and 4.0 subsets used by the corpus. For works published in a single MusicXML archive, the manifest gives the measure ranges for the two movements. Score IR uses integer ticks and retains each note’s written pitch, voice, staff, ties, and notation marks. The compiler expands repeats and joins ties when preparing a movement for playback. [MVP plan](docs/mvp.md)
 
 For the fugues with voice groups, the manifest maps exported labels to musical voices. `voiceOverrides` records cases where the same exported label belongs to a different musical voice in specific written measures. The BWV 847–849 and BWV 855 assignments were checked against the independently written lines in the credited Mutopia engravings. A tied note keeps the export label of its attack, and the build checks that the continuation stays in the same musical voice. [BWV 847 engraving](https://www.mutopiaproject.org/ftp/BachJS/BWV847/fuga2/fuga2.ly) · [BWV 848 engraving](https://www.mutopiaproject.org/ftp/BachJS/BWV848/bwv848b/bwv848b.ly) · [BWV 849 engraving](https://www.mutopiaproject.org/ftp/BachJS/BWV849/bwv849b/bwv849b.ly) · [BWV 855 engraving](https://www.mutopiaproject.org/ftp/BachJS/BWV855/bwv855b/bwv855b.ly)
 
