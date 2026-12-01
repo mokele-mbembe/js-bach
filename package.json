@@ -20,6 +20,7 @@
     "check:corpus": "npm run build && node dist/scripts/check-corpus.js",
     "baseline:semantic": "npm run build && node dist/scripts/semantic-baseline.js",
     "test": "npm run build && node --test \"dist/test/*.test.js\"",
+    "test:compact-browser": "npm run build && node dist/scripts/compact-browser-check.js",
     "verify": "npm test && node dist/scripts/build-corpus.js --fresh",
     "verify:cached": "npm test && node dist/scripts/build-corpus.js --cache-dir dist/transposition-cache",
     "demo": "npm run build:corpus && node dist/scripts/serve-demo.js",
@@ -29,6 +30,7 @@
     "test:pages": "node dist/scripts/check-pages.js",
     "pack:preview": "npm run build:corpus && npm run pack:preview:built",
     "pack:preview:built": "node dist/scripts/pack-preview.js",
+    "report:compact": "npm run build && node dist/scripts/compact-score-report.js",
     "report:preview": "node dist/scripts/report-preview.js"
   },
   "dependencies": {

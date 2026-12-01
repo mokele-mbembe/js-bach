@@ -1,24 +1,12 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import type { SourceFeatureEntry, SourceFeatureReport } from "../src/source-features.js";
+import { baselineFile, canonicalJson, readBaseline, sha256, wtcMovementIds } from "./corpus-baseline.js";
 import { currentCorpus } from "./corpus-output.js";
 import { movements, performanceForMovement, readMovementScore } from "./corpus.js";
-
-interface BaselineEntry {
-  scoreIrSha256: string;
-  performanceSha256: string;
-  legacyPlaybackSha256: string;
-  legacyPlaybackBytes: number;
-}
-
-interface Baseline {
-  legacyPreview: { version: string; revision: string; tarballIntegrity: string };
-  movements: Record<string, BaselineEntry>;
-}
 
 const args = process.argv.slice(2);
 const acceptScoreIr = args.includes("--accept-score-ir");
@@ -26,28 +14,14 @@ const checkPlayback = args.includes("--check-playback");
 assert.equal(args.length, Number(acceptScoreIr) + Number(checkPlayback),
   "Usage: npm run baseline:semantic -- [--accept-score-ir] [--check-playback]");
 
-const fixture = new URL("../../corpus/wtc-semantic-baseline.json", import.meta.url);
 const report = new URL("../semantic-baseline.json", import.meta.url);
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const baseline = JSON.parse(readFileSync(fixture, "utf8")) as Baseline;
-const movementIds = Array.from({ length: 48 }, (_, index) => index + 846).flatMap((bwv) =>
-  [`bwv${bwv}-prelude`, `bwv${bwv}-fugue`]);
+const baseline = readBaseline();
+const movementIds = wtcMovementIds;
 const expectedIds = new Set(movementIds);
 const byId = new Map(movements.filter(({ id }) => expectedIds.has(id)).map((movement) => [movement.id, movement]));
 assert.deepEqual([...byId.keys()].sort(), [...movementIds].sort(), "Expected the complete 96-movement Well-Tempered Clavier");
 assert.deepEqual(Object.keys(baseline.movements).sort(), [...movementIds].sort(), "Unexpected baseline movements");
-
-function canonicalJson(data: unknown): string {
-  return JSON.stringify(data, (_, value: unknown) => {
-    if (value === null || typeof value !== "object" || Array.isArray(value)) return value;
-    const record = value as Record<string, unknown>;
-    return Object.fromEntries(Object.keys(record).sort().map((key) => [key, record[key]]));
-  });
-}
-
-function hash(data: Buffer | string): string {
-  return createHash("sha256").update(data).digest("hex");
-}
 
 const sourceInventories = new Map<string, SourceFeatureReport>();
 const scores = movementIds.map((id) => {
@@ -68,8 +42,8 @@ const scores = movementIds.map((id) => {
     barlineFermatas: score.measures.flatMap(({ barlineFermatas }) => barlineFermatas ?? []).length,
   };
   return {
-    id, scoreIr, scoreIrSha256: hash(scoreIr), writtenNotationCounts,
-    performanceSha256: hash(canonicalJson(performanceForMovement(score, movement))),
+    id, scoreIr, scoreIrSha256: sha256(scoreIr), writtenNotationCounts,
+    performanceSha256: sha256(canonicalJson(performanceForMovement(score, movement))),
   };
 });
 
@@ -86,7 +60,7 @@ if (checkPlayback) {
     const { bwv } = byId.get(id)!;
     const data = readFileSync(new URL(`bwv${bwv}/${id}.playback.json`, corpus));
     const { legacyPlaybackBytes, legacyPlaybackSha256 } = baseline.movements[id];
-    return data.length !== legacyPlaybackBytes || hash(data) !== legacyPlaybackSha256;
+    return data.length !== legacyPlaybackBytes || sha256(data) !== legacyPlaybackSha256;
   });
   assert.ok(changedPlayback.length === 0, `Legacy playback files changed for ${changedPlayback.join(", ")}`);
   console.log(`Verified ${movementIds.length} legacy playback files byte for byte.`);
@@ -94,7 +68,7 @@ if (checkPlayback) {
 const changedScoreIr = changed("scoreIrSha256");
 if (acceptScoreIr) {
   for (const { id, scoreIrSha256 } of scores) baseline.movements[id].scoreIrSha256 = scoreIrSha256;
-  writeFileSync(fixture, `${JSON.stringify(baseline, null, 2)}\n`);
+  writeFileSync(baselineFile, `${JSON.stringify(baseline, null, 2)}\n`);
   console.log(`Accepted ${changedScoreIr.length} Score IR hashes. Legacy Performance is unchanged.`);
 } else {
   assert.ok(changedScoreIr.length === 0, `Score IR changed for ${changedScoreIr.join(", ")}`);

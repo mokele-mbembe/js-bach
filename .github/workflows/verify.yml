@@ -61,6 +61,13 @@ jobs:
           name: semantic-baseline
           path: dist/semantic-baseline.json
           if-no-files-found: error
+      - name: Verify and measure the compact Score IR experiment
+        run: node dist/scripts/compact-score-report.js
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: compact-score-report
+          path: dist/compact-score-report.json
+          if-no-files-found: error
       - name: Locate the published Brotli report
         id: corpus
         run: echo "report=dist/corpus/builds/$(cat dist/corpus/current)/compression.md" >> "$GITHUB_OUTPUT"
@@ -75,6 +82,13 @@ jobs:
           npm pack --dry-run --ignore-scripts --json ./dist/npm/*.tgz > dist/npm/pack.json
       - name: Install Chromium for the playback check
         run: npm exec -- playwright install --with-deps --only-shell chromium
+      - name: Verify the compact decoder and compiler in Chromium
+        run: node dist/scripts/compact-browser-check.js
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: compact-browser-report
+          path: dist/compact-browser-report.json
+          if-no-files-found: error
       - name: Verify playback and report download sizes
         run: npm run report:preview
       - name: Build and verify the static demo

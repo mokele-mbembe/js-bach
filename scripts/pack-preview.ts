@@ -57,7 +57,7 @@ try {
   }
 
   const sourceFiles = ["LICENSE", "README.md", "package.json", "package-lock.json", "tsconfig.json",
-    "demo/index.html", "demo/demo.css", "docs/mvp.md", "docs/npm-preview.md", "docs/semantic-ir.md",
+    "demo/index.html", "demo/demo.css", "docs/mvp.md", "docs/npm-preview.md", "docs/semantic-ir.md", "docs/compact-score-ir.md",
     "corpus/wtc-semantic-baseline.json"];
   for (const directory of ["src", "scripts", "test", "demo"]) {
     sourceFiles.push(...readdirSync(join(root, directory)).filter((file) => file.endsWith(".ts")).map((file) => `${directory}/${file}`));
