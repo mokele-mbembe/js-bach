@@ -1,0 +1,78 @@
+import { createPlaybackSession, type MovementPlayback, type PlayOptions } from "./browser-transport.js";
+import { compileCompactMovement } from "./compact-performance.js";
+import { defaultPlaybackSession } from "./default-player.js";
+import { describeVoices, performanceTimeline, type PlaybackAsset, type PerformanceTimeline, type Voice } from "./playback-asset.js";
+import type { MixedPlayback, Playback } from "./oscillator-player.js";
+import type { MovementVoiceMapping } from "./score-voices.js";
+
+export type { PlayOptions } from "./browser-transport.js";
+export type { Instrument, MixedPlayback, Playback, ScheduledNote, Temperament } from "./oscillator-player.js";
+export type { PerformanceEvent, PerformanceTimeline, Voice } from "./playback-asset.js";
+
+export interface CompactMovementMetadata {
+  readonly title: string;
+  readonly key?: string;
+  readonly score: PlaybackAsset["source"]["score"];
+  readonly referenceMidi: PlaybackAsset["source"]["referenceMidi"];
+}
+
+/** A playable movement in the experimental compact Score IR format. */
+export interface CompactMovementAsset extends Readonly<MovementVoiceMapping> {
+  readonly workId: string;
+  readonly movementId: string;
+  readonly score: string;
+  readonly metadata: CompactMovementMetadata;
+}
+
+export type AssetLoader = (id: string, options: { readonly signal: AbortSignal }) =>
+  CompactMovementAsset | Promise<CompactMovementAsset>;
+
+export interface AssetPlayer {
+  play(asset: CompactMovementAsset | string, options?: PlayOptions): Promise<MixedPlayback>;
+  signature(): Promise<Playback>;
+  stop(): void;
+  getVoices(asset: CompactMovementAsset | string): Promise<readonly Voice[]>;
+  getPerformance(asset: CompactMovementAsset | string): Promise<PerformanceTimeline>;
+}
+
+function playable(asset: CompactMovementAsset): MovementPlayback {
+  return { id: asset.id, voices: asset.voices, compile: () => compileCompactMovement(asset) };
+}
+
+/** Start playback from a browser user gesture. */
+export function play(asset: CompactMovementAsset, options?: PlayOptions): Promise<MixedPlayback> {
+  return defaultPlaybackSession().playMovement(() => playable(asset), options);
+}
+
+export async function getVoices(asset: CompactMovementAsset): Promise<readonly Voice[]> {
+  return describeVoices(asset.voices).voices;
+}
+
+export async function getPerformance(asset: CompactMovementAsset): Promise<PerformanceTimeline> {
+  return performanceTimeline(compileCompactMovement(asset));
+}
+
+/** Create an independent player with a loader for the optional string entry points. */
+export function createPlayer({ loadAsset }: { readonly loadAsset: AssetLoader }): AssetPlayer {
+  const player = createPlaybackSession();
+
+  async function resolve(asset: CompactMovementAsset | string, signal: AbortSignal) {
+    if (typeof asset !== "string") return asset;
+    const loaded = await loadAsset(asset, { signal });
+    signal.throwIfAborted();
+    if (loaded.id !== asset) throw new Error(`Unexpected playback asset for ${asset}.`);
+    return loaded;
+  }
+
+  return {
+    play: (asset, options) => player.playMovement(async (signal) => playable(await resolve(asset, signal)), options),
+    signature: player.signature,
+    stop: player.stop,
+    async getVoices(asset) {
+      return getVoices(await resolve(asset, new AbortController().signal));
+    },
+    async getPerformance(asset) {
+      return getPerformance(await resolve(asset, new AbortController().signal));
+    },
+  };
+}

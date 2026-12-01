@@ -11,8 +11,9 @@ cross-genre samples scheduled for 0.6.x have passed validation.
 The `src/compact-score.ts` module provides `encodeScoreIR`, `decodeScoreIR`,
 `encodeScoreIRBase64`, and `decodeScoreIRBase64`. Binary inputs and outputs are
 `Uint8Array`. The text carrier uses standard padded Base64. Both paths use
-standard browser and Node 22 APIs. In this phase the preview package and demo
-continue to play the existing JSON assets.
+standard browser and Node 22 APIs. The compact browser modules are available in
+the [experimental tarball](compact-package.md). The published preview and the
+demo use the existing playback JSON.
 
 ## Envelope
 
@@ -48,19 +49,26 @@ ticks. These checks leave the written score intact.
 
 ## Verify and measure
 
+Use Node.js 22.12 or later for the checkout and consumer tooling.
+
 ```sh
 npm test
 npm run build:corpus
 npm run report:compact
 npm exec -- playwright install --only-shell chromium
 npm run test:compact-browser
+npm run pack:compact:built
+npm run test:compact-package
 ```
 
 The corpus tests check all 96 written scores against the round-trip result and
 their compiled performance hashes against the checked-in WTC baseline. The
 browser check imports the decoder and compiler as native modules in Chromium
-and checks the same performance hashes. The existing preview checks continue
-to verify the installed package and its local CLI.
+and checks the same performance hashes. The compact-package check installs the
+actual tarball in a clean directory and verifies Vite, Rollup, esbuild, and
+TypeScript's `Bundler` and `NodeNext` resolution modes. It writes
+`dist/compact-package-consumer-report.json`. The preview checks verify the
+published package shape and its local CLI.
 
 The compact report compares the written JSON, binary, Base64, and existing
 playback JSON over the same movements. Size totals sum independently measured

@@ -21,6 +21,7 @@
     "baseline:semantic": "npm run build && node dist/scripts/semantic-baseline.js",
     "test": "npm run build && node --test \"dist/test/*.test.js\"",
     "test:compact-browser": "npm run build && node dist/scripts/compact-browser-check.js",
+    "test:compact-package": "node dist/scripts/compact-package-consumer-check.js",
     "verify": "npm test && node dist/scripts/build-corpus.js --fresh",
     "verify:cached": "npm test && node dist/scripts/build-corpus.js --cache-dir dist/transposition-cache",
     "demo": "npm run build:corpus && node dist/scripts/serve-demo.js",
@@ -30,6 +31,7 @@
     "test:pages": "node dist/scripts/check-pages.js",
     "pack:preview": "npm run build:corpus && npm run pack:preview:built",
     "pack:preview:built": "node dist/scripts/pack-preview.js",
+    "pack:compact:built": "node dist/scripts/pack-preview.js --compact",
     "report:compact": "npm run build && node dist/scripts/compact-score-report.js",
     "report:preview": "node dist/scripts/report-preview.js"
   },
@@ -38,10 +40,14 @@
     "fflate": "^0.8.3"
   },
   "devDependencies": {
+    "@rollup/plugin-node-resolve": "16.0.3",
     "@types/node": "^22.20.5",
     "csv-parse": "^7.0.3",
+    "esbuild": "0.28.2",
     "midi-file": "^1.2.4",
     "playwright": "^1.65.1",
-    "typescript": "~5.9.3"
+    "rollup": "4.69.1",
+    "typescript": "~5.9.3",
+    "vite": "8.4.0"
   }
 }
