@@ -6,6 +6,27 @@ export interface WrittenPitch {
   octave: number;
 }
 
+export interface ScoreInstrument {
+  id: string;
+  name: string;
+  /** One-based MusicXML program number. */
+  midiProgram?: number;
+}
+
+export interface ScorePart {
+  id: string;
+  name?: string;
+  instruments?: ScoreInstrument[];
+}
+
+export interface ScoreTranspose {
+  /** The affected staff, or all staves in the part when absent. */
+  staff?: number;
+  chromatic: number;
+  diatonic?: number;
+  octaveChange?: number;
+}
+
 export interface NotationMark {
   kind: string;
   attributes: Record<string, string>;
@@ -17,10 +38,12 @@ export interface NotationMark {
 /** Written attributes at a measure-relative tick. Omitted attributes inherit. */
 export interface ScoreAttributeChange {
   offsetTicks: number;
+  partId?: string;
   staves?: number;
   keys?: { staff?: number; fifths: number; mode?: string }[];
   meters?: { staff?: number; groups: { beats: number[]; beatType: number }[] }[];
   clefs?: { staff?: number; sign: string; line?: number; octaveChange?: number; additional?: boolean }[];
+  transposes?: ScoreTranspose[];
 }
 
 export interface WrittenNoteValue {
@@ -40,6 +63,7 @@ interface TimedEvent {
   offsetTicks: number;
   durationTicks: number;
   voice: string;
+  partId?: string;
   staff: number;
   notations: NotationMark[];
   noteValue?: WrittenNoteValue;
@@ -49,6 +73,7 @@ interface TimedEvent {
 export interface NoteEvent extends TimedEvent {
   kind: "note";
   pitch: WrittenPitch;
+  instrumentId?: string;
   tieStart: boolean;
   tieStop: boolean;
   chord?: true;
@@ -70,6 +95,7 @@ export interface MeasureIR {
   /** Fermatas attached to barlines. Note/rest fermatas live in event notations. */
   barlineFermatas?: {
     offsetTicks: number;
+    partId?: string;
     location: "left" | "middle" | "right";
     mark: NotationMark;
   }[];
@@ -81,6 +107,8 @@ export interface ScoreIR {
   title?: string;
   composer?: string;
   partId: string;
+  /** Ordered declarations for a multipart score. Events and attributes carry their part ID. */
+  parts?: ScorePart[];
   ticksPerQuarter: number;
   tempoChanges: { tick: number; beatsPerMinute: number }[];
   measures: MeasureIR[];
@@ -95,17 +123,75 @@ export function midiPitch({ step, alter, octave }: WrittenPitch): number {
   return (octave + 1) * 12 + naturalSemitones[step] + alter;
 }
 
+export type Transpositions = Map<string, Map<number, ScoreTranspose>>;
+
+export function applyTranspositions(state: Transpositions, change: ScoreAttributeChange, defaultPart: string): void {
+  if (!change.transposes?.length) return;
+  const partId = change.partId ?? defaultPart;
+  const staves = state.get(partId) ?? new Map<number, ScoreTranspose>();
+  const unscoped = change.transposes.find(({ staff }) => staff === undefined);
+  if (unscoped) {
+    staves.clear();
+    staves.set(0, unscoped);
+  }
+  for (const transpose of change.transposes) {
+    if (transpose.staff !== undefined) staves.set(transpose.staff, transpose);
+  }
+  state.set(partId, staves);
+}
+
+export function transpositionChanges(measure: MeasureIR): ScoreAttributeChange[] {
+  return (measure.attributeChanges ?? []).filter(({ transposes }) => transposes?.length)
+    .sort((a, b) => a.offsetTicks - b.offsetTicks);
+}
+
+/** Resolve sounding MIDI pitches in written event order, applying changes by tick within each part. */
+export function* soundingNotes(score: ScoreIR): IterableIterator<{ measure: MeasureIR; note: NoteEvent; pitch: number }> {
+  const state: Transpositions = new Map();
+  function pitchAt(note: NoteEvent): number {
+    const staves = state.get(note.partId ?? score.partId);
+    const transpose = staves?.get(note.staff) ?? staves?.get(0);
+    const pitch = midiPitch(note.pitch) + (transpose?.chromatic ?? 0) + 12 * (transpose?.octaveChange ?? 0);
+    if (transpose && (!Number.isSafeInteger(pitch) || pitch < 0 || pitch > 127)) {
+      throw new RangeError(`Transposed pitch outside the MIDI range in part ${note.partId ?? score.partId}`);
+    }
+    return pitch;
+  }
+
+  for (const measure of score.measures) {
+    const changes = transpositionChanges(measure);
+    const notes = measure.events.filter((event): event is NoteEvent => event.kind === "note");
+    if (changes.length === 0) {
+      for (const note of notes) yield { measure, note, pitch: state.size ? pitchAt(note) : midiPitch(note.pitch) };
+      continue;
+    }
+    let next = 0;
+    const pitches = new Map<NoteEvent, number>();
+    for (const note of [...notes].sort((a, b) => a.offsetTicks - b.offsetTicks)) {
+      while (next < changes.length && changes[next].offsetTicks <= note.offsetTicks) {
+        applyTranspositions(state, changes[next++], score.partId);
+      }
+      pitches.set(note, pitchAt(note));
+    }
+    while (next < changes.length) applyTranspositions(state, changes[next++], score.partId);
+    for (const note of notes) yield { measure, note, pitch: pitches.get(note)! };
+  }
+}
+
+export function getScoreAttackMultiset(score: ScoreIR): (Attack & { count: number })[] {
+  const attacks = new Map<string, Attack & { count: number }>();
+  for (const { measure, note, pitch } of soundingNotes(score)) {
+    if (note.tieStop || note.grace) continue;
+    const tick = measure.startTick + note.offsetTicks;
+    const key = `${tick}:${pitch}`;
+    const existing = attacks.get(key);
+    if (existing) existing.count++;
+    else attacks.set(key, { tick, midiPitch: pitch, count: 1 });
+  }
+  return [...attacks.values()].sort((a, b) => a.tick - b.tick || a.midiPitch - b.midiPitch);
+}
+
 /** Projects the score onto distinct sounding pitches and start times for MIDI comparison. */
 export function getScoreAttacks(score: ScoreIR): Attack[] {
-  const attacks = new Map<string, Attack>();
-  for (const measure of score.measures) {
-    for (const event of measure.events) {
-      if (event.kind === "note" && !event.tieStop && !event.grace) {
-        const tick = measure.startTick + event.offsetTicks;
-        const pitch = midiPitch(event.pitch);
-        attacks.set(`${tick}:${pitch}`, { tick, midiPitch: pitch });
-      }
-    }
-  }
-  return Array.from(attacks.values()).sort((a, b) => a.tick - b.tick || a.midiPitch - b.midiPitch);
+  return getScoreAttackMultiset(score).map(({ tick, midiPitch }) => ({ tick, midiPitch }));
 }

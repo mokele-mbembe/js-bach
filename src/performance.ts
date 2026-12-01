@@ -1,6 +1,7 @@
-import { midiPitch, type NoteEvent, type ScoreIR } from "./score-ir.js";
+import { soundingNotes, type NoteEvent, type ScoreIR } from "./score-ir.js";
 import { expandWrittenRepeats } from "./score-repeats.js";
-import { tieKey, tieStartVoice } from "./score-ties.js";
+import { soleInstrumentsByPart, tieKey, tieStartVoice } from "./score-ties.js";
+import type { Voice } from "./playback-asset.js";
 
 export { soloVoice } from "./playback-asset.js";
 
@@ -9,37 +10,66 @@ export interface PerformanceNote {
   endSeconds: number;
   midiPitch: number;
   voice: string;
+  partId?: string;
   voiceId?: string;
 }
 
 export interface Performance {
   notes: PerformanceNote[];
   durationSeconds: number;
+  /** Automatic mixer channels for multipart scores. */
+  voices?: readonly Voice[];
 }
 
-interface NoteSpan {
+interface NoteSpan extends Pick<PerformanceNote, "midiPitch" | "voice" | "partId" | "voiceId"> {
   startTick: number;
   endTick: number;
-  midiPitch: number;
-  voice: string;
-  voiceId?: string;
 }
 
 export type ResolveVoice = (measure: string, scoreVoice: string, note: Readonly<NoteEvent>) => string | undefined;
 
-function checkWrittenTimeline({ ticksPerQuarter, measures, tempoChanges }: ScoreIR): void {
+function checkWrittenTimeline({ ticksPerQuarter, measures, tempoChanges, partId, parts }: ScoreIR): void {
   if (!Number.isSafeInteger(ticksPerQuarter) || ticksPerQuarter <= 0) {
     throw new RangeError("Invalid ticks per quarter for playback");
   }
 
+  const partById = new Map(parts?.map((part) => [part.id, new Set(part.instruments?.map(({ id }) => id))]));
+  if (parts && (parts.length < 2 || partById.size !== parts.length || parts[0].id !== partId || partById.has(""))) {
+    throw new RangeError("Invalid playback part declarations");
+  }
+  function checkPart(id: string | undefined): void {
+    if (parts ? id === undefined || !partById.has(id) : id !== undefined && id !== partId) {
+      throw new RangeError(`Invalid playback part ${id ?? "(missing)"}`);
+    }
+  }
+
   let endTick = 0;
-  for (const { number, startTick, durationTicks, events } of measures) {
+  for (const { number, startTick, durationTicks, events, attributeChanges } of measures) {
     if (!Number.isSafeInteger(startTick) || startTick < endTick || !Number.isSafeInteger(durationTicks) ||
         durationTicks < 0 || !Number.isSafeInteger(startTick + durationTicks)) {
       throw new RangeError(`Invalid playback interval for measure ${number}`);
     }
     endTick = startTick + durationTicks;
+    for (const change of attributeChanges ?? []) {
+      checkPart(change.partId);
+      if (!change.transposes?.length) continue;
+      if (!Number.isSafeInteger(change.offsetTicks) || change.offsetTicks < 0 || change.offsetTicks > durationTicks) {
+        throw new RangeError(`Invalid transposition tick in measure ${number}`);
+      }
+      const scopes = new Set<number | undefined>();
+      for (const { staff, chromatic, diatonic = 0, octaveChange = 0 } of change.transposes) {
+        if (scopes.has(staff) || (staff !== undefined && (!Number.isSafeInteger(staff) || staff < 1)) ||
+            ![chromatic, diatonic, octaveChange, chromatic + 12 * octaveChange].every(Number.isSafeInteger)) {
+          throw new RangeError(`Invalid transposition in measure ${number}`);
+        }
+        scopes.add(staff);
+      }
+    }
     for (const event of events) {
+      checkPart(event.partId);
+      if (event.kind === "note" && event.instrumentId !== undefined && !partById.get(event.partId ?? partId)?.has(event.instrumentId)) {
+        throw new RangeError(`Unknown note instrument ${event.instrumentId} in measure ${number}`);
+      }
       if (event.kind !== "note" || event.grace) continue;
       const { offsetTicks, durationTicks: noteTicks, voice } = event;
       if (!Number.isSafeInteger(offsetTicks) || offsetTicks < 0 || !Number.isSafeInteger(noteTicks) ||
@@ -61,22 +91,23 @@ function checkWrittenTimeline({ ticksPerQuarter, measures, tempoChanges }: Score
 }
 
 function joinTies(score: ScoreIR, resolveVoice?: ResolveVoice): NoteSpan[] {
-  const segments = score.measures.flatMap((measure) => measure.events.flatMap((event) =>
-    event.kind === "note" && !event.grace
-      ? [{ ...event, measure: measure.number, startTick: measure.startTick + event.offsetTicks }]
-      : [],
-  )).sort((a, b) => a.startTick - b.startTick);
+  const segments = Array.from(soundingNotes(score), ({ measure, note, pitch }) =>
+    ({ note, measure: measure.number, startTick: measure.startTick + note.offsetTicks, pitch }))
+    .filter(({ note }) => !note.grace).sort((a, b) => a.startTick - b.startTick);
 
   const spans: NoteSpan[] = [];
   const pending = new Map<string, Map<string, NoteSpan>>();
+  const soleInstruments = soleInstrumentsByPart(score.parts);
 
-  for (const segment of segments) {
-    const { startTick, durationTicks, pitch, voice, measure, tieStart, tieStop } = segment;
+  for (const { note, startTick, measure, pitch: soundingPitch } of segments) {
+    const { durationTicks, pitch, voice, partId, tieStart, tieStop } = note;
+    const scope = partId ?? score.partId;
+    const instrumentId = note.instrumentId ?? soleInstruments.get(scope);
     const endTick = startTick + durationTicks;
-    const voiceId = resolveVoice?.(measure, voice, segment);
+    const voiceId = resolveVoice?.(measure, voice, note) ?? (score.parts && scope);
     let span: NoteSpan;
     if (tieStop) {
-      const key = tieKey(startTick, pitch);
+      const key = tieKey(startTick, pitch, scope, soundingPitch, instrumentId);
       const continuations = pending.get(key);
       const previousVoice = tieStartVoice(continuations, voice);
       const previous = previousVoice === undefined ? undefined : continuations?.get(previousVoice);
@@ -91,12 +122,13 @@ function joinTies(score: ScoreIR, resolveVoice?: ResolveVoice): NoteSpan[] {
       previous.endTick = endTick;
       span = previous;
     } else {
-      span = { startTick, endTick, midiPitch: midiPitch(pitch), voice, ...(voiceId === undefined ? {} : { voiceId }) };
+      span = { startTick, endTick, midiPitch: soundingPitch, voice,
+        ...(partId !== undefined && { partId }), ...(voiceId !== undefined && { voiceId }) };
       spans.push(span);
     }
 
     if (tieStart) {
-      const key = tieKey(endTick, pitch);
+      const key = tieKey(endTick, pitch, scope, soundingPitch, instrumentId);
       const continuations = pending.get(key) ?? new Map<string, NoteSpan>();
       if (continuations.has(voice)) throw new Error(`Ambiguous tie in measure ${measure}, voice ${voice}`);
       continuations.set(voice, span);
@@ -149,5 +181,6 @@ export function toPerformance(writtenScore: ScoreIR, resolveVoice?: ResolveVoice
     if (endSeconds <= startSeconds) throw new RangeError(`Playback note has no duration at tick ${startTick}`);
     return { ...note, startSeconds, endSeconds };
   });
-  return { notes, durationSeconds };
+  const voices = score.parts?.map(({ id, name }) => Object.freeze({ id, name: name ?? id, partId: id }));
+  return { notes, durationSeconds, ...(voices && { voices: Object.freeze(voices) }) };
 }

@@ -240,6 +240,7 @@ function noteLocation(value: Record<string, unknown>, label: string): NoteLocati
     offsetTicks: count(value.offsetTicks, `${label} offset`),
     scoreVoice: text(value.scoreVoice, `${label} score voice`),
     midiPitch: pitch(value.midiPitch, label),
+    ...(value.partId !== undefined && { partId: text(value.partId, `${label} part ID`) }),
   };
 }
 
@@ -304,7 +305,8 @@ function normalizeVerification(value: unknown, movement: SourceMovement): Moveme
   const { id, score, referenceMidi, expected, noteErrata } = movement;
   const verification = object(value, `${id} verification`);
   const edition = score ? { name: score.edition, source: score.source, sha256: score.sha256 } : editionEvidence(verification.edition, id);
-  const errata = (noteErrata ?? []).map(({ measure, offsetTicks, scoreVoice, midiPitch }) => ({ measure, offsetTicks, scoreVoice, midiPitch }));
+  const errata = (noteErrata ?? []).map(({ measure, offsetTicks, scoreVoice, midiPitch, partId }) =>
+    ({ measure, offsetTicks, scoreVoice, midiPitch, ...(partId !== undefined && { partId }) }));
   if (score && verification.edition !== undefined) {
     const declared = editionEvidence(verification.edition, id);
     assert.ok(declared.name === edition.name && declared.source === edition.source &&

@@ -1,5 +1,5 @@
-import { createPlaybackSession, type MovementPlayback, type PlayOptions as TransportOptions } from "./browser-transport.js";
-import { describeVoices, performanceTimeline, type PerformanceTimeline, type Voice } from "./playback-asset.js";
+import { createPlaybackSession, getMovementVoices, type MovementPlayback, type PlayOptions as TransportOptions } from "./browser-transport.js";
+import { performanceTimeline, type PerformanceTimeline, type Voice } from "./playback-asset.js";
 import type { MixedPlayback, Playback } from "./oscillator-player.js";
 
 export type { Instrument, MixedPlayback, Playback, ScheduledNote, Temperament } from "./oscillator-player.js";
@@ -19,7 +19,7 @@ export interface BrowserPlayer {
   signature(): Promise<Playback>;
   /** Stop active playback or cancel a pending start with an AbortError. */
   stop(): void;
-  /** Query verified musical voices. Returns an empty list when voice groups are unavailable. */
+  /** Query the available musical voices or part buses. */
   getVoices(workId: string, options?: MovementOptions): Promise<readonly Voice[]>;
   /** Read the performed pitches and timings on the full movement's timeline. */
   getPerformance(workId: string, options?: MovementOptions): Promise<PerformanceTimeline>;
@@ -45,7 +45,7 @@ export function createBrowserLibrary(
     signature: session.signature,
     stop: session.stop,
     async getVoices(workId, { movement } = {}) {
-      return describeVoices((await movementLoader(workId, movement)()).voices).voices;
+      return getMovementVoices(await movementLoader(workId, movement)());
     },
     async getPerformance(workId, { movement } = {}) {
       const asset = await movementLoader(workId, movement)();

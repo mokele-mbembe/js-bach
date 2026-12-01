@@ -18,6 +18,7 @@ export interface NoteLocation {
   offsetTicks: number;
   scoreVoice: string;
   midiPitch: number;
+  partId?: string;
 }
 
 export interface NoteOverride extends NoteLocation {
@@ -31,11 +32,12 @@ export interface MovementVoiceMapping {
   noteOverrides?: NoteOverride[];
 }
 
-export function meteredNotesAt(score: ScoreIR, { measure: number, offsetTicks, scoreVoice, midiPitch: pitch }: NoteLocation) {
+export function meteredNotesAt(score: ScoreIR, { measure: number, offsetTicks, scoreVoice, midiPitch: pitch, partId }: NoteLocation) {
   return score.measures.filter((measure) => measure.number === number).flatMap((measure) =>
     measure.events.flatMap((note) =>
       note.kind === "note" && !note.grace && note.durationTicks > 0 && note.voice === scoreVoice &&
-        note.offsetTicks === offsetTicks && midiPitch(note.pitch) === pitch ? [{ measure, note }] : [],
+        note.offsetTicks === offsetTicks && midiPitch(note.pitch) === pitch &&
+        (partId === undefined || (note.partId ?? score.partId) === partId) ? [{ measure, note }] : [],
     ),
   );
 }
@@ -52,6 +54,8 @@ export function resolveVoiceForMovement(
   score: ScoreIR,
   { id, voices: groups = [], voiceOverrides = [], noteOverrides = [] }: MovementVoiceMapping,
 ): ResolveVoice | undefined {
+  verify(!score.parts || (!groups.length && !voiceOverrides.length && !noteOverrides.length),
+    `${id} has manual voice mappings on a multipart score`);
   if (groups.length === 0) {
     verify(voiceOverrides.length === 0, `${id} has voice overrides without voice groups`);
     verify(noteOverrides.length === 0, `${id} has note overrides without voice groups`);
@@ -79,12 +83,12 @@ export function resolveVoiceForMovement(
   }
 
   const noteVoices = new Map<string, string>();
-  for (const { measure, offsetTicks, scoreVoice, midiPitch: pitch, voiceId } of noteOverrides) {
+  for (const { measure, offsetTicks, scoreVoice, midiPitch: pitch, voiceId, partId } of noteOverrides) {
     verify(voiceIds.has(voiceId), `${id} has unknown musical voice ${voiceId}`);
     const key = noteOverrideKey(measure, offsetTicks, scoreVoice, pitch);
     const location = `measure ${measure}, offset ${offsetTicks}, score voice ${scoreVoice}, MIDI pitch ${pitch}`;
     verify(!noteVoices.has(key), `${id} has duplicate note override in ${location}`);
-    const matches = meteredNotesAt(score, { measure, offsetTicks, scoreVoice, midiPitch: pitch });
+    const matches = meteredNotesAt(score, { measure, offsetTicks, scoreVoice, midiPitch: pitch, partId });
     verify(matches.length === 1, `${id} note override in ${location} matched ${matches.length} non-grace metered note segments, expected 1`);
     noteVoices.set(key, voiceId);
   }

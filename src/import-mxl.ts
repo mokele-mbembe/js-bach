@@ -1,6 +1,7 @@
 import { DOMParser, onErrorStopParsing, type Element } from "@xmldom/xmldom";
 import { unzipSync } from "fflate";
-import { midiPitch, naturalSemitones, type MeasureIR, type NotationMark, type ScoreAttributeChange, type ScoreIR, type TimeModification, type WrittenPitch } from "./score-ir.js";
+import { midiPitch, naturalSemitones, type MeasureIR, type NotationMark, type ScoreAttributeChange, type ScoreInstrument,
+  type ScoreIR, type ScorePart, type ScoreTranspose, type TimeModification, type WrittenPitch } from "./score-ir.js";
 import { createSourceFeatureInventory, type SourceFeatureReport } from "./source-features.js";
 
 interface ImportOptions {
@@ -109,13 +110,43 @@ function optionalInteger(value: string | null | undefined, label: string, minimu
   return value == null ? undefined : integer(value, label, minimum);
 }
 
+function optionalIntegerContent(element: Element, name: string, label: string, retain?: Retain, minimum?: number): number | undefined {
+  const field = child(element, name);
+  if (!field) return undefined;
+  retain?.(field);
+  return integer(field.textContent?.trim(), label, minimum);
+}
+
 function staffScope(element: Element, retain?: Retain): { staff?: number } {
   const staff = optionalInteger(element.getAttribute("number"), "staff number", 1);
   retain?.(element, ["number"]);
   return staff === undefined ? {} : { staff };
 }
 
-function readAttributeChange(element: Element, offsetTicks: number, retain?: Retain): ScoreAttributeChange | undefined {
+function readTransposes(element: Element, retain?: Retain): ScoreTranspose[] {
+  const scopes = new Set<number | undefined>();
+  return children(element, "transpose").map((transpose) => {
+    if (child(transpose, "double")) throw new Error("Doubled instrument transposition is unsupported");
+    const fields = children(transpose).map(({ localName }) => localName ?? "");
+    if (fields.some((name) => !["chromatic", "diatonic", "octave-change"].includes(name)) || new Set(fields).size !== fields.length) {
+      throw new Error("Unsupported or duplicate instrument transposition field");
+    }
+    const { staff } = staffScope(transpose, retain);
+    if (scopes.has(staff)) throw new Error("Duplicate instrument transposition for the same staff scope");
+    scopes.add(staff);
+    const chromatic = integer(content(transpose, "chromatic", retain), "chromatic transposition");
+    const diatonic = optionalIntegerContent(transpose, "diatonic", "diatonic transposition", retain);
+    const octaveChange = optionalIntegerContent(transpose, "octave-change", "transpose octave change", retain);
+    const octaveSemitones = 12 * (octaveChange ?? 0);
+    if (!Number.isSafeInteger(octaveSemitones) || !Number.isSafeInteger(chromatic + octaveSemitones)) {
+      throw new Error("Invalid total instrument transposition");
+    }
+    return { ...(staff !== undefined && { staff }), chromatic, ...(diatonic !== undefined && { diatonic }),
+      ...(octaveChange !== undefined && { octaveChange }) };
+  });
+}
+
+function readAttributeChange(element: Element, offsetTicks: number, partId: string | undefined, retain?: Retain): ScoreAttributeChange | undefined {
   const staves = optionalInteger(content(element, "staves", retain), "staves", 1);
   const keys = children(element, "key").flatMap((key) => {
     // Non-traditional key signatures have their own ordered accidental list.
@@ -158,13 +189,16 @@ function readAttributeChange(element: Element, offsetTicks: number, retain?: Ret
       ...(additional !== null && { additional: additional === "yes" }),
     };
   });
-  if (staves === undefined && keys.length === 0 && meters.length === 0 && clefs.length === 0) return undefined;
+  const transposes = readTransposes(element, retain);
+  if (staves === undefined && keys.length === 0 && meters.length === 0 && clefs.length === 0 && transposes.length === 0) return undefined;
   return {
     offsetTicks,
+    ...(partId !== undefined && { partId }),
     ...(staves !== undefined && { staves }),
     ...(keys.length > 0 && { keys }),
     ...(meters.length > 0 && { meters }),
     ...(clefs.length > 0 && { clefs }),
+    ...(transposes.length > 0 && { transposes }),
   };
 }
 
@@ -182,7 +216,68 @@ function readTimeModification(element: Element, retain?: Retain): TimeModificati
   };
 }
 
-/** Imports the pitched, single-part MusicXML subset used by the keyboard corpus. */
+function readPartDeclarations(root: Element, partIds: ReadonlySet<string>, retain?: Retain): Map<string, ScorePart> {
+  const partList = child(root, "part-list");
+  const declarations = new Map<string, ScorePart>();
+  if (!partList) {
+    if (partIds.size > 1) throw new Error("Multiple parts require a part list");
+    return declarations;
+  }
+  const allInstruments = new Set<string>();
+  retain?.(partList);
+  for (const part of children(partList, "score-part")) {
+    const id = part.getAttribute("id");
+    if (!id || declarations.has(id) || !partIds.has(id)) throw new Error(`Invalid, duplicate or unmatched score-part ID: ${id ?? "missing"}`);
+    const name = content(part, "part-name");
+    if (name !== undefined) retain?.(child(part, "part-name"));
+    const instruments = new Map<string, ScoreInstrument>();
+    for (const instrument of children(part, "score-instrument")) {
+      const instrumentId = instrument.getAttribute("id");
+      const instrumentName = content(instrument, "instrument-name", retain);
+      if (!instrumentId || /\s/.test(instrumentId) || !instrumentName || allInstruments.has(instrumentId) || partIds.has(instrumentId)) {
+        throw new Error(`Invalid or duplicate score-instrument in part ${id}: ${instrumentId ?? "missing ID"}`);
+      }
+      allInstruments.add(instrumentId);
+      retain?.(instrument, ["id"]);
+      instruments.set(instrumentId, { id: instrumentId, name: instrumentName });
+    }
+    const midiIds = new Set<string>();
+    for (const midi of children(part, "midi-instrument")) {
+      const instrumentId = midi.getAttribute("id");
+      const instrument = instrumentId && instruments.get(instrumentId);
+      if (!instrument || midiIds.has(instrument.id)) throw new Error(`Invalid or duplicate MIDI instrument in part ${id}: ${instrumentId ?? "missing ID"}`);
+      if (child(midi, "midi-unpitched")) throw new Error(`Unpitched MIDI instrument is unsupported in part ${id}`);
+      midiIds.add(instrument.id);
+      const program = optionalIntegerContent(midi, "midi-program", `MIDI program in part ${id}`, retain, 1);
+      if (program === undefined) continue;
+      if (program > 128) throw new Error(`Invalid MIDI program in part ${id}: ${program}`);
+      instrument.midiProgram = program;
+      retain?.(midi, ["id"]);
+    }
+    retain?.(part, ["id"]);
+    declarations.set(id, { id, ...(name !== undefined && { name }), ...(instruments.size > 0 && { instruments: [...instruments.values()] }) });
+  }
+  if (partIds.size > 1) {
+    for (const id of partIds) if (!declarations.has(id)) throw new Error(`Missing score-part declaration for ${id}`);
+  }
+  return declarations;
+}
+
+function readNoteInstrument(note: Element, instruments: readonly ScoreInstrument[], retain?: Retain): string | undefined {
+  const declarations = children(note, "instrument");
+  if (declarations.length === 0) {
+    if (instruments.length > 1) throw new Error("Pitched notes in a multi-instrument part require an instrument ID");
+    return undefined;
+  }
+  if (declarations.length !== 1) throw new Error("Multiple instruments on one note are unsupported");
+  const declaration = declarations[0];
+  const id = declaration.getAttribute("id");
+  if (!id || !instruments.some((instrument) => instrument.id === id)) throw new Error(`Unknown note instrument: ${id ?? "missing ID"}`);
+  retain?.(declaration, ["id"]);
+  return id;
+}
+
+/** Imports aligned, pitched parts from the supported MusicXML subset. */
 export function importMusicXml(xml: string, { onSourceFeatures }: ImportOptions = {}): ScoreIR {
   const root = rootOf(xml);
   if (!onSourceFeatures) return readScore(root);
@@ -198,31 +293,45 @@ function readScore(root: Element, retain?: Retain): ScoreIR {
     throw new Error("Expected a MusicXML 3.1 or 4.0 score-partwise document");
   }
 
-  const parts = children(root, "part");
-  if (parts.length !== 1) throw new Error(`Expected one part, found ${parts.length}`);
-  const part = parts[0];
-  const partId = part.getAttribute("id");
-  if (!partId) throw new Error("Missing part ID");
-  const measures = children(part, "measure");
-  if (measures.length === 0) throw new Error(`Part ${partId} has no measures`);
   retain?.(root);
-  retain?.(part, ["id"]);
+  const defaults = child(root, "defaults");
+  if (defaults && child(defaults, "concert-score")) throw new Error("Concert-score notation with separate part attributes is unsupported");
+  const ids = new Set<string>();
+  const parts = children(root, "part").map((part) => {
+    const id = part.getAttribute("id");
+    if (!id) throw new Error("Missing part ID");
+    if (/\s/.test(id)) throw new Error(`Invalid part ID: ${id}`);
+    if (ids.has(id)) throw new Error(`Duplicate part ID: ${id}`);
+    ids.add(id);
+    const measures = children(part, "measure");
+    if (measures.length === 0) throw new Error(`Part ${id} has no measures`);
+    retain?.(part, ["id"]);
+    return { id, measures };
+  });
+  if (parts.length === 0) throw new Error("Expected at least one part");
+  const multipart = parts.length > 1;
+  const declarations = readPartDeclarations(root, ids, multipart ? retain : undefined);
+  if (!multipart && (declarations.get(parts[0].id)?.instruments?.length ?? 0) > 1) {
+    throw new Error("Multiple instruments in a single-part score are unsupported");
+  }
 
   // Take the least common multiple so changes in divisions never require rounding.
   const divisionsByElement = new Map<Element, number>();
   let ticksPerQuarter = 1;
-  for (const measure of measures) {
-    try {
-      for (const attributes of children(measure, "attributes")) {
-        const divisions = child(attributes, "divisions");
-        if (!divisions) continue;
-        const value = integer(divisions.textContent?.trim(), "divisions", 1);
-        retain?.(divisions);
-        divisionsByElement.set(attributes, value);
-        ticksPerQuarter = safeTicks((ticksPerQuarter / greatestCommonDivisor(ticksPerQuarter, value)) * value);
+  for (const { id, measures } of parts) {
+    for (const measure of measures) {
+      try {
+        for (const attributes of children(measure, "attributes")) {
+          const divisions = child(attributes, "divisions");
+          if (!divisions) continue;
+          const value = integer(divisions.textContent?.trim(), "divisions", 1);
+          retain?.(divisions);
+          divisionsByElement.set(attributes, value);
+          ticksPerQuarter = safeTicks((ticksPerQuarter / greatestCommonDivisor(ticksPerQuarter, value)) * value);
+        }
+      } catch (cause) {
+        throw measureError(id, measure.getAttribute("number"), cause);
       }
-    } catch (cause) {
-      throw measureError(partId, measure.getAttribute("number"), cause);
     }
   }
 
@@ -232,15 +341,58 @@ function readScore(root: Element, retain?: Retain): ScoreIR {
   const workNumber = work && content(work, "work-number", retain);
   const title = content(root, "movement-title", retain) ?? (work && content(work, "work-title", retain));
   retain?.(composer, ["type"]);
-  const score: ScoreIR = {
+  const timing = { ticksPerQuarter, divisionsByElement };
+  const [primary, ...secondary] = parts;
+  const first = readPart(primary, declarations.get(primary.id)?.instruments ?? [], timing, multipart, retain);
+  for (const part of secondary) {
+    const data = readPart(part, declarations.get(part.id)?.instruments ?? [], timing, true, retain);
+    mergePart(first, data, part.id);
+  }
+  return {
     workNumber,
     title,
     composer: composer?.textContent?.trim(),
-    partId,
+    partId: primary.id,
+    ...(multipart && { parts: parts.map(({ id }) => declarations.get(id)!) }),
     ticksPerQuarter,
-    tempoChanges: [],
-    measures: [],
+    tempoChanges: first.tempoChanges,
+    measures: first.measures,
   };
+}
+
+type PartData = Pick<ScoreIR, "measures" | "tempoChanges">;
+
+function mergePart(first: PartData, part: PartData, id: string): void {
+  if (part.measures.length !== first.measures.length) throw new Error(`Part ${id} has a different measure count`);
+  const repeatsInPart = part.measures.some(({ repeatStart, repeatEnd }) => repeatStart || repeatEnd !== undefined);
+  for (const [index, measure] of part.measures.entries()) {
+    const shared = first.measures[index];
+    try {
+      if (measure.number !== shared.number) throw new Error(`Expected aligned measure number ${shared.number}`);
+      if (measure.durationTicks !== shared.durationTicks) throw new Error(`Expected aligned duration ${shared.durationTicks}, got ${measure.durationTicks}`);
+      if (Boolean(measure.implicit) !== Boolean(shared.implicit)) throw new Error("Parts disagree on the implicit measure flag");
+      if (repeatsInPart && (measure.repeatStart !== shared.repeatStart || measure.repeatEnd !== shared.repeatEnd)) {
+        throw new Error("Parts disagree on the repeat schedule");
+      }
+    } catch (cause) {
+      throw measureError(id, measure.number, cause);
+    }
+    for (const event of measure.events) shared.events.push(event);
+    if (measure.attributeChanges) (shared.attributeChanges ??= []).push(...measure.attributeChanges);
+    if (measure.barlineFermatas) (shared.barlineFermatas ??= []).push(...measure.barlineFermatas);
+    shared.attributeChanges?.sort((a, b) => a.offsetTicks - b.offsetTicks);
+  }
+  const tempos = new Map(first.tempoChanges.map(({ tick, beatsPerMinute }) => [tick, beatsPerMinute]));
+  for (const { tick, beatsPerMinute } of part.tempoChanges) {
+    if (tempos.get(tick) !== beatsPerMinute) throw new Error(`Part ${id} declares a tempo at tick ${tick} that differs from the first part`);
+  }
+}
+
+function readPart({ id: partId, measures }: { id: string; measures: readonly Element[] }, instruments: readonly ScoreInstrument[],
+  { ticksPerQuarter, divisionsByElement }: { ticksPerQuarter: number; divisionsByElement: ReadonlyMap<Element, number> },
+  multipart: boolean, retain?: Retain): PartData {
+  const score: PartData = { tempoChanges: [], measures: [] };
+  const tempoByTick = multipart ? new Map<number, number>() : undefined;
 
   let measureStart = 0;
   let divisions: number | undefined;
@@ -254,6 +406,8 @@ function readScore(root: Element, retain?: Retain): ScoreIR {
         if (implicit !== "yes" && implicit !== "no") throw new Error(`Invalid implicit measure flag: ${implicit}`);
         result.implicit = implicit === "yes";
       }
+      const controlling = measure.getAttribute("non-controlling");
+      if (controlling !== null && controlling !== "no") throw new Error("Non-controlling measure bars are unsupported");
       retain?.(measure, ["number", "implicit"]);
       let cursor = 0;
       let chordOnset: number | undefined;
@@ -262,8 +416,9 @@ function readScore(root: Element, retain?: Retain): ScoreIR {
         switch (element.localName) {
           case "attributes": {
             if (child(element, "measure-style")) throw new Error("Measure styles are unsupported");
+            if (child(element, "for-part")) throw new Error("Separate concert-score part transposition is unsupported");
             divisions = divisionsByElement.get(element) ?? divisions;
-            const change = readAttributeChange(element, cursor, retain);
+            const change = readAttributeChange(element, cursor, multipart ? partId : undefined, retain);
             if (change) (result.attributeChanges ??= []).push(change);
             if (change || divisionsByElement.has(element)) retain?.(element);
             break;
@@ -280,6 +435,9 @@ function readScore(root: Element, retain?: Retain): ScoreIR {
           case "note": {
             if (child(element, "cue") || element.hasAttribute("attack") || element.hasAttribute("release") || element.hasAttribute("time-only")) {
               throw new Error("Cue and explicitly retimed notes are unsupported");
+            }
+            if (child(element, "unpitched") || child(element, "listen") || child(element, "play")) {
+              throw new Error("Unpitched notes and independent note playback controls are unsupported");
             }
             const grace = child(element, "grace");
             const rest = child(element, "rest");
@@ -304,6 +462,7 @@ function readScore(root: Element, retain?: Retain): ScoreIR {
               durationTicks: duration,
               voice: content(element, "voice", retain) ?? "1",
               staff: integer(content(element, "staff", retain) ?? "1", "staff", 1),
+              ...(multipart && { partId }),
               notations: readNotations(element, retain),
               ...(noteValue && { noteValue }),
               ...(modification && { timeModification: readTimeModification(modification, retain) }),
@@ -312,12 +471,14 @@ function readScore(root: Element, retain?: Retain): ScoreIR {
             result.durationTicks = Math.max(result.durationTicks, end);
 
             if (rest) {
+              if (child(element, "instrument")) throw new Error("Instrument assignments on rests are unsupported");
               retain?.(rest);
               result.events.push({ kind: "rest", ...timed });
               chordOnset = undefined;
             } else {
               const pitch = child(element, "pitch");
               if (!pitch) throw new Error("Expected a pitched note");
+              const instrumentId = readNoteInstrument(element, instruments, multipart ? retain : undefined);
               const ties = children(element, "tie").map((tie) => {
                 const type = tie.getAttribute("type");
                 if ((type !== "start" && type !== "stop") || tie.hasAttribute("time-only")) {
@@ -332,6 +493,7 @@ function readScore(root: Element, retain?: Retain): ScoreIR {
                 tieStart: ties.includes("start"), tieStop: ties.includes("stop"),
                 ...(graceMark && { grace: { type: noteType, attributes: graceMark.attributes } }),
                 ...(chord && { chord: true }),
+                ...(multipart && instrumentId !== undefined && { instrumentId }),
               });
               chordOnset = grace ? undefined : onset;
             }
@@ -339,27 +501,47 @@ function readScore(root: Element, retain?: Retain): ScoreIR {
           }
           case "direction":
           case "sound": {
-            const sound = element.localName === "sound" ? element : child(element, "sound");
+            if (child(element, "listening") || children(element, "direction-type").some((direction) =>
+              children(direction).some(({ localName }) => ["coda", "segno", "pedal", "damp", "damp-all"].includes(localName ?? "")))) {
+              throw new Error("Unsupported playback direction");
+            }
+            const sounds = element.localName === "sound" ? [element] : children(element, "sound");
+            const [sound] = sounds;
             if (!sound) break;
-            if (Array.from(sound.attributes).some(({ name }) => name !== "tempo") || child(element, "offset") || child(sound, "offset")) {
+            if (sounds.length !== 1 || Array.from(sound.attributes).some(({ name }) => name !== "tempo") ||
+              child(element, "offset") || children(sound).length !== 0) {
               throw new Error("Unsupported playback direction");
             }
             const beatsPerMinute = Number(sound.getAttribute("tempo"));
             if (!Number.isFinite(beatsPerMinute) || beatsPerMinute <= 0) throw new Error("Invalid tempo");
             retain?.(element);
             retain?.(sound, ["tempo"]);
-            score.tempoChanges.push({ tick: safeTicks(measureStart + cursor), beatsPerMinute });
+            const tick = safeTicks(measureStart + cursor);
+            const previous = tempoByTick?.get(tick);
+            if (previous !== undefined && previous !== beatsPerMinute) throw new Error(`Conflicting tempos at tick ${tick}`);
+            if (previous === undefined) {
+              tempoByTick?.set(tick, beatsPerMinute);
+              score.tempoChanges.push({ tick, beatsPerMinute });
+            }
             break;
           }
+          case "listening":
+            throw new Error("Unsupported playback direction");
           case "barline": {
             if (child(element, "ending")) throw new Error("Alternate endings are unsupported");
+            if (child(element, "segno") || child(element, "coda") || element.hasAttribute("segno") || element.hasAttribute("coda")) {
+              throw new Error("Jump barlines are unsupported");
+            }
             const location = element.getAttribute("location") || "right";
             for (const fermata of children(element, "fermata")) {
               if (location !== "left" && location !== "middle" && location !== "right") throw new Error("Invalid fermata barline location");
               retain?.(element, ["location"]);
-              (result.barlineFermatas ??= []).push({ location, offsetTicks: location === "left" ? 0 : cursor, mark: readMark(fermata, retain) });
+              (result.barlineFermatas ??= []).push({ location, offsetTicks: location === "left" ? 0 : cursor,
+                mark: readMark(fermata, retain), ...(multipart && { partId }) });
             }
-            const repeat = child(element, "repeat");
+            const repeats = children(element, "repeat");
+            if (repeats.length > 1) throw new Error("Multiple repeats at the same barline are unsupported");
+            const [repeat] = repeats;
             if (!repeat) break;
             const direction = repeat.getAttribute("direction");
             if (repeat.hasAttribute("after-jump")) throw new Error("Conditional repeats are unsupported");

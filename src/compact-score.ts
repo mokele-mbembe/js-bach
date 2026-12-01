@@ -3,14 +3,17 @@ import type { MeasureIR, NotationMark, ScoreAttributeChange, ScoreIR, TimeModifi
 
 const magic = [0x4a, 0x42, 0x49, 0x52]; // JBIR
 const version = 1;
-const requiredCapabilities = 1;
+const coreCapability = 1;
+const partCapability = 2;
 const coreChunk = 1;
+const partChunk = 3;
 const steps = ["C", "D", "E", "F", "G", "A", "B"] as const;
 const barlineLocations = ["left", "middle", "right"] as const;
 const base64Alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
 type Event = MeasureIR["events"][number];
 type Clef = NonNullable<ScoreAttributeChange["clefs"]>[number];
+type BarlineFermata = NonNullable<MeasureIR["barlineFermatas"]>[number];
 
 function presence(object: object, key: string, value: unknown): number {
   if (!Object.hasOwn(object, key)) return 0;
@@ -30,13 +33,16 @@ function optional<K extends string, T>(state: number, key: K, decode: () => T): 
   return { [key]: state === 1 ? undefined : decode() } as Partial<Record<K, T>>;
 }
 
-function writeList<T>(out: Writer, list: readonly T[], write: (value: T) => void): void {
+function writeList<T>(out: Writer, list: readonly T[], write: (value: T) => void, budget?: ItemBudget): void {
   out.count(list.length);
+  budget?.use(list.length);
   for (const value of list) write(value);
 }
 
-function readList<T>(input: Reader, minimumItemSize: number, read: () => T): T[] {
-  return Array.from({ length: input.count(minimumItemSize) }, read);
+function readList<T>(input: Reader, minimumItemSize: number, read: () => T, budget?: ItemBudget): T[] {
+  const length = input.count(minimumItemSize);
+  budget?.use(length);
+  return Array.from({ length }, read);
 }
 
 function lookup<T>(list: readonly T[], index: number, name: string): T {
@@ -55,11 +61,13 @@ function readBool(input: Reader): boolean {
   return value === 1;
 }
 
-class AttributeBudget {
+class ItemBudget {
   #remaining = maxItems;
 
+  constructor(private readonly label: string) {}
+
   use(size: number): void {
-    if (size > this.#remaining) invalid("cumulative attribute count exceeds bounds");
+    if (size > this.#remaining) invalid(`cumulative ${this.label} count exceeds bounds`);
     this.#remaining -= size;
   }
 }
@@ -85,7 +93,7 @@ class WriterTables {
   readonly #marks = new Table<number[]>();
   readonly #noteValues = new Table<number[]>();
   readonly #timeModifications = new Table<number[]>();
-  readonly #expandedAttributes = new AttributeBudget();
+  readonly #expandedAttributes = new ItemBudget("attribute");
 
   string(value: string): number {
     if (typeof value !== "string") invalid("expected a string");
@@ -144,7 +152,7 @@ function readTables(input: Reader) {
   const strings = readList(input, 1, () => input.text());
   const readString = () => lookup(strings, input.u(), "string");
   const attributeSizes = new WeakMap<Record<string, string>, number>();
-  const dictionaryAttributes = new AttributeBudget();
+  const dictionaryAttributes = new ItemBudget("attribute");
   const attributes = readList(input, 1, () => {
     const length = input.count(2);
     dictionaryAttributes.use(length + 1);
@@ -170,10 +178,133 @@ function readTables(input: Reader) {
     actualNotes: positive(input.u()), normalNotes: positive(input.u()),
     ...optionalString(input, strings, "normalType"), ...optional(input.u(), "normalDots", () => input.u()),
   }));
-  return { strings, attributes, attributeSizes, expandedAttributes: new AttributeBudget(), marks, noteValues, timeModifications };
+  return { strings, attributes, attributeSizes, expandedAttributes: new ItemBudget("attribute"), marks, noteValues, timeModifications };
 }
 
 type ReaderTables = ReturnType<typeof readTables>;
+
+type Indexed<T> = { index: number; value: T };
+
+function selectRows<T>(values: readonly T[], include: (value: T) => boolean): Indexed<T>[] {
+  const rows: Indexed<T>[] = [];
+  for (const [index, value] of values.entries()) if (include(value)) rows.push({ index, value });
+  return rows;
+}
+
+function writeIndexed<T>(out: Writer, rows: readonly Indexed<T>[], write: (value: T) => void): void {
+  let next = 0;
+  writeList(out, rows, ({ index, value }) => {
+    out.u(index - next);
+    next = index + 1;
+    write(value);
+  });
+}
+
+function readIndexed<T>(input: Reader, values: readonly T[], itemSize: number, read: (value: T) => void): number {
+  const count = input.count(itemSize + 1);
+  if (count > values.length) invalid("part row count exceeds target collection");
+  let next = 0;
+  for (let row = 0; row < count; row++) {
+    const gap = input.u();
+    if (gap >= values.length - next) invalid("part row index exceeds target collection");
+    const index = next + gap;
+    read(values[index]);
+    next = index + 1;
+  }
+  return count;
+}
+
+function midiProgram(value: number): number {
+  if (positive(value) > 128) invalid("MIDI program must be between 1 and 128");
+  return value;
+}
+
+function writePartExtension(tables: WriterTables, score: ScoreIR): Uint8Array | undefined {
+  const rows: Indexed<{
+    events: Indexed<Event>[];
+    changes: Indexed<ScoreAttributeChange>[];
+    fermatas: Indexed<BarlineFermata>[];
+  }>[] = [];
+  for (const [index, measure] of score.measures.entries()) {
+    const events = selectRows(measure.events, (event) =>
+      Object.hasOwn(event, "partId") || (event.kind === "note" && Object.hasOwn(event, "instrumentId")));
+    const changes = selectRows(measure.attributeChanges ?? [], (change) =>
+      Object.hasOwn(change, "partId") || Object.hasOwn(change, "transposes"));
+    const fermatas = selectRows(measure.barlineFermatas ?? [], (fermata) => Object.hasOwn(fermata, "partId"));
+    if (events.length + changes.length + fermatas.length > 0) rows.push({ index, value: { events, changes, fermatas } });
+  }
+  if (!Object.hasOwn(score, "parts") && rows.length === 0) return undefined;
+
+  const out = new Writer();
+  const budget = new ItemBudget("part detail");
+  writeOptional(out, score, "parts", (parts) => writeList(out, parts, (part) => {
+    out.u(tables.string(part.id));
+    out.u(tables.optionalString(part, "name"));
+    writeOptional(out, part, "instruments", (instruments) => writeList(out, instruments, (instrument) => {
+      out.u(tables.string(instrument.id));
+      out.u(tables.string(instrument.name));
+      writeOptional(out, instrument, "midiProgram", (program) => out.u(midiProgram(program)));
+    }, budget));
+  }, budget));
+  writeIndexed(out, rows, ({ events, changes, fermatas }) => {
+    writeIndexed(out, events, (event) => {
+      out.u(tables.optionalString(event, "partId"));
+      out.u(event.kind === "note" ? tables.optionalString(event, "instrumentId") : 0);
+    });
+    writeIndexed(out, changes, (change) => {
+      out.u(tables.optionalString(change, "partId"));
+      writeOptional(out, change, "transposes", (transposes) => writeList(out, transposes, (transpose) => {
+        writeOptional(out, transpose, "staff", (staff) => out.u(positive(staff)));
+        out.s(transpose.chromatic);
+        writeOptional(out, transpose, "diatonic", (diatonic) => out.s(diatonic));
+        writeOptional(out, transpose, "octaveChange", (octave) => out.s(octave));
+      }, budget));
+    });
+    writeIndexed(out, fermatas, (fermata) => out.u(tables.optionalString(fermata, "partId")));
+  });
+  return out.finish();
+}
+
+function readPartExtension(input: Reader, score: ScoreIR, strings: readonly string[]): void {
+  const text = () => lookup(strings, input.u(), "part string");
+  const budget = new ItemBudget("part detail");
+  const parts = optional(input.u(), "parts", () => readList(input, 3, () => ({
+    id: text(),
+    ...optionalString(input, strings, "name"),
+    ...optional(input.u(), "instruments", () => readList(input, 3, () => ({
+      id: text(), name: text(), ...optional(input.u(), "midiProgram", () => midiProgram(input.u())),
+    }), budget)),
+  }), budget));
+  const measureRows = readIndexed(input, score.measures, 3, (measure) => {
+    const events = readIndexed(input, measure.events, 2, (event) => {
+      const part = optionalString(input, strings, "partId");
+      const instrument = optionalString(input, strings, "instrumentId");
+      if (Object.hasOwn(instrument, "instrumentId") && event.kind !== "note") invalid("instrument on a rest");
+      if (!Object.hasOwn(part, "partId") && !Object.hasOwn(instrument, "instrumentId")) invalid("empty event part row");
+      Object.assign(event, part, instrument);
+    });
+    const changes = readIndexed(input, measure.attributeChanges ?? [], 2, (change) => {
+      const part = optionalString(input, strings, "partId");
+      const transposes = optional(input.u(), "transposes", () => readList(input, 4, () => ({
+        ...optional(input.u(), "staff", () => positive(input.u())),
+        chromatic: input.s(),
+        ...optional(input.u(), "diatonic", () => input.s()),
+        ...optional(input.u(), "octaveChange", () => input.s()),
+      }), budget));
+      if (!Object.hasOwn(part, "partId") && !Object.hasOwn(transposes, "transposes")) invalid("empty attribute part row");
+      Object.assign(change, part, transposes);
+    });
+    const fermatas = readIndexed(input, measure.barlineFermatas ?? [], 1, (fermata) => {
+      const part = optionalString(input, strings, "partId");
+      if (!Object.hasOwn(part, "partId")) invalid("empty barline fermata part row");
+      Object.assign(fermata, part);
+    });
+    if (events + changes + fermatas === 0) invalid("empty measure part row");
+  });
+  if (!Object.hasOwn(parts, "parts") && measureRows === 0) invalid("empty required part chunk");
+  if (input.remaining !== 0) invalid("extra bytes in part chunk");
+  Object.assign(score, parts);
+}
 
 function copyAttributes(attributes: Record<string, string>, tables: ReaderTables): Record<string, string> {
   // Independently limit materialized references. A small dictionary must not
@@ -419,7 +550,7 @@ function writeCore(out: Writer, tables: WriterTables, score: ScoreIR): void {
   for (const [index, event] of events.entries()) writeEventOptions(out, tables, event, undefinedMasks[index]);
 }
 
-function readCore(input: Reader): ScoreIR {
+function readCore(input: Reader): { score: ScoreIR; strings: string[] } {
   const tables = readTables(input);
   const strings = tables.strings;
   const workNumber = optionalString(input, strings, "workNumber");
@@ -467,7 +598,7 @@ function readCore(input: Reader): ScoreIR {
     return measure;
   });
   if (input.remaining !== 0) invalid("extra bytes in core chunk");
-  return { ...workNumber, ...title, ...composer, partId, ticksPerQuarter, tempoChanges, measures };
+  return { score: { ...workNumber, ...title, ...composer, partId, ticksPerQuarter, tempoChanges, measures }, strings };
 }
 
 /** Encode the written score as a versioned, deterministic sequence of bytes. */
@@ -476,6 +607,7 @@ export function encodeScoreIR(score: ScoreIR): Uint8Array {
   const body = new Writer();
   writeCore(body, tables, score);
   const content = body.finish();
+  const partDetails = writePartExtension(tables, score);
   const metadata = new Writer();
   tables.write(metadata);
   const dictionaries = metadata.finish();
@@ -483,31 +615,46 @@ export function encodeScoreIR(score: ScoreIR): Uint8Array {
   const out = new Writer();
   for (const byte of magic) out.byte(byte);
   out.byte(version);
-  out.u(requiredCapabilities);
+  out.u(coreCapability + (partDetails ? partCapability : 0));
   out.u(coreChunk);
   out.u(dictionaries.length + content.length);
   out.raw(dictionaries);
   out.raw(content);
+  if (partDetails) {
+    out.u(partChunk);
+    out.u(partDetails.length);
+    out.raw(partDetails);
+  }
   return out.finish();
 }
 
-/** Decode the core chunk. Unknown even-numbered chunks are optional. */
+/** Decode the score and any advertised required chunks. Unknown even-numbered chunks are optional. */
 export function decodeScoreIR(bytes: Uint8Array): ScoreIR {
   const input = new Reader(bytes);
   for (const expected of magic) if (input.byte() !== expected) invalid("wrong magic header");
   if (input.byte() !== version) invalid("unsupported version");
-  if (input.u() !== requiredCapabilities) invalid("unsupported required capabilities");
+  const capabilities = input.u();
+  const requiresParts = capabilities === coreCapability + partCapability;
+  if (capabilities !== coreCapability && !requiresParts) invalid("unsupported required capabilities");
   let core: Uint8Array | undefined;
+  let partDetails: Uint8Array | undefined;
   while (input.remaining > 0) {
     const tag = input.u();
     const payload = input.take(input.u());
     if (tag === coreChunk) {
       if (core !== undefined) invalid("duplicate core chunk");
       core = payload;
+    } else if (tag === partChunk) {
+      if (!requiresParts) invalid("part chunk without its required capability");
+      if (partDetails !== undefined) invalid("duplicate part chunk");
+      partDetails = payload;
     } else if (tag === 0 || tag % 2 !== 0) invalid(`unknown required chunk ${tag}`);
   }
   if (core === undefined) invalid("missing core chunk");
-  return readCore(new Reader(core));
+  if (requiresParts && partDetails === undefined) invalid("missing part chunk for required capability");
+  const { score, strings } = readCore(new Reader(core));
+  if (partDetails) readPartExtension(new Reader(partDetails), score, strings);
+  return score;
 }
 
 export function encodeScoreIRBase64(score: ScoreIR): string {

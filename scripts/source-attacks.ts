@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { parseMidi } from "midi-file";
-import { getScoreAttacks, midiPitch, type Attack, type ScoreIR } from "../src/score-ir.js";
+import { getScoreAttackMultiset, soundingNotes, type Attack, type ScoreIR } from "../src/score-ir.js";
 import { expandWrittenRepeats } from "../src/score-repeats.js";
+import { soleInstrumentsByPart } from "../src/score-ties.js";
 
 export function attackKey({ tick, midiPitch }: Attack): string {
   return `${tick}:${midiPitch}`;
@@ -72,16 +73,10 @@ export function compareSourceAttacks(writtenScore: ScoreIR, midi: Uint8Array, { 
   const comparisonScore = repeatMode === "written" ? writtenScore : performedScore;
   const reference = readReference(midi, tickRange);
   const toMidiTick = (tick: number) => tick * reference.ticksPerQuarter / comparisonScore.ticksPerQuarter;
-  const attacks = getScoreAttacks(comparisonScore);
-  const midiGrid = attacks.map(({ tick, midiPitch }) => ({ tick: toMidiTick(tick), midiPitch, scoreTick: tick }));
-  const scoreAttackCounts = new Map<string, number>();
-  for (const measure of comparisonScore.measures) {
-    for (const note of measure.events) {
-      if (note.kind !== "note" || note.tieStop || note.grace) continue;
-      const key = attackKey({ tick: toMidiTick(measure.startTick + note.offsetTicks), midiPitch: midiPitch(note.pitch) });
-      scoreAttackCounts.set(key, (scoreAttackCounts.get(key) ?? 0) + 1);
-    }
-  }
+  const projected = getScoreAttackMultiset(comparisonScore);
+  const attacks = projected.map(({ tick, midiPitch }) => ({ tick, midiPitch }));
+  const midiGrid = projected.map(({ tick, midiPitch }) => ({ tick: toMidiTick(tick), midiPitch, scoreTick: tick }));
+  const scoreAttackCounts = new Map(midiGrid.map((attack, index) => [attackKey(attack), projected[index].count]));
   const scoreKeys = new Set(midiGrid.map(attackKey));
   const scoreOnly = midiGrid.filter((attack) => !reference.attacks.has(attackKey(attack)));
   const midiOnly = [...reference.attacks.values()].filter((attack) => !scoreKeys.has(attackKey(attack)))
@@ -90,15 +85,13 @@ export function compareSourceAttacks(writtenScore: ScoreIR, midi: Uint8Array, { 
 }
 
 export function reconcileShiftedMidiAttacks(
-  { scoreOnly, midiOnly, scoreAttackCounts, reference, toMidiTick }: ReturnType<typeof compareSourceAttacks>,
+  { comparisonScore, scoreOnly, midiOnly, scoreAttackCounts, reference, toMidiTick }: ReturnType<typeof compareSourceAttacks>,
   shifts: readonly ShiftedMidiAttack[] = [],
 ) {
   const remainingScoreOnly = new Map(scoreOnly.map((attack) => [attackKey(attack), attack]));
   const remainingMidiOnly = new Map(midiOnly.map((attack) => [attackKey(attack), attack]));
-  if (shifts.length === 0) return { remainingScoreOnly, remainingMidiOnly };
-
-  const remainingScoreCounts = new Map(scoreAttackCounts);
-  const remainingMidiCounts = new Map(reference.attackCounts);
+  const remainingScoreCounts = shifts.length ? new Map(scoreAttackCounts) : scoreAttackCounts;
+  const remainingMidiCounts = shifts.length ? new Map(reference.attackCounts) : reference.attackCounts;
   for (const { scoreTick, midiTick, midiPitch } of shifts) {
     const written = attackKey({ tick: toMidiTick(scoreTick), midiPitch });
     const performed = attackKey({ tick: midiTick, midiPitch });
@@ -113,6 +106,14 @@ export function reconcileShiftedMidiAttacks(
     if (scoreCount - 1 === exactMidiCount) remainingScoreOnly.delete(written);
     if (midiCount === 1) remainingMidiOnly.delete(performed);
   }
+  if (comparisonScore.parts) {
+    for (const [onset, written] of remainingScoreCounts) {
+      const performed = remainingMidiCounts.get(onset) ?? 0;
+      if (written > 0 && performed > 0) {
+        assert.equal(written, performed, `Multipart attack count mismatch at ${onset}: score ${written}, MIDI ${performed}`);
+      }
+    }
+  }
   return { remainingScoreOnly, remainingMidiOnly };
 }
 
@@ -121,32 +122,33 @@ export function describeMidiDifferences(score: ScoreIR, toMidiTick: (tick: numbe
   const continuations = new Set<string>();
   const arpeggiatedNotes: { start: number; end: number; midiPitch: number }[] = [];
   const writtenOrnaments: {
-    start: number; end: number; midiPitch: number; voice: string; tieStart: boolean; measure: string; kind: string;
+    start: number; end: number; midiPitch: number; partId: string; instrumentId?: string; voice: string; tieStart: boolean;
+    measure: string; kind: string;
   }[] = [];
-  for (const measure of score.measures) {
-    for (const note of measure.events) {
-      if (note.kind !== "note") continue;
-      const attack = { tick: toMidiTick(measure.startTick + note.offsetTicks), midiPitch: midiPitch(note.pitch) };
-      if (note.grace) {
-        assert.equal(note.durationTicks, 0);
-        graceNotes.push(attack);
-      }
-      if (note.tieStop) continuations.add(attackKey(attack));
-      const previous = note.tieStop ? writtenOrnaments.find(({ end, midiPitch, voice, tieStart }) =>
-        tieStart && end === attack.tick && midiPitch === attack.midiPitch && voice === note.voice,
-      ) : undefined;
-      const end = attack.tick + toMidiTick(note.durationTicks);
-      if (note.notations.some(({ kind }) => kind === "arpeggiate")) {
-        arpeggiatedNotes.push({ start: attack.tick, end, midiPitch: attack.midiPitch });
-      }
-      const ornament = note.notations.find(({ kind }) => kind === "trill-mark" || kind === "inverted-mordent" || kind === "mordent");
-      if (previous) {
-        previous.end = end;
-        previous.tieStart = note.tieStart;
-      } else if (ornament) {
-        writtenOrnaments.push({ start: attack.tick, end, midiPitch: attack.midiPitch, voice: note.voice, tieStart: note.tieStart,
-          measure: measure.number, kind: ornament.kind });
-      }
+  const soleInstruments = soleInstrumentsByPart(score.parts);
+  for (const { measure, note, pitch } of soundingNotes(score)) {
+    const attack = { tick: toMidiTick(measure.startTick + note.offsetTicks), midiPitch: pitch };
+    const scope = note.partId ?? score.partId;
+    const instrument = note.instrumentId ?? soleInstruments.get(scope);
+    if (note.grace) {
+      assert.equal(note.durationTicks, 0);
+      graceNotes.push(attack);
+    }
+    if (note.tieStop) continuations.add(attackKey(attack));
+    const previous = note.tieStop ? writtenOrnaments.find(({ end, midiPitch, partId, instrumentId, voice, tieStart }) =>
+      tieStart && end === attack.tick && midiPitch === attack.midiPitch && partId === scope && instrumentId === instrument && voice === note.voice,
+    ) : undefined;
+    const end = attack.tick + toMidiTick(note.durationTicks);
+    if (note.notations.some(({ kind }) => kind === "arpeggiate")) {
+      arpeggiatedNotes.push({ start: attack.tick, end, midiPitch: attack.midiPitch });
+    }
+    const ornament = note.notations.find(({ kind }) => kind === "trill-mark" || kind === "inverted-mordent" || kind === "mordent");
+    if (previous) {
+      previous.end = end;
+      previous.tieStart = note.tieStart;
+    } else if (ornament) {
+      writtenOrnaments.push({ start: attack.tick, end, midiPitch: attack.midiPitch, partId: scope, instrumentId: instrument, voice: note.voice, tieStart: note.tieStart,
+        measure: measure.number, kind: ornament.kind });
     }
   }
   const differences = midiOnly.map((attack) => ({

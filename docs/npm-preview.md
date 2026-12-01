@@ -122,7 +122,7 @@ Each pass ends at B and restarts at A with the current tempo, transpose, mute an
 
 ### Historical temperaments
 
-The available `temperament` settings are `"12-tet"`, `"werckmeister-iii"`, `"kirnberger-iii"`, and `"vallotti"`. Set `a4` to `415` or `440` Hz. The defaults are `"12-tet"` and `440`. A4 is MIDI note 69 in every preset. Invalid settings raise `RangeError`.
+The available `temperament` settings are `"12-tet"`, `"werckmeister-iii"`, `"kirnberger-iii"`, and `"vallotti"`. In the source build, `a4` accepts any finite reference frequency from 380 through 500 Hz. The defaults are `"12-tet"` and `440`. A4 is MIDI note 69 in every preset. Invalid settings raise `RangeError`.
 
 ```js
 await play("bwv848", {
@@ -133,7 +133,9 @@ await play("bwv848", {
 });
 ```
 
-Transposition selects the destination MIDI key, then the temperament determines that key's frequency. The roll and `onNote.midiPitch` use the transposed key number. In the demo, changing the temperament or A4 resumes playback from the current position with the same voice mixer settings.
+The source build applies MusicXML instrument transposition first. The user’s `transpose` option then selects the destination MIDI key, and the temperament and A4 reference determine the oscillator frequency. The roll and `onNote.midiPitch` use the final key number. The demo keeps its 415 and 440 Hz shortcuts and resumes playback from the current position when you change tuning.
+
+Multipart assets expose one mixer channel per part via `getVoices()`. Use the returned part ID to solo, mute, or pan a channel. Performance events and `onNote` also report `partId`, alongside the original `scoreVoice`. Dense playback reserves a fixed gain margin computed from the full movement with the loudest legal pan factored in. Where available, Web Audio’s compressor adds a second guard and its fixed output delay. The scheduler keeps the same gain margin when you seek, mute, or change pan.
 
 - **Werckmeister III** narrows the fifths C–G, G–D, D–A, and B–F♯ by one quarter of the Pythagorean comma. The remaining fifths are pure. [Werckmeister's 1691 table, reproduced in *Rosetta Revisited*](https://www.physinfo.org/annexes/rosetta.pdf#page=4)
 - **Kirnberger III** uses the modern equal division of the syntonic comma across C–G, G–D, D–A, and A–E, giving a pure C–E. The F♯–C♯ fifth absorbs the schisma and the remaining fifths are pure. [Kirnberger's letter to Forkel](https://harpsichords.pbworks.com/f/K_III.html) · [Full transcription](https://harpsichords.pbworks.com/f/Kirn_1871.html)

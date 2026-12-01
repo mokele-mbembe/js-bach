@@ -4,14 +4,15 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { encodeScoreIRBase64 } from "../src/compact-score.js";
 import type { MovementVoiceMapping } from "../src/score-voices.js";
-import { readBaseline, wtcMovementIds } from "./corpus-baseline.js";
+import { readPerformanceHashes } from "./corpus-baseline.js";
 import { movements, readMovementScore } from "./corpus.js";
 
-const baseline = readBaseline();
+const baseline = readPerformanceHashes();
+const movementIds = Object.keys(baseline);
 const byId = new Map(movements.map((movement) => [movement.id, movement]));
-const samples = wtcMovementIds.map((id) => {
+const samples = movementIds.map((id) => {
   const movement = byId.get(id);
-  assert.ok(movement, `Missing WTC movement ${id}`);
+  assert.ok(movement, `Missing movement ${id}`);
   const { voices, voiceOverrides, noteOverrides } = movement;
   const mapping: MovementVoiceMapping = { id, voices, voiceOverrides, noteOverrides };
   return { mapping, score: encodeScoreIRBase64(readMovementScore(movement)) };
@@ -61,11 +62,11 @@ try {
     }
     return results;
   }, { samples, samplesPerMovement, origin });
-  assert.deepEqual(results.map(({ id }) => id), wtcMovementIds, "Check the complete WTC performance baseline");
+  assert.deepEqual(results.map(({ id }) => id), movementIds, "Check the complete performance baseline");
   const mismatches = results.filter(({ id, performanceSha256 }) =>
-    performanceSha256 !== baseline.movements[id]?.performanceSha256,
+    performanceSha256 !== baseline[id],
   ).map(({ id }) => id);
-  assert.deepEqual(mismatches, [], "Compact score performances differ from the WTC baseline in Chromium");
+  assert.deepEqual(mismatches, [], "Compact score performances differ from the frozen baseline in Chromium");
 
   const medians = results.map(({ medianDecodeCompileMs }) => medianDecodeCompileMs).sort((a, b) => a - b);
   const middle = Math.floor(medians.length / 2);

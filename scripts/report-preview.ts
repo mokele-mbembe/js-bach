@@ -218,9 +218,9 @@ async function checkDemo(address: string, packageRoot: string) {
       "Work changes should fetch only the current movement and cache prior loads");
     await checkCelloDemo(page, address, requests);
     await checkPreviewRaces(browser, address);
-    await checkBrowserApi(browser, address, packageRoot);
+    const ensembleAudio = await checkBrowserApi(browser, address, packageRoot);
     await checkPianoRoll(browser, address);
-    return { firstPlay, firstScore };
+    return { firstPlay, firstScore, ensembleAudio };
   } finally {
     await browser.close();
   }
@@ -259,7 +259,7 @@ try {
     const [line] = await once(output, "line", { signal: AbortSignal.timeout(10_000) });
     const address = /^Demo at (http:\/\/127\.0\.0\.1:\d+\/)$/u.exec(line)?.[1];
     assert.ok(address, `Could not locate preview server: ${line}`);
-    const { firstPlay, firstScore } = await checkDemo(address, packageRoot);
+    const { firstPlay, firstScore, ensembleAudio } = await checkDemo(address, packageRoot);
     const report = [
       "## npm preview and cold first play", "",
       `Measured from the packed ${archive.name}@${archive.version} in a fresh Chromium page playing the BWV 846 prelude.`,
@@ -283,6 +283,11 @@ try {
       "Chromium measured oscillator frequencies for BWV 846 in equal temperament, Kirnberger III and Vallotti, and for the transposed BWV 848 tie in Werckmeister III. The tests exercised both A4 reference pitches.", "",
       "Offline Chromium rendering checked the harpsichord's harmonics, the drop in upper-harmonic energy share as notes ring, silence after release, and levels with and without the stereo panner. The BWV 846 and 848 checks also covered the selected instrument with tuning, transposition and seeking.", "",
       "A long-note PCM check used the duration of the BWV 846 fugue's sustained Bass note to verify register-dependent decay and silence after release at original and half tempo.", "",
+      "### Ensemble output in Chromium", "",
+      "| Scenario | Part buses | Oscillators | Absolute PCM peak |",
+      "| --- | ---: | ---: | ---: |",
+      ...ensembleAudio.map(({ scenario, voiceCount, oscillatorCount, peak }) =>
+        `| ${scenario} | ${voiceCount} | ${oscillatorCount} | ${peak.toFixed(6)} |`), "",
     ].join("\n");
     writeFileSync(join(dirname(metadata), "size-report.md"), report);
     if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, report);

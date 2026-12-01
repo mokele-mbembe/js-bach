@@ -38,6 +38,11 @@ export interface MovementPlayback {
   compile(): Performance | Promise<Performance>;
 }
 
+export async function getMovementVoices(asset: MovementPlayback): Promise<readonly Voice[]> {
+  if (asset.voices?.length) return describeVoices(asset.voices).voices;
+  return (await asset.compile()).voices ?? Object.freeze([]);
+}
+
 export function createPlaybackSession() {
   let audio: AudioContext | undefined;
   let pending: AbortController | undefined;
@@ -143,10 +148,14 @@ export function createPlaybackSession() {
     return startPlayback(async (signal) => {
       const asset = await load(signal);
       signal.throwIfAborted();
-      const { voices } = describeVoices(asset.voices);
+      const fullPerformance = await asset.compile();
+      signal.throwIfAborted();
+      const voices = fullPerformance.voices ?? describeVoices(asset.voices).voices;
       function voiceId(label: string, available: readonly Voice[]): string {
-        const group = available.find(({ id, name }) => id === label || name === label);
-        if (group) return group.id;
+        if (available.some(({ id }) => id === label)) return label;
+        const matching = available.filter(({ name }) => name === label);
+        if (matching.length === 1) return matching[0].id;
+        if (matching.length > 1) throw new RangeError(`Ambiguous voice "${label}". Use a part ID.`);
         const names = available.map(({ name }) => name).join(", ");
         throw new RangeError(names
           ? `Unknown voice "${label}" for ${asset.id}. Available voices: ${names}.`
@@ -159,7 +168,6 @@ export function createPlaybackSession() {
         validateVoicePan(value);
         return [voiceId(name, available), value];
       }));
-      const fullPerformance = await asset.compile();
       const performance = soloId === undefined ? fullPerformance
         : soloMusicalVoice(fullPerformance, soloId, startSeconds === undefined ? "solo" : "movement");
 
