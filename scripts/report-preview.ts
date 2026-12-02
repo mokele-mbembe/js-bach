@@ -110,7 +110,8 @@ async function checkInventionDemo(page: Page, address: string, requests: Request
         scorePaths.push(`/corpus/works/${work.workId}/${movementId}.js`);
         played++;
       } else {
-        await page.getByText(`${label} is unavailable for playback.`, { exact: true }).waitFor();
+        const unavailableLabel = work.availability === "unavailable" ? work.title : label;
+        await page.getByText(`${unavailableLabel} is unavailable for playback.`, { exact: true }).waitFor();
         assert.ok(await page.locator("#play").isDisabled(), `${movement.id} must be unavailable`);
       }
       const requested = requests.slice(firstRequest).map((request) => new URL(request.url()));
