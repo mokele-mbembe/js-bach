@@ -45,7 +45,7 @@ export interface CompactWorkMetadata extends Omit<WorkMetadata, "movements"> {
   readonly movements: readonly CompactMovementSummary[];
 }
 
-/** A playable movement in the experimental compact Score IR format. */
+/** A playable movement in Compact Score IR Schema v1. */
 export interface CompactMovementAsset extends Readonly<MovementVoiceMapping> {
   readonly workId: string;
   readonly movementId: string;

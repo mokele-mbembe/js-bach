@@ -84,7 +84,8 @@ function setup(t: TestContext, configure?: (manifest: WorkSource) => void) {
   const demoCatalog: DemoWork[] = [{
     workId: manifest.workId, catalogue: manifest.catalogue, title: manifest.title, key: manifest.key,
     composer: manifest.composer, collection: manifest.collection, genre: manifest.genre,
-    availability: manifest.availability, defaultMovementId: manifest.defaultMovementId,
+    availability: manifest.availability, defaultMovementId: manifest.defaultMovementId, instrumentation: manifest.instrumentation,
+    aliases: manifest.aliases ?? [], attribution: manifest.attribution, survival: manifest.survival, borrowsFrom: manifest.borrowsFrom ?? [],
     movements: manifest.movements.map(({ id, movementId, kind, title, availability }) =>
       ({ id, movementId, kind, availability, metadata: { title } })),
   }];
@@ -294,7 +295,8 @@ test("overlapping research builds publish whole generations and optional demo an
   const optional = await fetch(`${nextAddress}${sidecar}`);
   assert.equal(optional.status, 200);
   assert.deepEqual(await optional.json(), analysisContents(f.current()));
-  assert.match(await (await fetch(nextAddress)).text(), /<body data-analysis>/);
+  const html = await (await fetch(nextAddress)).text();
+  assert.ok(html.includes(`data-analysis="analysis/${work}/prelude.json analysis/${work}/fugue.json"`));
   for (const path of ["catalog.json", `${work}/${prelude}.playback.json`, `${work}/sources.json`, `${work}/${prelude}.transposed.json`]) {
     assert.equal((await fetch(`${nextAddress}/corpus/${path}`)).status, 404);
   }
@@ -316,13 +318,14 @@ test("an interrupted staging write leaves the previous generation usable", async
   assertGeneration(f.current(), edited);
 });
 
-test("the demo negotiates gzip and identity for scripts, styles and compact data without a research build", async (t) => {
+test("the demo negotiates gzip and identity for HTML, scripts, styles and compact data without a research build", async (t) => {
   const f = setup(t);
   const address = await f.startDemo();
-  assert.doesNotMatch(await (await fetch(address)).text(), /<body data-analysis>/);
+  assert.doesNotMatch(await (await fetch(address)).text(), /<body data-analysis\b/);
   assert.equal((await fetch(`${address}/corpus/analysis/${work}/prelude.json`)).status, 404);
 
   for (const [route, asset] of [
+    ["", "demo/index.html"],
     ["src/oscillator-player.js", "dist/src/oscillator-player.js"],
     ["demo.css", "demo/demo.css"],
     ["corpus/catalog.js", "dist/catalog.js"],
@@ -367,14 +370,16 @@ test("the demo reports how to rebuild when a compact movement module is missing"
 test("explicit analysis remains optional when no research generation is installed", async (t) => {
   const f = setup(t);
   const address = await f.startDemo("--analysis");
-  assert.doesNotMatch(await (await fetch(address)).text(), /<body data-analysis>/);
+  assert.doesNotMatch(await (await fetch(address)).text(), /<body data-analysis\b/);
   assert.equal((await fetch(`${address}/corpus/analysis/${work}/prelude.json`)).status, 404);
   assert.equal((await fetch(`${address}/corpus/works/${work}/prelude.js`)).status, 200);
 });
 
 test("demo routes use explicit compact IDs and never expose unavailable movement files", async (t) => {
   const f = setup(t);
+  const details = { instrumentation: [], aliases: [], attribution: "authentic", survival: "complete", borrowsFrom: [] } as const;
   const catalog: DemoWork[] = [{
+    ...details,
     workId: "fixture.suite", catalogue: { number: "X-1", label: "Example X-1", sortKey: 1 },
     title: "Suite", collection: "Test catalogue", composer: "Test composer", genre: "suite",
     availability: "playable", defaultMovementId: "second",
@@ -383,6 +388,7 @@ test("demo routes use explicit compact IDs and never expose unavailable movement
       { id: "suite-second-opaque", movementId: "second", kind: "dance", availability: "playable", metadata: { title: "Second" } },
     ],
   }, {
+    ...details,
     workId: "fixture.catalogue-only", catalogue: { number: "X-2", label: "Example X-2", sortKey: 2 },
     title: "Catalogue only", collection: "Test catalogue", composer: "Test composer", genre: "suite",
     availability: "unavailable", movements: [],

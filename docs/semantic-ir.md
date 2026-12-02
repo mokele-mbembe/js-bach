@@ -1,6 +1,6 @@
 # Written Score IR
 
-Score IR represents the written score for all 96 movements of the Well-Tempered Clavier. Integer ticks locate the notation before repeat expansion. The original MusicXML and source manifests record each edition. The written IR is experimental during the 0.4.x work. Schema v1 will be frozen after the five representative corpora pass validation in 0.6.x.
+Score IR represents the written notation of each corpus movement. Integer ticks locate events before repeat expansion. The original MusicXML and source manifests record each edition. The frozen Compact Score IR Schema v1 defines how to encode the written score in a versioned, deterministic binary payload. [Schema v1 specification](compact-score-ir.md)
 
 | MusicXML notation | Written Score IR |
 | --- | --- |
@@ -10,12 +10,15 @@ Score IR represents the written score for all 96 movements of the Well-Tempered 
 | Note or rest `time-modification` | `event.timeModification` stores the ratio and normal note information where present. The source's `<duration>` determines elapsed ticks. |
 | Fermata | Note and rest fermatas are retained in `notations`. Barline fermatas are retained in `measure.barlineFermatas` with their location and tick offset. |
 | Ornament marks | `NotationMark.source: "ornaments"` identifies entries within `<ornaments>`. Direct marks omit `source`, keeping note-level accidentals distinct from ornament-relative accidentals. |
+| Parts and instruments | Ordered part declarations and event scope keep simultaneous lines separate. Staff-scoped transposition changes keep written pitch distinct from sounding pitch. |
+| Lyrics and continuo | Each `lyrics` entry holds the ordered elements of a strophe. `figuredBass` entries have part, timed event, and written tick anchors. Free-meter text and cross-bar grace links retain their original scopes. |
+| Form and staff roles | `endings`, `navigation`, and conditional repeats define played measure visits. `staffRoles` identifies organ manuals and pedal separately from the part and numbered score voices. |
 
-The written IR also records pitches, voices, rests, ties, repeats, grace notes, and ornament marks. Optional score-context changes belong on the written measure timeline. Event-level notation belongs on the particular note or rest. Later semantics such as lyric syllables and figured bass can use their own anchors and typed blocks. `Performance` uses strict tie joining and repeat expansion. It reads the note durations directly and leaves the written fermata shape and tuplet ratio for score consumers. [MusicXML notation guide](https://www.w3.org/2021/06/musicxml40/tutorial/notation-basics/) · [Time modification](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/time-modification/)
+The written IR records pitches, voices, rests, ties, repeats, grace notes, and ornament marks. Optional score-context changes belong on the written measure timeline. Event-level notation belongs on the particular note or rest. `Performance` uses strict tie joining and repeat expansion. It reads the note durations directly and leaves the written fermata shape and tuplet ratio for score consumers. [MusicXML notation guide](https://www.w3.org/2021/06/musicxml40/tutorial/notation-basics/) · [Time modification](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/time-modification/)
 
 ## Inspect the source inventory
 
-The inventory walks the XML in the 82 distinct `.mxl` archives independently of the score reader. It reports occurrences by element or attribute path, with a sample location. A specific read marks an occurrence `retained`, including equivalent normalization such as conversion to score ticks. Layout fields are `layout-drop`, known fields outside this score model are `deferred`, and unexpected fields are `unreviewed`. A path can have both retained and unread occurrences when the reader handles only some forms. Run `npm test` to check coverage against the checked-in sources.
+The inventory walks the XML in each distinct checked-in `.mxl` archive independently of the score reader. It reports occurrences by element or attribute path, with a sample location. A specific read marks an occurrence `retained`, including equivalent normalization such as conversion to score ticks. Layout fields are `layout-drop`, known fields outside this score model are `deferred`, and unexpected fields are `unreviewed`. A path can have both retained and unread occurrences when the reader handles only some forms. Run `npm test` to check coverage against the checked-in sources.
 
 ## Verify the WTC baseline
 

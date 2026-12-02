@@ -1,6 +1,6 @@
 # js-bach npm preview
 
-The `0.4.0` preview includes all 48 works and 96 movements of The Well-Tempered Clavier, Book I (BWV 846–869) and Book II (BWV 870–893). The offline player requires Node.js 22 or later and a browser with Web Audio. The compact Score IR format remains experimental pending the cross-genre checks planned for `0.6.x`.
+The published `0.4.0` preview includes all 48 works and 96 movements of The Well-Tempered Clavier, Book I (BWV 846–869) and Book II (BWV 870–893). The offline player requires Node.js 22 or later and a browser with Web Audio. A tarball built from the Stage 1 source includes 105 playable movements and uses the frozen Compact Score IR Schema v1. [Schema v1 specification](https://github.com/mokele-mbembe/js-bach/blob/main/docs/compact-score-ir.md)
 
 Install the npm preview and run the player from the same directory.
 
@@ -10,6 +10,8 @@ npm exec -- js-bach
 ```
 
 Open the loopback address printed in the terminal. Choose a work and a movement, then click **Play**. Changing the selection stops playback. The default address is `http://127.0.0.1:4173/`. Set `PORT` to use another port.
+
+The Stage 1 player searches titles, BWV numbers, aliases and keys. Filters cover collection, genre, instrumentation and verification status. Timeline seeking, A–B loops, historical temperaments, concert pitch, speed and transposition are available for each playable movement. For custom concert pitch, choose **Custom…** and enter an A4 frequency from 380 to 500 Hz. Large mixers group channels and provide a **Reset mixer** button.
 
 A tarball built from the source checkout also includes the six movements of BWV 1007. Append `?work=bwv1007&movement=gigue` to the local player URL to open Gigue directly. [BWV 1007 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1007-sources.md)
 

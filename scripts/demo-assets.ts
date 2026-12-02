@@ -29,8 +29,7 @@ export const demoAssets = {
 
 export type DemoMovement = CompactMovementSummary;
 
-export interface DemoWork extends Pick<WorkMetadata,
-  "workId" | "catalogue" | "title" | "collection" | "composer" | "genre" | "key" | "availability" | "defaultMovementId"> {
+export interface DemoWork extends Omit<WorkMetadata, "movements"> {
   readonly movements: readonly DemoMovement[];
 }
 
@@ -72,23 +71,29 @@ export async function compactDemoAssets(root: URL, catalogText?: string) {
   return { assets, movements };
 }
 
-export function demoAnalysisAssets(corpus: URL, movements: readonly { workId: string; movementId: string; id: string }[]) {
-  return new Map(movements.map(({ workId, movementId, id }) => [
-    `/corpus/analysis/${workId}/${movementId}.json`, new URL(`${workId}/${id}.playback.json`, corpus),
-  ]));
+export async function demoAnalysisAssets(corpus: URL | undefined, movements: readonly { workId: string; movementId: string; id: string }[]) {
+  const assets = new Map<string, string>();
+  if (corpus) {
+    for (const { workId, movementId, id } of movements) {
+      const data = await readDemoAnalysis(new URL(`${workId}/${id}.playback.json`, corpus));
+      if (data !== undefined) assets.set(`/corpus/analysis/${workId}/${movementId}.json`, data);
+    }
+  }
+  return assets;
 }
 
-export async function readDemoAnalysis(asset: URL): Promise<string | undefined> {
+async function readDemoAnalysis(asset: URL): Promise<string | undefined> {
   try {
     const { analysis, sizes } = JSON.parse(await readFile(asset, "utf8")) as Partial<PlaybackAsset>;
     if (analysis && sizes) return `${JSON.stringify({ analysis, sizes })}\n`;
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    if (!(error instanceof SyntaxError) && (error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
   }
 }
 
-export function withDemoAnalysis(html: string): string {
-  return html.replace("<body>", "<body data-analysis>");
+export function withDemoAnalysis(html: string, paths: Iterable<string>): string {
+  const available = Array.from(paths, (path) => path.slice("/corpus/".length));
+  return available.length ? html.replace("<body>", `<body data-analysis="${available.join(" ")}">`) : html;
 }
 
 export function withDemoSourceLinks(html: string, sourceUrl?: string): string {
