@@ -74,6 +74,21 @@ export function readCompactFile(manifest: CompactCorpusManifest, file: string): 
   return data;
 }
 
+export function readCompactMovement(
+  manifest: CompactCorpusManifest,
+  { id, workId, movementId }: Pick<ScoredMovement, "id" | "workId" | "movementId">,
+): PackagedCompactMovementAsset {
+  const file = `dist/works/${workId}/${movementId}.js`;
+  const source = readCompactFile(manifest, file).toString("utf8");
+  const prefix = "export default ";
+  const suffix = ";\n";
+  assert.ok(source.startsWith(prefix) && source.endsWith(suffix), `Invalid compact module: ${file}`);
+  const asset = JSON.parse(source.slice(prefix.length, -suffix.length)) as PackagedCompactMovementAsset;
+  assert.ok(asset.id === id && asset.workId === workId && asset.movementId === movementId
+    && typeof asset.score === "string", `Invalid compact movement: ${file}`);
+  return asset;
+}
+
 const workMetadataType = [
   'import type { CompactWorkMetadata } from "./src/asset-player.js";',
   'export type { CompactMovementSummary, CompactWorkMetadata } from "./src/asset-player.js";',
