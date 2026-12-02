@@ -1,0 +1,49 @@
+{
+  "workId": "bwv790",
+  "catalogue": {
+    "number": "790",
+    "label": "BWV 790",
+    "sortKey": 790
+  },
+  "title": "Sinfonia No. 4 in D minor",
+  "key": "D minor",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Three-Part Sinfonias",
+  "genre": "sinfonia",
+  "instrumentation": [
+    "keyboard"
+  ],
+  "aliases": [
+    "BWV 790",
+    "Sinfonia No. 4",
+    "Three-Part Invention 4"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "unavailable",
+  "movements": [
+    {
+      "id": "bwv790-sinfonia",
+      "movementId": "sinfonia",
+      "kind": "sinfonia",
+      "title": "Sinfonia No. 4 in D minor",
+      "key": "D minor",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "PDMX v9, MuseScore 130026",
+          "source": "https://musescore.com/user/13172/scores/130026",
+          "sha256": "10aa9c6b92f9e22337c04f111b1a6641d75ee746bad413c1b9f3f4b05a0c8f3f"
+        },
+        "pending": [
+          {
+            "kind": "edition-verification",
+            "measure": "2",
+            "description": "The CC0 candidate uses E5 where the BGA print reads G-sharp5 at beat 4. The public-domain pair matches the BGA attack grid but its MIDI has two unresolved simultaneous same-pitch count differences."
+          }
+        ]
+      }
+    }
+  ]
+}

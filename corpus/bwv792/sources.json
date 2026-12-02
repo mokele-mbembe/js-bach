@@ -1,0 +1,70 @@
+{
+  "workId": "bwv792",
+  "catalogue": {
+    "number": "792",
+    "label": "BWV 792",
+    "sortKey": 792
+  },
+  "title": "Sinfonia No. 6 in E major",
+  "key": "E major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Three-Part Sinfonias",
+  "genre": "sinfonia",
+  "instrumentation": [
+    "keyboard"
+  ],
+  "aliases": [
+    "BWV 792",
+    "Sinfonia No. 6",
+    "Three-Part Invention 6"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "sinfonia",
+  "movements": [
+    {
+      "id": "bwv792-sinfonia",
+      "movementId": "sinfonia",
+      "kind": "sinfonia",
+      "title": "Sinfonia No. 6 in E major",
+      "key": "E major",
+      "availability": "playable",
+      "score": {
+        "file": "sinfonia.mxl",
+        "edition": "PDMX v9, MuseScore 130028",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/7/130028.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "upstream": "https://musescore.com/user/13172/scores/130028",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/1/32/QmbMMkwmKPsnb9kSP55mHvH2cz3MjpT2gaGYVHBRcYsd21.mxl",
+        "sha256": "7c595184419806d652d784387cfcf2764b4bb849624748f80505a931c7507151",
+        "editionNotes": "The upper C-sharp5 at the start of m. 36 follows the BGA print. In m. 18 this engraving writes out the upper ornament and preserves the coincident entries in the score and the reference MIDI."
+      },
+      "referenceMidi": {
+        "file": "sinfonia.reference.mid",
+        "edition": "PDMX v9, MuseScore 130028",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/7/130028.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/1/32/QmbMMkwmKPsnb9kSP55mHvH2cz3MjpT2gaGYVHBRcYsd21.mid",
+        "sha256": "3d52e007340210a2d588098d2a5d076e9dc3ff7bb5fae668ceb9373219375f77",
+        "typesetter": "verits99",
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 41,
+        "attacks": 517
+      },
+      "verification": {
+        "tier": 1
+      }
+    }
+  ]
+}

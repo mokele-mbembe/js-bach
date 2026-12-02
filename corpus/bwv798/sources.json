@@ -1,0 +1,49 @@
+{
+  "workId": "bwv798",
+  "catalogue": {
+    "number": "798",
+    "label": "BWV 798",
+    "sortKey": 798
+  },
+  "title": "Sinfonia No. 12 in A major",
+  "key": "A major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Three-Part Sinfonias",
+  "genre": "sinfonia",
+  "instrumentation": [
+    "keyboard"
+  ],
+  "aliases": [
+    "BWV 798",
+    "Sinfonia No. 12",
+    "Three-Part Invention 12"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "unavailable",
+  "movements": [
+    {
+      "id": "bwv798-sinfonia",
+      "movementId": "sinfonia",
+      "kind": "sinfonia",
+      "title": "Sinfonia No. 12 in A major",
+      "key": "A major",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "PDMX v9, MuseScore 130036",
+          "source": "https://musescore.com/user/13172/scores/130036",
+          "sha256": "99c1b764007607e394e814ea4606fceb3d372dcf60b8bf173540cecd35a53c1c"
+        },
+        "pending": [
+          {
+            "kind": "edition-verification",
+            "measure": "8",
+            "description": "The CC0 candidate uses E3 at beat 4, while the BGA and Mutopia readings use F-sharp3. The public-domain pair has three unresolved same-pitch count differences."
+          }
+        ]
+      }
+    }
+  ]
+}

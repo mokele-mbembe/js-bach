@@ -1,0 +1,49 @@
+{
+  "workId": "bwv789",
+  "catalogue": {
+    "number": "789",
+    "label": "BWV 789",
+    "sortKey": 789
+  },
+  "title": "Sinfonia No. 3 in D major",
+  "key": "D major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Three-Part Sinfonias",
+  "genre": "sinfonia",
+  "instrumentation": [
+    "keyboard"
+  ],
+  "aliases": [
+    "BWV 789",
+    "Sinfonia No. 3",
+    "Three-Part Invention 3"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "unavailable",
+  "movements": [
+    {
+      "id": "bwv789-sinfonia",
+      "movementId": "sinfonia",
+      "kind": "sinfonia",
+      "title": "Sinfonia No. 3 in D major",
+      "key": "D major",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "PDMX v9, MuseScore 130025",
+          "source": "https://musescore.com/user/13172/scores/130025",
+          "sha256": "9b3d079184f7c5f232117c945cb9032b0701a064981c157fa10801761247e032"
+        },
+        "pending": [
+          {
+            "kind": "edition-verification",
+            "measure": "8",
+            "description": "The CC0 candidate uses D3 where the BGA reading is E3. CC0 #4863284 is blocked by an unsupported playback direction. The Noctave and Mutopia pair has five shared attack count differences."
+          }
+        ]
+      }
+    }
+  ]
+}

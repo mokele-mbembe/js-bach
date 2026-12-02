@@ -1,0 +1,49 @@
+{
+  "workId": "bwv788",
+  "catalogue": {
+    "number": "788",
+    "label": "BWV 788",
+    "sortKey": 788
+  },
+  "title": "Sinfonia No. 2 in C minor",
+  "key": "C minor",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Three-Part Sinfonias",
+  "genre": "sinfonia",
+  "instrumentation": [
+    "keyboard"
+  ],
+  "aliases": [
+    "BWV 788",
+    "Sinfonia No. 2",
+    "Three-Part Invention 2"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "unavailable",
+  "movements": [
+    {
+      "id": "bwv788-sinfonia",
+      "movementId": "sinfonia",
+      "kind": "sinfonia",
+      "title": "Sinfonia No. 2 in C minor",
+      "key": "C minor",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "PDMX v9, MuseScore 130024",
+          "source": "https://musescore.com/user/13172/scores/130024",
+          "sha256": "7cbfd627555c4526c05207434f0466ffafe76c2f260400954465e078977a4f0d"
+        },
+        "pending": [
+          {
+            "kind": "edition-verification",
+            "measure": "12",
+            "description": "The CC0 candidate substitutes D4 for G4 in the upper part at beat 4. The public-domain conversion leaves an unresolved onset in m. 27 and two common-onset count differences."
+          }
+        ]
+      }
+    }
+  ]
+}

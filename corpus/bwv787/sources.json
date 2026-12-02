@@ -1,0 +1,90 @@
+{
+  "workId": "bwv787",
+  "catalogue": {
+    "number": "787",
+    "label": "BWV 787",
+    "sortKey": 787
+  },
+  "title": "Sinfonia No. 1 in C major",
+  "key": "C major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Three-Part Sinfonias",
+  "genre": "sinfonia",
+  "instrumentation": [
+    "keyboard"
+  ],
+  "aliases": [
+    "BWV 787",
+    "Sinfonia No. 1",
+    "Three-Part Invention 1"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "sinfonia",
+  "movements": [
+    {
+      "id": "bwv787-sinfonia",
+      "movementId": "sinfonia",
+      "kind": "sinfonia",
+      "title": "Sinfonia No. 1 in C major",
+      "key": "C major",
+      "availability": "playable",
+      "score": {
+        "file": "sinfonia.mxl",
+        "edition": "Noctave conversion of Mutopia-2008/06/15-142",
+        "source": "https://noctavepiano.com/en/free-library/bach-sinfonia-1-bwv-787/",
+        "upstream": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=142",
+        "download": "https://noctavepiano.com/bibliotheque-libre/bach-sinfonia-1-bwv-787/bach-sinfonia-1-bwv-787.mxl",
+        "license": "Public Domain",
+        "attribution": "Olivier Vermersch / Mutopia Project, MusicXML conversion by Noctave",
+        "sha256": "e29ff3e39c4c3cd8d69fa518329cab97164fb42c4303ff20f2598506cd08e574",
+        "editionNotes": "Six attacks in a second voice occur strictly inside already-held same-pitch notes in the Mutopia MIDI. The independent BGA attack grid agrees with this edition, including B-flat in both registers in m. 18."
+      },
+      "referenceMidi": {
+        "file": "sinfonia.reference.mid",
+        "edition": "Mutopia-2008/06/15-142",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=142",
+        "download": "https://www.mutopiaproject.org/ftp/BachJS/BWV787/bwv787/bwv787.mid",
+        "license": "Public Domain",
+        "attribution": "Olivier Vermersch / Mutopia Project",
+        "sha256": "3cc099f4a5c85f02ef388d4b91f03cb24f3d98af5e78b1ebfe4ca2f73a3650d9",
+        "typesetter": "Olivier Vermersch",
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 21,
+        "attacks": 562,
+        "scoreOnlyAttacks": [
+          {
+            "tick": 182,
+            "midiPitch": 52
+          },
+          {
+            "tick": 186,
+            "midiPitch": 50
+          },
+          {
+            "tick": 294,
+            "midiPitch": 59
+          },
+          {
+            "tick": 298,
+            "midiPitch": 57
+          },
+          {
+            "tick": 550,
+            "midiPitch": 77
+          },
+          {
+            "tick": 604,
+            "midiPitch": 74
+          }
+        ]
+      },
+      "verification": {
+        "tier": 1
+      }
+    }
+  ]
+}

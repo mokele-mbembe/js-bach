@@ -1,0 +1,49 @@
+{
+  "workId": "bwv797",
+  "catalogue": {
+    "number": "797",
+    "label": "BWV 797",
+    "sortKey": 797
+  },
+  "title": "Sinfonia No. 11 in G minor",
+  "key": "G minor",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Three-Part Sinfonias",
+  "genre": "sinfonia",
+  "instrumentation": [
+    "keyboard"
+  ],
+  "aliases": [
+    "BWV 797",
+    "Sinfonia No. 11",
+    "Three-Part Invention 11"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "unavailable",
+  "movements": [
+    {
+      "id": "bwv797-sinfonia",
+      "movementId": "sinfonia",
+      "kind": "sinfonia",
+      "title": "Sinfonia No. 11 in G minor",
+      "key": "G minor",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "PDMX v9, MuseScore 130034",
+          "source": "https://musescore.com/user/13172/scores/130034",
+          "sha256": "4af70b5f84bf1f16bb3eda1b56b59705affa51eb1322af22afe2a11266d56c8e"
+        },
+        "pending": [
+          {
+            "kind": "edition-verification",
+            "measure": "24",
+            "description": "The CC0 candidate sustains G3 across mm. 24\u201328 where the BGA print and Mutopia sustain A3. The public-domain pair has five unresolved same-pitch count differences."
+          }
+        ]
+      }
+    }
+  ]
+}

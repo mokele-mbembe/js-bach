@@ -1,0 +1,49 @@
+{
+  "workId": "bwv791",
+  "catalogue": {
+    "number": "791",
+    "label": "BWV 791",
+    "sortKey": 791
+  },
+  "title": "Sinfonia No. 5 in E-flat major",
+  "key": "E-flat major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Three-Part Sinfonias",
+  "genre": "sinfonia",
+  "instrumentation": [
+    "keyboard"
+  ],
+  "aliases": [
+    "BWV 791",
+    "Sinfonia No. 5",
+    "Three-Part Invention 5"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "unavailable",
+  "movements": [
+    {
+      "id": "bwv791-sinfonia",
+      "movementId": "sinfonia",
+      "kind": "sinfonia",
+      "title": "Sinfonia No. 5 in E-flat major",
+      "key": "E-flat major",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "PDMX v9, MuseScore 130027",
+          "source": "https://musescore.com/user/13172/scores/130027",
+          "sha256": "656d2ef71ece1d3006f5db235edff9227cc9cd0192a78f7e08dbd4290a7a7bba"
+        },
+        "pending": [
+          {
+            "kind": "edition-verification",
+            "measure": "5",
+            "description": "The CC0 score and MIDI use G3 at beat 3, where the BGA print gives E-flat3. The 61 on-beat graces and 61 delayed principal notes reconcile exactly. The public-domain pair still has three 2-to-1 same-pitch count differences, and CC0 #6407904 has unsupported playback directions."
+          }
+        ]
+      }
+    }
+  ]
+}
