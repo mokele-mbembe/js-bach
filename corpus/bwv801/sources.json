@@ -1,0 +1,49 @@
+{
+  "workId": "bwv801",
+  "catalogue": {
+    "number": "801",
+    "label": "BWV 801",
+    "sortKey": 801
+  },
+  "title": "Sinfonia No. 15 in B minor",
+  "key": "B minor",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Three-Part Sinfonias",
+  "genre": "sinfonia",
+  "instrumentation": [
+    "keyboard"
+  ],
+  "aliases": [
+    "BWV 801",
+    "Sinfonia No. 15",
+    "Three-Part Invention 15"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "unavailable",
+  "movements": [
+    {
+      "id": "bwv801-sinfonia",
+      "movementId": "sinfonia",
+      "kind": "sinfonia",
+      "title": "Sinfonia No. 15 in B minor",
+      "key": "B minor",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "PDMX v9, MuseScore 130040",
+          "source": "https://musescore.com/user/13172/scores/130040",
+          "sha256": "addad60caa372cddce7e6636852929738ad790675b8eeb96ec724446cae46684"
+        },
+        "pending": [
+          {
+            "kind": "edition-verification",
+            "measure": "23",
+            "description": "The CC0 candidate rewrites the bass beginning on D3 instead of G3 in BGA and Mutopia. CC0 #5509058 has an unmatched MIDI release; the public-domain pair has two unresolved same-pitch count differences."
+          }
+        ]
+      }
+    }
+  ]
+}

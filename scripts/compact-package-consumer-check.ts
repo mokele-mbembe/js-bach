@@ -26,6 +26,11 @@ const invention = inventions.find(({ workId }) => workId === "bwv772") ??
   assert.fail("BWV 772 is missing from the source catalogue");
 assert.equal(invention.defaultMovementId, "invention");
 const inventionTarget = `${packageName}/works/${invention.workId}/${invention.defaultMovementId}`;
+const sinfonias = works.filter(({ collection }) => collection === "Three-Part Sinfonias");
+const sinfonia = sinfonias.find(({ workId }) => workId === "bwv787") ??
+  assert.fail("BWV 787 is missing from the source catalogue");
+assert.equal(sinfonia.defaultMovementId, "sinfonia");
+const sinfoniaTarget = `${packageName}/works/${sinfonia.workId}/${sinfonia.defaultMovementId}`;
 const cello = works.find(({ workId }) => workId === "bwv1007") ?? assert.fail("BWV 1007 is missing from the source catalogue");
 assert.deepEqual(cello.movements.map(({ movementId }) => movementId), [
   "prelude", "allemande", "courante", "sarabande", "menuet", "gigue",
@@ -74,6 +79,8 @@ const scenarios = {
   "work-all": { movements: [`${wholeWork}/prelude`, `${wholeWork}/fugue`], pitches: [[77], [68]], all: `${wholeWork}/all` },
   // The first note is C4 in the PDMX reference MIDI for BWV 772.
   "invention-movement": { movements: [inventionTarget], pitches: [[60]] },
+  // The Mutopia reference MIDI for BWV 787 opens with C3.
+  "sinfonia-movement": { movements: [sinfoniaTarget], pitches: [[48]] },
   "cello-movement": { movements: [celloTarget], pitches: [[43, 50, 59, 57]] },
   "cello-all": { movements: celloMovementSpecs, pitches: celloMovements.map((movement) => [firstPitch(movement)]), all: `${celloWork}/all` },
   "concerto-movement": { movements: [concertoTarget], pitches: [concertoOpening] },
@@ -324,7 +331,7 @@ function checkPayloadRegression(files: Files, scores: ReadonlyMap<string, string
   assert.ok(preludeFile, "Expected the actual prelude payload in emitted JavaScript");
   const [name, contents] = preludeFile;
   // The contributing module paths stay the same when the existing prelude bundle also embeds another score.
-  for (const extra of [fugue, target, inventionTarget, celloTarget, concertoTarget, kyrieTarget]) {
+  for (const extra of [fugue, target, inventionTarget, sinfoniaTarget, celloTarget, concertoTarget, kyrieTarget]) {
     const score = scores.get(extra);
     assert.ok(score);
     const altered = new Map(files);
@@ -354,7 +361,7 @@ function checkInstalledApi(directory: string) {
     Object.defineProperty(globalThis, "AudioContext", { get() { throw new Error("Touched Web Audio during import or query"); } });
 
     const packageName = ${JSON.stringify(packageName)};
-    const nonWtcIds = new Set(${JSON.stringify([cello, concerto, mass, organ, ...inventions].map(({ workId }) => workId))});
+    const nonWtcIds = new Set(${JSON.stringify([cello, concerto, mass, organ, ...inventions, ...sinfonias].map(({ workId }) => workId))});
     const root = await import(packageName);
     const { default: catalog } = await import(packageName + "/catalog");
     const { default: work } = await import(packageName + "/works/bwv846");
@@ -504,6 +511,9 @@ function checkTypes(directory: string): void {
     import prelude from ${JSON.stringify(target)};
     import all from ${JSON.stringify(`${packageName}/works/bwv846/all`)};
     import invention from ${JSON.stringify(inventionTarget)};
+    import sinfonia from ${JSON.stringify(sinfoniaTarget)};
+    // @ts-expect-error The deferred Sinfonia has no movement payload export.
+    import pendingSinfonia from ${JSON.stringify(`${packageName}/works/bwv791/sinfonia`)};
     import celloWork from ${JSON.stringify(celloWork)};
     import cello from ${JSON.stringify(celloTarget)};
     import celloAll from ${JSON.stringify(`${celloWork}/all`)};
@@ -526,6 +536,7 @@ function checkTypes(directory: string): void {
     const tier: 1 | 2 | 3 = prelude.metadata.verification.tier;
     const pieces: readonly CompactMovementAsset[] = all;
     const inventionPerformance: Promise<PerformanceTimeline> = getPerformance(invention);
+    const sinfoniaPerformance: Promise<PerformanceTimeline> = getPerformance(sinfonia);
     const suite: CompactWorkMetadata = celloWork;
     const suiteMovements: readonly PackagedCompactMovementAsset[] = celloAll;
     const concerto: CompactWorkMetadata = concertoWork;

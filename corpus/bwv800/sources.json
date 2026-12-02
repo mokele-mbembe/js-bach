@@ -1,0 +1,49 @@
+{
+  "workId": "bwv800",
+  "catalogue": {
+    "number": "800",
+    "label": "BWV 800",
+    "sortKey": 800
+  },
+  "title": "Sinfonia No. 14 in B-flat major",
+  "key": "B-flat major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Three-Part Sinfonias",
+  "genre": "sinfonia",
+  "instrumentation": [
+    "keyboard"
+  ],
+  "aliases": [
+    "BWV 800",
+    "Sinfonia No. 14",
+    "Three-Part Invention 14"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "unavailable",
+  "movements": [
+    {
+      "id": "bwv800-sinfonia",
+      "movementId": "sinfonia",
+      "kind": "sinfonia",
+      "title": "Sinfonia No. 14 in B-flat major",
+      "key": "B-flat major",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "PDMX v9, MuseScore 130039",
+          "source": "https://musescore.com/user/13172/scores/130039",
+          "sha256": "aca80147e511f4de3f0f5aed6197b8266d16f0b665540ab4ba2b59d782c69b05"
+        },
+        "pending": [
+          {
+            "kind": "edition-verification",
+            "measure": "9",
+            "description": "The CC0 candidate uses E-flat3 at the second eighth of beat 3 where the BGA and Mutopia readings use F3. The public-domain pair has two unresolved same-pitch count differences."
+          }
+        ]
+      }
+    }
+  ]
+}

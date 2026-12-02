@@ -1,0 +1,49 @@
+{
+  "workId": "bwv794",
+  "catalogue": {
+    "number": "794",
+    "label": "BWV 794",
+    "sortKey": 794
+  },
+  "title": "Sinfonia No. 8 in F major",
+  "key": "F major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Three-Part Sinfonias",
+  "genre": "sinfonia",
+  "instrumentation": [
+    "keyboard"
+  ],
+  "aliases": [
+    "BWV 794",
+    "Sinfonia No. 8",
+    "Three-Part Invention 8"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "unavailable",
+  "movements": [
+    {
+      "id": "bwv794-sinfonia",
+      "movementId": "sinfonia",
+      "kind": "sinfonia",
+      "title": "Sinfonia No. 8 in F major",
+      "key": "F major",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "PDMX v9, MuseScore 130031",
+          "source": "https://musescore.com/user/13172/scores/130031",
+          "sha256": "b28a9dc8e5bd7fb12d5eac5f40723b36ff59a240a5e6eafc55ef066cbf98fad5"
+        },
+        "pending": [
+          {
+            "kind": "edition-verification",
+            "measure": "9",
+            "description": "The CC0 candidate uses B-flat3 on the last sixteenth of beat 3, while the BGA and Mutopia readings use A3. The public-domain pair has two unresolved same-pitch count differences."
+          }
+        ]
+      }
+    }
+  ]
+}

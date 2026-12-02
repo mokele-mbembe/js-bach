@@ -1,0 +1,64 @@
+{
+  "workId": "bwv795",
+  "catalogue": {
+    "number": "795",
+    "label": "BWV 795",
+    "sortKey": 795
+  },
+  "title": "Sinfonia No. 9 in F minor",
+  "key": "F minor",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Three-Part Sinfonias",
+  "genre": "sinfonia",
+  "instrumentation": [
+    "keyboard"
+  ],
+  "aliases": [
+    "BWV 795",
+    "Sinfonia No. 9",
+    "Three-Part Invention 9"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "sinfonia",
+  "movements": [
+    {
+      "id": "bwv795-sinfonia",
+      "movementId": "sinfonia",
+      "kind": "sinfonia",
+      "title": "Sinfonia No. 9 in F minor",
+      "key": "F minor",
+      "availability": "playable",
+      "score": {
+        "file": "sinfonia.mxl",
+        "edition": "Noctave conversion of Mutopia-2011/06/14-199",
+        "source": "https://noctavepiano.com/en/free-library/bach-sinfonia-9-bwv-795/",
+        "upstream": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=199",
+        "download": "https://noctavepiano.com/bibliotheque-libre/bach-sinfonia-9-bwv-795/bach-sinfonia-9-bwv-795.mxl",
+        "license": "Public Domain",
+        "attribution": "Olivier Vermersch / Mutopia Project, MusicXML conversion by Noctave",
+        "sha256": "5617ccde4e8036c5391bf5f01e22b251248a8f98b7c429e60a9e99bd406a6803",
+        "editionNotes": "The Noctave and Mutopia pair matches all 650 attacks and their multiplicities. The BGA attack grid agrees with this edition."
+      },
+      "referenceMidi": {
+        "file": "sinfonia.reference.mid",
+        "edition": "Mutopia-2011/06/14-199",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=199",
+        "download": "https://www.mutopiaproject.org/ftp/BachJS/BWV795/bwv795/bwv795.mid",
+        "license": "Public Domain",
+        "attribution": "Olivier Vermersch / Mutopia Project",
+        "sha256": "e95bbcbbb21e6d3c94768ece09ad5135f7b28ed7c75d9df8ff5c80903f5cb612",
+        "typesetter": "Olivier Vermersch",
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 35,
+        "attacks": 650
+      },
+      "verification": {
+        "tier": 1
+      }
+    }
+  ]
+}

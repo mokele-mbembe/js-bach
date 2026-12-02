@@ -1,0 +1,102 @@
+{
+  "workId": "bwv796",
+  "catalogue": {
+    "number": "796",
+    "label": "BWV 796",
+    "sortKey": 796
+  },
+  "title": "Sinfonia No. 10 in G major",
+  "key": "G major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Three-Part Sinfonias",
+  "genre": "sinfonia",
+  "instrumentation": [
+    "keyboard"
+  ],
+  "aliases": [
+    "BWV 796",
+    "Sinfonia No. 10",
+    "Three-Part Invention 10"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "sinfonia",
+  "movements": [
+    {
+      "id": "bwv796-sinfonia",
+      "movementId": "sinfonia",
+      "kind": "sinfonia",
+      "title": "Sinfonia No. 10 in G major",
+      "key": "G major",
+      "availability": "playable",
+      "score": {
+        "file": "sinfonia.mxl",
+        "edition": "Noctave conversion of Mutopia-2008/06/15-205",
+        "source": "https://noctavepiano.com/en/free-library/bach-sinfonia-10-bwv-796/",
+        "upstream": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=205",
+        "download": "https://noctavepiano.com/bibliotheque-libre/bach-sinfonia-10-bwv-796/bach-sinfonia-10-bwv-796.mxl",
+        "license": "Public Domain",
+        "attribution": "Olivier Vermersch / Mutopia Project, MusicXML conversion by Noctave",
+        "sha256": "37c46555711ad9f5e9ddd5f20b2cd88cf14610b6f6d255b07881a0907de245d2",
+        "editionNotes": "Nine attacks in a second voice occur strictly inside already-held same-pitch notes in the Mutopia MIDI. In m. 24 the BGA print has a natural on the second bass sixteenth of beat 2, agreeing with this score."
+      },
+      "referenceMidi": {
+        "file": "sinfonia.reference.mid",
+        "edition": "Mutopia-2008/06/15-205",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=205",
+        "download": "https://www.mutopiaproject.org/ftp/BachJS/BWV796/bwv796/bwv796.mid",
+        "license": "Public Domain",
+        "attribution": "Olivier Vermersch / Mutopia Project",
+        "sha256": "52acb72b445e01889fcff6d86852e099730ff3193bc6b95a62fbc1b02c2ab1ec",
+        "typesetter": "Olivier Vermersch",
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 33,
+        "attacks": 631,
+        "scoreOnlyAttacks": [
+          {
+            "tick": 88,
+            "midiPitch": 72
+          },
+          {
+            "tick": 100,
+            "midiPitch": 71
+          },
+          {
+            "tick": 112,
+            "midiPitch": 69
+          },
+          {
+            "tick": 184,
+            "midiPitch": 57
+          },
+          {
+            "tick": 196,
+            "midiPitch": 55
+          },
+          {
+            "tick": 208,
+            "midiPitch": 54
+          },
+          {
+            "tick": 220,
+            "midiPitch": 52
+          },
+          {
+            "tick": 256,
+            "midiPitch": 71
+          },
+          {
+            "tick": 377,
+            "midiPitch": 67
+          }
+        ]
+      },
+      "verification": {
+        "tier": 1
+      }
+    }
+  ]
+}

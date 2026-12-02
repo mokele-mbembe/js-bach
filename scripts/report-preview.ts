@@ -38,6 +38,7 @@ const fugue848 = "/corpus/works/bwv848/fugue.js";
 const repeatPrelude = "/corpus/works/bwv869/prelude.js";
 const published030 = { download: 2_393_654, unpacked: 6_135_660, count: 7, body: 41_380, transfer: 42_929 };
 const published060 = { count: 16, body: 47_418, transfer: 51_291, catalogBody: 3_630 };
+const wave1Batch1 = { count: 16, body: 48_766, transfer: 52_639, catalogBody: 4_978 };
 const compactFirstPlay = { count: 16, nonCatalogueTransferBudget: 52_000 - published060.catalogBody };
 
 async function play(page: Page, title: string): Promise<void> {
@@ -88,12 +89,11 @@ async function checkCelloDemo(page: Page, address: string, requests: Request[]):
   assert.ok(suiteRequests().every(({ origin }) => origin === url.origin), "Cello playback should work offline");
 }
 
-async function checkInventionDemo(page: Page, address: string, requests: Request[]): Promise<number> {
-  const inventions = works.filter(({ collection }) => collection === "Two-Part Inventions");
+async function checkKeyboardCollection(page: Page, address: string, requests: Request[], collection: string) {
   const url = new URL(address);
-  await page.route((target) => target.origin !== url.origin, (route) => route.abort());
   let played = 0;
-  for (const work of inventions) {
+  let unavailable = 0;
+  for (const work of works.filter((work) => work.collection === collection)) {
     for (const movement of work.movements) {
       const { movementId, title } = movement;
       const key = movement.key ?? work.key;
@@ -113,6 +113,10 @@ async function checkInventionDemo(page: Page, address: string, requests: Request
         const unavailableLabel = work.availability === "unavailable" ? work.title : label;
         await page.getByText(`${unavailableLabel} is unavailable for playback.`, { exact: true }).waitFor();
         assert.ok(await page.locator("#play").isDisabled(), `${movement.id} must be unavailable`);
+        const pending = movement.verification?.tier === 3 ? movement.verification.pending[0] : undefined;
+        assert.ok(pending, `${movement.id} must have a pending reason in its catalogue record`);
+        await page.locator("#movement-review").getByText(pending.description, { exact: false }).waitFor();
+        unavailable++;
       }
       const requested = requests.slice(firstRequest).map((request) => new URL(request.url()));
       assert.ok(requested.every(({ origin }) => origin === url.origin), `${movement.id} must work offline`);
@@ -120,8 +124,8 @@ async function checkInventionDemo(page: Page, address: string, requests: Request
         scorePaths, `${movement.id} must request only its expected corpus files`);
     }
   }
-  assert.ok(played > 0, "Expected playable two-part inventions");
-  return played;
+  assert.ok(played > 0, `Expected playable movements in ${collection}`);
+  return { collection, played, unavailable };
 }
 
 async function checkOrchestralDemo(page: Page, address: string, requests: Request[], score: OrchestralScore): Promise<void> {
@@ -354,14 +358,19 @@ async function checkDemo(address: string, packageRoot: string) {
     assert.deepEqual(scorePaths(), [catalog, prelude, fugue, fugue847, fugue848, repeatPrelude],
       "Work changes should fetch only the current movement and cache prior loads");
     await checkCelloDemo(page, address, requests);
-    const inventionPlaybacks = await checkInventionDemo(page, address, requests);
+    const origin = new URL(address).origin;
+    await page.route((target) => target.origin !== origin, (route) => route.abort());
+    const keyboardCollections = [
+      await checkKeyboardCollection(page, address, requests, "Two-Part Inventions"),
+      await checkKeyboardCollection(page, address, requests, "Three-Part Sinfonias"),
+    ];
     for (const score of [concerto, kyrie, organ]) await checkOrchestralDemo(page, address, requests, score);
     await checkPreviewRaces(browser, address);
     await checkUnifiedDemo(browser, address);
     const coldSamples = [{ workId: "bwv846", movementId: "prelude", ...firstPlay }, ...await measureColdSamples(browser, address)];
     const ensembleAudio = await checkBrowserApi(browser, address, packageRoot);
     await checkPianoRoll(browser, address);
-    return { firstPlay, firstScore, catalogBody, coldSamples, ensembleAudio, inventionPlaybacks };
+    return { firstPlay, firstScore, catalogBody, coldSamples, ensembleAudio, keyboardCollections };
   } finally {
     await browser.close();
   }
@@ -400,7 +409,7 @@ try {
     const [line] = await once(output, "line", { signal: AbortSignal.timeout(10_000) });
     const address = /^Demo at (http:\/\/127\.0\.0\.1:\d+\/)$/u.exec(line)?.[1];
     assert.ok(address, `Could not locate preview server: ${line}`);
-    const { firstPlay, firstScore, catalogBody, coldSamples, ensembleAudio, inventionPlaybacks } = await checkDemo(address, packageRoot);
+    const { firstPlay, firstScore, catalogBody, coldSamples, ensembleAudio, keyboardCollections } = await checkDemo(address, packageRoot);
     const report = [
       "## npm preview and cold first play", "",
       `Measured from the packed ${archive.name}@${archive.version} in a fresh Chromium page playing the BWV 846 prelude.`,
@@ -413,9 +422,10 @@ try {
       "| First play | Requests | Response body bytes | Response bytes with headers |", "| --- | ---: | ---: | ---: |",
       `| Published 0.3.0 | ${published030.count} | ${published030.body} | ${published030.transfer} |`,
       `| Published 0.6.0 | ${published060.count} | ${published060.body} | ${published060.transfer} |`,
+      `| Wave 1 Batch 1 (PR #51) | ${wave1Batch1.count} | ${wave1Batch1.body} | ${wave1Batch1.transfer} |`,
       `| Playwright-observed page requests | ${firstPlay.count} | ${firstPlay.body} | ${firstPlay.transfer} |`,
       `| Catalog and movement | ${firstScore.count} | ${firstScore.body} | ${firstScore.transfer} |`, "",
-      `The gzipped catalogue body is ${catalogBody} B, a change of ${catalogBody - published060.catalogBody} B from 0.6.0. The ${compactFirstPlay.nonCatalogueTransferBudget} B budget covers all other cold-transfer bytes.`, "",
+      `The gzipped catalogue body is ${catalogBody} B, a change of ${catalogBody - published060.catalogBody} B from 0.6.0 and ${catalogBody - wave1Batch1.catalogBody} B from Batch 1. The ${compactFirstPlay.nonCatalogueTransferBudget} B budget covers all other cold-transfer bytes.`, "",
       "### Cold first play by sample", "",
       "| Movement | Requests | Response body bytes | Response bytes with headers |", "| --- | ---: | ---: | ---: |",
       ...coldSamples.map(({ workId, movementId, count, body, transfer }) => `| ${workId}/${movementId} | ${count} | ${body} | ${transfer} |`), "",
@@ -425,7 +435,8 @@ try {
       "The packaged /library API passed Node import, read-only voice and event queries including the BWV 848 tie across source voice IDs, and TypeScript declaration checks. Chromium verified scheduled note clocks and seeking, initial mute and stereo pan, name and ID voice controls, callback stops and rejections, and cancellation.", "",
       "Chromium verified the packaged signature API's four triangle oscillator pitches in order, early stop, and playback without score requests.", "",
       "The installed CLI opened a BWV 1007 movement deep link with only the local catalog and selected score. Chromium then played every available movement from the suite.", "",
-      `Chromium played and stopped all ${inventionPlaybacks} available two-part inventions from offline CLI deep links. Each requested only the local catalogue and its own score. Unavailable entries displayed their playback status without requesting a score.`, "",
+      ...keyboardCollections.map(({ collection, played, unavailable }) =>
+        `Chromium played and stopped ${played} available movements in ${collection} from offline CLI deep links. Each requested only the local catalogue and its own score. The ${unavailable} unavailable movements displayed their pending reasons without requesting a score.`), "",
       "The installed CLI opened the BWV 1043 Vivace deep link and mixed six independent part buses offline. The other two concerto movements showed their unavailable state without requesting score payloads. The packaged browser API scheduled and isolated each part in solo and checked every full-movement note callback against the published timeline.", "",
       "The installed CLI opened the BWV 232 Kyrie eleison II deep link offline, marked it Tier 3, and independently muted and panned all thirteen parts. The browser API isolated every solo and confirmed both oboes d’amore sounded three semitones below their first written pitches.", "",
       "The installed CLI opened the BWV 639 deep link offline. Chromium independently muted, panned and soloed both manual voices and the pedal voice, and checked the staff, part and score-voice IDs on scheduled notes.", "",

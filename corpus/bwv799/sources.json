@@ -1,0 +1,49 @@
+{
+  "workId": "bwv799",
+  "catalogue": {
+    "number": "799",
+    "label": "BWV 799",
+    "sortKey": 799
+  },
+  "title": "Sinfonia No. 13 in A minor",
+  "key": "A minor",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Three-Part Sinfonias",
+  "genre": "sinfonia",
+  "instrumentation": [
+    "keyboard"
+  ],
+  "aliases": [
+    "BWV 799",
+    "Sinfonia No. 13",
+    "Three-Part Invention 13"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "unavailable",
+  "movements": [
+    {
+      "id": "bwv799-sinfonia",
+      "movementId": "sinfonia",
+      "kind": "sinfonia",
+      "title": "Sinfonia No. 13 in A minor",
+      "key": "A minor",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "PDMX v9, MuseScore 130037",
+          "source": "https://musescore.com/user/13172/scores/130037",
+          "sha256": "000227869870b1fc6397d60bd56ef45f86d073b31aae0a4ed0aaf158d9954ea6"
+        },
+        "pending": [
+          {
+            "kind": "edition-verification",
+            "measure": "49",
+            "description": "The CC0 candidate uses D3 at beat 2 where the BGA and Mutopia readings use E3. The public-domain pair has an unresolved same-pitch count difference."
+          }
+        ]
+      }
+    }
+  ]
+}

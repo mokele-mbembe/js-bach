@@ -1,0 +1,49 @@
+{
+  "workId": "bwv793",
+  "catalogue": {
+    "number": "793",
+    "label": "BWV 793",
+    "sortKey": 793
+  },
+  "title": "Sinfonia No. 7 in E minor",
+  "key": "E minor",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Three-Part Sinfonias",
+  "genre": "sinfonia",
+  "instrumentation": [
+    "keyboard"
+  ],
+  "aliases": [
+    "BWV 793",
+    "Sinfonia No. 7",
+    "Three-Part Invention 7"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "unavailable",
+  "movements": [
+    {
+      "id": "bwv793-sinfonia",
+      "movementId": "sinfonia",
+      "kind": "sinfonia",
+      "title": "Sinfonia No. 7 in E minor",
+      "key": "E minor",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "PDMX v9, MuseScore 130030",
+          "source": "https://musescore.com/user/13172/scores/130030",
+          "sha256": "9bb1a899cf07fb17bb0a14078121451f8c9e359954c171aa834e4027a6d347da"
+        },
+        "pending": [
+          {
+            "kind": "edition-verification",
+            "measure": "31",
+            "description": "The CC0 candidate uses A3 in the middle part at beat 2 where the BGA and Mutopia readings use B3. The public-domain pair has an unresolved same-pitch count difference."
+          }
+        ]
+      }
+    }
+  ]
+}
