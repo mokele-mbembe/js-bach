@@ -1,0 +1,69 @@
+{
+  "workId": "bwv775",
+  "catalogue": {
+    "number": "775",
+    "label": "BWV 775",
+    "sortKey": 775
+  },
+  "title": "Invention No. 4 in D minor",
+  "key": "D minor",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Two-Part Inventions",
+  "genre": "invention",
+  "instrumentation": [
+    "keyboard"
+  ],
+  "aliases": [
+    "BWV 775",
+    "Invention No. 4",
+    "Inventio 4"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "invention",
+  "movements": [
+    {
+      "id": "bwv775-invention",
+      "movementId": "invention",
+      "kind": "invention",
+      "title": "Invention No. 4 in D minor",
+      "key": "D minor",
+      "availability": "playable",
+      "score": {
+        "file": "invention.mxl",
+        "edition": "PDMX v9, MuseScore 130006",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/0/130006.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/2/26/QmcjqpTRcLKMxNounHM2BzxL2zSv7xcQjbLCCLHUm27Lvw.mxl",
+        "sha256": "806df078f7f3061f39380dd3253a054d508429e4e2c43e944d6a2cfdd7264f22",
+        "upstream": "https://musescore.com/user/13172/scores/130006"
+      },
+      "referenceMidi": {
+        "file": "invention.reference.mid",
+        "edition": "PDMX v9, MuseScore 130006",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/0/130006.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/2/26/QmcjqpTRcLKMxNounHM2BzxL2zSv7xcQjbLCCLHUm27Lvw.mid",
+        "sha256": "d2fa3e65ada254bba14d28de8296cbd5b9ef1aa96038dbecca6c5408494fec1d",
+        "typesetter": "verits99",
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 52,
+        "attacks": 554
+      },
+      "verification": {
+        "tier": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "workId": "bwv783",
+  "catalogue": {
+    "number": "783",
+    "label": "BWV 783",
+    "sortKey": 783
+  },
+  "title": "Invention No. 12 in A major",
+  "key": "A major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Two-Part Inventions",
+  "genre": "invention",
+  "instrumentation": [
+    "keyboard"
+  ],
+  "aliases": [
+    "BWV 783",
+    "Invention No. 12",
+    "Inventio 12"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "invention",
+  "movements": [
+    {
+      "id": "bwv783-invention",
+      "movementId": "invention",
+      "kind": "invention",
+      "title": "Invention No. 12 in A major",
+      "key": "A major",
+      "availability": "playable",
+      "score": {
+        "file": "invention.mxl",
+        "edition": "PDMX v9, MuseScore 130017",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/8/130017.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/9/56/QmRzBSFNYCgCbnyTPT5cYrukNiRyrLeiLFugt87Ukjncx6.mxl",
+        "sha256": "8edd6dc5d99fa627f0a9926eff6c4e4ce37be3ef3c5012d1b9759d59615fa218",
+        "upstream": "https://musescore.com/user/13172/scores/130017"
+      },
+      "referenceMidi": {
+        "file": "invention.reference.mid",
+        "edition": "PDMX v9, MuseScore 130017",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/8/130017.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/9/56/QmRzBSFNYCgCbnyTPT5cYrukNiRyrLeiLFugt87Ukjncx6.mid",
+        "sha256": "e54f575bbf9677f12496c443c7d3c552a57218fdf62a7a6e7d5db448c277f166",
+        "typesetter": "verits99",
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 21,
+        "attacks": 859
+      },
+      "verification": {
+        "tier": 1
+      }
+    }
+  ]
+}

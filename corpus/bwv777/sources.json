@@ -1,0 +1,70 @@
+{
+  "workId": "bwv777",
+  "catalogue": {
+    "number": "777",
+    "label": "BWV 777",
+    "sortKey": 777
+  },
+  "title": "Invention No. 6 in E major",
+  "key": "E major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Two-Part Inventions",
+  "genre": "invention",
+  "instrumentation": [
+    "keyboard"
+  ],
+  "aliases": [
+    "BWV 777",
+    "Invention No. 6",
+    "Inventio 6"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "invention",
+  "movements": [
+    {
+      "id": "bwv777-invention",
+      "movementId": "invention",
+      "kind": "invention",
+      "title": "Invention No. 6 in E major",
+      "key": "E major",
+      "availability": "playable",
+      "score": {
+        "file": "invention.mxl",
+        "edition": "PDMX v9, MuseScore 130008",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/2/130008.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/10/10/QmSAA3Cw1tSmjqaXfkRWCR4oUXNJXCPteGv1wcfaJzH7Km.mxl",
+        "sha256": "67e79434650b871f5832d493a4e31b80c5a182feb952456e37850e2982c83686",
+        "upstream": "https://musescore.com/user/13172/scores/130008",
+        "editionNotes": "The source writes both repeated sections out consecutively as 124 linear bars with no repeat instructions. The BGA score has 62 written bars, with mm. 1–20 and 21–62 each performed twice. After expansion, the pitch, onset and release grids match. The tied durations at mm. 66/108 and 70/112 correspond to dotted eighth notes in BGA mm. 46 and 50. The selected source omits the closing fermatas in the BGA print."
+      },
+      "referenceMidi": {
+        "file": "invention.reference.mid",
+        "edition": "PDMX v9, MuseScore 130008",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/2/130008.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/10/10/QmSAA3Cw1tSmjqaXfkRWCR4oUXNJXCPteGv1wcfaJzH7Km.mid",
+        "sha256": "e2e712c8a589a3cf9e57566172b17fe02af7dbfdc2ef0b8e787aac2c74d444e2",
+        "typesetter": "verits99",
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 124,
+        "attacks": 1094
+      },
+      "verification": {
+        "tier": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "workId": "bwv781",
+  "catalogue": {
+    "number": "781",
+    "label": "BWV 781",
+    "sortKey": 781
+  },
+  "title": "Invention No. 10 in G major",
+  "key": "G major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Two-Part Inventions",
+  "genre": "invention",
+  "instrumentation": [
+    "keyboard"
+  ],
+  "aliases": [
+    "BWV 781",
+    "Invention No. 10",
+    "Inventio 10"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "invention",
+  "movements": [
+    {
+      "id": "bwv781-invention",
+      "movementId": "invention",
+      "kind": "invention",
+      "title": "Invention No. 10 in G major",
+      "key": "G major",
+      "availability": "playable",
+      "score": {
+        "file": "invention.mxl",
+        "edition": "PDMX v9, MuseScore 130015",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/6/130015.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/1/27/QmbJVLXxRPsR3h1zeTtorNkuAmpDMr5aNxkak7Cstk6ED6.mxl",
+        "sha256": "5214abeae9a08534a5da2a442648aad77d1f7bfdcbf8f145ad4691812b9f214b",
+        "upstream": "https://musescore.com/user/13172/scores/130015"
+      },
+      "referenceMidi": {
+        "file": "invention.reference.mid",
+        "edition": "PDMX v9, MuseScore 130015",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/6/130015.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/1/27/QmbJVLXxRPsR3h1zeTtorNkuAmpDMr5aNxkak7Cstk6ED6.mid",
+        "sha256": "20c1770fc1cdab7f5889ea8b72149c63f9cc82f069743fb83eee660f6f960334",
+        "typesetter": "verits99",
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 32,
+        "attacks": 746
+      },
+      "verification": {
+        "tier": 1
+      }
+    }
+  ]
+}

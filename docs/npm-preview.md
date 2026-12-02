@@ -2,6 +2,8 @@
 
 The `0.6.0` preview completes Stage 1 with the frozen Compact Score IR Schema v1 and a unified offline catalogue. It lists 52 works across five genres, with 105 playable movements and two unavailable pending verification. The catalogue includes all 96 movements of The Well-Tempered Clavier, Book I (BWV 846–869) and Book II (BWV 870–893), plus samples for solo cello, double violin concerto, mass and organ chorale. The offline player requires Node.js 22 or later and a browser with Web Audio. [Schema v1 specification](https://github.com/mokele-mbembe/js-bach/blob/main/docs/compact-score-ir.md) · [Five-family benchmark](https://github.com/mokele-mbembe/js-bach/blob/main/docs/schema-v1-baseline.md)
 
+Wave 1 builds from the repository list all 15 Two-Part Inventions (BWV 772–786). Fourteen are playable, with BWV 776 pending source verification. In one of these builds, open `?work=bwv772&movement=invention` or import `@mokele-mbembe/js-bach/works/bwv772/invention` to use the first invention offline. [Inventions source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv772-786-sources.md)
+
 Install the npm preview and run the player from the same directory.
 
 ```sh

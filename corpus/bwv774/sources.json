@@ -1,0 +1,88 @@
+{
+  "workId": "bwv774",
+  "catalogue": {
+    "number": "774",
+    "label": "BWV 774",
+    "sortKey": 774
+  },
+  "title": "Invention No. 3 in D major",
+  "key": "D major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Two-Part Inventions",
+  "genre": "invention",
+  "instrumentation": [
+    "keyboard"
+  ],
+  "aliases": [
+    "BWV 774",
+    "Invention No. 3",
+    "Inventio 3"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "invention",
+  "movements": [
+    {
+      "id": "bwv774-invention",
+      "movementId": "invention",
+      "kind": "invention",
+      "title": "Invention No. 3 in D major",
+      "key": "D major",
+      "availability": "playable",
+      "score": {
+        "file": "invention.mxl",
+        "edition": "PDMX v9, MuseScore 130004",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/9/130004.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/13/56/QmVzm2XRWA4MnwhkZ6NUePe1Q2jHi3zqneLXcGdcJxQcQz.mxl",
+        "sha256": "12e85fd2a5ef20603140e0859e3798489502941429358ce9eb82215b4ce06ffb",
+        "upstream": "https://musescore.com/user/13172/scores/130004",
+        "editionNotes": "The MIDI plays the written B4 grace on the beat in mm. 4 and 46. The A4 principal remains on the beat in m. 4 and starts 120 MIDI ticks late in m. 46. The m. 46 B grace is attested in the Gerber and Kayser copies cited by the Henle critical commentary. The BGA edition omits that grace. The digital source does not name its print or manuscript."
+      },
+      "referenceMidi": {
+        "file": "invention.reference.mid",
+        "edition": "PDMX v9, MuseScore 130004",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/9/130004.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/13/56/QmVzm2XRWA4MnwhkZ6NUePe1Q2jHi3zqneLXcGdcJxQcQz.mid",
+        "sha256": "1eed2db74bd5ef5df395de5c1b8c04032c14a07be4c44ef659ae8eb988364d9c",
+        "typesetter": "verits99",
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 60,
+        "attacks": 546,
+        "graceNotes": 2,
+        "shiftedMidiAttacks": [
+          {
+            "scoreTick": 548,
+            "midiTick": 33000,
+            "midiPitch": 69
+          }
+        ],
+        "midiOnlyAttacks": [
+          {
+            "tick": 2640,
+            "midiPitch": 71
+          },
+          {
+            "tick": 32880,
+            "midiPitch": 71
+          }
+        ]
+      },
+      "verification": {
+        "tier": 1
+      }
+    }
+  ]
+}
