@@ -3,6 +3,8 @@ A verified, music-aware compiler and JavaScript runtime for the works of J.S. Ba
 
 [Listen online](https://mokele-mbembe.github.io/js-bach/)
 
+The `0.6.0` preview is the Stage 1 milestone. The unified offline catalogue covers 52 works across five genres, with 105 playable movements and two listed as unavailable pending verification. It includes the complete Well-Tempered Clavier, a cello suite, a double violin concerto, a mass movement and an organ chorale. The compact score format is frozen as Schema v1. [Schema v1 specification](docs/compact-score-ir.md) · [Five-family benchmark](docs/schema-v1-baseline.md)
+
 With `@mokele-mbembe/js-bach@preview` installed in your browser app, attach the B–A–C–H motif to a button.
 
 ```js
@@ -27,11 +29,11 @@ The player follows written repeats and numbered alternate endings, and resolves 
 
 The player loads the catalogue and selects the BWV 846 prelude by default. It requests one compact score at a time, cancels an unfinished download on selection changes, and keeps completed movements available for return visits. The default solo view defers the piano roll until **Show score and mixer** and loads loop logic on the first marker. Run `npm run build:analysis` and then `npm run demo:serve -- --analysis` to see the analysis panels for movements with published research data.
 
-The source build also includes all six movements of **BWV 1007, Cello Suite No. 1 in G major**. Choose the suite in the catalogue, or append `?work=bwv1007&movement=gigue` to the local player URL to open a single movement. Work and movement selections update the address so it can be opened again from the offline CLI. [BWV 1007 score audit](docs/bwv1007-sources.md)
+**BWV 1007, Cello Suite No. 1 in G major**, includes all six movements. Choose the suite in the catalogue, or append `?work=bwv1007&movement=gigue` to the local player URL to open a single movement. Work and movement selections update the address so it can be opened again from the offline CLI. [BWV 1007 score audit](docs/bwv1007-sources.md)
 
-The source build includes **Vivace from BWV 1043, Concerto for Two Violins in D minor**. Open it offline at `?work=bwv1043&movement=vivace` and use the mixer to hear the two soloists and four orchestral parts together or separately. Largo ma non tanto and Allegro are listed in the catalogue while their score conversions await verification. [BWV 1043 source audit](docs/bwv1043-sources.md)
+Open **Vivace from BWV 1043, Concerto for Two Violins in D minor** at `?work=bwv1043&movement=vivace` and use the mixer to hear the two soloists and four orchestral parts together or separately. The two unavailable movements are Largo ma non tanto and Allegro, whose score conversions await verification. [BWV 1043 source audit](docs/bwv1043-sources.md)
 
-The source build also includes **Kyrie eleison II from BWV 232, Mass in B minor**, as a playable Tier 3 preview. Open `?work=bwv232&movement=kyrie-eleison-ii` to hear the 13-part score offline and inspect its verification status. [BWV 232 source audit](docs/bwv232-sources.md)
+**Kyrie eleison II from BWV 232, Mass in B minor**, is a playable Tier 3 preview. Open `?work=bwv232&movement=kyrie-eleison-ii` to hear the 13-part score offline and inspect its verification status. [BWV 232 source audit](docs/bwv232-sources.md)
 
 Open **BWV 639, Ich ruf zu dir, Herr Jesu Christ** at `?work=bwv639&movement=chorale` to hear its two manuals and pedal. Each has an independent solo, mute and pan control. The Tier 1 score includes a first and second ending. [BWV 639 source audit](docs/bwv639-sources.md)
 
@@ -43,7 +45,7 @@ The **Verify corpus** workflow builds and tests the static demo from the verifie
 
 ## Play from a browser app
 
-A local tarball built from this checkout includes 105 playable movements, offline CLI playback, and TypeScript declarations. Call `play` from a user interaction. The root API accepts a compact movement asset. Move existing `play("bwv846")` imports to `@mokele-mbembe/js-bach/library` when upgrading from `0.3.0`. Both entries share playback and `stop()`.
+The preview package includes offline CLI playback and TypeScript declarations. Call `play` from a user interaction. The root API accepts a compact movement asset. Move existing `play("bwv846")` imports to `@mokele-mbembe/js-bach/library` when upgrading from `0.3.0`. Both entries share playback and `stop()`.
 
 ```js
 import { play, stop } from "@mokele-mbembe/js-bach";
@@ -57,7 +59,7 @@ document.querySelector("#play").addEventListener("click", () => {
 document.querySelector("#stop").addEventListener("click", stop);
 ```
 
-Import `/catalog` for metadata, a movement path for one score, or a work’s `/all` path for all its movements. To hear just the alto, import the fugue and pass `{ voice: "Alto" }`. This checkout freezes the wire format as Compact Score IR Schema v1 across all five sample families. [Compact package guide](docs/compact-package.md) · [Schema v1 specification](docs/compact-score-ir.md) · [Schema v1 benchmark](docs/schema-v1-baseline.md)
+Import `/catalog` for metadata, a movement path for one score, or a work’s `/all` path for all its playable movements. To hear just the alto, import the fugue and pass `{ voice: "Alto" }`. [Compact package guide](docs/compact-package.md)
 
 The preview also exports `getVoices` and `getPerformance` for voice controls and visualization. `play` returns a handle with `setVoiceMuted` for movements with named voices. [Programmable voices](docs/npm-preview.md#programmable-voices)
 
@@ -75,17 +77,19 @@ Run this from a user interaction. `onNote` runs up to 150 ms before the oscillat
 
 Use `play(fugue, { startSeconds: 20, pan: { Alto: -0.6, bass: 0.6 } })` to start 20 seconds into the fugue with two voices panned apart. Change a voice live with `playback.setVoicePan("Alto", 0)`. In the demo, select **Spread voices** to widen the stereo field and click the piano roll to choose a start time. Clicking during playback continues from that point with the current mute and pan settings. [Seek and stereo pan](docs/npm-preview.md#seek-and-stereo-pan)
 
-In the demo, click a subject or answer entrance to jump to it. To repeat a passage, move the playhead and use **Set A** and **Set B**, then turn on **Loop A–B**. Both controls use the full fugue timeline at any playback speed. [Practice with the piano roll](docs/npm-preview.md#practice-with-the-piano-roll)
+Use **Set A** and **Set B**, then turn on **Loop A–B** to repeat a passage in any playable movement. Annotated fugues also let you click a subject or answer entrance to jump to it. Both controls use the full movement timeline at any playback speed. [Practice with the piano roll](docs/npm-preview.md#practice-with-the-piano-roll)
 
 Use **Tempo** and **Transpose** in the demo to change the speed and sounding pitch during playback. The browser API accepts the same settings when starting playback, for example `play(fugue, { tempoRate: 1.5, transpose: 2 })`. Seek and note positions stay on the movement timeline. [Tempo and transposition](docs/npm-preview.md#tempo-and-transposition)
 
-Use the **Temperament** and **Concert pitch (A4)** controls to compare twelve-tone equal temperament, Werckmeister III, Kirnberger III, and Vallotti at 415 or 440 Hz. Equal temperament at A4 = 440 Hz is the default. [Historical temperaments](docs/npm-preview.md#historical-temperaments)
+Use the **Temperament** and **Concert pitch (A4)** controls to compare twelve-tone equal temperament, Werckmeister III, Kirnberger III, and Vallotti. Equal temperament at A4 = 440 Hz is the default. [Historical temperaments](docs/npm-preview.md#historical-temperaments)
 
 Choose **Harpsichord** in the demo or pass `instrument: "harpsichord"` to `play()` for zero-sample plucked-string synthesis. The pluck softens as it rings and low notes ring longer than high notes. The triangle wave remains the default. [Instruments](docs/npm-preview.md#instruments)
 
 ## Pack the npm preview
 
 Run `npm run pack:preview` to build the tarball in `dist/npm/`. It includes the compact corpus, player, and per-movement licensing. Run `npm run pack:source:built` to create the corresponding source and original score archive in `dist/source/`, then run `npm run verify:source:built` to reproduce the package from that archive. After installation, run `npm exec --offline -- js-bach`. [Installed preview guide](docs/npm-preview.md)
+
+For `0.6.0`, the installed `CORRESPONDING-SOURCE.md` points to `js-bach-0.6.0-source.tar.gz` on the immutable `v0.6.0` GitHub Release. Publish the verified archive from the exact `main` commit and confirm its public download before publishing to npm.
 
 ### Release a preview on npm
 
@@ -208,7 +212,7 @@ The tests check the original file hashes and compare distinct metered `(start ti
 
 `npm run build:analysis` expands the rhythm encoding and checks every field against the original Score IR. A template shares timing, rests, voices, ties, and notation marks only when those fields match. Each reference stores its own written pitches in event order. [Rhythm codec](src/rhythm-templates.ts) · [Round-trip tests](test/rhythm-templates.test.ts)
 
-The build prints the Brotli sizes and the path to the published `compression.md` table for all 96 movements. The comparison uses compact UTF-8 JSON for the event stream and each encoding, with Brotli text mode and quality 11. The optional analysis panels display these measurements after an analysis build.
+The build prints the Brotli sizes and the path to the published `compression.md` table, which covers all 96 Well-Tempered Clavier movements. The comparison uses compact UTF-8 JSON for the event stream and each encoding, with Brotli text mode and quality 11. The optional analysis panels display these measurements after an analysis build.
 
 ## Compare transposed fragments
 
@@ -218,7 +222,7 @@ Each search step excludes already claimed events, ranks candidates by estimated 
 
 ## Score credits
 
-Johann Sebastian Bach composed all 96 movements. The redistributed files retain their upstream terms. BWV 846 includes CC0 and public-domain scores. The BWV 847 and 850 preludes and both movements of BWV 848, 849, 851, 853, 855, 856, 860, 861, and 865 are marked public domain. Each manifest records the edition and typesetter. [BWV 846 sources](corpus/bwv846/sources.json) · [BWV 847 sources](corpus/bwv847/sources.json) · [BWV 848 sources](corpus/bwv848/sources.json) · [BWV 849 sources](corpus/bwv849/sources.json) · [BWV 850 sources](corpus/bwv850/sources.json) · [BWV 851 sources](corpus/bwv851/sources.json) · [BWV 853 sources](corpus/bwv853/sources.json) · [BWV 855 sources](corpus/bwv855/sources.json) · [BWV 856 sources](corpus/bwv856/sources.json) · [BWV 860 sources](corpus/bwv860/sources.json) · [BWV 861 sources](corpus/bwv861/sources.json) · [BWV 865 sources](corpus/bwv865/sources.json)
+The redistributed files retain their upstream terms. In the Well-Tempered Clavier, BWV 846 includes CC0 and public-domain scores. The BWV 847 and 850 preludes and both movements of BWV 848, 849, 851, 853, 855, 856, 860, 861, and 865 are marked public domain. Each manifest records the edition and typesetter. [BWV 846 sources](corpus/bwv846/sources.json) · [BWV 847 sources](corpus/bwv847/sources.json) · [BWV 848 sources](corpus/bwv848/sources.json) · [BWV 849 sources](corpus/bwv849/sources.json) · [BWV 850 sources](corpus/bwv850/sources.json) · [BWV 851 sources](corpus/bwv851/sources.json) · [BWV 853 sources](corpus/bwv853/sources.json) · [BWV 855 sources](corpus/bwv855/sources.json) · [BWV 856 sources](corpus/bwv856/sources.json) · [BWV 860 sources](corpus/bwv860/sources.json) · [BWV 861 sources](corpus/bwv861/sources.json) · [BWV 865 sources](corpus/bwv865/sources.json)
 
 For Book II, BWV 870 and 871 use public-domain Noctave MusicXML and MIDI from the same Mutopia editions. [BWV 870 sources](corpus/bwv870/sources.json) · [BWV 871 sources](corpus/bwv871/sources.json)
 

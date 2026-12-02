@@ -1,6 +1,6 @@
 # js-bach npm preview
 
-The published `0.4.0` preview includes all 48 works and 96 movements of The Well-Tempered Clavier, Book I (BWV 846–869) and Book II (BWV 870–893). The offline player requires Node.js 22 or later and a browser with Web Audio. A tarball built from the Stage 1 source includes 105 playable movements and uses the frozen Compact Score IR Schema v1. [Schema v1 specification](https://github.com/mokele-mbembe/js-bach/blob/main/docs/compact-score-ir.md)
+The `0.6.0` preview completes Stage 1 with the frozen Compact Score IR Schema v1 and a unified offline catalogue. It lists 52 works across five genres, with 105 playable movements and two unavailable pending verification. The catalogue includes all 96 movements of The Well-Tempered Clavier, Book I (BWV 846–869) and Book II (BWV 870–893), plus samples for solo cello, double violin concerto, mass and organ chorale. The offline player requires Node.js 22 or later and a browser with Web Audio. [Schema v1 specification](https://github.com/mokele-mbembe/js-bach/blob/main/docs/compact-score-ir.md) · [Five-family benchmark](https://github.com/mokele-mbembe/js-bach/blob/main/docs/schema-v1-baseline.md)
 
 Install the npm preview and run the player from the same directory.
 
@@ -11,15 +11,15 @@ npm exec -- js-bach
 
 Open the loopback address printed in the terminal. Choose a work and a movement, then click **Play**. Changing the selection stops playback. The default address is `http://127.0.0.1:4173/`. Set `PORT` to use another port.
 
-The Stage 1 player searches titles, BWV numbers, aliases and keys. Filters cover collection, genre, instrumentation and verification status. Timeline seeking, A–B loops, historical temperaments, concert pitch, speed and transposition are available for each playable movement. For custom concert pitch, choose **Custom…** and enter an A4 frequency from 380 to 500 Hz. Large mixers group channels and provide a **Reset mixer** button.
+The player searches titles, BWV numbers, aliases and keys. Filters cover collection, genre, instrumentation, playback availability and verification status. Timeline seeking, A–B loops, historical temperaments, concert pitch, speed and transposition are available for each playable movement. For custom concert pitch, choose **Custom…** and enter an A4 frequency from 380 to 500 Hz. Large mixers group channels and provide a **Reset mixer** button.
 
-A tarball built from the source checkout also includes the six movements of BWV 1007. Append `?work=bwv1007&movement=gigue` to the local player URL to open Gigue directly. [BWV 1007 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1007-sources.md)
+BWV 1007 includes all six movements of the cello suite. Append `?work=bwv1007&movement=gigue` to the local player URL to open Gigue directly. [BWV 1007 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1007-sources.md)
 
-The source checkout also includes the six-part Vivace from BWV 1043. Open `?work=bwv1043&movement=vivace` in the offline player, or import `@mokele-mbembe/js-bach/works/bwv1043/vivace` in a browser app. Each part has its own mute, solo and pan controls. `getVoices()`, `getPerformance()` and `onNote` include `partId` for this score. The other two movements are listed as unavailable pending conversion verification. [BWV 1043 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1043-sources.md)
+Open the six-part Vivace from BWV 1043 at `?work=bwv1043&movement=vivace`, or import `@mokele-mbembe/js-bach/works/bwv1043/vivace` in a browser app. Each part has its own mute, solo and pan controls. `getVoices()`, `getPerformance()` and `onNote` include `partId` for this score. Largo ma non tanto and Allegro are listed as unavailable pending conversion verification. [BWV 1043 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1043-sources.md)
 
-The source checkout includes a Tier 3 preview of Kyrie eleison II from BWV 232, a 13-part score. Open `?work=bwv232&movement=kyrie-eleison-ii` offline or import `@mokele-mbembe/js-bach/works/bwv232/kyrie-eleison-ii`. The preview preserves written lyrics and figured bass. Playback uses the written pitches and the documented instrument transpositions. [BWV 232 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv232-sources.md)
+Kyrie eleison II from BWV 232 is a playable Tier 3 preview with 13 parts. Open `?work=bwv232&movement=kyrie-eleison-ii` offline or import `@mokele-mbembe/js-bach/works/bwv232/kyrie-eleison-ii`. The score preserves written lyrics and figured bass. Playback uses the written pitches and the documented instrument transpositions. [BWV 232 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv232-sources.md)
 
-The source checkout includes BWV 639, a Tier 1 organ chorale with numbered alternate endings. Open `?work=bwv639&movement=chorale` offline or import `@mokele-mbembe/js-bach/works/bwv639/chorale`. `getVoices()` identifies the two manual channels and the pedal channel by `partId`, `staff`, `scoreVoice` and `role`. `getPerformance()` and `onNote` retain the staff number alongside the part and voice IDs. [BWV 639 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv639-sources.md)
+BWV 639 is a Tier 1 organ chorale with numbered alternate endings. Open `?work=bwv639&movement=chorale` offline or import `@mokele-mbembe/js-bach/works/bwv639/chorale`. `getVoices()` identifies the two manual channels and the pedal channel by `partId`, `staff`, `scoreVoice` and `role`. `getPerformance()` and `onNote` retain the staff number alongside the part and voice IDs. [BWV 639 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv639-sources.md)
 
 ## Use the browser API
 
@@ -51,7 +51,7 @@ The examples below use the string API. Use explicit movement imports when your a
 
 ### Programmable voices
 
-The `0.1.3` preview introduced two read-only queries. Both work without Web Audio and load only the requested movement. `getVoices` returns the verified musical voice IDs and names in your installed corpus. The current repository includes verified groups for the fugues BWV 846–849 and BWV 855. A solo can use either form, such as `"alto"` or `"Alto"`. `getPerformance` returns `durationSeconds` and note events with `startSeconds`, `endSeconds`, `midiPitch`, `voiceId`, and `scoreVoice`. Times are seconds from the beginning of the full movement, including written repeats and tied durations. `scoreVoice` is the source label at the attack and can appear under different `voiceId` values in different measures. Movements without verified groups return an empty voice list and `null` for each note’s `voiceId`.
+Both read-only queries work without Web Audio and load only the requested movement. `getVoices` returns the IDs and names of mixer channels, including audited fugue voices in BWV 846–849 and BWV 855, multipart channels and organ staff roles. A solo can use either the ID or the display name, such as `"alto"` or `"Alto"`. `getPerformance` returns `durationSeconds` and note events with `startSeconds`, `endSeconds`, `midiPitch`, `voiceId`, and `scoreVoice`. Times are seconds from the beginning of the full movement, including written repeats and tied durations. `scoreVoice` is the source label at the attack and can appear under different `voiceId` values in different measures. Movements without named or automatic channels return an empty voice list and `null` for each note’s `voiceId`.
 
 ```js
 import { getVoices, getPerformance, play } from "@mokele-mbembe/js-bach/library";
@@ -124,13 +124,13 @@ In the demo, changing speed or pitch during play resumes from the current positi
 
 ### Practice with the piano roll
 
-In the demo's all-voices piano roll, choose a listed subject or answer to jump to its exact entrance. To repeat a passage, move the playhead to the start and choose **Set A**, then move it to a later position and choose **Set B**. Turn on **Loop A–B**. Both markers use the full movement's seconds at the original tempo.
+In any playable movement, move the timeline playhead to the start of a passage and choose **Set A**, then move it to a later position and choose **Set B**. Turn on **Loop A–B**. Both markers use the full movement's seconds at the original tempo. In annotated fugues, you can also choose a listed subject or answer to jump to its exact entrance.
 
 Each pass ends at B and restarts at A with the current tempo, transpose, mute and pan. Notes already sounding at A resume for their remaining time. Each restart uses the player's short audio scheduling lead. Seeking outside the range turns looping off and keeps the markers. Changing movements clears both markers.
 
 ### Historical temperaments
 
-The available `temperament` settings are `"12-tet"`, `"werckmeister-iii"`, `"kirnberger-iii"`, and `"vallotti"`. In the source build, `a4` accepts any finite reference frequency from 380 through 500 Hz. The defaults are `"12-tet"` and `440`. A4 is MIDI note 69 in every preset. Invalid settings raise `RangeError`.
+The available `temperament` settings are `"12-tet"`, `"werckmeister-iii"`, `"kirnberger-iii"`, and `"vallotti"`. The `a4` option accepts any finite reference frequency from 380 through 500 Hz. The defaults are `"12-tet"` and `440`. A4 is MIDI note 69 in every preset. Invalid settings raise `RangeError`.
 
 ```js
 await play("bwv848", {
@@ -141,7 +141,7 @@ await play("bwv848", {
 });
 ```
 
-The source build applies MusicXML instrument transposition first. The user’s `transpose` option then selects the destination MIDI key, and the temperament and A4 reference determine the oscillator frequency. The roll and `onNote.midiPitch` use the final key number. The demo keeps its 415 and 440 Hz shortcuts and resumes playback from the current position when you change tuning.
+The player applies MusicXML instrument transposition first. The user’s `transpose` option then selects the destination MIDI key, and the temperament and A4 reference determine the oscillator frequency. The roll and `onNote.midiPitch` use the final key number. The demo offers 415 Hz and 440 Hz shortcuts and resumes playback from the current position when you change tuning.
 
 Multipart assets expose one mixer channel per part via `getVoices()`. Use the returned part ID to solo, mute, or pan a channel. Performance events and `onNote` also report `partId`, alongside the original `scoreVoice`. Dense playback reserves a fixed gain margin computed from the full movement with the loudest legal pan factored in. Where available, Web Audio’s compressor adds a second guard and its fixed output delay. The scheduler keeps the same gain margin when you seek, mute, or change pan.
 
@@ -168,6 +168,6 @@ The instrument uses the selected tuning and transposition with the same note tim
 
 ## Rebuild and licenses
 
-The installed package's `CORRESPONDING-SOURCE.md` links to the external source archive for the same version. That archive contains the TypeScript source, build scripts, original MusicXML, and reference MIDI. Extract it and follow `REBUILD.md` to reproduce the npm package.
+The installed package's `CORRESPONDING-SOURCE.md` links to `js-bach-0.6.0-source.tar.gz` on the immutable `v0.6.0` GitHub Release. The archive contains the TypeScript source, locked dependencies and build instructions, the MusicXML build inputs, reference MIDI, and upstream notation and conversion recipes for locally converted scores. Extract it and follow `REBUILD.md` to reproduce the npm package byte for byte.
 
 The player code is licensed under [GPL-3.0-only](LICENSE). The [score licenses and credits](SCORE-LICENSES.md) apply to the bundled score data and the original MusicXML and MIDI files.

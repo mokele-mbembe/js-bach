@@ -1,6 +1,6 @@
 {
   "name": "js-bach",
-  "version": "0.4.0",
+  "version": "0.6.0",
   "description": "Local browser player for J.S. Bach’s Well-Tempered Clavier",
   "private": true,
   "type": "module",
