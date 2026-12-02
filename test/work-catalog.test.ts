@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { assertPackagedVerification } from "../scripts/check-packaged-verification.js";
 import {
   isTier1Movement, movements, parseWorkSource, validateWorkCatalogue, verifyReviewedMeasures, works,
 } from "../scripts/corpus.js";
@@ -166,6 +167,28 @@ test("Tier 2 requires complete written-measure review and Tier 3 preserves pendi
   assert.equal(isStrictVerification(tier3), false);
   assert.deepEqual(tier3.pending, pending);
   assert.throws(() => parseWorkSource({ ...manifest, movements: [{ ...noMidi, verification: { tier: 3, pending: [] } }] }), /pending verification items/);
+});
+
+test("packaged verification accepts new Tier 2 and Tier 3 evidence while preserving frozen tiers", () => {
+  const noMidi = { ...playable, referenceMidi: undefined, expected: undefined };
+  const human = { tier: 2, reviewer: "Editor", source: "https://example.test/review", measures: ["0", "1"] };
+  const preview = { tier: 3, pending: [{ kind: "edition-difference", description: "Compare the final cadence." }] };
+  const { verification: tier2 } = parseWorkSource({
+    ...manifest, movements: [{ ...noMidi, verification: human }],
+  }).movements[0];
+  const { verification: tier3 } = parseWorkSource({
+    ...manifest, movements: [{ ...noMidi, verification: preview }],
+  }).movements[0];
+  assert.equal(tier2?.tier, 2);
+  assert.equal(tier3?.tier, 3);
+
+  assertPackagedVerification(playable.id, structuredClone(tier2), tier2);
+  assertPackagedVerification(playable.id, structuredClone(tier3), tier3);
+  assert.throws(() => assertPackagedVerification(playable.id, { ...tier2, measures: ["0"] }, tier2), /source manifest/);
+  assert.throws(() => assertPackagedVerification(playable.id, { ...tier3, pending: [] }, tier3), /source manifest/);
+  assert.throws(() => assertPackagedVerification("bwv846-prelude", tier2, tier2), /frozen verification tier/);
+  assert.throws(() => assertPackagedVerification("bwv232-kyrie-eleison-ii", tier2, tier2), /frozen verification tier/);
+  assertPackagedVerification("bwv232-kyrie-eleison-ii", tier3, tier3);
 });
 
 test("all 96 WTC movements retain Tier 1 evidence and both Book II errata stay linked", () => {

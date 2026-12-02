@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { basename } from "node:path";
@@ -8,8 +7,8 @@ import { parseArgs } from "node:util";
 import { isStrictVerification, type WorkAvailability } from "../src/work-catalog.js";
 import { readCompactCorpus, readCompactMovement } from "./compact-package.js";
 import { movements, works } from "./corpus.js";
+import { inspectPackedCorpus } from "./packed-corpus.js";
 import { projectRoot, releaseFiles, releaseManifest } from "./release-files.js";
-import { npmEntry } from "./source-toolchain.js";
 
 const { values } = parseArgs({
   options: { "pack-report": { type: "string" }, baseline: { type: "string" } },
@@ -62,20 +61,22 @@ interface PackReport {
 
 const tarballPath = fileURLToPath(new URL(releaseFiles.npm, projectRoot));
 const tarball = readFileSync(tarballPath);
-const packReport = values["pack-report"]
-  ? readFileSync(values["pack-report"], "utf8")
-  : execFileSync(process.execPath, [npmEntry(), "pack", "--dry-run", "--ignore-scripts", "--json", tarballPath], { encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });
-const packs = JSON.parse(packReport) as PackReport[];
-assert.equal(packs.length, 1, "Expected one npm pack report");
-const [pack] = packs;
-assert.equal(pack.name, "@mokele-mbembe/js-bach");
-assert.equal(pack.version, releaseManifest.version);
-assert.equal(pack.filename, basename(tarballPath));
-assert.equal(pack.size, tarball.length);
-assert.equal(pack.integrity, `sha512-${createHash("sha512").update(tarball).digest("base64")}`, "npm pack report does not describe this tarball");
-assert.ok(Number.isSafeInteger(pack.unpackedSize) && pack.unpackedSize > 0, "Invalid npm unpacked size");
+const archive = inspectPackedCorpus(tarball, manifest.files);
+assert.equal(archive.name, "@mokele-mbembe/js-bach");
+assert.equal(archive.version, releaseManifest.version);
+if (values["pack-report"]) {
+  const packs = JSON.parse(readFileSync(values["pack-report"], "utf8")) as PackReport[];
+  assert.equal(packs.length, 1, "Expected one npm pack report");
+  const [pack] = packs;
+  assert.equal(pack.name, archive.name);
+  assert.equal(pack.version, archive.version);
+  assert.equal(pack.filename, basename(tarballPath));
+  assert.equal(pack.size, tarball.length);
+  assert.equal(pack.integrity, `sha512-${createHash("sha512").update(tarball).digest("base64")}`, "npm pack report does not describe this tarball");
+  assert.equal(pack.unpackedSize, archive.unpackedSize, "npm pack report disagrees with the archive's unpacked size");
+}
 
-const bytes = { compactBinary, tarball: pack.size, unpacked: pack.unpackedSize };
+const bytes = { compactBinary, tarball: tarball.length, unpacked: archive.unpackedSize };
 const published060 = {
   label: "Published 0.6.0 (fadaa5c)",
   bytes: { compactBinary: 1_077_706, tarball: 446_911, unpacked: 2_092_478 },
@@ -128,7 +129,7 @@ const markdown = [
   "| --- | ---: | ---: | ---: |",
   ...(Object.keys(bytes) as (keyof typeof bytes)[]).map((key) =>
     `| ${sizeLabels[key]} | ${format(bytes[key])} | ${format(baseline.bytes[key])} | ${delta(bytes[key] - baseline.bytes[key])} |`), "",
-  "Binary sizes count each playable Schema v1 payload once, before Base64 encoding. Package sizes come from the npm pack report for the exact tarball.", "",
+  "Binary sizes count each playable Schema v1 payload once, before Base64 encoding. Package sizes come from the tarball after checking its generated files against the current corpus.", "",
 ].join("\n");
 writeFileSync(new URL("dist/corpus-report.json", projectRoot), `${JSON.stringify(report, null, 2)}\n`);
 writeFileSync(new URL("dist/corpus-report.md", projectRoot), markdown);

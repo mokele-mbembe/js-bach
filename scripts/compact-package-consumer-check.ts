@@ -330,6 +330,7 @@ function checkPayloadRegression(files: Files, scores: ReadonlyMap<string, string
 
 function checkInstalledApi(directory: string) {
   const canonical = new URL("./canonical-json.js", import.meta.url).href;
+  const verificationCheck = new URL("./check-packaged-verification.js", import.meta.url).href;
   const baseline = readPerformanceHashes();
   const inventory = join(directory, "installed-score-payloads.json");
   const expected = works.map(({ workId, catalogue, aliases, availability, defaultMovementId, movements }) => ({
@@ -342,6 +343,7 @@ function checkInstalledApi(directory: string) {
     import { createHash } from "node:crypto";
     import { writeFileSync } from "node:fs";
     import { canonicalJson } from ${JSON.stringify(canonical)};
+    import { assertPackagedVerification } from ${JSON.stringify(verificationCheck)};
     Object.defineProperty(globalThis, "AudioContext", { get() { throw new Error("Touched Web Audio during import or query"); } });
 
     const packageName = ${JSON.stringify(packageName)};
@@ -436,7 +438,7 @@ function checkInstalledApi(directory: string) {
         assert.equal(asset.workId, workId);
         assert.equal(asset.movementId, movementId);
         assert.ok(typeof asset.score === "string" && asset.score.length > 0, specifier);
-        assert.deepEqual(asset.metadata.verification, source.verification);
+        assertPackagedVerification(id, asset.metadata.verification, source.verification);
         for (const kind of ["score", "referenceMidi"]) {
           const metadata = asset.metadata[kind];
           if (!source[kind]) {
@@ -468,8 +470,6 @@ function checkInstalledApi(directory: string) {
           };
           const hash = createHash("sha256").update(canonicalJson(performance)).digest("hex");
           assert.equal(hash, baseline[id], id);
-          assert.equal(asset.metadata.verification.tier, specifier === ${JSON.stringify(kyrieTarget)} ? 3 : 1,
-            id + " changed verification tier");
           hashIds.push(id);
         }
         scores.push([specifier, asset.score]);
