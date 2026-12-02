@@ -276,13 +276,31 @@ function fileText(contents: string | Uint8Array): string {
   return typeof contents === "string" ? contents : Buffer.from(contents).toString("utf8");
 }
 
-function checkScorePayloads(label: string, scenario: Scenario, files: Files, scores: ReadonlyMap<string, string>): string[] {
+const scoreMagic = "SkJJU"; // The first five Base64 digits of the frozen JBIR header.
+const scorePrefixLength = 24;
+
+function indexScorePayloads(scores: ReadonlyMap<string, string>) {
+  const index = new Map<string, [specifier: string, score: string][]>();
+  for (const [specifier, score] of scores) {
+    assert.ok(score.length >= scorePrefixLength && score.startsWith(scoreMagic), `${specifier} has no JBIR prefix`);
+    const prefix = score.slice(0, scorePrefixLength);
+    const candidates = index.get(prefix);
+    if (candidates) candidates.push([specifier, score]);
+    else index.set(prefix, [[specifier, score]]);
+  }
+  return index;
+}
+
+function checkScorePayloads(label: string, scenario: Scenario, files: Files, indexedScores: ReturnType<typeof indexScorePayloads>): string[] {
   const embedded: string[] = [];
   for (const contents of files.values()) {
     const text = fileText(contents);
-    for (const [specifier, score] of scores) {
-      for (let index = text.indexOf(score); index !== -1; index = text.indexOf(score, index + score.length)) {
-        embedded.push(specifier);
+    // Scan the output once, including scores embedded inside longer strings, and confirm exact bytes on hits.
+    for (let index = text.indexOf(scoreMagic); index !== -1; index = text.indexOf(scoreMagic, index + scoreMagic.length)) {
+      const candidates = indexedScores.get(text.slice(index, index + scorePrefixLength));
+      if (!candidates) continue;
+      for (const [specifier, score] of candidates) {
+        if (text.startsWith(score, index)) embedded.push(specifier);
       }
     }
   }
@@ -291,7 +309,7 @@ function checkScorePayloads(label: string, scenario: Scenario, files: Files, sco
   return embedded;
 }
 
-function checkPayloadRegression(files: Files, scores: ReadonlyMap<string, string>): void {
+function checkPayloadRegression(files: Files, scores: ReadonlyMap<string, string>, indexedScores: ReturnType<typeof indexScorePayloads>): void {
   const fugue = `${packageName}/works/bwv846/fugue`;
   const preludeScore = scores.get(target);
   assert.ok(preludeScore);
@@ -303,8 +321,8 @@ function checkPayloadRegression(files: Files, scores: ReadonlyMap<string, string
     const score = scores.get(extra);
     assert.ok(score);
     const altered = new Map(files);
-    altered.set(name, `${fileText(contents)}\nconst extraScore = ${JSON.stringify(score)};\n`);
-    assert.throws(() => checkScorePayloads("Esbuild regression fixture", "one-movement", altered, scores), (error) =>
+    altered.set(name, `${fileText(contents)}\nconst extraScore = ${JSON.stringify(`prefix${score}suffix`)};\n`);
+    assert.throws(() => checkScorePayloads("Esbuild regression fixture", "one-movement", altered, indexedScores), (error) =>
       error instanceof assert.AssertionError && error.message.includes("embedded unexpected score payloads") &&
       Array.isArray(error.actual) && error.actual.length === 2 && error.actual.includes(extra));
   }
@@ -387,11 +405,11 @@ function checkInstalledApi(directory: string) {
     const scores = [];
     const hashIds = [];
     assert.deepEqual(catalog.map(({ workId }) => workId), expected.map(({ workId }) => workId));
-    for (const { workId, catalogue, aliases, defaultMovementId, availability, movements } of expected) {
+    for (const [index, { workId, catalogue, aliases, defaultMovementId, availability, movements }] of expected.entries()) {
       const workSpecifier = packageName + "/works/" + workId;
       const { default: detail } = await import(workSpecifier);
       const { default: assets } = await import(workSpecifier + "/all");
-      assert.deepEqual(detail, catalog.find((item) => item.workId === workId));
+      assert.deepEqual(detail, catalog[index]);
       assert.deepEqual(detail.catalogue, catalogue);
       assert.deepEqual(detail.aliases, aliases);
       assert.equal(detail.defaultMovementId, defaultMovementId);
@@ -401,6 +419,7 @@ function checkInstalledApi(directory: string) {
         ({ id, movementId, availability, verificationTier: verification?.tier,
           review: availability === "unavailable" ? verification : undefined })));
       assert.deepEqual(assets.map(({ id }) => id), movements.filter(({ score }) => score).map(({ id }) => id));
+      const assetsById = new Map(assets.map((asset) => [asset.id, asset]));
       for (const source of movements) {
         const { id, movementId } = source;
         const specifier = workSpecifier + "/" + movementId;
@@ -412,7 +431,7 @@ function checkInstalledApi(directory: string) {
           continue;
         }
         const { default: asset } = await import(specifier);
-        assert.strictEqual(assets.find((item) => item.id === id), asset, specifier + " must be exported by /all");
+        assert.strictEqual(assetsById.get(id), asset, specifier + " must be exported by /all");
         assert.equal(asset.id, id);
         assert.equal(asset.workId, workId);
         assert.equal(asset.movementId, movementId);
@@ -723,6 +742,7 @@ try {
   const { scores, performanceBaselineMovements } = checkInstalledApi(directory);
   const movements = scores.size;
   assert.equal(movements, exports.movements.size, "Each playable movement should resolve to its own module");
+  const indexedScores = indexScorePayloads(scores);
   checkTypes(directory);
   const cliMovements = await checkCli(directory, installed, manifest.bin["js-bach"], exports);
   assert.equal(cliMovements, movements);
@@ -738,8 +758,8 @@ try {
         console.log(`Checking ${label}`);
         const bundle = await build(app);
         const movementModules = checkGraph(label, scenario, bundle, installed, exports);
-        const scorePayloads = checkScorePayloads(label, scenario, bundle.files, scores);
-        if (scenario === "one-movement" && name === "esbuild") checkPayloadRegression(bundle.files, scores);
+        const scorePayloads = checkScorePayloads(label, scenario, bundle.files, indexedScores);
+        if (scenario === "one-movement" && name === "esbuild") checkPayloadRegression(bundle.files, scores, indexedScores);
         const playback = await checkBrowser(browser, bundle, scenario);
         const scripts = [...bundle.files].filter(([file]) => file.endsWith(".js"));
         const javascriptBytes = scripts.reduce((sum, [, body]) => sum + Buffer.byteLength(body), 0);

@@ -4,20 +4,21 @@ import { arch, cpus, platform } from "node:os";
 import { fileURLToPath } from "node:url";
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import { chromium } from "playwright";
-import { encodeScoreIRBase64 } from "../src/compact-score.js";
+import { parseArgs } from "node:util";
 import type { MovementVoiceMapping } from "../src/score-voices.js";
+import { readCompactCorpus, readCompactMovement } from "./compact-package.js";
 import { readPerformanceHashes, wtcMovementIds } from "./corpus-baseline.js";
-import { movements, readMovementScore } from "./corpus.js";
+import { movements } from "./corpus.js";
 
+const { values: { benchmark } } = parseArgs({ options: { benchmark: { type: "boolean", default: false } } });
 const baseline = readPerformanceHashes();
-const movementIds = Object.keys(baseline);
-const byId = new Map(movements.map((movement) => [movement.id, movement]));
-const samples = movementIds.map((id) => {
-  const movement = byId.get(id);
-  assert.ok(movement, `Missing movement ${id}`);
-  const { voices, voiceOverrides, noteOverrides } = movement;
+const movementIds = movements.map(({ id }) => id);
+assert.deepEqual([...movementIds].sort(), Object.keys(baseline).sort(), "Every playable movement must have a performance baseline");
+const manifest = readCompactCorpus();
+const samples = movements.map((movement) => {
+  const { id, workId, voices, voiceOverrides, noteOverrides, score } = readCompactMovement(manifest, movement);
   const mapping: MovementVoiceMapping = { id, voices, voiceOverrides, noteOverrides };
-  return { mapping, workId: movement.workId, score: encodeScoreIRBase64(readMovementScore(movement)) };
+  return { mapping, workId, score };
 });
 
 const dist = new URL("../", import.meta.url);
@@ -42,58 +43,86 @@ try {
   });
   assert.ok((await page.goto(origin))?.ok(), "Open the Chromium fixture");
 
-  const results = await page.evaluate(async ({ samples, samplesPerMovement, warmupsPerMovement, origin }) => {
+  const results = await page.evaluate(async ({ samples, benchmark, samplesPerMovement, warmupsPerMovement, origin }) => {
     const { canonicalJson } = await import(`${origin}/scripts/canonical-json.js`) as typeof import("./canonical-json.js");
     const { decodeScoreIRBase64 } = await import(`${origin}/src/compact-score.js`) as typeof import("../src/compact-score.js");
     const { performanceForMovement } = await import(`${origin}/src/score-voices.js`) as typeof import("../src/score-voices.js");
     const encoder = new TextEncoder();
     const results = [];
     for (const { mapping, score } of samples) {
-      const compile = () => performanceForMovement(decodeScoreIRBase64(score), mapping);
-      for (let index = 0; index < warmupsPerMovement; index++) compile();
-      const decodeTimings: number[] = [];
-      const compileTimings: number[] = [];
-      const totalTimings: number[] = [];
-      for (let index = 0; index < samplesPerMovement; index++) {
-        const start = performance.now();
-        const decoded = decodeScoreIRBase64(score);
-        const parsed = performance.now();
-        performanceForMovement(decoded, mapping);
-        const end = performance.now();
-        decodeTimings.push(parsed - start);
-        compileTimings.push(end - parsed);
-        totalTimings.push(end - start);
+      let timings;
+      if (benchmark) {
+        for (let index = 0; index < warmupsPerMovement; index++) performanceForMovement(decodeScoreIRBase64(score), mapping);
+        const decodeTimings: number[] = [];
+        const compileTimings: number[] = [];
+        const totalTimings: number[] = [];
+        for (let index = 0; index < samplesPerMovement; index++) {
+          const start = performance.now();
+          const decoded = decodeScoreIRBase64(score);
+          const parsed = performance.now();
+          performanceForMovement(decoded, mapping);
+          const end = performance.now();
+          decodeTimings.push(parsed - start);
+          compileTimings.push(end - parsed);
+          totalTimings.push(end - start);
+        }
+        const median = (samples: number[]) => samples.sort((a, b) => a - b)[Math.floor(samples.length / 2)];
+        timings = {
+          medianDecodeMs: median(decodeTimings), medianCompileMs: median(compileTimings), medianDecodeCompileMs: median(totalTimings),
+        };
       }
-      const median = (timings: number[]) => timings.sort((a, b) => a - b)[Math.floor(timings.length / 2)];
-      const compiled = compile();
+      const compiled = performanceForMovement(decodeScoreIRBase64(score), mapping);
       const digest = await crypto.subtle.digest("SHA-256", encoder.encode(canonicalJson(compiled)));
       const performanceSha256 = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
-      results.push({
-        id: mapping.id, notes: compiled.notes.length, performanceSha256,
-        medianDecodeMs: median(decodeTimings), medianCompileMs: median(compileTimings), medianDecodeCompileMs: median(totalTimings),
-      });
+      results.push({ id: mapping.id, notes: compiled.notes.length, performanceSha256, ...timings });
     }
     return results;
-  }, { samples, samplesPerMovement, warmupsPerMovement, origin });
+  }, { samples, benchmark, samplesPerMovement, warmupsPerMovement, origin });
   assert.deepEqual(results.map(({ id }) => id), movementIds, "Check the complete performance baseline");
   const mismatches = results.filter(({ id, performanceSha256 }) =>
     performanceSha256 !== baseline[id],
   ).map(({ id }) => id);
   assert.deepEqual(mismatches, [], "Compact score performances differ from the frozen baseline in Chromium");
 
+  const report = new URL("compact-browser-report.json", dist);
+  const environment = {
+    browserVersion: browser.version(),
+    platform: `${platform()} ${arch()}`, cpu: cpus()[0]?.model, nodeVersion: process.version,
+    movementCount: results.length,
+  };
+  if (benchmark) {
+    writeFileSync(report, `${JSON.stringify({ ...environment, mode: "benchmark", ...benchmarkReport(results, samples) }, null, 2)}\n`);
+  } else {
+    writeFileSync(report, `${JSON.stringify({ ...environment, mode: "verification", movements: results }, null, 2)}\n`);
+  }
+  console.log(
+    `Chromium decoded and compiled ${results.length} compact scores with matching legacy Performance hashes. Report at ${fileURLToPath(report)}`,
+  );
+} finally {
+  await browser.close();
+}
+
+function benchmarkReport(
+  results: readonly {
+    id: string; notes: number; performanceSha256: string;
+    medianDecodeMs?: number; medianCompileMs?: number; medianDecodeCompileMs?: number;
+  }[],
+  samples: readonly { workId: string; score: string }[],
+) {
   const bySample = new Map([
     ["bwv1007", "BWV 1007 · Cello Suite No. 1"], ["bwv1043-vivace", "BWV 1043 · Vivace"],
     ["bwv232-kyrie-eleison-ii", "BWV 232 · Kyrie eleison II"], ["bwv639-chorale", "BWV 639 · Ich ruf zu dir"],
   ]);
   const wtc = new Set<string>(wtcMovementIds);
   const profiled = results.map((result, index) => {
+    assert.ok(result.medianDecodeCompileMs !== undefined, `Missing timings for ${result.id}`);
     const { workId, score } = samples[index];
     const binary = Buffer.from(score, "base64");
     const compressed = brotliCompressSync(binary, {
       params: { [constants.BROTLI_PARAM_QUALITY]: brotliQuality, [constants.BROTLI_PARAM_MODE]: constants.BROTLI_MODE_GENERIC },
     });
     const family = wtc.has(result.id) ? "Well-Tempered Clavier" : bySample.get(workId) ?? bySample.get(result.id) ?? "Additional works";
-    return { ...result, workId, family,
+    return { ...result, medianDecodeCompileMs: result.medianDecodeCompileMs, workId, family,
       bytes: { raw: binary.length, gzip: gzipSync(binary, { level: gzipLevel }).length, brotli: compressed.length } };
   });
   const duration = (rows: readonly (typeof profiled)[number][]) => {
@@ -110,21 +139,12 @@ try {
     }), { raw: 0, gzip: 0, brotli: 0 });
     return { family, movementCount: rows.length, bytes, decodeCompileMs: duration(rows) };
   });
-  const report = new URL("compact-browser-report.json", dist);
-  writeFileSync(report, `${JSON.stringify({
-    browserVersion: browser.version(),
-    platform: `${platform()} ${arch()}`, cpu: cpus()[0]?.model, nodeVersion: process.version,
+  return {
     compression: { gzipLevel, brotliQuality, brotliMode: "generic", independentlyPerMovement: true },
-    movementCount: results.length,
     warmupsPerMovement,
     samplesPerMovement,
     decodeCompileMsAcrossMovements: duration(profiled),
     families,
     movements: profiled,
-  }, null, 2)}\n`);
-  console.log(
-    `Chromium decoded and compiled ${results.length} compact scores with matching legacy Performance hashes. Report at ${fileURLToPath(report)}`,
-  );
-} finally {
-  await browser.close();
+  };
 }

@@ -22,7 +22,7 @@
     "check:corpus": "npm run build && node dist/scripts/check-corpus.js",
     "baseline:semantic": "npm run build && node dist/scripts/semantic-baseline.js",
     "test": "npm run build && node --test \"dist/test/*.test.js\"",
-    "test:compact-browser": "npm run build && node dist/scripts/compact-browser-check.js",
+    "test:compact-browser": "npm run build:corpus && node dist/scripts/compact-browser-check.js",
     "test:compact-package": "node dist/scripts/compact-package-consumer-check.js",
     "verify": "npm test && npm run build:compact:built && node dist/scripts/semantic-baseline.js",
     "demo": "npm run build:corpus && node dist/scripts/serve-demo.js",
@@ -35,7 +35,8 @@
     "pack:source:built": "node dist/scripts/archive-source.js",
     "verify:source:built": "node dist/scripts/verify-source-rebuild.js",
     "report:compact": "npm run build && node dist/scripts/compact-score-report.js",
-    "report:preview": "node dist/scripts/report-preview.js"
+    "report:preview": "node dist/scripts/report-preview.js",
+    "report:corpus": "node dist/scripts/report-corpus.js"
   },
   "dependencies": {
     "@xmldom/xmldom": "^0.9.12",

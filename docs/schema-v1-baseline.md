@@ -35,16 +35,17 @@ The tarball is 446,764 B and the unpacked files total 2,092,187 B. The 105 movem
 
 ## Reproduce the measurements
 
-In a clean checkout with Node.js 22, run the same commands used by Verify corpus.
+In a clean checkout with Node.js 22, use the explicit benchmark mode for timing and compression measurements. Verify corpus checks each built movement with a single decode, compile, and performance hash.
 
 ```sh
 npm ci
 npm run verify
 npm exec -- playwright install --only-shell chromium
-node dist/scripts/compact-browser-check.js
+node dist/scripts/compact-browser-check.js --benchmark
 npm run pack:preview:built
 npm pack --dry-run --ignore-scripts --json ./dist/npm/*.tgz > dist/npm/pack.json
+npm run report:corpus -- --pack-report dist/npm/pack.json
 npm run report:preview
 ```
 
-The workflow archives `dist/compact-browser-report.json`, and `dist/npm/` contains `size-report.md` and `cold-playback.json` with per-resource transfer sizes. [Verification workflow](../.github/workflows/verify.yml)
+The workflow archives `dist/compact-browser-report.json`, and `dist/npm/` contains `size-report.md` and `cold-playback.json` with per-resource transfer sizes. The corpus report also appears in the job summary and as Markdown and JSON artifacts. It counts strict completion by playable movement and compares exact compact and package sizes with published 0.6.0. Pass `--baseline path/to/previous-corpus-report.json` to compare against a previous build. [Verification workflow](../.github/workflows/verify.yml)
