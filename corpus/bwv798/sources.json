@@ -39,8 +39,8 @@
         "pending": [
           {
             "kind": "edition-verification",
-            "measure": "8",
-            "description": "The CC0 candidate uses E3 at beat 4, while the BGA and Mutopia readings use F-sharp3. The public-domain pair has three unresolved same-pitch count differences."
+            "measure": "12",
+            "description": "The public-domain pair's three same-staff unison collapses reconcile. In m. 12 its bass starts beat 3 on B-natural2, while the BGA print marks B-sharp2. Other pitch differences remain in the work."
           }
         ]
       }

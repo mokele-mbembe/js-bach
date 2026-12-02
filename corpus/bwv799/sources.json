@@ -20,7 +20,7 @@
   ],
   "attribution": "authentic",
   "survival": "complete",
-  "availability": "unavailable",
+  "availability": "playable",
   "movements": [
     {
       "id": "bwv799-sinfonia",
@@ -28,22 +28,61 @@
       "kind": "sinfonia",
       "title": "Sinfonia No. 13 in A minor",
       "key": "A minor",
-      "availability": "unavailable",
+      "availability": "playable",
       "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "PDMX v9, MuseScore 130037",
-          "source": "https://musescore.com/user/13172/scores/130037",
-          "sha256": "000227869870b1fc6397d60bd56ef45f86d073b31aae0a4ed0aaf158d9954ea6"
-        },
-        "pending": [
+        "tier": 1
+      },
+      "score": {
+        "file": "sinfonia.mxl",
+        "edition": "Noctave conversion of Mutopia-2008/06/15-206",
+        "source": "https://noctavepiano.com/en/free-library/bach-sinfonia-13-bwv-799/",
+        "upstream": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=206",
+        "download": "https://noctavepiano.com/bibliotheque-libre/bach-sinfonia-13-bwv-799/bach-sinfonia-13-bwv-799.mxl",
+        "license": "Public Domain",
+        "attribution": "Olivier Vermersch / Mutopia Project, MusicXML conversion by Noctave",
+        "sha256": "88eafa9ef188ac627735e1e6f1d235866f64f41dd557f60de977105a0a369524",
+        "editionNotes": "BGA p. 39 confirms B5 closing m. 51 and the F-sharp2 to F-natural2 bass inflection in m. 59. One staff-local simultaneous attack is merged in the reference MIDI."
+      },
+      "referenceMidi": {
+        "file": "sinfonia.reference.mid",
+        "edition": "Mutopia-2008/06/15-206",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=206",
+        "download": "https://www.mutopiaproject.org/ftp/BachJS/BWV799/bwv799/bwv799.mid",
+        "license": "Public Domain",
+        "attribution": "Olivier Vermersch / Mutopia Project",
+        "sha256": "c5486b94298f5fdae2875fad0bdc6da93ab3d498f01b576714e5defbf6871796",
+        "typesetter": "Olivier Vermersch",
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 64,
+        "attacks": 632,
+        "collapsedMidiUnisons": [
           {
-            "kind": "edition-verification",
-            "measure": "49",
-            "description": "The CC0 candidate uses D3 at beat 2 where the BGA and Mutopia readings use E3. The public-domain pair has an unresolved same-pitch count difference."
+            "tick": 372,
+            "midiPitch": 74,
+            "scoreVoices": [
+              "1",
+              "2"
+            ]
+          }
+        ],
+        "scoreOnlyAttacks": [
+          {
+            "tick": 206,
+            "midiPitch": 67
+          },
+          {
+            "tick": 542,
+            "midiPitch": 67
+          },
+          {
+            "tick": 662,
+            "midiPitch": 72
           }
         ]
       }
     }
-  ]
+  ],
+  "defaultMovementId": "sinfonia"
 }

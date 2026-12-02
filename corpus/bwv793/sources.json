@@ -20,7 +20,7 @@
   ],
   "attribution": "authentic",
   "survival": "complete",
-  "availability": "unavailable",
+  "availability": "playable",
   "movements": [
     {
       "id": "bwv793-sinfonia",
@@ -28,22 +28,53 @@
       "kind": "sinfonia",
       "title": "Sinfonia No. 7 in E minor",
       "key": "E minor",
-      "availability": "unavailable",
+      "availability": "playable",
       "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "PDMX v9, MuseScore 130030",
-          "source": "https://musescore.com/user/13172/scores/130030",
-          "sha256": "9bb1a899cf07fb17bb0a14078121451f8c9e359954c171aa834e4027a6d347da"
-        },
-        "pending": [
+        "tier": 1
+      },
+      "score": {
+        "file": "sinfonia.mxl",
+        "edition": "Noctave conversion of Mutopia-2008/06/15-175",
+        "source": "https://noctavepiano.com/en/free-library/bach-sinfonia-7-bwv-793/",
+        "upstream": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=175",
+        "download": "https://noctavepiano.com/bibliotheque-libre/bach-sinfonia-7-bwv-793/bach-sinfonia-7-bwv-793.mxl",
+        "license": "Public Domain",
+        "attribution": "Olivier Vermersch / Mutopia Project, MusicXML conversion by Noctave",
+        "sha256": "2e26b14eb1bdfffe49a3d90388eef593009c97d9d7f79c44640fbd5bacb24c62",
+        "editionNotes": "BGA p. 28 confirms A2 at the last eighth of m. 34 and D3 at the start of m. 35. One staff-local simultaneous attack is merged in the reference MIDI."
+      },
+      "referenceMidi": {
+        "file": "sinfonia.reference.mid",
+        "edition": "Mutopia-2008/06/15-175",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=175",
+        "download": "https://www.mutopiaproject.org/ftp/BachJS/BWV793/bwv793/bwv793.mid",
+        "license": "Public Domain",
+        "attribution": "Olivier Vermersch / Mutopia Project",
+        "sha256": "f5f867400a1bef6a96fe5903558147c80b2886762d734202617364e170f363e3",
+        "typesetter": "Olivier Vermersch",
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 44,
+        "attacks": 724,
+        "collapsedMidiUnisons": [
           {
-            "kind": "edition-verification",
-            "measure": "31",
-            "description": "The CC0 candidate uses A3 in the middle part at beat 2 where the BGA and Mutopia readings use B3. The public-domain pair has an unresolved same-pitch count difference."
+            "tick": 156,
+            "midiPitch": 71,
+            "scoreVoices": [
+              "1",
+              "2"
+            ]
+          }
+        ],
+        "scoreOnlyAttacks": [
+          {
+            "tick": 218,
+            "midiPitch": 66
           }
         ]
       }
     }
-  ]
+  ],
+  "defaultMovementId": "sinfonia"
 }

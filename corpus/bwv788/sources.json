@@ -20,7 +20,7 @@
   ],
   "attribution": "authentic",
   "survival": "complete",
-  "availability": "unavailable",
+  "availability": "playable",
   "movements": [
     {
       "id": "bwv788-sinfonia",
@@ -28,22 +28,65 @@
       "kind": "sinfonia",
       "title": "Sinfonia No. 2 in C minor",
       "key": "C minor",
-      "availability": "unavailable",
+      "availability": "playable",
       "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "PDMX v9, MuseScore 130024",
-          "source": "https://musescore.com/user/13172/scores/130024",
-          "sha256": "7cbfd627555c4526c05207434f0466ffafe76c2f260400954465e078977a4f0d"
-        },
-        "pending": [
+        "tier": 1
+      },
+      "score": {
+        "file": "sinfonia.mxl",
+        "edition": "Noctave conversion of Mutopia-2008/06/15-140",
+        "source": "https://noctavepiano.com/en/free-library/bach-sinfonia-2-bwv-788/",
+        "upstream": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=140",
+        "download": "https://noctavepiano.com/bibliotheque-libre/bach-sinfonia-2-bwv-788/bach-sinfonia-2-bwv-788.mxl",
+        "license": "Public Domain",
+        "attribution": "Olivier Vermersch / Mutopia Project, MusicXML conversion by Noctave",
+        "sha256": "cf9118488de687f21b38fedb59cd17f4ec7c30764dc11f8488923ccf5cb25222",
+        "editionNotes": "BGA p. 21 confirms the B-natural4 on the final eighth of m. 27. The preceding two C5 segments are tied for an eighth plus a quarter. Two staff-local simultaneous attacks are merged in the reference MIDI."
+      },
+      "referenceMidi": {
+        "file": "sinfonia.reference.mid",
+        "edition": "Mutopia-2008/06/15-140",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=140",
+        "download": "https://www.mutopiaproject.org/ftp/BachJS/BWV788/bwv788/bwv788.mid",
+        "license": "Public Domain",
+        "attribution": "Olivier Vermersch / Mutopia Project",
+        "sha256": "2118ab6176bc3c6cb8b661270aebb81ae7514eeeb2e0cec2a015e3cdb8294312",
+        "typesetter": "Olivier Vermersch",
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 32,
+        "attacks": 733,
+        "collapsedMidiUnisons": [
           {
-            "kind": "edition-verification",
-            "measure": "12",
-            "description": "The CC0 candidate substitutes D4 for G4 in the upper part at beat 4. The public-domain conversion leaves an unresolved onset in m. 27 and two common-onset count differences."
+            "tick": 252,
+            "midiPitch": 67,
+            "scoreVoices": [
+              "1",
+              "2"
+            ]
+          },
+          {
+            "tick": 276,
+            "midiPitch": 67,
+            "scoreVoices": [
+              "1",
+              "2"
+            ]
+          }
+        ],
+        "scoreOnlyAttacks": [
+          {
+            "tick": 411,
+            "midiPitch": 72
+          },
+          {
+            "tick": 744,
+            "midiPitch": 67
           }
         ]
       }
     }
-  ]
+  ],
+  "defaultMovementId": "sinfonia"
 }

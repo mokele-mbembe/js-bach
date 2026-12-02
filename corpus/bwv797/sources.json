@@ -39,8 +39,8 @@
         "pending": [
           {
             "kind": "edition-verification",
-            "measure": "24",
-            "description": "The CC0 candidate sustains G3 across mm. 24\u201328 where the BGA print and Mutopia sustain A3. The public-domain pair has five unresolved same-pitch count differences."
+            "measure": "50",
+            "description": "The public-domain pair's five same-staff unison collapses reconcile. Its m. 50 bass uses the earlier E-flat3 reading documented by Henle. BGA and the later reading in Bach's fair copy use F3. The PDMX candidate also changes the bass pedal in mm. 24\u201328."
           }
         ]
       }

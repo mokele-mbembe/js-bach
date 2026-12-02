@@ -39,8 +39,8 @@
         "pending": [
           {
             "kind": "edition-verification",
-            "measure": "5",
-            "description": "The CC0 score and MIDI use G3 at beat 3, where the BGA print gives E-flat3. The 61 on-beat graces and 61 delayed principal notes reconcile exactly. The public-domain pair still has three 2-to-1 same-pitch count differences, and CC0 #6407904 has unsupported playback directions."
+            "measure": "8",
+            "description": "The public-domain pair's three same-staff unison collapses reconcile. In m. 8 its bass ascent uses F3\u2013A-flat3 at the third and fourth sixteenths where BGA reads D3\u2013F3. PDMX #130027 still has the unrelated m. 5 bass difference."
           }
         ]
       }

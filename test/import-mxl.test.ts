@@ -5,7 +5,9 @@ import { isTier1Movement, applyNoteErrata, movements, performanceForMovement, re
 import { wtcMovementIds } from "../scripts/corpus-baseline.js";
 import { importMusicXml, importMxl } from "../src/import-mxl.js";
 import { getScoreAttacks, midiPitch, type Attack, type NoteEvent, type ScoreIR } from "../src/score-ir.js";
-import { attackKey, compareSourceAttacks, describeMidiDifferences, reconcileShiftedMidiAttacks } from "../scripts/source-attacks.js";
+import { readCollapsedMidiUnisons } from "../scripts/source-attack-anchors.js";
+import { attackKey, compareSourceAttacks, describeMidiDifferences, reconcileShiftedMidiAttacks,
+  verifyCollapsedMidiUnisons } from "../scripts/source-attacks.js";
 
 for (const movement of movements) {
   if (!isTier1Movement(movement)) {
@@ -21,6 +23,9 @@ for (const movement of movements) {
     if (wtcMovementIds.includes(movement.id)) assert.equal(score.workNumber, movement.catalogue.label);
     assert.equal(score.measures.length, movement.expected.measures);
     const comparison = compareSourceAttacks(score, readCorpusFile(movement.referenceMidi), movement.referenceMidi);
+    if (movement.expected.collapsedMidiUnisons !== undefined) {
+      verifyCollapsedMidiUnisons(comparison, movement.expected.collapsedMidiUnisons);
+    }
     const { comparisonScore, reference, toMidiTick, attacks, midiGrid } = comparison;
     assert.equal(attacks.length, movement.expected.attacks);
     assert.equal(reference.redundantNoteOffs.length, movement.expected.redundantMidiNoteOffs ?? 0);
@@ -145,6 +150,63 @@ test("shift claims cannot consume more written or MIDI notes than are available"
   assert.throws(() => reconcileShiftedMidiAttacks(compareUnison(2, [20, 19, 18]), [shift, { ...shift, midiTick: 18 }]),
     /Missing surplus written attack/);
   assert.throws(() => reconcileShiftedMidiAttacks(compareUnison(3, [20, 19]), [shift, shift]), /Missing MIDI-only attack/);
+});
+
+test("single-stream unison anchors require exact counted attacks from distinct written voices", () => {
+  const anchor = { tick: 2, midiPitch: 54, scoreVoices: ["1", "2"] };
+  const comparison = compareUnison(2, [20]);
+  verifyCollapsedMidiUnisons(comparison, [anchor]);
+  assert.throws(() => verifyCollapsedMidiUnisons(comparison, []), /Unexplained shared MIDI attack count/);
+  assert.throws(() => verifyCollapsedMidiUnisons(comparison, [anchor, anchor]), /Expected a collapsed MIDI unison/);
+  assert.throws(() => verifyCollapsedMidiUnisons(comparison, [{ ...anchor, tick: 3 }]), /Expected a collapsed MIDI unison/);
+  assert.throws(() => verifyCollapsedMidiUnisons(comparison, [{ ...anchor, scoreVoices: ["1", "5"] }]), /voices differ/);
+  assert.throws(() => verifyCollapsedMidiUnisons(compareUnison(3, [20]), [anchor]), /voices differ/);
+  assert.throws(() => verifyCollapsedMidiUnisons(compareUnison(2, [20, 19]), [anchor]), /lacks a shared MIDI note stream/);
+  assert.throws(() => verifyCollapsedMidiUnisons(compareUnison(2, [20, 20]), [anchor]), /Expected a collapsed MIDI unison/);
+  comparison.comparisonScore.measures[0].events[1].voice = "1";
+  assert.throws(() => verifyCollapsedMidiUnisons(comparison, [anchor]), /lacks distinct written voices/);
+  assert.throws(() => readCollapsedMidiUnisons([anchor, anchor]), /Duplicate collapsed MIDI unison/);
+  assert.throws(() => readCollapsedMidiUnisons([{ ...anchor, scoreVoices: ["1", "1"] }]), /distinct written voices/);
+});
+
+test("unison collapse cannot excuse a missing attack in a multipart score", () => {
+  const comparison = compareUnison(2, [20]);
+  comparison.comparisonScore.parts = [];
+  assert.throws(() => verifyCollapsedMidiUnisons(comparison, [{ tick: 2, midiPitch: 54, scoreVoices: ["1", "2"] }]), /multipart scores/);
+  assert.throws(() => reconcileShiftedMidiAttacks(comparison), /Multipart attack count mismatch/);
+});
+
+test("a merged keyboard staff requires a consistent track and channel for each written voice", () => {
+  const note = (voice: string, staff: number, offsetTicks: number, step: "C" | "D" | "F", octave: number): NoteEvent => ({
+    kind: "note", voice, staff, offsetTicks, durationTicks: 1, pitch: { step, alter: 0, octave },
+    notations: [], tieStart: false, tieStop: false,
+  });
+  const score: ScoreIR = { partId: "P1", ticksPerQuarter: 4, tempoChanges: [],
+    measures: [{ number: "1", startTick: 0, durationTicks: 4, events: [
+      note("1", 1, 0, "C", 4), note("2", 1, 1, "D", 4),
+      note("1", 1, 2, "F", 4), note("2", 1, 2, "F", 4), note("5", 2, 3, "C", 3),
+    ] }] };
+  const reference = (separateVoices: boolean) => {
+    const track = (channel: number, notes: readonly [tick: number, pitch: number][]): MidiEvent[] => {
+      let previousEnd = 0;
+      const events = notes.flatMap(([tick, noteNumber]): MidiEvent[] => {
+        const deltaTime = tick - previousEnd;
+        previousEnd = tick + 1;
+        return [{ type: "noteOn", channel, noteNumber, deltaTime, velocity: 64 },
+          { type: "noteOff", channel, noteNumber, deltaTime: 1, velocity: 0 }];
+      });
+      return [...events, { type: "endOfTrack", deltaTime: 0 }];
+    };
+    return Uint8Array.from(writeMidi({
+      header: { format: 1, numTracks: 2, ticksPerBeat: 4 },
+      tracks: separateVoices
+        ? [track(1, [[0, 60], [2, 65]]), track(2, [[1, 62], [3, 48]])]
+        : [track(1, [[0, 60], [1, 62], [2, 65]]), track(2, [[3, 48]])],
+    }));
+  };
+  const unisons = [{ tick: 2, midiPitch: 65, scoreVoices: ["1", "2"] }];
+  verifyCollapsedMidiUnisons(compareSourceAttacks(score, reference(false)), unisons);
+  assert.throws(() => verifyCollapsedMidiUnisons(compareSourceAttacks(score, reference(true)), unisons), /shared MIDI note stream for voice 2/);
 });
 
 test("the Prelude retains the attacks and durations of the five-note final chord", () => {

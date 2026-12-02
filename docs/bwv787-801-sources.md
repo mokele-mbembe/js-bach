@@ -1,6 +1,6 @@
 # Three-Part Sinfonias source audit
 
-Wave 1 Batch 2 catalogues all fifteen Sinfonias and admits BWV 787, 792, 795 and 796 at Tier 1. Eleven works have pending records without a score asset. This audit checked both the relationship between each MusicXML file and its reference MIDI and the musical reading against an independent witness.
+Wave 1 Batch 2 catalogued all fifteen Sinfonias and admitted BWV 787, 792, 795 and 796 at Tier 1. Batch 2b adds BWV 788, 790, 793, 794, 799 and 801. Five entries still have pending records. This audit checks both the relationship between each MusicXML file and its reference MIDI and the musical reading against an independent witness. [Batch 2b follow-up](#batch-2b-merged-keyboard-voices)
 
 ## Candidate screen
 
@@ -71,3 +71,30 @@ All four accepted pairs have zero MIDI-only keys and zero count differences at s
 PDMX #130027 has 599 unique written keys and 660 MIDI keys, with underlying multiplicity totals of 606 and 667. On its 480-tick-per-quarter MIDI grid, 61 written-only keys and 122 MIDI-only keys reconcile as 61 explicitly notated on-beat graces and 61 delayed principals of the same written pitch. The principal delays are seven of 30 ticks, one of 120, forty-eight of 240, one of 480 and four of 960. The full attack multiplicities agree after those realizations. On beat 3 of m. 5 the lower part also has G3 in both PDMX files, where the BGA print gives E♭3. The recorded PDMX edition supplies no witness for that reading. [BGA p. 24](https://s9.imslp.org/files/imglnks/usimg/5/55/IMSLP396136-PMLP03268-Bach,_Johann_Sebastian-Werke_Breitkopf_Band_3_02_BWV_787-801.pdf#page=6) · [Neue Bach-Ausgabe alternate reading](https://imslp.eu/files/imglnks/euimg/4/43/IMSLP863683-PMLP738107-bachNBAV%2C3anhangIIsinfonia5BWV791.pdf#page=2)
 
 The public-domain Noctave and Mutopia #204 files match at all 427 unique onset keys. At MIDI ticks 13,824 (C5), 18,432 (B♭4) and 32,256 (A♭4), the score has two simultaneous attacks against one in MIDI at 384 ticks per quarter. A second `verits99` entry, #743891, retains the suspect pitch reading. The CC0 #6407904 candidate stops at an unsupported playback direction in m. 1. These candidates stay in the audit rather than the shipped corpus. [Mutopia #204](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=204) · [CC0 alternative #6407904](https://musescore.com/score/6407904)
+
+## Batch 2b merged keyboard voices
+
+The Mutopia exports use one note track and channel per staff, plus a control track. Distinct keyboard voices on each staff feed the same MIDI stream. The audit establishes this routing from attacks where exactly one written note matches exactly one MIDI note at the same pitch and tick. Every staff and voice involved in an anchor must have a consistent route to the stream that contains the single merged attack. A genuinely single-stream reference can establish the shared route directly. The original MIDI and score are both retained. [Mutopia BWV 788 LilyPond source](https://www.mutopiaproject.org/ftp/BachJS/BWV788/bwv788/bwv788.ly) · [BGA print, pp. 19–42](https://s9.imslp.org/files/imglnks/usimg/5/55/IMSLP396136-PMLP03268-Bach,_Johann_Sebastian-Werke_Breitkopf_Band_3_02_BWV_787-801.pdf)
+
+`expected.collapsedMidiUnisons` pins each exception to a score tick, MIDI pitch and the complete set of distinct written voices. A shared key must have one reference attack and exactly one written attack per listed voice. A stale or duplicate anchor, an extra gap, and a route to a different MIDI track, port or channel all fail verification. Multipart scores retain their existing strict shared-count checks. This evidence affects offline Tier 1 verification and its summary metadata. The compact scores retain all written voice attacks.
+
+For the six newly playable works, the archived Noctave MusicXML has public-domain rights text and identifies Olivier Vermersch's Mutopia edition. The reference is that edition's unmodified MIDI. Both originals are locked in the source manifests. The table counts unique onsets before accounting for individual held-note overlaps, and lists the simultaneous merges separately.
+
+| BWV | Public-domain source | Written bars | Score / MIDI keys | Held overlaps | Anchored merges | Independent reading |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| [788](../corpus/bwv788/sources.json) | [Mutopia #140](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=140) | 32 | 733 / 731 | 2 | 2 | BGA p. 21 places B♮4 on the last eighth of m. 27. The preceding C5 is an eighth tied to a quarter. The extra half-quarter in the digital transcription comparison came from its reading of the tied C5. |
+| [790](../corpus/bwv790/sources.json) | [Mutopia #172](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=172) | 23 | 549 / 547 | 2 | 2 | The entire pitch and onset grid agrees with the BGA transcription. |
+| [793](../corpus/bwv793/sources.json) | [Mutopia #175](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=175) | 44 | 724 / 723 | 1 | 1 | BGA p. 28 gives A2 at the end of m. 34 and D3 at the start of m. 35. |
+| [794](../corpus/bwv794/sources.json) | [Mutopia #176](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=176) | 23 | 560 / 556 | 4 | 2 | BGA p. 29 gives F3 and E3 in m. 13, F5 and D5 in m. 18, and A3 in the bass of m. 19. |
+| [799](../corpus/bwv799/sources.json) | [Mutopia #206](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=206) | 64 | 632 / 629 | 3 | 1 | BGA p. 39 gives B5 at the end of m. 51 and F♯2 followed by F♮2 in the bass of m. 59. |
+| [801](../corpus/bwv801/sources.json) | [Mutopia #145](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=145) | 38 | 666 / 666 | 0 | 2 | BGA p. 42 gives F♯5 as the sixth thirty-second note of m. 19. |
+
+The corresponding public-domain pairs for the five remaining Sinfonias also pass the shared-route test. Their independent edition comparisons still have open differences.
+
+| BWV | Confirmed merges | Pending edition evidence |
+| --- | ---: | --- |
+| [789](../corpus/bwv789/sources.json) | 5 | In m. 17, Noctave and Mutopia have two upper A4 onsets. BGA shows a tie. The MIDI explicitly reattacks at tick 25,344, so the tie reading cannot pass that same reference. CC0 #4863284 now imports but has an unresolved pitch at m. 15 and unreviewed markings. |
+| [791](../corpus/bwv791/sources.json) | 3 | BGA p. 24 reads D3–F3 within the bass ascent of m. 8. The public-domain pair has F3–A♭3. PDMX #130027 retains the separate m. 5 discrepancy. |
+| [797](../corpus/bwv797/sources.json) | 5 | The public-domain pair uses the early E♭3 in m. 50. BGA and the revised reading in the fair copy give F3, as documented in Henle's critical notes. |
+| [798](../corpus/bwv798/sources.json) | 3 | The first bass sixteenth at beat 3 in m. 12 is B♯2 in BGA p. 36 and B♮2 in the public-domain pair. |
+| [800](../corpus/bwv800/sources.json) | 2 | BGA p. 40 marks A♭2 at the second bass sixteenth of beat 4 in m. 5. The public-domain pair uses A♮2. |

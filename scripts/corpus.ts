@@ -10,6 +10,7 @@ import {
   isMovementId, isWorkId, normalizeWorkAlias, type MovementMetadata, type MovementVerification, type VerificationEdition, type WorkMetadata,
 } from "../src/work-catalog.js";
 import { sliceScore } from "./score-slice.js";
+import { readCollapsedMidiUnisons, type CollapsedMidiUnison } from "./source-attack-anchors.js";
 import type { MidiReferenceTiming, ShiftedMidiAttack } from "./source-attacks.js";
 
 export { performanceForMovement, resolveVoiceForMovement, type NoteOverride, type VoiceGroup } from "../src/score-voices.js";
@@ -59,6 +60,7 @@ interface ExpectedAttacks {
   graceNotes?: number;
   midiOnlyAttacks?: Attack[];
   shiftedMidiAttacks?: ShiftedMidiAttack[];
+  collapsedMidiUnisons?: CollapsedMidiUnison[];
   realizedOrnamentAttacks?: number;
   redundantMidiNoteOffs?: number;
 }
@@ -261,7 +263,7 @@ function expectedAttacks(value: unknown, id: string): ExpectedAttacks {
   const expected = object(value, `${id} expected MIDI baseline`);
   const countFields = ["overlappingScoreAttacks", "graceNotes", "realizedOrnamentAttacks", "redundantMidiNoteOffs"] as const;
   const attackFields = ["scoreOnlyAttacks", "unplayedScoreAttacks", "midiOnlyAttacks"] as const;
-  const knownFields = ["measures", "attacks", "shiftedMidiAttacks", ...countFields, ...attackFields];
+  const knownFields = ["measures", "attacks", "shiftedMidiAttacks", "collapsedMidiUnisons", ...countFields, ...attackFields];
   assert.ok(Object.keys(expected).every((field) => knownFields.includes(field)), `Unknown MIDI baseline field for ${id}`);
   const result: ExpectedAttacks = {
     measures: count(expected.measures, `${id} expected measures`, 1),
@@ -278,6 +280,9 @@ function expectedAttacks(value: unknown, id: string): ExpectedAttacks {
   if (expected.shiftedMidiAttacks !== undefined) {
     const label = `${id} expected shiftedMidiAttacks`;
     result.shiftedMidiAttacks = array(expected.shiftedMidiAttacks, label).map((item) => shiftedAttack(item, label));
+  }
+  if (expected.collapsedMidiUnisons !== undefined) {
+    result.collapsedMidiUnisons = readCollapsedMidiUnisons(expected.collapsedMidiUnisons);
   }
   return result;
 }
@@ -389,6 +394,7 @@ function normalizeVerification(value: unknown, movement: SourceMovement): Moveme
           overlappingScoreAttacks: expected.overlappingScoreAttacks ?? 0,
           midiOnlyAttacks: expected.midiOnlyAttacks?.length ?? 0,
           shiftedMidiAttacks: expected.shiftedMidiAttacks?.length ?? 0,
+          ...(expected.collapsedMidiUnisons?.length && { collapsedMidiUnisons: expected.collapsedMidiUnisons.length }),
           graceNotes: expected.graceNotes ?? 0,
           realizedOrnamentAttacks: expected.realizedOrnamentAttacks ?? 0,
           redundantMidiNoteOffs: expected.redundantMidiNoteOffs ?? 0,

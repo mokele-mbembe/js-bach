@@ -39,8 +39,8 @@
         "pending": [
           {
             "kind": "edition-verification",
-            "measure": "8",
-            "description": "The CC0 candidate uses D3 where the BGA reading is E3. CC0 #4863284 is blocked by an unsupported playback direction. The Noctave and Mutopia pair has five shared attack count differences."
+            "measure": "17",
+            "description": "The five merged unisons in the public-domain pair reconcile on one staff stream. At m. 17 the separate upper A4 attacks at the start and at beat 3 are both present in the reference MIDI, where BGA ties them. CC0 #4863284 still differs in m. 15 and includes unreviewed notation."
           }
         ]
       }

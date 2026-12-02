@@ -20,7 +20,7 @@
   ],
   "attribution": "authentic",
   "survival": "complete",
-  "availability": "unavailable",
+  "availability": "playable",
   "movements": [
     {
       "id": "bwv794-sinfonia",
@@ -28,22 +28,73 @@
       "kind": "sinfonia",
       "title": "Sinfonia No. 8 in F major",
       "key": "F major",
-      "availability": "unavailable",
+      "availability": "playable",
       "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "PDMX v9, MuseScore 130031",
-          "source": "https://musescore.com/user/13172/scores/130031",
-          "sha256": "b28a9dc8e5bd7fb12d5eac5f40723b36ff59a240a5e6eafc55ef066cbf98fad5"
-        },
-        "pending": [
+        "tier": 1
+      },
+      "score": {
+        "file": "sinfonia.mxl",
+        "edition": "Noctave conversion of Mutopia-2008/06/15-176",
+        "source": "https://noctavepiano.com/en/free-library/bach-sinfonia-8-bwv-794/",
+        "upstream": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=176",
+        "download": "https://noctavepiano.com/bibliotheque-libre/bach-sinfonia-8-bwv-794/bach-sinfonia-8-bwv-794.mxl",
+        "license": "Public Domain",
+        "attribution": "Olivier Vermersch / Mutopia Project, MusicXML conversion by Noctave",
+        "sha256": "668a76bd1aa7c0d710c1729eb17a72ef278c8ff41d5f6cf625430a5970001ebb",
+        "editionNotes": "BGA p. 29 confirms F3 and E3 in the bass of m. 13, F5 and D5 in m. 18, and A3 in m. 19. Two staff-local simultaneous attacks are merged in the reference MIDI."
+      },
+      "referenceMidi": {
+        "file": "sinfonia.reference.mid",
+        "edition": "Mutopia-2008/06/15-176",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=176",
+        "download": "https://www.mutopiaproject.org/ftp/BachJS/BWV794/bwv794/bwv794.mid",
+        "license": "Public Domain",
+        "attribution": "Olivier Vermersch / Mutopia Project",
+        "sha256": "e7f97b5546ac041ebdd315be859263736c3f1f5cf2c128967be0f1563a907d71",
+        "typesetter": "Olivier Vermersch",
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 23,
+        "attacks": 560,
+        "collapsedMidiUnisons": [
           {
-            "kind": "edition-verification",
-            "measure": "9",
-            "description": "The CC0 candidate uses B-flat3 on the last sixteenth of beat 3, while the BGA and Mutopia readings use A3. The public-domain pair has two unresolved same-pitch count differences."
+            "tick": 154,
+            "midiPitch": 74,
+            "scoreVoices": [
+              "1",
+              "2"
+            ]
+          },
+          {
+            "tick": 360,
+            "midiPitch": 65,
+            "scoreVoices": [
+              "1",
+              "2"
+            ]
+          }
+        ],
+        "scoreOnlyAttacks": [
+          {
+            "tick": 59,
+            "midiPitch": 71
+          },
+          {
+            "tick": 67,
+            "midiPitch": 72
+          },
+          {
+            "tick": 87,
+            "midiPitch": 74
+          },
+          {
+            "tick": 259,
+            "midiPitch": 70
           }
         ]
       }
     }
-  ]
+  ],
+  "defaultMovementId": "sinfonia"
 }

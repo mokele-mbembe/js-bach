@@ -3,10 +3,9 @@ import { parseMidi } from "midi-file";
 import { getScoreAttackMultiset, soundingNotes, type Attack, type ScoreIR } from "../src/score-ir.js";
 import { expandWrittenRepeats } from "../src/score-repeats.js";
 import { soleInstrumentsByPart } from "../src/score-ties.js";
+import { attackKey, type CollapsedMidiUnison } from "./source-attack-anchors.js";
 
-export function attackKey({ tick, midiPitch }: Attack): string {
-  return `${tick}:${midiPitch}`;
-}
+export { attackKey } from "./source-attack-anchors.js";
 
 export interface MidiReferenceTiming {
   tickRange?: [start: number, end: number];
@@ -26,24 +25,31 @@ function readReference(data: Uint8Array, [startTick, endTick]: [number, number] 
 
   const attacks = new Map<string, Attack>();
   const attackCounts = new Map<string, number>();
+  const attackStreams = new Map<string, string>();
   const holds = new Map<number, { start: number; end: number }[]>();
   const redundantNoteOffs: (Attack & { track: number; channel: number })[] = [];
+  const noteStreams = new Set<string>();
   let end = 0;
   for (const [trackIndex, track] of midi.tracks.entries()) {
     let tick = 0;
+    let port = 0;
     const active = new Map<string, number[]>();
     const lastRelease = new Map<string, number>();
     for (const event of track) {
       tick += event.deltaTime;
+      if (event.type === "portPrefix") port = event.port;
       if (event.type !== "noteOn" && event.type !== "noteOff") continue;
       const { noteNumber: midiPitch, channel } = event;
-      const key = `${channel}:${midiPitch}`;
+      const stream = `${trackIndex}:${port}:${channel}`;
+      noteStreams.add(stream);
+      const key = `${port}:${channel}:${midiPitch}`;
       if (event.type === "noteOn" && event.velocity > 0) {
         if (startTick <= tick && tick < endTick) {
           const attack = { tick: tick - startTick, midiPitch };
           const onset = attackKey(attack);
           attacks.set(onset, attack);
           attackCounts.set(onset, (attackCounts.get(onset) ?? 0) + 1);
+          attackStreams.set(onset, stream);
         }
         const starts = active.get(key) ?? [];
         starts.push(tick);
@@ -65,7 +71,8 @@ function readReference(data: Uint8Array, [startTick, endTick]: [number, number] 
     assert.ok([...active.values()].every((starts) => starts.length === 0), "Unclosed note in MIDI reference");
     end = Math.max(end, tick);
   }
-  return { attacks, attackCounts, holds, ticksPerQuarter, startTick, end, redundantNoteOffs };
+  return { attacks, attackCounts, attackStreams, holds, ticksPerQuarter, startTick, end, redundantNoteOffs,
+    singleNoteStream: noteStreams.size === 1, synchronousTracks: midi.header.format !== 2 };
 }
 
 export function compareSourceAttacks(writtenScore: ScoreIR, midi: Uint8Array, { tickRange, repeatMode = "performed" }: MidiReferenceTiming = {}) {
@@ -84,8 +91,76 @@ export function compareSourceAttacks(writtenScore: ScoreIR, midi: Uint8Array, { 
   return { performedScore, comparisonScore, reference, toMidiTick, attacks, midiGrid, scoreOnly, midiOnly, scoreAttackCounts };
 }
 
+type AttackComparison = ReturnType<typeof compareSourceAttacks>;
+
+export function sharedAttackCountDifferences({ comparisonScore, midiGrid, scoreAttackCounts, reference }: AttackComparison) {
+  const gaps = new Map(midiGrid.flatMap(({ scoreTick, tick, midiPitch }) => {
+    const key = attackKey({ tick, midiPitch });
+    const scoreCount = scoreAttackCounts.get(key)!;
+    const midiCount = reference.attackCounts.get(key);
+    if (midiCount === undefined || scoreCount === midiCount) return [];
+    return [[attackKey({ tick: scoreTick, midiPitch }), {
+      scoreTick, midiTick: tick + reference.startTick, midiPitch, scoreCount, midiCount,
+      scoreVoices: [] as string[], scoreStaffs: [] as number[],
+    }] as const];
+  }));
+  if (gaps.size > 0) {
+    for (const { measure, note, pitch } of soundingNotes(comparisonScore)) {
+      if (!note.tieStop && !note.grace) {
+        const gap = gaps.get(attackKey({ tick: measure.startTick + note.offsetTicks, midiPitch: pitch }));
+        if (gap) {
+          gap.scoreVoices.push(note.voice);
+          gap.scoreStaffs.push(note.staff);
+        }
+      }
+    }
+  }
+  return gaps;
+}
+
+function writtenVoiceStreams({ comparisonScore, toMidiTick, scoreAttackCounts, reference }: AttackComparison) {
+  const streams = new Map<string, Set<string>>();
+  for (const { measure, note, pitch } of soundingNotes(comparisonScore)) {
+    if (note.tieStop || note.grace) continue;
+    const key = attackKey({ tick: toMidiTick(measure.startTick + note.offsetTicks), midiPitch: pitch });
+    if (scoreAttackCounts.get(key) !== 1 || reference.attackCounts.get(key) !== 1) continue;
+    const voice = `${note.staff}:${note.voice}`;
+    const matches = streams.get(voice) ?? new Set<string>();
+    matches.add(reference.attackStreams.get(key)!);
+    streams.set(voice, matches);
+  }
+  return streams;
+}
+
+/** Check the complete set of shared count gaps against the independently reviewed anchors. */
+export function verifyCollapsedMidiUnisons(comparison: AttackComparison, unisons: readonly CollapsedMidiUnison[]): void {
+  const { comparisonScore, reference, toMidiTick } = comparison;
+  if (unisons.length) {
+    assert.ok(!comparisonScore.parts, "Collapsed MIDI unisons are unsupported for multipart scores");
+    assert.ok(reference.synchronousTracks, "Collapsed MIDI unisons require synchronous MIDI tracks");
+  }
+  const voiceStreams = unisons.length > 0 && !reference.singleNoteStream ? writtenVoiceStreams(comparison) : undefined;
+  const gaps = sharedAttackCountDifferences(comparison);
+  for (const unison of unisons) {
+    const key = attackKey(unison);
+    const gap = gaps.get(key);
+    assert.ok(gap && gap.scoreCount > 1 && gap.midiCount === 1, `Expected a collapsed MIDI unison at ${key}`);
+    assert.ok(new Set(gap.scoreVoices).size === gap.scoreCount, `Collapsed MIDI unison at ${key} lacks distinct written voices`);
+    assert.deepEqual([...gap.scoreVoices].sort(), [...unison.scoreVoices].sort(), `Collapsed MIDI unison voices differ at ${key}`);
+    if (voiceStreams) {
+      const stream = reference.attackStreams.get(attackKey({ tick: toMidiTick(unison.tick), midiPitch: unison.midiPitch }))!;
+      for (const [index, voice] of gap.scoreVoices.entries()) {
+        const matches = voiceStreams.get(`${gap.scoreStaffs[index]}:${voice}`);
+        assert.ok(matches?.size === 1 && matches.has(stream), `Collapsed MIDI unison at ${key} lacks a shared MIDI note stream for voice ${voice}`);
+      }
+    }
+    gaps.delete(key);
+  }
+  assert.deepEqual([...gaps.keys()], [], "Unexplained shared MIDI attack count differences");
+}
+
 export function reconcileShiftedMidiAttacks(
-  { comparisonScore, scoreOnly, midiOnly, scoreAttackCounts, reference, toMidiTick }: ReturnType<typeof compareSourceAttacks>,
+  { comparisonScore, scoreOnly, midiOnly, scoreAttackCounts, reference, toMidiTick }: AttackComparison,
   shifts: readonly ShiftedMidiAttack[] = [],
 ) {
   const remainingScoreOnly = new Map(scoreOnly.map((attack) => [attackKey(attack), attack]));

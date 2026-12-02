@@ -32,24 +32,15 @@
       "verification": {
         "tier": 3,
         "edition": {
-          "name": "PDMX v9, MuseScore 130007",
-          "source": "https://musescore.com/user/13172/scores/130007",
-          "sha256": "b6b18a098b3e8840fa9a7c85870aade4e7dcbd8a51d41f5cf49caba769d860ee"
+          "name": "PDMX v9, MuseScore 5959406",
+          "source": "https://musescore.com/user/30732005/scores/5959406",
+          "sha256": "e9b6f4e3afdf80eb98482aae1ac151874b2ed0a8c5751a0b6b0f9899b902d013"
         },
         "pending": [
           {
-            "kind": "edition-discrepancy",
-            "measure": "14",
-            "description": "The primary PDMX score and MIDI use E-flat3 on the fourth beat. The Kayser copy, the Clavierb\u00fcchlein and the BGA print support E-natural3."
-          },
-          {
-            "kind": "alternate-source",
-            "measure": "17",
-            "description": "The Mutopia-based Noctave edition agrees in bar 14 but has B-flat3 for the fourth sixteenth note in the lower part, where the Bach fair copy and BGA print have D-flat4."
-          },
-          {
-            "kind": "unsupported-source-features",
-            "description": "PDMX #5959406 agrees with the two readings but its playback dynamics and fingering need importer and source-feature review before it can be verified."
+            "kind": "edition-verification",
+            "measure": "32",
+            "description": "PDMX #5959406 imports its static dynamics and 156 fingerings as deferred evidence and accounts for all 791 MIDI onsets. The final cadence lacks the last F5 of the three short notes before beat 2 in BGA and Bach's fair copy. The alternate CC0 and public-domain candidates retain the earlier identified pitch discrepancies or are arrangements."
           }
         ]
       }
