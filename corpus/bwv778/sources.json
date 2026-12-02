@@ -1,0 +1,69 @@
+{
+  "workId": "bwv778",
+  "catalogue": {
+    "number": "778",
+    "label": "BWV 778",
+    "sortKey": 778
+  },
+  "title": "Invention No. 7 in E minor",
+  "key": "E minor",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Two-Part Inventions",
+  "genre": "invention",
+  "instrumentation": [
+    "keyboard"
+  ],
+  "aliases": [
+    "BWV 778",
+    "Invention No. 7",
+    "Inventio 7"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "invention",
+  "movements": [
+    {
+      "id": "bwv778-invention",
+      "movementId": "invention",
+      "kind": "invention",
+      "title": "Invention No. 7 in E minor",
+      "key": "E minor",
+      "availability": "playable",
+      "score": {
+        "file": "invention.mxl",
+        "edition": "PDMX v9, MuseScore 130010",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/3/130010.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/5/8/Qmf9swuErinXBwFVXbNsPuVyKTCmdyvC4WNaWnUBSaokks.mxl",
+        "sha256": "97278513d3b772086e29f7d935c92788e84b185412c48db2878ced372c175173",
+        "upstream": "https://musescore.com/user/13172/scores/130010"
+      },
+      "referenceMidi": {
+        "file": "invention.reference.mid",
+        "edition": "PDMX v9, MuseScore 130010",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/3/130010.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/5/8/Qmf9swuErinXBwFVXbNsPuVyKTCmdyvC4WNaWnUBSaokks.mid",
+        "sha256": "152b63d9290ec2847692edade6a0d7b5016778a3ff6711f1cb5c011649605ede",
+        "typesetter": "verits99",
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 23,
+        "attacks": 676
+      },
+      "verification": {
+        "tier": 1
+      }
+    }
+  ]
+}

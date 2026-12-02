@@ -1,0 +1,69 @@
+{
+  "workId": "bwv779",
+  "catalogue": {
+    "number": "779",
+    "label": "BWV 779",
+    "sortKey": 779
+  },
+  "title": "Invention No. 8 in F major",
+  "key": "F major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Two-Part Inventions",
+  "genre": "invention",
+  "instrumentation": [
+    "keyboard"
+  ],
+  "aliases": [
+    "BWV 779",
+    "Invention No. 8",
+    "Inventio 8"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "invention",
+  "movements": [
+    {
+      "id": "bwv779-invention",
+      "movementId": "invention",
+      "kind": "invention",
+      "title": "Invention No. 8 in F major",
+      "key": "F major",
+      "availability": "playable",
+      "score": {
+        "file": "invention.mxl",
+        "edition": "PDMX v9, MuseScore 130012",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/4/130012.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/16/34/QmYNxrUiRccH5aj7uBuYXsgrit3FygKRba9muXDottyWL1.mxl",
+        "sha256": "069a57335c75027b5d9217c8767cd9f79efc636fe1843930964a2e064ed4a52d",
+        "upstream": "https://musescore.com/user/13172/scores/130012"
+      },
+      "referenceMidi": {
+        "file": "invention.reference.mid",
+        "edition": "PDMX v9, MuseScore 130012",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/4/130012.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/16/34/QmYNxrUiRccH5aj7uBuYXsgrit3FygKRba9muXDottyWL1.mid",
+        "sha256": "1e6c96b94e971c515e510d0e293ad2c975272bea1ffef96ace910dfb4ece2e38",
+        "typesetter": "verits99",
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 34,
+        "attacks": 596
+      },
+      "verification": {
+        "tier": 1
+      }
+    }
+  ]
+}

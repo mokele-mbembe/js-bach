@@ -21,6 +21,11 @@ const openingWork = `${packageName}/works/bwv846`;
 const target = `${packageName}/works/bwv846/prelude`;
 const secondTarget = `${packageName}/works/bwv847/fugue`;
 const wholeWork = `${packageName}/works/bwv848`;
+const inventions = works.filter(({ collection }) => collection === "Two-Part Inventions");
+const invention = inventions.find(({ workId }) => workId === "bwv772") ??
+  assert.fail("BWV 772 is missing from the source catalogue");
+assert.equal(invention.defaultMovementId, "invention");
+const inventionTarget = `${packageName}/works/${invention.workId}/${invention.defaultMovementId}`;
 const cello = works.find(({ workId }) => workId === "bwv1007") ?? assert.fail("BWV 1007 is missing from the source catalogue");
 assert.deepEqual(cello.movements.map(({ movementId }) => movementId), [
   "prelude", "allemande", "courante", "sarabande", "menuet", "gigue",
@@ -67,6 +72,8 @@ const scenarios = {
   "one-movement": { movements: [target], pitches: [[60]] },
   "two-movements": { movements: [target, secondTarget], pitches: [[60], [72]] },
   "work-all": { movements: [`${wholeWork}/prelude`, `${wholeWork}/fugue`], pitches: [[77], [68]], all: `${wholeWork}/all` },
+  // The first note is C4 in the PDMX reference MIDI for BWV 772.
+  "invention-movement": { movements: [inventionTarget], pitches: [[60]] },
   "cello-movement": { movements: [celloTarget], pitches: [[43, 50, 59, 57]] },
   "cello-all": { movements: celloMovementSpecs, pitches: celloMovements.map((movement) => [firstPitch(movement)]), all: `${celloWork}/all` },
   "concerto-movement": { movements: [concertoTarget], pitches: [concertoOpening] },
@@ -317,7 +324,7 @@ function checkPayloadRegression(files: Files, scores: ReadonlyMap<string, string
   assert.ok(preludeFile, "Expected the actual prelude payload in emitted JavaScript");
   const [name, contents] = preludeFile;
   // The contributing module paths stay the same when the existing prelude bundle also embeds another score.
-  for (const extra of [fugue, target, celloTarget, concertoTarget, kyrieTarget]) {
+  for (const extra of [fugue, target, inventionTarget, celloTarget, concertoTarget, kyrieTarget]) {
     const score = scores.get(extra);
     assert.ok(score);
     const altered = new Map(files);
@@ -347,7 +354,7 @@ function checkInstalledApi(directory: string) {
     Object.defineProperty(globalThis, "AudioContext", { get() { throw new Error("Touched Web Audio during import or query"); } });
 
     const packageName = ${JSON.stringify(packageName)};
-    const nonWtcIds = ${JSON.stringify([cello.workId, concerto.workId, mass.workId, organ.workId])};
+    const nonWtcIds = new Set(${JSON.stringify([cello, concerto, mass, organ, ...inventions].map(({ workId }) => workId))});
     const root = await import(packageName);
     const { default: catalog } = await import(packageName + "/catalog");
     const { default: work } = await import(packageName + "/works/bwv846");
@@ -427,7 +434,7 @@ function checkInstalledApi(directory: string) {
         const specifier = workSpecifier + "/" + movementId;
         if (!source.score) {
           await assert.rejects(import(specifier), { code: "ERR_MODULE_NOT_FOUND" });
-          if (nonWtcIds.includes(workId)) {
+          if (nonWtcIds.has(workId)) {
             await assert.rejects(legacy.getPerformance(workId, { movement: movementId }), /No playback data available/);
           }
           continue;
@@ -453,7 +460,7 @@ function checkInstalledApi(directory: string) {
         const timeline = await root.getPerformance(asset);
         const { durationSeconds, notes } = timeline;
         assert.ok(notes.length > 0, id);
-        if (nonWtcIds.includes(workId)) {
+        if (nonWtcIds.has(workId)) {
           assert.deepEqual(await legacy.getPerformance(workId, { movement: movementId }), timeline);
           if (movementId === defaultMovementId) {
             assert.deepEqual(await legacy.getPerformance(workId), timeline);
@@ -496,6 +503,7 @@ function checkTypes(directory: string): void {
     import work from ${JSON.stringify(`${packageName}/works/bwv846`)};
     import prelude from ${JSON.stringify(target)};
     import all from ${JSON.stringify(`${packageName}/works/bwv846/all`)};
+    import invention from ${JSON.stringify(inventionTarget)};
     import celloWork from ${JSON.stringify(celloWork)};
     import cello from ${JSON.stringify(celloTarget)};
     import celloAll from ${JSON.stringify(`${celloWork}/all`)};
@@ -517,6 +525,7 @@ function checkTypes(directory: string): void {
     const firstId: string = catalog[0].workId;
     const tier: 1 | 2 | 3 = prelude.metadata.verification.tier;
     const pieces: readonly CompactMovementAsset[] = all;
+    const inventionPerformance: Promise<PerformanceTimeline> = getPerformance(invention);
     const suite: CompactWorkMetadata = celloWork;
     const suiteMovements: readonly PackagedCompactMovementAsset[] = celloAll;
     const concerto: CompactWorkMetadata = concertoWork;

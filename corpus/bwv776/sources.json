@@ -1,0 +1,58 @@
+{
+  "workId": "bwv776",
+  "catalogue": {
+    "number": "776",
+    "label": "BWV 776",
+    "sortKey": 776
+  },
+  "title": "Invention No. 5 in E-flat major",
+  "key": "E-flat major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Two-Part Inventions",
+  "genre": "invention",
+  "instrumentation": [
+    "keyboard"
+  ],
+  "aliases": [
+    "BWV 776",
+    "Invention No. 5",
+    "Inventio 5"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "unavailable",
+  "movements": [
+    {
+      "id": "bwv776-invention",
+      "movementId": "invention",
+      "kind": "invention",
+      "title": "Invention No. 5 in E-flat major",
+      "key": "E-flat major",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "PDMX v9, MuseScore 130007",
+          "source": "https://musescore.com/user/13172/scores/130007",
+          "sha256": "b6b18a098b3e8840fa9a7c85870aade4e7dcbd8a51d41f5cf49caba769d860ee"
+        },
+        "pending": [
+          {
+            "kind": "edition-discrepancy",
+            "measure": "14",
+            "description": "The primary PDMX score and MIDI use E-flat3 on the fourth beat. The Kayser copy, the Clavierb\u00fcchlein and the BGA print support E-natural3."
+          },
+          {
+            "kind": "alternate-source",
+            "measure": "17",
+            "description": "The Mutopia-based Noctave edition agrees in bar 14 but has B-flat3 for the fourth sixteenth note in the lower part, where the Bach fair copy and BGA print have D-flat4."
+          },
+          {
+            "kind": "unsupported-source-features",
+            "description": "PDMX #5959406 agrees with the two readings but its playback dynamics and fingering need importer and source-feature review before it can be verified."
+          }
+        ]
+      }
+    }
+  ]
+}
