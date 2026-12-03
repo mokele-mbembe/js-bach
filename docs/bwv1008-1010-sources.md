@@ -1,5 +1,7 @@
 # Cello Suites Nos. 2–4 · Wave 1 Batch 3 source review
 
+This report records the Batch 3 audit. Batch 4b adds verified Mutopia conversions for BWV 1009 and BWV 1010. [Later source audit](bwv1009-1010-mutopia.md)
+
 The catalogue lists six logical movements for each suite. The paired menuets or bourrées count as one movement. Three movements meet Tier 1. The other fifteen are listed as unavailable with Tier 3 pending evidence. Independent checks used Alfred Dörffel’s 1879 Bach-Gesellschaft print, pp. 64–67, 68–73 and 74–80 respectively. The printed-score checks cover specific passages and repeat boundaries. [BWV 1008 BGA print](https://s9.imslp.org/files/imglnks/usimg/e/ef/IMSLP01299-BWV1008.pdf) · [BWV 1009 BGA print](https://s9.imslp.org/files/imglnks/usimg/5/5a/IMSLP01300-BWV1009.pdf) · [BWV 1010 BGA print](https://s9.imslp.org/files/imglnks/usimg/d/db/IMSLP01301-BWV1010.pdf)
 
 | Work | Movement | Result | Candidate and evidence |

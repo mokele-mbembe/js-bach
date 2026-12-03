@@ -38,7 +38,8 @@ const fugue848 = "/corpus/works/bwv848/fugue.js";
 const repeatPrelude = "/corpus/works/bwv869/prelude.js";
 const published030 = { download: 2_393_654, unpacked: 6_135_660, count: 7, body: 41_380, transfer: 42_929 };
 const published060 = { count: 16, body: 47_418, transfer: 51_291, catalogBody: 3_630 };
-const wave1Batch2b = { count: 16, body: 50_307, transfer: 54_180, catalogBody: 6_519 };
+const wave1Batch3 = { count: 16, body: 51_971, transfer: 55_844, catalogBody: 8_183 };
+const wave1Batch4 = { count: 16, body: 53_064, transfer: 56_937, catalogBody: 9_276 };
 const compactFirstPlay = { count: 16, nonCatalogueTransferBudget: 52_000 - published060.catalogBody };
 
 async function play(page: Page, title: string): Promise<void> {
@@ -87,6 +88,37 @@ async function checkCelloDemo(page: Page, address: string, requests: Request[]):
   assert.deepEqual(scorePaths(), ["/corpus/catalog.js", route(linked.movementId),
     ...available.filter((entry) => entry !== linked).map(({ movementId }) => route(movementId))]);
   assert.ok(suiteRequests().every(({ origin }) => origin === url.origin), "Cello playback should work offline");
+}
+
+async function checkCelloDefaults(page: Page, address: string, requests: Request[]): Promise<void> {
+  const url = new URL(address);
+  const selectedMovement = page.locator("#movement-choices input:checked");
+  const corpusPaths = (since: number) => requests.slice(since).map((request) => new URL(request.url()).pathname)
+    .filter((path) => path.startsWith("/corpus/"));
+
+  for (const [workId, movementId, title] of [
+    ["bwv1009", "prelude", "Prelude"], ["bwv1010", "allemande", "Allemande"],
+  ]) {
+    url.search = new URLSearchParams({ work: workId }).toString();
+    const firstRequest = requests.length;
+    await page.goto(url.href);
+    await play(page, title);
+    assert.equal(await selectedMovement.inputValue(), movementId);
+    assert.deepEqual(corpusPaths(firstRequest), [catalog, `/corpus/works/${workId}/${movementId}.js`]);
+    await page.locator("#stop").click();
+  }
+
+  // Work selection retains the previous movement type within the same genre.
+  // Start from the WTC to exercise the suite default when selecting a work.
+  await page.goto(address);
+  await page.getByText("Ready", { exact: true }).waitFor();
+  const firstRequest = requests.length;
+  await page.locator("#works").getByText(/^BWV 1009 · /).click();
+  await play(page, "Prelude");
+  assert.equal(await selectedMovement.inputValue(), "prelude");
+  assert.equal(new URL(page.url()).searchParams.get("movement"), "prelude");
+  assert.deepEqual(corpusPaths(firstRequest), ["/corpus/works/bwv1009/prelude.js"]);
+  await page.locator("#stop").click();
 }
 
 async function checkCollectionDeepLinks(page: Page, address: string, requests: Request[], collection: string) {
@@ -360,6 +392,7 @@ async function checkDemo(address: string, packageRoot: string) {
     await checkCelloDemo(page, address, requests);
     const origin = new URL(address).origin;
     await page.route((target) => target.origin !== origin, (route) => route.abort());
+    await checkCelloDefaults(page, address, requests);
     const collectionChecks = [
       await checkCollectionDeepLinks(page, address, requests, "Two-Part Inventions"),
       await checkCollectionDeepLinks(page, address, requests, "Three-Part Sinfonias"),
@@ -423,10 +456,11 @@ try {
       "| First play | Requests | Response body bytes | Response bytes with headers |", "| --- | ---: | ---: | ---: |",
       `| Published 0.3.0 | ${published030.count} | ${published030.body} | ${published030.transfer} |`,
       `| Published 0.6.0 | ${published060.count} | ${published060.body} | ${published060.transfer} |`,
-      `| Wave 1 Batch 2b (PR #53) | ${wave1Batch2b.count} | ${wave1Batch2b.body} | ${wave1Batch2b.transfer} |`,
+      `| Wave 1 Batch 3 (PR #54) | ${wave1Batch3.count} | ${wave1Batch3.body} | ${wave1Batch3.transfer} |`,
+      `| Wave 1 Batch 4 | ${wave1Batch4.count} | ${wave1Batch4.body} | ${wave1Batch4.transfer} |`,
       `| Playwright-observed page requests | ${firstPlay.count} | ${firstPlay.body} | ${firstPlay.transfer} |`,
       `| Catalog and movement | ${firstScore.count} | ${firstScore.body} | ${firstScore.transfer} |`, "",
-      `The gzipped catalogue body is ${catalogBody} B, a change of ${catalogBody - published060.catalogBody} B from 0.6.0 and ${catalogBody - wave1Batch2b.catalogBody} B from Batch 2b. The ${compactFirstPlay.nonCatalogueTransferBudget} B budget covers all other cold-transfer bytes.`, "",
+      `The gzipped catalogue body is ${catalogBody} B, a change of ${catalogBody - published060.catalogBody} B from 0.6.0 and ${catalogBody - wave1Batch4.catalogBody} B from Batch 4. The ${compactFirstPlay.nonCatalogueTransferBudget} B budget covers all other cold-transfer bytes.`, "",
       "### Cold first play by sample", "",
       "| Movement | Requests | Response body bytes | Response bytes with headers |", "| --- | ---: | ---: | ---: |",
       ...coldSamples.map(({ workId, movementId, count, body, transfer }) => `| ${workId}/${movementId} | ${count} | ${body} | ${transfer} |`), "",
@@ -436,6 +470,7 @@ try {
       "The packaged /library API passed Node import, read-only voice and event queries including the BWV 848 tie across source voice IDs, and TypeScript declaration checks. Chromium verified scheduled note clocks and seeking, initial mute and stereo pan, name and ID voice controls, callback stops and rejections, and cancellation.", "",
       "Chromium verified the packaged signature API's four triangle oscillator pitches in order, early stop, and playback without score requests.", "",
       "The installed CLI opened a BWV 1007 movement deep link with only the local catalog and selected score. Chromium then played every available movement from the suite.", "",
+      "Work-only links selected and played Prelude for BWV 1009 and Allemande for BWV 1010. Switching from the WTC to BWV 1009 loaded only the suite's Prelude.", "",
       ...collectionChecks.map(({ collection, played, unavailable }) =>
         `Chromium played and stopped ${played} available movements in ${collection} from offline CLI deep links. Each requested only the local catalogue and its own score. The ${unavailable} unavailable movements displayed their pending reasons without requesting a score.`), "",
       "The installed CLI opened the BWV 1043 Vivace deep link and mixed six independent part buses offline. The other two concerto movements showed their unavailable state without requesting score payloads. The packaged browser API scheduled and isolated each part in solo and checked every full-movement note callback against the published timeline.", "",

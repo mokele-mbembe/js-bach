@@ -1,0 +1,157 @@
+{
+  "workId": "bwv1012",
+  "catalogue": {
+    "number": "1012",
+    "label": "BWV 1012",
+    "sortKey": 1012
+  },
+  "title": "Cello Suite No. 6 in D major",
+  "key": "D major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Cello Suites",
+  "genre": "suite",
+  "instrumentation": [
+    "cello"
+  ],
+  "aliases": [
+    "BWV 1012",
+    "Cello Suite No. 6",
+    "Suite for five-string cello"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "unavailable",
+  "movements": [
+    {
+      "id": "bwv1012-prelude",
+      "movementId": "prelude",
+      "kind": "prelude",
+      "title": "Prelude",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/b/b9/IMSLP01303-BWV1012.pdf"
+        },
+        "pending": [
+          {
+            "kind": "edition",
+            "measure": "9, 71",
+            "description": "The BGA print switches from bass clef to alto in m. 9 and uses soprano C clef from m. 71. PDMX #1107501 prints only bass clef. The digital candidates with clef changes need a clean MIDI reference."
+          },
+          {
+            "kind": "reference",
+            "measure": "opening",
+            "description": "The D-major cello editions #4601476 and #5073039 have malformed full-suite MIDI. The piano Prelude #5974190 has matched attacks in its own edition and is a separate arrangement."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1012-allemande",
+      "movementId": "allemande",
+      "kind": "allemande",
+      "title": "Allemande",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/b/b9/IMSLP01303-BWV1012.pdf"
+        },
+        "pending": [
+          {
+            "kind": "navigation",
+            "measure": "first reprise",
+            "description": "In PDMX #4601476 and #5073039 an opening reprise includes the preceding Prelude and cannot be isolated as a movement. Both native MIDI exports also fail reference validation."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1012-courante",
+      "movementId": "courante",
+      "kind": "courante",
+      "title": "Courante",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/b/b9/IMSLP01303-BWV1012.pdf"
+        },
+        "pending": [
+          {
+            "kind": "reference",
+            "measure": "28–29",
+            "description": "Written-order comparison with Mutopia #1504 diverges at the second-reprise pickup. The PDMX cello MIDI pairs fail reference validation, and PDMX #5939790 is a flute arrangement."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1012-sarabande",
+      "movementId": "sarabande",
+      "kind": "sarabande",
+      "title": "Sarabande",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/b/b9/IMSLP01303-BWV1012.pdf"
+        },
+        "pending": [
+          {
+            "kind": "edition",
+            "measure": "11, 24, 29",
+            "description": "PDMX cello scores and the separate Mutopia #1505 MIDI differ at four written attacks in these measures, including C4 versus C-sharp4 in m. 11. Resolve the edition differences and obtain a valid same-edition MIDI."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1012-gavotte",
+      "movementId": "gavotte",
+      "kind": "gavotte",
+      "title": "Gavotte I & II",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/b/b9/IMSLP01303-BWV1012.pdf"
+        },
+        "pending": [
+          {
+            "kind": "navigation",
+            "measure": "Gavotte I, m. 28",
+            "description": "The PDMX cello scores direct a To Coda to the Gigue pickup. The BGA print asks for a return to Gavotte I after Gavotte II. The standalone PDMX #5963198 is a guitar adaptation."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1012-gigue",
+      "movementId": "gigue",
+      "kind": "gigue",
+      "title": "Gigue",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/b/b9/IMSLP01303-BWV1012.pdf"
+        },
+        "pending": [
+          {
+            "kind": "navigation",
+            "measure": "pickup",
+            "description": "PDMX #4601476 and #5073039 attach the Gavottes' Coda target to the opening of the Gigue. A separate D-major cello source and valid reference are still needed."
+          }
+        ]
+      }
+    }
+  ]
+}
