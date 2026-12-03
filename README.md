@@ -9,6 +9,8 @@ Wave 1 source builds list all 15 Two-Part Inventions (BWV 772–786) and all 15 
 
 The source catalogue lists all 36 movements of the six Cello Suites (BWV 1007–1012) and gives the verification status of each. All six movements of BWV 1009 are playable in repository builds. Open `?work=bwv1010&movement=allemande` to hear the newly verified Allemande from Suite No. 4. [Suites 2–4 source audit](docs/bwv1008-1010-sources.md) · [Suite 5 source audit](docs/bwv1011-sources.md) · [Suite 6 source audit](docs/bwv1012-sources.md) · [Mutopia recovery audit](docs/bwv1009-1010-mutopia.md)
 
+The source catalogue lists all 32 movements of the Goldberg Variations (BWV 988). Six variations are playable with Tier 1 verification. The offline player opens Variation 7 by default while the Aria and its da capo return are pending. [Goldberg Variations source audit](docs/bwv988-sources.md)
+
 With `@mokele-mbembe/js-bach@preview` installed in your browser app, attach the B–A–C–H motif to a button.
 
 ```js

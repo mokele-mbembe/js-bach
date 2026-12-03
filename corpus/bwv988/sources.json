@@ -1,0 +1,1169 @@
+{
+  "workId": "bwv988",
+  "catalogue": {
+    "number": "988",
+    "label": "BWV 988",
+    "sortKey": 988
+  },
+  "title": "Goldberg Variations",
+  "key": "G major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Goldberg Variations",
+  "genre": "variations",
+  "instrumentation": [
+    "harpsichord"
+  ],
+  "aliases": [
+    "BWV 988",
+    "Goldberg-Variationen",
+    "Clavier-Übung IV"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "variation-07",
+  "movements": [
+    {
+      "id": "bwv988-aria",
+      "movementId": "aria",
+      "kind": "aria",
+      "title": "Aria",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Carl Ferdinand Becker / Bach-Gesellschaft, Leipzig, 1853 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/f/f8/IMSLP00823-BWV0988.pdf",
+          "sha256": "f1600d575f7ee5fec1cf199cbdfe2884ba13669cb0eda0785c3835f33395b994"
+        },
+        "pending": [
+          {
+            "kind": "ornaments",
+            "measure": "BGA mm. 2, 4, 6, 9 and their reprise occurrences",
+            "description": "The CC0 MXL and MIDI leave 62 score-only and 97 MIDI-only onsets. BGA confirms the grace attachments and the turn and mordent, but measured realizations at mm. 6 and 9 still disagree."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv988-variation-01",
+      "movementId": "variation-01",
+      "kind": "variation",
+      "title": "Variation 1",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Carl Ferdinand Becker / Bach-Gesellschaft, Leipzig, 1853 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/f/f8/IMSLP00823-BWV0988.pdf",
+          "sha256": "f1600d575f7ee5fec1cf199cbdfe2884ba13669cb0eda0785c3835f33395b994"
+        },
+        "pending": [
+          {
+            "kind": "pitch",
+            "measure": "BGA m. 4 (PDMX mm. 69, 85)",
+            "description": "The crossed right-hand note at relative MIDI tick 5520 is D3 in BGA. The verits99 MXL and MIDI both play F-sharp3. The complete OpenGoldberg candidate has a separate native MIDI/reprise mismatch."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv988-variation-02",
+      "movementId": "variation-02",
+      "kind": "variation",
+      "title": "Variation 2",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Carl Ferdinand Becker / Bach-Gesellschaft, Leipzig, 1853 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/f/f8/IMSLP00823-BWV0988.pdf",
+          "sha256": "f1600d575f7ee5fec1cf199cbdfe2884ba13669cb0eda0785c3835f33395b994"
+        },
+        "pending": [
+          {
+            "kind": "pitch",
+            "measure": "BGA m. 20 (p. 266), second eighth in the lower treble voice",
+            "description": "BGA prints E4 on the bottom line of the treble staff. The verits99 pair reads D4. Its first and second endings and locally correct C-sharp5 in m. 18 do not resolve this pitch discrepancy."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv988-variation-03",
+      "movementId": "variation-03",
+      "kind": "variation",
+      "title": "Variation 3 — Canon at the Unison",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Carl Ferdinand Becker / Bach-Gesellschaft, Leipzig, 1853 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/f/f8/IMSLP00823-BWV0988.pdf",
+          "sha256": "f1600d575f7ee5fec1cf199cbdfe2884ba13669cb0eda0785c3835f33395b994"
+        },
+        "pending": [
+          {
+            "kind": "pitch",
+            "measure": "BGA mm. 6, 10–11 (p. 267)",
+            "description": "The second C5 in m. 6 carries the earlier sharp. BGA also prints D-sharp5 in mm. 10–11. The verits99 pair plays these as C-natural and D-natural."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv988-variation-04",
+      "movementId": "variation-04",
+      "kind": "variation",
+      "title": "Variation 4",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Carl Ferdinand Becker / Bach-Gesellschaft, Leipzig, 1853 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/f/f8/IMSLP00823-BWV0988.pdf",
+          "sha256": "f1600d575f7ee5fec1cf199cbdfe2884ba13669cb0eda0785c3835f33395b994"
+        },
+        "pending": [
+          {
+            "kind": "tie",
+            "measure": "BGA closing first ending (p. 268); PDMX m. 276",
+            "description": "The print ties C4 into the closing first ending. The verits99 pair keeps the F-sharp4 tie but reattacks the C4 at relative MIDI tick 33840. OpenGoldberg retains the originating tie but its complete MusicXML file still needs a separate source review."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv988-variation-05",
+      "movementId": "variation-05",
+      "kind": "variation",
+      "title": "Variation 5",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Carl Ferdinand Becker / Bach-Gesellschaft, Leipzig, 1853 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/f/f8/IMSLP00823-BWV0988.pdf",
+          "sha256": "f1600d575f7ee5fec1cf199cbdfe2884ba13669cb0eda0785c3835f33395b994"
+        },
+        "pending": [
+          {
+            "kind": "pitch",
+            "measure": "BGA m. 14 (p. 269)",
+            "description": "The lower treble staff has B4 on the second sixteenth of beat 2. The verits99 pair uses G4 at relative MIDI ticks 19320 and 42360."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv988-variation-06",
+      "movementId": "variation-06",
+      "kind": "variation",
+      "title": "Variation 6 — Canon at the Second",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Carl Ferdinand Becker / Bach-Gesellschaft, Leipzig, 1853 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/f/f8/IMSLP00823-BWV0988.pdf",
+          "sha256": "f1600d575f7ee5fec1cf199cbdfe2884ba13669cb0eda0785c3835f33395b994"
+        },
+        "pending": [
+          {
+            "kind": "pitch",
+            "measure": "BGA m. 11 (p. 270), PDMX mm. 369 and 385",
+            "description": "The engraved flat before B-flat4 on the last beat is absent from the verits99 pitch data. Both source files play B-natural4."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv988-variation-07",
+      "movementId": "variation-07",
+      "kind": "variation",
+      "title": "Variation 7",
+      "availability": "playable",
+      "score": {
+        "file": "goldberg.mxl",
+        "edition": "PDMX v9, MuseScore 1671046",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/6/1671046.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/7/21/QmPg6enJ5nvsjh8U5AMmrKhQhMoLcYEf3ejBURd5sFZdop.mxl",
+        "sha256": "e435c546e85ba8a7a0d1f46cd181abed8ed688721a78662ba3fe0c61e5c9e177",
+        "upstream": "https://musescore.com/user/13172/scores/1671046",
+        "measureRange": [
+          423,
+          487
+        ],
+        "editionNotes": "BGA p. 271 confirms the 6/8 metre and the C5–B4, B4–C-sharp5 and C-sharp5–D5 grace/principal pairs in mm. 8, 15 and 16. The MXL writes out both reprises; native MIDI principal shifts and added grace onsets are individually recorded."
+      },
+      "referenceMidi": {
+        "file": "goldberg.reference.mid",
+        "edition": "PDMX v9, MuseScore 1671046",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/6/1671046.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/7/21/QmPg6enJ5nvsjh8U5AMmrKhQhMoLcYEf3ejBURd5sFZdop.mid",
+        "sha256": "95f7992bcdc5d85a0d6921caf9de2f1a0fae48196a3f6fc991514bded41bbfbf",
+        "typesetter": "verits99",
+        "repeatMode": "performed",
+        "tickRange": [
+          531840,
+          624000
+        ]
+      },
+      "expected": {
+        "measures": 64,
+        "attacks": 822,
+        "collapsedMidiUnisons": [],
+        "graceNotes": 6,
+        "shiftedMidiAttacks": [
+          {
+            "scoreTick": 1008,
+            "midiTick": 10560,
+            "midiPitch": 71
+          },
+          {
+            "scoreTick": 2016,
+            "midiTick": 20400,
+            "midiPitch": 73
+          },
+          {
+            "scoreTick": 2160,
+            "midiTick": 22080,
+            "midiPitch": 74
+          },
+          {
+            "scoreTick": 3312,
+            "midiTick": 33600,
+            "midiPitch": 71
+          },
+          {
+            "scoreTick": 4320,
+            "midiTick": 43440,
+            "midiPitch": 73
+          },
+          {
+            "scoreTick": 4464,
+            "midiTick": 45120,
+            "midiPitch": 74
+          }
+        ],
+        "midiOnlyAttacks": [
+          {
+            "tick": 10080,
+            "midiPitch": 72
+          },
+          {
+            "tick": 20160,
+            "midiPitch": 71
+          },
+          {
+            "tick": 21600,
+            "midiPitch": 73
+          },
+          {
+            "tick": 33120,
+            "midiPitch": 72
+          },
+          {
+            "tick": 43200,
+            "midiPitch": 71
+          },
+          {
+            "tick": 44640,
+            "midiPitch": 73
+          }
+        ]
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv988-variation-08",
+      "movementId": "variation-08",
+      "kind": "variation",
+      "title": "Variation 8",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Carl Ferdinand Becker / Bach-Gesellschaft, Leipzig, 1853 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/f/f8/IMSLP00823-BWV0988.pdf",
+          "sha256": "f1600d575f7ee5fec1cf199cbdfe2884ba13669cb0eda0785c3835f33395b994"
+        },
+        "pending": [
+          {
+            "kind": "pitch",
+            "measure": "BGA m. 3 (p. 272)",
+            "description": "The second sixteenth is D4 in the BGA print and OpenGoldberg. The verits99 pair uses E4 at relative MIDI ticks 3000 and 26040. Its separate m. 24 grace delay is identifiable but does not explain this pitch."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv988-variation-09",
+      "movementId": "variation-09",
+      "kind": "variation",
+      "title": "Variation 9 — Canon at the Third",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Carl Ferdinand Becker / Bach-Gesellschaft, Leipzig, 1853 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/f/f8/IMSLP00823-BWV0988.pdf",
+          "sha256": "f1600d575f7ee5fec1cf199cbdfe2884ba13669cb0eda0785c3835f33395b994"
+        },
+        "pending": [
+          {
+            "kind": "pitch",
+            "measure": "BGA m. 16 (p. 273), third eighth after the downbeat",
+            "description": "D2 at the closing bass attack agrees with the OpenGoldberg score. The verits99 pair plays E2 at relative ticks 44880 and 60240. OpenGoldberg has an unmatched tie in m. 13."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv988-variation-10",
+      "movementId": "variation-10",
+      "kind": "variation",
+      "title": "Variation 10 — Fughetta",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Carl Ferdinand Becker / Bach-Gesellschaft, Leipzig, 1853 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/f/f8/IMSLP00823-BWV0988.pdf",
+          "sha256": "f1600d575f7ee5fec1cf199cbdfe2884ba13669cb0eda0785c3835f33395b994"
+        },
+        "pending": [
+          {
+            "kind": "ornaments",
+            "measure": "BGA m. 8 (p. 274)",
+            "description": "The print places the B3 ornament before the A3 on beat 2. The verits99 pair extends the measured C4/B3 realization 120 MIDI ticks into the second beat before resuming the A3."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv988-variation-11",
+      "movementId": "variation-11",
+      "kind": "variation",
+      "title": "Variation 11",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Carl Ferdinand Becker / Bach-Gesellschaft, Leipzig, 1853 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/f/f8/IMSLP00823-BWV0988.pdf",
+          "sha256": "f1600d575f7ee5fec1cf199cbdfe2884ba13669cb0eda0785c3835f33395b994"
+        },
+        "pending": [
+          {
+            "kind": "ornaments",
+            "measure": "BGA mm. 7, 13–15 (p. 275)",
+            "description": "The 12/16 print ties D5 beneath an ornament in mm. 13–15. The verits99 rendition shortens the distinct E5 in m. 15 by continuing the measured trill. Reconcile the linked differences in attack counts at mm. 7 and 15 before admission."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv988-variation-12",
+      "movementId": "variation-12",
+      "kind": "variation",
+      "title": "Variation 12 — Canon at the Fourth",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Carl Ferdinand Becker / Bach-Gesellschaft, Leipzig, 1853 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/f/f8/IMSLP00823-BWV0988.pdf",
+          "sha256": "f1600d575f7ee5fec1cf199cbdfe2884ba13669cb0eda0785c3835f33395b994"
+        },
+        "pending": [
+          {
+            "kind": "tie",
+            "measure": "PDMX m. 754, voice 2",
+            "description": "The native score has an unmatched tie continuation in the second reprise. Its native reference also has four displaced principals and four added grace attacks."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv988-variation-13",
+      "movementId": "variation-13",
+      "kind": "variation",
+      "title": "Variation 13",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Carl Ferdinand Becker / Bach-Gesellschaft, Leipzig, 1853 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/f/f8/IMSLP00823-BWV0988.pdf",
+          "sha256": "f1600d575f7ee5fec1cf199cbdfe2884ba13669cb0eda0785c3835f33395b994"
+        },
+        "pending": [
+          {
+            "kind": "tie",
+            "measure": "PDMX m. 813, voice 2; m. 783 upper G5",
+            "description": "The second reprise enters with an unmatched tie continuation. Fifteen score and fifteen MIDI onsets also disagree, beginning with the written G5 at relative tick 2460 versus MIDI tick 2430."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv988-variation-14",
+      "movementId": "variation-14",
+      "kind": "variation",
+      "title": "Variation 14",
+      "availability": "playable",
+      "score": {
+        "file": "goldberg.mxl",
+        "edition": "PDMX v9, MuseScore 1671046",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/6/1671046.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/7/21/QmPg6enJ5nvsjh8U5AMmrKhQhMoLcYEf3ejBURd5sFZdop.mxl",
+        "sha256": "e435c546e85ba8a7a0d1f46cd181abed8ed688721a78662ba3fe0c61e5c9e177",
+        "upstream": "https://musescore.com/user/13172/scores/1671046",
+        "measureRange": [
+          846,
+          910
+        ],
+        "editionNotes": "BGA pp. 280–281 mark a 2 Clav., in 3/4. In the lower treble staff, m. 3 reads G4–E4–B3–E4; the final 32nd note of m. 25 has G-sharp4. The MXL preserves those pitches and writes out both reprises, including measured realizations of the long ornaments."
+      },
+      "referenceMidi": {
+        "file": "goldberg.reference.mid",
+        "edition": "PDMX v9, MuseScore 1671046",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/6/1671046.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/7/21/QmPg6enJ5nvsjh8U5AMmrKhQhMoLcYEf3ejBURd5sFZdop.mid",
+        "sha256": "95f7992bcdc5d85a0d6921caf9de2f1a0fae48196a3f6fc991514bded41bbfbf",
+        "typesetter": "verits99",
+        "repeatMode": "performed",
+        "tickRange": [
+          1188000,
+          1280160
+        ]
+      },
+      "expected": {
+        "measures": 64,
+        "attacks": 1360,
+        "collapsedMidiUnisons": []
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv988-variation-15",
+      "movementId": "variation-15",
+      "kind": "variation",
+      "title": "Variation 15 — Canon at the Fifth",
+      "key": "G minor",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Carl Ferdinand Becker / Bach-Gesellschaft, Leipzig, 1853 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/f/f8/IMSLP00823-BWV0988.pdf",
+          "sha256": "f1600d575f7ee5fec1cf199cbdfe2884ba13669cb0eda0785c3835f33395b994"
+        },
+        "pending": [
+          {
+            "kind": "rhythm",
+            "measure": "BGA m. 8 (p. 282); PDMX mm. 919 and 935",
+            "description": "The 2/4 G-minor print has a sixteenth rest before F-sharp4–G4–A4 in the lower treble voice, at local ticks 600, 720 and 840. The verits99 pair plays each 120 ticks early. Its key signature also inherits one sharp where BGA uses two flats."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv988-variation-16",
+      "movementId": "variation-16",
+      "kind": "variation",
+      "title": "Variation 16 — Ouverture",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Carl Ferdinand Becker / Bach-Gesellschaft, Leipzig, 1853 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/f/f8/IMSLP00823-BWV0988.pdf",
+          "sha256": "f1600d575f7ee5fec1cf199cbdfe2884ba13669cb0eda0785c3835f33395b994"
+        },
+        "pending": [
+          {
+            "kind": "meter",
+            "measure": "BGA first volta and 3/8 entry (p. 285); PDMX mm. 977–1032",
+            "description": "The BGA dotted 2/2 Ouverture moves to 3/8 in the second ending. The verits99 pair rebars the entire second section in 2/2. OpenGoldberg retains the meter change but has a malformed ending and native MIDI differences."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv988-variation-17",
+      "movementId": "variation-17",
+      "kind": "variation",
+      "title": "Variation 17",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Carl Ferdinand Becker / Bach-Gesellschaft, Leipzig, 1853 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/f/f8/IMSLP00823-BWV0988.pdf",
+          "sha256": "f1600d575f7ee5fec1cf199cbdfe2884ba13669cb0eda0785c3835f33395b994"
+        },
+        "pending": [
+          {
+            "kind": "pitch",
+            "measure": "BGA mm. 20, 28–29 (p. 287)",
+            "description": "BGA confirms the m. 28 E5 grace before D5. The lower staff starts m. 29 on B3; the verits99 pair plays G3 at relative MIDI ticks 63360 and 86400. Its m. 20 D-sharp4 is also expanded across the printed onset."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv988-variation-18",
+      "movementId": "variation-18",
+      "kind": "variation",
+      "title": "Variation 18 — Canon at the Sixth",
+      "availability": "playable",
+      "score": {
+        "file": "goldberg.mxl",
+        "edition": "PDMX v9, MuseScore 1671046",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/6/1671046.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/7/21/QmPg6enJ5nvsjh8U5AMmrKhQhMoLcYEf3ejBURd5sFZdop.mxl",
+        "sha256": "e435c546e85ba8a7a0d1f46cd181abed8ed688721a78662ba3fe0c61e5c9e177",
+        "upstream": "https://musescore.com/user/13172/scores/1671046",
+        "measureRange": [
+          1097,
+          1161
+        ],
+        "editionNotes": "BGA p. 288 confirms both reprises, the cut-time meter, and the opening sustained B4 against the late G5 and lower G3–A3–B3–C4 entry. The two native reprise passages preserve the attacks and durations of both passes."
+      },
+      "referenceMidi": {
+        "file": "goldberg.reference.mid",
+        "edition": "PDMX v9, MuseScore 1671046",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/6/1671046.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/7/21/QmPg6enJ5nvsjh8U5AMmrKhQhMoLcYEf3ejBURd5sFZdop.mid",
+        "sha256": "95f7992bcdc5d85a0d6921caf9de2f1a0fae48196a3f6fc991514bded41bbfbf",
+        "typesetter": "verits99",
+        "repeatMode": "performed",
+        "tickRange": [
+          1545120,
+          1668000
+        ]
+      },
+      "expected": {
+        "measures": 64,
+        "attacks": 608,
+        "collapsedMidiUnisons": []
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv988-variation-19",
+      "movementId": "variation-19",
+      "kind": "variation",
+      "title": "Variation 19",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Carl Ferdinand Becker / Bach-Gesellschaft, Leipzig, 1853 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/f/f8/IMSLP00823-BWV0988.pdf",
+          "sha256": "f1600d575f7ee5fec1cf199cbdfe2884ba13669cb0eda0785c3835f33395b994"
+        },
+        "pending": [
+          {
+            "kind": "tie",
+            "measure": "BGA mm. 31–32 (p. 289); PDMX mm. 1209–1210 and 1225–1226",
+            "description": "BGA ties the closing C4 across the barline. The verits99 pair reattacks it at movement-relative MIDI ticks 33840 and 45360 without a written tie."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv988-variation-20",
+      "movementId": "variation-20",
+      "kind": "variation",
+      "title": "Variation 20",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Carl Ferdinand Becker / Bach-Gesellschaft, Leipzig, 1853 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/f/f8/IMSLP00823-BWV0988.pdf",
+          "sha256": "f1600d575f7ee5fec1cf199cbdfe2884ba13669cb0eda0785c3835f33395b994"
+        },
+        "pending": [
+          {
+            "kind": "pitch",
+            "measure": "BGA mm. 13–14 (p. 290)",
+            "description": "BGA m. 13 prints G4 on the last note of the fifth treble triplet, and m. 14 explicitly repeats C-sharp4 in the lower staff. The verits99 pair substitutes F-sharp4 and C-natural4."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv988-variation-21",
+      "movementId": "variation-21",
+      "kind": "variation",
+      "title": "Variation 21 — Canon at the Seventh",
+      "key": "G minor",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Carl Ferdinand Becker / Bach-Gesellschaft, Leipzig, 1853 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/f/f8/IMSLP00823-BWV0988.pdf",
+          "sha256": "f1600d575f7ee5fec1cf199cbdfe2884ba13669cb0eda0785c3835f33395b994"
+        },
+        "pending": [
+          {
+            "kind": "pitch",
+            "measure": "BGA m. 4 (p. 292)",
+            "description": "The last F4 of the bar carries the earlier sharp with no cancellation in the print. The verits99 pair writes F-natural at relative MIDI ticks 7560 and 22920."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv988-variation-22",
+      "movementId": "variation-22",
+      "kind": "variation",
+      "title": "Variation 22",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Carl Ferdinand Becker / Bach-Gesellschaft, Leipzig, 1853 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/f/f8/IMSLP00823-BWV0988.pdf",
+          "sha256": "f1600d575f7ee5fec1cf199cbdfe2884ba13669cb0eda0785c3835f33395b994"
+        },
+        "pending": [
+          {
+            "kind": "pitch",
+            "measure": "BGA mm. 18, 28 (p. 293)",
+            "description": "BGA has D4 at m. 18 beat 2 where the verits99 pair plays C4. Both native files also lack the two bass half notes F-sharp3 and G3 at m. 28."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv988-variation-23",
+      "movementId": "variation-23",
+      "kind": "variation",
+      "title": "Variation 23",
+      "availability": "playable",
+      "score": {
+        "file": "goldberg.mxl",
+        "edition": "PDMX v9, MuseScore 1671046",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/6/1671046.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/7/21/QmPg6enJ5nvsjh8U5AMmrKhQhMoLcYEf3ejBURd5sFZdop.mxl",
+        "sha256": "e435c546e85ba8a7a0d1f46cd181abed8ed688721a78662ba3fe0c61e5c9e177",
+        "upstream": "https://musescore.com/user/13172/scores/1671046",
+        "measureRange": [
+          1390,
+          1454
+        ],
+        "editionNotes": "BGA pp. 294–295 confirm the 3/4 metre, repeat after m. 16, and the ornaments at mm. 17–20 and 23. The native edition realizes the m. 23 E5 ornament explicitly. Fourteen MIDI-only onsets match written grace notes in both B reprises."
+      },
+      "referenceMidi": {
+        "file": "goldberg.reference.mid",
+        "edition": "PDMX v9, MuseScore 1671046",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/6/1671046.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/7/21/QmPg6enJ5nvsjh8U5AMmrKhQhMoLcYEf3ejBURd5sFZdop.mid",
+        "sha256": "95f7992bcdc5d85a0d6921caf9de2f1a0fae48196a3f6fc991514bded41bbfbf",
+        "typesetter": "verits99",
+        "repeatMode": "performed",
+        "tickRange": [
+          1998480,
+          2090640
+        ]
+      },
+      "expected": {
+        "measures": 64,
+        "attacks": 1458,
+        "collapsedMidiUnisons": [],
+        "graceNotes": 14,
+        "midiOnlyAttacks": [
+          {
+            "tick": 46560,
+            "midiPitch": 79
+          },
+          {
+            "tick": 47040,
+            "midiPitch": 76
+          },
+          {
+            "tick": 48000,
+            "midiPitch": 69
+          },
+          {
+            "tick": 48480,
+            "midiPitch": 66
+          },
+          {
+            "tick": 49440,
+            "midiPitch": 59
+          },
+          {
+            "tick": 49920,
+            "midiPitch": 55
+          },
+          {
+            "tick": 50400,
+            "midiPitch": 52
+          },
+          {
+            "tick": 69600,
+            "midiPitch": 79
+          },
+          {
+            "tick": 70080,
+            "midiPitch": 76
+          },
+          {
+            "tick": 71040,
+            "midiPitch": 69
+          },
+          {
+            "tick": 71520,
+            "midiPitch": 66
+          },
+          {
+            "tick": 72480,
+            "midiPitch": 59
+          },
+          {
+            "tick": 72960,
+            "midiPitch": 55
+          },
+          {
+            "tick": 73440,
+            "midiPitch": 52
+          }
+        ]
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv988-variation-24",
+      "movementId": "variation-24",
+      "kind": "variation",
+      "title": "Variation 24 — Canon at the Octave",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Carl Ferdinand Becker / Bach-Gesellschaft, Leipzig, 1853 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/f/f8/IMSLP00823-BWV0988.pdf",
+          "sha256": "f1600d575f7ee5fec1cf199cbdfe2884ba13669cb0eda0785c3835f33395b994"
+        },
+        "pending": [
+          {
+            "kind": "pitch",
+            "measure": "BGA m. 10 (p. 296); PDMX m. 1481",
+            "description": "The BGA A reprise has the same C-sharp4 on both passes. The verits99 score uses a C-natural on the second pass, with a native onset at relative MIDI tick 54480. The m. 25 ornament timings also differ."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv988-variation-25",
+      "movementId": "variation-25",
+      "kind": "variation",
+      "title": "Variation 25",
+      "key": "G minor",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Carl Ferdinand Becker / Bach-Gesellschaft, Leipzig, 1853 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/f/f8/IMSLP00823-BWV0988.pdf",
+          "sha256": "f1600d575f7ee5fec1cf199cbdfe2884ba13669cb0eda0785c3835f33395b994"
+        },
+        "pending": [
+          {
+            "kind": "pitch",
+            "measure": "BGA m. 8 (p. 298); PDMX mm. 1561, 1568, 1577, 1584",
+            "description": "BGA prints F-sharp3 just before the end of m. 8. The verits99 pair uses F-natural3 at relative ticks 11340 and 34380 and also has 14 score-only, 34 MIDI-only and two G3 multiplicity discrepancies across the movement."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv988-variation-26",
+      "movementId": "variation-26",
+      "kind": "variation",
+      "title": "Variation 26",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Carl Ferdinand Becker / Bach-Gesellschaft, Leipzig, 1853 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/f/f8/IMSLP00823-BWV0988.pdf",
+          "sha256": "f1600d575f7ee5fec1cf199cbdfe2884ba13669cb0eda0785c3835f33395b994"
+        },
+        "pending": [
+          {
+            "kind": "rhythm",
+            "measure": "BGA m. 1 (p. 300); PDMX m. 1586",
+            "description": "BGA sets 18/16 against 3/4 across the staves. The verits99 pair uses a common 3/4 meter with sixteenth-note tuplets. The printed rhythmic grouping and native grace evidence need to be reconciled before admission."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv988-variation-27",
+      "movementId": "variation-27",
+      "kind": "variation",
+      "title": "Variation 27 — Canon at the Ninth",
+      "availability": "playable",
+      "score": {
+        "file": "goldberg.mxl",
+        "edition": "PDMX v9, MuseScore 1671046",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/6/1671046.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/7/21/QmPg6enJ5nvsjh8U5AMmrKhQhMoLcYEf3ejBURd5sFZdop.mxl",
+        "sha256": "e435c546e85ba8a7a0d1f46cd181abed8ed688721a78662ba3fe0c61e5c9e177",
+        "upstream": "https://musescore.com/user/13172/scores/1671046",
+        "measureRange": [
+          1650,
+          1714
+        ],
+        "editionNotes": "BGA pp. 302–303 confirm the two-voice canon at the ninth in 6/8 and the ornaments at mm. 7–10, 14–15 and 32. The MXL writes out the reprises and realizes the engraved ornaments as measured notes."
+      },
+      "referenceMidi": {
+        "file": "goldberg.reference.mid",
+        "edition": "PDMX v9, MuseScore 1671046",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/6/1671046.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/7/21/QmPg6enJ5nvsjh8U5AMmrKhQhMoLcYEf3ejBURd5sFZdop.mid",
+        "sha256": "95f7992bcdc5d85a0d6921caf9de2f1a0fae48196a3f6fc991514bded41bbfbf",
+        "typesetter": "verits99",
+        "repeatMode": "performed",
+        "tickRange": [
+          2419680,
+          2511840
+        ]
+      },
+      "expected": {
+        "measures": 64,
+        "attacks": 1172,
+        "collapsedMidiUnisons": []
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv988-variation-28",
+      "movementId": "variation-28",
+      "kind": "variation",
+      "title": "Variation 28",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Carl Ferdinand Becker / Bach-Gesellschaft, Leipzig, 1853 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/f/f8/IMSLP00823-BWV0988.pdf",
+          "sha256": "f1600d575f7ee5fec1cf199cbdfe2884ba13669cb0eda0785c3835f33395b994"
+        },
+        "pending": [
+          {
+            "kind": "pitch",
+            "measure": "BGA m. 3 (p. 303)",
+            "description": "The printed lower figure alternates C-sharp5 and D5 underneath a held A5 during beat 3. The verits99 pair repeats beat 2's D5/E5 figure here."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv988-variation-29",
+      "movementId": "variation-29",
+      "kind": "variation",
+      "title": "Variation 29",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Carl Ferdinand Becker / Bach-Gesellschaft, Leipzig, 1853 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/f/f8/IMSLP00823-BWV0988.pdf",
+          "sha256": "f1600d575f7ee5fec1cf199cbdfe2884ba13669cb0eda0785c3835f33395b994"
+        },
+        "pending": [
+          {
+            "kind": "pitch",
+            "measure": "BGA mm. 5, 9, 13 (p. 306)",
+            "description": "The last chord before the final chord of m. 5 is G4–B4–D5, the displaced note in m. 9 is C4, and m. 13 has F-sharp3. The verits99 pair differs at all three points. The m. 32 grace is identified separately."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv988-variation-30",
+      "movementId": "variation-30",
+      "kind": "variation",
+      "title": "Variation 30 — Quodlibet",
+      "availability": "playable",
+      "score": {
+        "file": "goldberg.mxl",
+        "edition": "PDMX v9, MuseScore 1671046",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/6/1671046.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/7/21/QmPg6enJ5nvsjh8U5AMmrKhQhMoLcYEf3ejBURd5sFZdop.mxl",
+        "sha256": "e435c546e85ba8a7a0d1f46cd181abed8ed688721a78662ba3fe0c61e5c9e177",
+        "upstream": "https://musescore.com/user/13172/scores/1671046",
+        "measureRange": [
+          1844,
+          1877
+        ],
+        "editionNotes": "BGA p. 308 confirms the four contrapuntal lines, common time, two reprises and trill signs in mm. 2, 4, 6, 10 and 14. The MXL writes out those ornaments and both reprises. Its first D3 eighth-note pickup follows 1680 leading ticks on the 480-PPQ MIDI grid; all 28 ornament onset shifts are explicitly anchored. BGA prints the Aria da capo instruction separately."
+      },
+      "referenceMidi": {
+        "file": "goldberg.reference.mid",
+        "edition": "PDMX v9, MuseScore 1671046",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/6/1671046.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/7/21/QmPg6enJ5nvsjh8U5AMmrKhQhMoLcYEf3ejBURd5sFZdop.mid",
+        "sha256": "95f7992bcdc5d85a0d6921caf9de2f1a0fae48196a3f6fc991514bded41bbfbf",
+        "typesetter": "verits99",
+        "repeatMode": "performed",
+        "tickRange": [
+          2699040,
+          2762400
+        ]
+      },
+      "expected": {
+        "measures": 33,
+        "attacks": 796,
+        "collapsedMidiUnisons": [],
+        "graceNotes": 0,
+        "shiftedMidiAttacks": [
+          {
+            "scoreTick": 534,
+            "midiTick": 5359,
+            "midiPitch": 54
+          },
+          {
+            "scoreTick": 546,
+            "midiTick": 5441,
+            "midiPitch": 54
+          },
+          {
+            "scoreTick": 774,
+            "midiTick": 7759,
+            "midiPitch": 54
+          },
+          {
+            "scoreTick": 786,
+            "midiTick": 7841,
+            "midiPitch": 54
+          },
+          {
+            "scoreTick": 798,
+            "midiTick": 7999,
+            "midiPitch": 54
+          },
+          {
+            "scoreTick": 810,
+            "midiTick": 8119,
+            "midiPitch": 54
+          },
+          {
+            "scoreTick": 822,
+            "midiTick": 8201,
+            "midiPitch": 54
+          },
+          {
+            "scoreTick": 870,
+            "midiTick": 8719,
+            "midiPitch": 71
+          },
+          {
+            "scoreTick": 882,
+            "midiTick": 8801,
+            "midiPitch": 71
+          },
+          {
+            "scoreTick": 1254,
+            "midiTick": 12559,
+            "midiPitch": 73
+          },
+          {
+            "scoreTick": 1266,
+            "midiTick": 12641,
+            "midiPitch": 73
+          },
+          {
+            "scoreTick": 2070,
+            "midiTick": 20719,
+            "midiPitch": 54
+          },
+          {
+            "scoreTick": 2082,
+            "midiTick": 20801,
+            "midiPitch": 54
+          },
+          {
+            "scoreTick": 2310,
+            "midiTick": 23119,
+            "midiPitch": 54
+          },
+          {
+            "scoreTick": 2322,
+            "midiTick": 23201,
+            "midiPitch": 54
+          },
+          {
+            "scoreTick": 2334,
+            "midiTick": 23359,
+            "midiPitch": 54
+          },
+          {
+            "scoreTick": 2346,
+            "midiTick": 23479,
+            "midiPitch": 54
+          },
+          {
+            "scoreTick": 2358,
+            "midiTick": 23561,
+            "midiPitch": 54
+          },
+          {
+            "scoreTick": 2406,
+            "midiTick": 24079,
+            "midiPitch": 71
+          },
+          {
+            "scoreTick": 2418,
+            "midiTick": 24161,
+            "midiPitch": 71
+          },
+          {
+            "scoreTick": 2790,
+            "midiTick": 27919,
+            "midiPitch": 73
+          },
+          {
+            "scoreTick": 2802,
+            "midiTick": 28001,
+            "midiPitch": 73
+          },
+          {
+            "scoreTick": 3558,
+            "midiTick": 35599,
+            "midiPitch": 75
+          },
+          {
+            "scoreTick": 3570,
+            "midiTick": 35681,
+            "midiPitch": 75
+          },
+          {
+            "scoreTick": 4326,
+            "midiTick": 43279,
+            "midiPitch": 78
+          },
+          {
+            "scoreTick": 5094,
+            "midiTick": 50959,
+            "midiPitch": 75
+          },
+          {
+            "scoreTick": 5106,
+            "midiTick": 51041,
+            "midiPitch": 75
+          },
+          {
+            "scoreTick": 5862,
+            "midiTick": 58639,
+            "midiPitch": 78
+          }
+        ]
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv988-aria-da-capo",
+      "movementId": "aria-da-capo",
+      "kind": "aria",
+      "title": "Aria da capo",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Carl Ferdinand Becker / Bach-Gesellschaft, Leipzig, 1853 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/f/f8/IMSLP00823-BWV0988.pdf",
+          "sha256": "f1600d575f7ee5fec1cf199cbdfe2884ba13669cb0eda0785c3835f33395b994"
+        },
+        "pending": [
+          {
+            "kind": "ornaments",
+            "measure": "BGA p. 308 returning to Aria mm. 2, 4, 6, 9",
+            "description": "The final Da Capo refers back to the Aria. Both PDMX slices have the same relative 62 score-only and 97 MIDI-only onsets, including the unresolved turn and mordent timings. No separate playback asset is generated."
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -48,6 +48,12 @@ const couranteTarget = `${packageName}/works/bwv1009/courante`;
 const gigueTarget = `${packageName}/works/bwv1010/gigue`;
 const scordaturaTarget = `${packageName}/works/bwv1011/sarabande`;
 const fourthSuiteAllemande = `${packageName}/works/bwv1010/allemande`;
+const goldberg = works.find(({ workId }) => workId === "bwv988") ?? assert.fail("BWV 988 is missing from the source catalogue");
+const goldbergWork = `${packageName}/works/${goldberg.workId}`;
+const goldbergMovements = scoredMovements.filter(({ workId }) => workId === goldberg.workId);
+const goldbergDefault = goldbergMovements.find(({ movementId }) => movementId === goldberg.defaultMovementId) ??
+  assert.fail("BWV 988 must have a playable default");
+const goldbergTarget = `${goldbergWork}/${goldbergDefault.movementId}`;
 const concerto = works.find(({ workId }) => workId === "bwv1043") ??
   assert.fail("BWV 1043 is missing from the source catalogue");
 assert.deepEqual(concerto.movements.map(({ movementId, availability }) => [movementId, availability]), [
@@ -101,6 +107,12 @@ const scenarios = {
   "cello-gigue": { movements: [gigueTarget], pitches: [[51]] },
   "cello-scordatura": { movements: [scordaturaTarget], pitches: [[55, 51, 47]] },
   "cello-allemande": { movements: [fourthSuiteAllemande], pitches: [[58, 63, 62, 60]] },
+  "goldberg-movement": { movements: [goldbergTarget], pitches: [[firstPitch(goldbergDefault)]] },
+  "goldberg-all": {
+    movements: goldbergMovements.map(({ movementId }) => `${goldbergWork}/${movementId}`),
+    pitches: goldbergMovements.map((movement) => [firstPitch(movement)]),
+    all: `${goldbergWork}/all`,
+  },
   "concerto-movement": { movements: [concertoTarget], pitches: [concertoOpening] },
   "concerto-all": { movements: [concertoTarget], pitches: [concertoOpening], all: `${concertoWork}/all` },
   "mass-movement": { movements: [kyrieTarget], pitches: [kyrieOpening] },
@@ -350,7 +362,7 @@ function checkPayloadRegression(files: Files, scores: ReadonlyMap<string, string
   const [name, contents] = preludeFile;
   // The contributing module paths stay the same when the existing prelude bundle also embeds another score.
   for (const extra of [fugue, target, inventionTarget, sinfoniaTarget, auditedSinfoniaTarget, celloTarget, couranteTarget,
-    gigueTarget, scordaturaTarget, fourthSuiteAllemande, concertoTarget, kyrieTarget]) {
+    gigueTarget, scordaturaTarget, fourthSuiteAllemande, goldbergTarget, concertoTarget, kyrieTarget]) {
     const score = scores.get(extra);
     assert.ok(score);
     const altered = new Map(files);
@@ -380,7 +392,7 @@ function checkInstalledApi(directory: string) {
     Object.defineProperty(globalThis, "AudioContext", { get() { throw new Error("Touched Web Audio during import or query"); } });
 
     const packageName = ${JSON.stringify(packageName)};
-    const nonWtcIds = new Set(${JSON.stringify([...celloSuites, concerto, mass, organ, ...inventions, ...sinfonias].map(({ workId }) => workId))});
+    const nonWtcIds = new Set(${JSON.stringify([...celloSuites, goldberg, concerto, mass, organ, ...inventions, ...sinfonias].map(({ workId }) => workId))});
     const root = await import(packageName);
     const { default: catalog } = await import(packageName + "/catalog");
     const { default: work } = await import(packageName + "/works/bwv846");
@@ -536,6 +548,9 @@ function checkTypes(directory: string): void {
     import celloWork from ${JSON.stringify(celloWork)};
     import cello from ${JSON.stringify(celloTarget)};
     import celloAll from ${JSON.stringify(`${celloWork}/all`)};
+    import goldbergWork from ${JSON.stringify(goldbergWork)};
+    import goldberg from ${JSON.stringify(goldbergTarget)};
+    import goldbergAll from ${JSON.stringify(`${goldbergWork}/all`)};
     import concertoWork from ${JSON.stringify(concertoWork)};
     import vivace from ${JSON.stringify(concertoTarget)};
     import concertoAll from ${JSON.stringify(`${concertoWork}/all`)};
@@ -558,6 +573,9 @@ function checkTypes(directory: string): void {
     const sinfoniaPerformance: Promise<PerformanceTimeline> = getPerformance(sinfonia);
     const suite: CompactWorkMetadata = celloWork;
     const suiteMovements: readonly PackagedCompactMovementAsset[] = celloAll;
+    const variations: CompactWorkMetadata = goldbergWork;
+    const goldbergMovements: readonly PackagedCompactMovementAsset[] = goldbergAll;
+    const goldbergPerformance: Promise<PerformanceTimeline> = getPerformance(goldberg);
     const concerto: CompactWorkMetadata = concertoWork;
     const concertoMovements: readonly PackagedCompactMovementAsset[] = concertoAll;
     const mass: CompactWorkMetadata = massWork;

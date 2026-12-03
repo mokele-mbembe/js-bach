@@ -40,6 +40,7 @@ const published030 = { download: 2_393_654, unpacked: 6_135_660, count: 7, body:
 const published060 = { count: 16, body: 47_418, transfer: 51_291, catalogBody: 3_630 };
 const wave1Batch3 = { count: 16, body: 51_971, transfer: 55_844, catalogBody: 8_183 };
 const wave1Batch4 = { count: 16, body: 53_064, transfer: 56_937, catalogBody: 9_276 };
+const wave1Batch4b = { count: 16, body: 52_844, transfer: 56_717, catalogBody: 9_056 };
 const compactFirstPlay = { count: 16, nonCatalogueTransferBudget: 52_000 - published060.catalogBody };
 
 async function play(page: Page, title: string): Promise<void> {
@@ -397,11 +398,16 @@ async function checkDemo(address: string, packageRoot: string) {
       await checkCollectionDeepLinks(page, address, requests, "Two-Part Inventions"),
       await checkCollectionDeepLinks(page, address, requests, "Three-Part Sinfonias"),
       await checkCollectionDeepLinks(page, address, requests, "Cello Suites"),
+      await checkCollectionDeepLinks(page, address, requests, "Goldberg Variations"),
     ];
     for (const score of [concerto, kyrie, organ]) await checkOrchestralDemo(page, address, requests, score);
     await checkPreviewRaces(browser, address);
     await checkUnifiedDemo(browser, address);
-    const coldSamples = [{ workId: "bwv846", movementId: "prelude", ...firstPlay }, ...await measureColdSamples(browser, address)];
+    const goldberg = works.find(({ workId }) => workId === "bwv988");
+    const goldbergDefault = goldberg?.movements.find(({ movementId }) => movementId === goldberg.defaultMovementId);
+    assert.ok(goldberg && goldbergDefault?.availability === "playable", "Expected a playable Goldberg default movement");
+    const additional = [{ workId: goldberg.workId, movementId: goldbergDefault.movementId, title: goldbergDefault.title }];
+    const coldSamples = [{ workId: "bwv846", movementId: "prelude", ...firstPlay }, ...await measureColdSamples(browser, address, additional)];
     const ensembleAudio = await checkBrowserApi(browser, address, packageRoot);
     await checkPianoRoll(browser, address);
     return { firstPlay, firstScore, catalogBody, coldSamples, ensembleAudio, collectionChecks };
@@ -458,9 +464,10 @@ try {
       `| Published 0.6.0 | ${published060.count} | ${published060.body} | ${published060.transfer} |`,
       `| Wave 1 Batch 3 (PR #54) | ${wave1Batch3.count} | ${wave1Batch3.body} | ${wave1Batch3.transfer} |`,
       `| Wave 1 Batch 4 | ${wave1Batch4.count} | ${wave1Batch4.body} | ${wave1Batch4.transfer} |`,
+      `| Wave 1 Batch 4b (eca5624) | ${wave1Batch4b.count} | ${wave1Batch4b.body} | ${wave1Batch4b.transfer} |`,
       `| Playwright-observed page requests | ${firstPlay.count} | ${firstPlay.body} | ${firstPlay.transfer} |`,
       `| Catalog and movement | ${firstScore.count} | ${firstScore.body} | ${firstScore.transfer} |`, "",
-      `The gzipped catalogue body is ${catalogBody} B, a change of ${catalogBody - published060.catalogBody} B from 0.6.0 and ${catalogBody - wave1Batch4.catalogBody} B from Batch 4. The ${compactFirstPlay.nonCatalogueTransferBudget} B budget covers all other cold-transfer bytes.`, "",
+      `The gzipped catalogue body is ${catalogBody} B, a change of ${catalogBody - published060.catalogBody} B from 0.6.0 and ${catalogBody - wave1Batch4b.catalogBody} B from Batch 4b. The ${compactFirstPlay.nonCatalogueTransferBudget} B budget covers all other cold-transfer bytes.`, "",
       "### Cold first play by sample", "",
       "| Movement | Requests | Response body bytes | Response bytes with headers |", "| --- | ---: | ---: | ---: |",
       ...coldSamples.map(({ workId, movementId, count, body, transfer }) => `| ${workId}/${movementId} | ${count} | ${body} | ${transfer} |`), "",

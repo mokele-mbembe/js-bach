@@ -46,6 +46,7 @@ const layoutPaths = new Set([
   ...paths(`${print}/staff-layout`, ["@number", "staff-distance"]),
   ...paths(`${print}/system-layout`, ["system-distance", "system-margins", "top-system-distance"]),
   ...paths(`${print}/system-layout/system-margins`, ["left-margin", "right-margin"]),
+  `${attributes}/clef/@after-barline`,
   ...paths(`${barline}/ending`, ["@color", "@end-length", "@print-object", "@system", "@text-x", "@text-y"]),
   `${barline}/repeat/@winged`, `${barline}/segno`, `${barline}/coda`, `${direction}/direction-type/segno`, `${direction}/direction-type/coda`,
 ]);

@@ -6,6 +6,21 @@ import { encodeScoreIR } from "../src/compact-score.js";
 import { importMusicXml, importMxl } from "../src/import-mxl.js";
 import { createSourceFeatureInventory, type SourceFeatureDisposition, type SourceFeatureReport } from "../src/source-features.js";
 
+test("placing a clef after a barline changes its engraving only", () => {
+  const xml = (clef: string) => `<score-partwise version="4.0"><part id="P1"><measure number="1">
+    <attributes><divisions>1</divisions><clef${clef}><sign>G</sign><line>2</line></clef></attributes>
+    <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+  </measure></part></score-partwise>`;
+  const score = importMusicXml(xml(' after-barline="yes" vendor-scope="x"'), {
+    onSourceFeatures: ({ features }) => {
+      const disposition = (suffix: string) => features.find(({ path }) => path.endsWith(suffix))?.disposition;
+      assert.equal(disposition("/clef/@after-barline"), "layout-drop");
+      assert.equal(disposition("/clef/@vendor-scope"), "unreviewed");
+    },
+  });
+  assert.deepEqual(score, importMusicXml(xml("")));
+});
+
 test("a printed dotted metronome mark does not override explicit sound tempo", () => {
   const fixture = (mark: string) => `<score-partwise version="4.0"><part id="P1"><measure number="1">
     <attributes><divisions>1</divisions></attributes>
