@@ -6,6 +6,24 @@ import { encodeScoreIR } from "../src/compact-score.js";
 import { importMusicXml, importMxl } from "../src/import-mxl.js";
 import { createSourceFeatureInventory, type SourceFeatureDisposition, type SourceFeatureReport } from "../src/source-features.js";
 
+test("a printed dotted metronome mark does not override explicit sound tempo", () => {
+  const fixture = (mark: string) => `<score-partwise version="4.0"><part id="P1"><measure number="1">
+    <attributes><divisions>1</divisions></attributes>
+    <direction><direction-type><metronome><beat-unit>quarter</beat-unit>${mark}<per-minute>60</per-minute>
+    </metronome></direction-type><sound tempo="90"/></direction>
+    <note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration></note>
+  </measure></part></score-partwise>`;
+  const score = importMusicXml(fixture("<beat-unit-dot/><vendor-mark/>"), {
+    onSourceFeatures: ({ features }) => {
+      const disposition = (tag: string) => features.find(({ path }) => path.endsWith(`/metronome/${tag}`))?.disposition;
+      assert.equal(disposition("beat-unit-dot"), "deferred");
+      assert.equal(disposition("vendor-mark"), "unreviewed");
+    },
+  });
+  assert.deepEqual(score, importMusicXml(fixture("")));
+  assert.equal(score.tempoChanges[0]?.beatsPerMinute, 90);
+});
+
 test("static sound dynamics and explicit fingering leave playback and compact IR unchanged", () => {
   const fixture = (directions: string, technical = "") => `<score-partwise version="4.0"><part id="P1"><measure number="1">
     <attributes><divisions>1</divisions></attributes>

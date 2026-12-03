@@ -32,7 +32,8 @@ const sinfonia = sinfonias.find(({ workId }) => workId === "bwv787") ??
 assert.equal(sinfonia.defaultMovementId, "sinfonia");
 const sinfoniaTarget = `${packageName}/works/${sinfonia.workId}/${sinfonia.defaultMovementId}`;
 const auditedSinfoniaTarget = `${packageName}/works/bwv788/sinfonia`;
-const cello = works.find(({ workId }) => workId === "bwv1007") ?? assert.fail("BWV 1007 is missing from the source catalogue");
+const celloSuites = works.filter(({ collection }) => collection === "Cello Suites");
+const cello = celloSuites.find(({ workId }) => workId === "bwv1007") ?? assert.fail("BWV 1007 is missing from the source catalogue");
 assert.deepEqual(cello.movements.map(({ movementId }) => movementId), [
   "prelude", "allemande", "courante", "sarabande", "menuet", "gigue",
 ], "BWV 1007 must list all six movements in suite order");
@@ -42,6 +43,9 @@ const celloMovements = scoredMovements.filter(({ workId }) => workId === cello.w
 const celloDefault = celloMovements.find(({ movementId }) => movementId === cello.defaultMovementId) ??
   assert.fail("BWV 1007 must have a playable default");
 const celloTarget = `${celloWork}/${celloDefault.movementId}`;
+const couranteTarget = `${packageName}/works/bwv1009/courante`;
+const sarabandeTarget = `${packageName}/works/bwv1009/sarabande`;
+const gigueTarget = `${packageName}/works/bwv1010/gigue`;
 const concerto = works.find(({ workId }) => workId === "bwv1043") ??
   assert.fail("BWV 1043 is missing from the source catalogue");
 assert.deepEqual(concerto.movements.map(({ movementId, availability }) => [movementId, availability]), [
@@ -86,6 +90,9 @@ const scenarios = {
   "sinfonia-with-unisons": { movements: [auditedSinfoniaTarget], pitches: [[72]] },
   "cello-movement": { movements: [celloTarget], pitches: [[43, 50, 59, 57]] },
   "cello-all": { movements: celloMovementSpecs, pitches: celloMovements.map((movement) => [firstPitch(movement)]), all: `${celloWork}/all` },
+  "cello-courante": { movements: [couranteTarget], pitches: [[60]] },
+  "cello-partial-suite": { movements: [couranteTarget, sarabandeTarget], pitches: [[60], [60, 36, 52, 43]], all: `${packageName}/works/bwv1009/all` },
+  "cello-gigue": { movements: [gigueTarget], pitches: [[51]] },
   "concerto-movement": { movements: [concertoTarget], pitches: [concertoOpening] },
   "concerto-all": { movements: [concertoTarget], pitches: [concertoOpening], all: `${concertoWork}/all` },
   "mass-movement": { movements: [kyrieTarget], pitches: [kyrieOpening] },
@@ -334,7 +341,7 @@ function checkPayloadRegression(files: Files, scores: ReadonlyMap<string, string
   assert.ok(preludeFile, "Expected the actual prelude payload in emitted JavaScript");
   const [name, contents] = preludeFile;
   // The contributing module paths stay the same when the existing prelude bundle also embeds another score.
-  for (const extra of [fugue, target, inventionTarget, sinfoniaTarget, auditedSinfoniaTarget, celloTarget, concertoTarget, kyrieTarget]) {
+  for (const extra of [fugue, target, inventionTarget, sinfoniaTarget, auditedSinfoniaTarget, celloTarget, couranteTarget, gigueTarget, concertoTarget, kyrieTarget]) {
     const score = scores.get(extra);
     assert.ok(score);
     const altered = new Map(files);
@@ -364,7 +371,7 @@ function checkInstalledApi(directory: string) {
     Object.defineProperty(globalThis, "AudioContext", { get() { throw new Error("Touched Web Audio during import or query"); } });
 
     const packageName = ${JSON.stringify(packageName)};
-    const nonWtcIds = new Set(${JSON.stringify([cello, concerto, mass, organ, ...inventions, ...sinfonias].map(({ workId }) => workId))});
+    const nonWtcIds = new Set(${JSON.stringify([...celloSuites, concerto, mass, organ, ...inventions, ...sinfonias].map(({ workId }) => workId))});
     const root = await import(packageName);
     const { default: catalog } = await import(packageName + "/catalog");
     const { default: work } = await import(packageName + "/works/bwv846");

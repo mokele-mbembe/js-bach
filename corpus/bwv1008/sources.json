@@ -1,0 +1,151 @@
+{
+  "workId": "bwv1008",
+  "catalogue": {
+    "number": "1008",
+    "label": "BWV 1008",
+    "sortKey": 1008
+  },
+  "title": "Cello Suite No. 2 in D minor",
+  "key": "D minor",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Cello Suites",
+  "genre": "suite",
+  "instrumentation": [
+    "cello"
+  ],
+  "aliases": [
+    "BWV 1008",
+    "Cello Suite No. 2"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "unavailable",
+  "movements": [
+    {
+      "id": "bwv1008-prelude",
+      "movementId": "prelude",
+      "kind": "prelude",
+      "title": "Prelude",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/e/ef/IMSLP01299-BWV1008.pdf"
+        },
+        "pending": [
+          {
+            "kind": "edition",
+            "measure": "1",
+            "description": "The #879851 suite opens in C-sharp minor. The D-minor #4430776 pair has an unmatched MIDI note-off at absolute tick 275160 (D3). Its opening reprise crosses the Prelude/Allemande slice."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1008-allemande",
+      "movementId": "allemande",
+      "kind": "allemande",
+      "title": "Allemande",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/e/ef/IMSLP01299-BWV1008.pdf"
+        },
+        "pending": [
+          {
+            "kind": "navigation",
+            "measure": "pickup to first reprise",
+            "description": "In #4430776 the opening reprise begins in the Prelude and closes in the Allemande. The candidate also fails MIDI validation at absolute tick 275160 (D3)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1008-courante",
+      "movementId": "courante",
+      "kind": "courante",
+      "title": "Courante",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/e/ef/IMSLP01299-BWV1008.pdf"
+        },
+        "pending": [
+          {
+            "kind": "edition",
+            "measure": "7",
+            "description": "CC0 #5380936 passes all 718 MIDI attacks, but the third sixteenth of beat 3 is F3 (XML m. 8). The Dörffel/BGA print and Mutopia #1487 have G3. Verify an independent edition or choose another eligible pair."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1008-sarabande",
+      "movementId": "sarabande",
+      "kind": "sarabande",
+      "title": "Sarabande",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/e/ef/IMSLP01299-BWV1008.pdf"
+        },
+        "pending": [
+          {
+            "kind": "reference",
+            "measure": "2 on the performed grid",
+            "description": "The #4430776 full-suite MIDI sends an unmatched D3 note-off at absolute tick 275160. The first movement boundary is also unresolved, so no audited movement-local MIDI slice is available."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1008-menuet",
+      "movementId": "menuet",
+      "kind": "menuet",
+      "title": "Menuet I & II",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/e/ef/IMSLP01299-BWV1008.pdf"
+        },
+        "pending": [
+          {
+            "kind": "navigation",
+            "measure": "Menuet II, m. 24",
+            "description": "The #4430776 To Coda in the combined Minuet range points to the opening marker of the Gigue. Verify the return to Menuet I independently against the printed pair."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1008-gigue",
+      "movementId": "gigue",
+      "kind": "gigue",
+      "title": "Gigue",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/e/ef/IMSLP01299-BWV1008.pdf"
+        },
+        "pending": [
+          {
+            "kind": "navigation",
+            "measure": "pickup",
+            "description": "The #4430776 Gigue starts with the Coda target of the preceding Minuets. The complete reference also fails with an unmatched note-off at absolute tick 275160 (D3)."
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -6,6 +6,8 @@ Wave 1 builds from the repository list all 15 Two-Part Inventions (BWV 772–786
 
 Wave 1 builds also list all 15 Three-Part Sinfonias (BWV 787–801). Ten are playable offline and five list pending source checks. Open `?work=bwv787&movement=sinfonia` or import `@mokele-mbembe/js-bach/works/bwv787/sinfonia` for the first Sinfonia. [Sinfonias source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv787-801-sources.md)
 
+Wave 1 repository builds list all eighteen movements of Cello Suites Nos. 2–4. BWV 1009 Courante and Sarabande and BWV 1010 Gigue are playable offline. The other movements show their pending source checks. [Cello Suites Nos. 2–4 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1008-1010-sources.md)
+
 Install the npm preview and run the player from the same directory.
 
 ```sh

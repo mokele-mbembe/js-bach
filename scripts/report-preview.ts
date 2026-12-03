@@ -38,7 +38,7 @@ const fugue848 = "/corpus/works/bwv848/fugue.js";
 const repeatPrelude = "/corpus/works/bwv869/prelude.js";
 const published030 = { download: 2_393_654, unpacked: 6_135_660, count: 7, body: 41_380, transfer: 42_929 };
 const published060 = { count: 16, body: 47_418, transfer: 51_291, catalogBody: 3_630 };
-const wave1Batch2 = { count: 16, body: 50_814, transfer: 54_687, catalogBody: 7_026 };
+const wave1Batch2b = { count: 16, body: 50_307, transfer: 54_180, catalogBody: 6_519 };
 const compactFirstPlay = { count: 16, nonCatalogueTransferBudget: 52_000 - published060.catalogBody };
 
 async function play(page: Page, title: string): Promise<void> {
@@ -89,7 +89,7 @@ async function checkCelloDemo(page: Page, address: string, requests: Request[]):
   assert.ok(suiteRequests().every(({ origin }) => origin === url.origin), "Cello playback should work offline");
 }
 
-async function checkKeyboardCollection(page: Page, address: string, requests: Request[], collection: string) {
+async function checkCollectionDeepLinks(page: Page, address: string, requests: Request[], collection: string) {
   const url = new URL(address);
   let played = 0;
   let unavailable = 0;
@@ -360,9 +360,10 @@ async function checkDemo(address: string, packageRoot: string) {
     await checkCelloDemo(page, address, requests);
     const origin = new URL(address).origin;
     await page.route((target) => target.origin !== origin, (route) => route.abort());
-    const keyboardCollections = [
-      await checkKeyboardCollection(page, address, requests, "Two-Part Inventions"),
-      await checkKeyboardCollection(page, address, requests, "Three-Part Sinfonias"),
+    const collectionChecks = [
+      await checkCollectionDeepLinks(page, address, requests, "Two-Part Inventions"),
+      await checkCollectionDeepLinks(page, address, requests, "Three-Part Sinfonias"),
+      await checkCollectionDeepLinks(page, address, requests, "Cello Suites"),
     ];
     for (const score of [concerto, kyrie, organ]) await checkOrchestralDemo(page, address, requests, score);
     await checkPreviewRaces(browser, address);
@@ -370,7 +371,7 @@ async function checkDemo(address: string, packageRoot: string) {
     const coldSamples = [{ workId: "bwv846", movementId: "prelude", ...firstPlay }, ...await measureColdSamples(browser, address)];
     const ensembleAudio = await checkBrowserApi(browser, address, packageRoot);
     await checkPianoRoll(browser, address);
-    return { firstPlay, firstScore, catalogBody, coldSamples, ensembleAudio, keyboardCollections };
+    return { firstPlay, firstScore, catalogBody, coldSamples, ensembleAudio, collectionChecks };
   } finally {
     await browser.close();
   }
@@ -409,7 +410,7 @@ try {
     const [line] = await once(output, "line", { signal: AbortSignal.timeout(10_000) });
     const address = /^Demo at (http:\/\/127\.0\.0\.1:\d+\/)$/u.exec(line)?.[1];
     assert.ok(address, `Could not locate preview server: ${line}`);
-    const { firstPlay, firstScore, catalogBody, coldSamples, ensembleAudio, keyboardCollections } = await checkDemo(address, packageRoot);
+    const { firstPlay, firstScore, catalogBody, coldSamples, ensembleAudio, collectionChecks } = await checkDemo(address, packageRoot);
     const report = [
       "## npm preview and cold first play", "",
       `Measured from the packed ${archive.name}@${archive.version} in a fresh Chromium page playing the BWV 846 prelude.`,
@@ -422,10 +423,10 @@ try {
       "| First play | Requests | Response body bytes | Response bytes with headers |", "| --- | ---: | ---: | ---: |",
       `| Published 0.3.0 | ${published030.count} | ${published030.body} | ${published030.transfer} |`,
       `| Published 0.6.0 | ${published060.count} | ${published060.body} | ${published060.transfer} |`,
-      `| Wave 1 Batch 2 (PR #52) | ${wave1Batch2.count} | ${wave1Batch2.body} | ${wave1Batch2.transfer} |`,
+      `| Wave 1 Batch 2b (PR #53) | ${wave1Batch2b.count} | ${wave1Batch2b.body} | ${wave1Batch2b.transfer} |`,
       `| Playwright-observed page requests | ${firstPlay.count} | ${firstPlay.body} | ${firstPlay.transfer} |`,
       `| Catalog and movement | ${firstScore.count} | ${firstScore.body} | ${firstScore.transfer} |`, "",
-      `The gzipped catalogue body is ${catalogBody} B, a change of ${catalogBody - published060.catalogBody} B from 0.6.0 and ${catalogBody - wave1Batch2.catalogBody} B from Batch 2. The ${compactFirstPlay.nonCatalogueTransferBudget} B budget covers all other cold-transfer bytes.`, "",
+      `The gzipped catalogue body is ${catalogBody} B, a change of ${catalogBody - published060.catalogBody} B from 0.6.0 and ${catalogBody - wave1Batch2b.catalogBody} B from Batch 2b. The ${compactFirstPlay.nonCatalogueTransferBudget} B budget covers all other cold-transfer bytes.`, "",
       "### Cold first play by sample", "",
       "| Movement | Requests | Response body bytes | Response bytes with headers |", "| --- | ---: | ---: | ---: |",
       ...coldSamples.map(({ workId, movementId, count, body, transfer }) => `| ${workId}/${movementId} | ${count} | ${body} | ${transfer} |`), "",
@@ -435,7 +436,7 @@ try {
       "The packaged /library API passed Node import, read-only voice and event queries including the BWV 848 tie across source voice IDs, and TypeScript declaration checks. Chromium verified scheduled note clocks and seeking, initial mute and stereo pan, name and ID voice controls, callback stops and rejections, and cancellation.", "",
       "Chromium verified the packaged signature API's four triangle oscillator pitches in order, early stop, and playback without score requests.", "",
       "The installed CLI opened a BWV 1007 movement deep link with only the local catalog and selected score. Chromium then played every available movement from the suite.", "",
-      ...keyboardCollections.map(({ collection, played, unavailable }) =>
+      ...collectionChecks.map(({ collection, played, unavailable }) =>
         `Chromium played and stopped ${played} available movements in ${collection} from offline CLI deep links. Each requested only the local catalogue and its own score. The ${unavailable} unavailable movements displayed their pending reasons without requesting a score.`), "",
       "The installed CLI opened the BWV 1043 Vivace deep link and mixed six independent part buses offline. The other two concerto movements showed their unavailable state without requesting score payloads. The packaged browser API scheduled and isolated each part in solo and checked every full-movement note callback against the published timeline.", "",
       "The installed CLI opened the BWV 232 Kyrie eleison II deep link offline, marked it Tier 3, and independently muted and panned all thirteen parts. The browser API isolated every solo and confirmed both oboes d’amore sounded three semitones below their first written pitches.", "",

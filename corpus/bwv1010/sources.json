@@ -1,0 +1,196 @@
+{
+  "workId": "bwv1010",
+  "catalogue": {
+    "number": "1010",
+    "label": "BWV 1010",
+    "sortKey": 1010
+  },
+  "title": "Cello Suite No. 4 in E-flat major",
+  "key": "E-flat major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Cello Suites",
+  "genre": "suite",
+  "instrumentation": [
+    "cello"
+  ],
+  "aliases": [
+    "BWV 1010",
+    "Cello Suite No. 4"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "gigue",
+  "movements": [
+    {
+      "id": "bwv1010-prelude",
+      "movementId": "prelude",
+      "kind": "prelude",
+      "title": "Prelude",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/d/db/IMSLP01301-BWV1010.pdf"
+        },
+        "pending": [
+          {
+            "kind": "edition",
+            "measure": "1",
+            "description": "The standalone #5928060 opens on E-flat3 in a viola arrangement. The cello print opens on E-flat2. The #5855072 cello MIDI fails at absolute tick 115560 (A3), and Mutopia #518 direct conversion emits an untimed part at m. 1."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1010-allemande",
+      "movementId": "allemande",
+      "kind": "allemande",
+      "title": "Allemande",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/d/db/IMSLP01301-BWV1010.pdf"
+        },
+        "pending": [
+          {
+            "kind": "reference",
+            "measure": "Prelude m. 61 on the suite grid",
+            "description": "The #5855072 and #4508871 cello MIDI files both send an unmatched A3 note-off at absolute tick 115560. A valid movement-local reference is still needed. The direct Mutopia conversion misplaces the repeat at converter m. 1."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1010-courante",
+      "movementId": "courante",
+      "kind": "courante",
+      "title": "Courante",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/d/db/IMSLP01301-BWV1010.pdf"
+        },
+        "pending": [
+          {
+            "kind": "conversion",
+            "measure": "opening pickup and m. 2",
+            "description": "The direct Mutopia #518 conversion misplaces the forward repeat in converter m. 1. The printed pickup and the acciaccatura at m. 2 also require independent timing checks. Both native cello MIDI exports fail at absolute tick 115560."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1010-sarabande",
+      "movementId": "sarabande",
+      "kind": "sarabande",
+      "title": "Sarabande",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/d/db/IMSLP01301-BWV1010.pdf"
+        },
+        "pending": [
+          {
+            "kind": "conversion",
+            "measure": "1",
+            "description": "The direct Mutopia #518 conversion puts the opening forward repeat on the right of converter m. 1. The two native cello MIDI files both fail at absolute tick 115560 (A3)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1010-bourree",
+      "movementId": "bourree",
+      "kind": "bourree",
+      "title": "Bourrée I & II",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/d/db/IMSLP01301-BWV1010.pdf"
+        },
+        "pending": [
+          {
+            "kind": "navigation",
+            "measure": "Bourrée I and II, opening repeats",
+            "description": "Mutopia #518 supplies separate MIDI files for the two dances. Both direct conversions misplace the opening repeat at converter m. 1. A joined written source needs both reprise checks and the da capo of Bourrée I."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1010-gigue",
+      "movementId": "gigue",
+      "kind": "gigue",
+      "title": "Gigue",
+      "availability": "playable",
+      "score": {
+        "file": "gigue.mxl",
+        "edition": "Schirmer, 1916, cello edition (Mutopia #518)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Andreas Scherer / Mutopia (Mutopia-2018/01/30-518)",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=518",
+        "upstream": "https://www.mutopiaproject.org/ftp/BachJS/BWV1010/bwv1010/bwv1010-lys.zip",
+        "sha256": "63bc06b0a1eeb30205e34b2d5fb99cab87de3c7bb279c3db947ebb1e7dc9fd7d",
+        "editionNotes": "Uses Mutopia’s cello octave from the Schirmer edition. The opening E-flat3 and the two repeat seams, including the closing B-flat2 and E-flat2, were cross-checked against Dörffel/BGA p. 80.",
+        "conversion": {
+          "tool": {
+            "name": "python-ly",
+            "version": "0.9.10"
+          },
+          "sources": [
+            {
+              "file": "mutopia-lys.zip",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1010/bwv1010/bwv1010-lys.zip",
+              "sha256": "a3352695090aa55e84037544c39a7dbef050771e16dbccbb2d40d136881a82cf",
+              "archiveMember": {
+                "file": "bwv1010-lys/bwv1010_gigue.ly",
+                "sha256": "26b36f8f17343af1b7a57c1d0f228986b24c11dee48c442be73289c9ea217c66"
+              }
+            }
+          ],
+          "recipe": {
+            "file": "convert-gigue.py",
+            "sha256": "7f295c426e2cf1a2990e78592c815d9376e337387cf13593059b6ba9ab3abf8a"
+          },
+          "steps": [
+            "Convert both reprises in one LilyPond relative-pitch context with temporary rests and skips around their eighth-note pickups.",
+            "Remove only the checked temporary padding and generated cursor moves. Restore the two written repeats.",
+            "Apply the source wrapper’s one-octave descent for the cello edition and dotted-quarter tempo 120.",
+            "Normalize metadata and write a deterministic stored MusicXML container."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "gigue.reference.mid",
+        "edition": "Schirmer, 1916, cello edition (Mutopia #518)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Andreas Scherer / Mutopia (Mutopia-2018/01/30-518)",
+        "source": "https://www.mutopiaproject.org/ftp/BachJS/BWV1010/bwv1010/bwv1010-mids.zip",
+        "archiveMember": "bwv1010-6.mid",
+        "sha256": "94dcb916ccc10f46f08ea5cfed65a909b7ac3d83efce13bdb0a47d75d2c14b28",
+        "typesetter": "Andreas Scherer",
+        "repeatMode": "written"
+      },
+      "expected": {
+        "measures": 44,
+        "attacks": 483,
+        "collapsedMidiUnisons": []
+      },
+      "verification": {
+        "tier": 1
+      }
+    }
+  ]
+}
