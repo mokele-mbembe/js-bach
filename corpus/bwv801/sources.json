@@ -20,7 +20,7 @@
   ],
   "attribution": "authentic",
   "survival": "complete",
-  "availability": "unavailable",
+  "availability": "playable",
   "movements": [
     {
       "id": "bwv801-sinfonia",
@@ -28,22 +28,55 @@
       "kind": "sinfonia",
       "title": "Sinfonia No. 15 in B minor",
       "key": "B minor",
-      "availability": "unavailable",
+      "availability": "playable",
       "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "PDMX v9, MuseScore 130040",
-          "source": "https://musescore.com/user/13172/scores/130040",
-          "sha256": "addad60caa372cddce7e6636852929738ad790675b8eeb96ec724446cae46684"
-        },
-        "pending": [
+        "tier": 1
+      },
+      "score": {
+        "file": "sinfonia.mxl",
+        "edition": "Noctave conversion of Mutopia-2008/06/15-145",
+        "source": "https://noctavepiano.com/en/free-library/bach-sinfonia-15-bwv-801/",
+        "upstream": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=145",
+        "download": "https://noctavepiano.com/bibliotheque-libre/bach-sinfonia-15-bwv-801/bach-sinfonia-15-bwv-801.mxl",
+        "license": "Public Domain",
+        "attribution": "Olivier Vermersch / Mutopia Project, MusicXML conversion by Noctave",
+        "sha256": "0b42b2504b4435e12a457cf03c9cefdd3f336669d00b569b77d8a9d9955f88f0",
+        "editionNotes": "BGA p. 42 confirms F-sharp5 as the sixth thirty-second note in m. 19. Two staff-local simultaneous attacks are merged in the reference MIDI."
+      },
+      "referenceMidi": {
+        "file": "sinfonia.reference.mid",
+        "edition": "Mutopia-2008/06/15-145",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=145",
+        "download": "https://www.mutopiaproject.org/ftp/BachJS/BWV801/bwv801/bwv801.mid",
+        "license": "Public Domain",
+        "attribution": "Olivier Vermersch / Mutopia Project",
+        "sha256": "55bbe2dc2fcdfe0e571054a0bbe764ab55ed8ef69a4cdfb1fba6cc0af1d7ff98",
+        "typesetter": "Olivier Vermersch",
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 38,
+        "attacks": 666,
+        "collapsedMidiUnisons": [
           {
-            "kind": "edition-verification",
-            "measure": "23",
-            "description": "The CC0 candidate rewrites the bass beginning on D3 instead of G3 in BGA and Mutopia. CC0 #5509058 has an unmatched MIDI release; the public-domain pair has two unresolved same-pitch count differences."
+            "tick": 342,
+            "midiPitch": 64,
+            "scoreVoices": [
+              "1",
+              "2"
+            ]
+          },
+          {
+            "tick": 666,
+            "midiPitch": 71,
+            "scoreVoices": [
+              "1",
+              "2"
+            ]
           }
         ]
       }
     }
-  ]
+  ],
+  "defaultMovementId": "sinfonia"
 }

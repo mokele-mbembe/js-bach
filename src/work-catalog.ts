@@ -27,6 +27,7 @@ export interface MidiVerificationDifferences {
   readonly overlappingScoreAttacks: number;
   readonly midiOnlyAttacks: number;
   readonly shiftedMidiAttacks: number;
+  readonly collapsedMidiUnisons?: number;
   readonly graceNotes: number;
   readonly realizedOrnamentAttacks: number;
   readonly redundantMidiNoteOffs: number;

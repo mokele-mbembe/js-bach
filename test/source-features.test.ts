@@ -2,8 +2,44 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { DOMParser } from "@xmldom/xmldom";
 import { movements, readCorpusFile } from "../scripts/corpus.js";
+import { encodeScoreIR } from "../src/compact-score.js";
 import { importMusicXml, importMxl } from "../src/import-mxl.js";
 import { createSourceFeatureInventory, type SourceFeatureDisposition, type SourceFeatureReport } from "../src/source-features.js";
+
+test("static sound dynamics and explicit fingering leave playback and compact IR unchanged", () => {
+  const fixture = (directions: string, technical = "") => `<score-partwise version="4.0"><part id="P1"><measure number="1">
+    <attributes><divisions>1</divisions></attributes>
+    ${directions}
+    <note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration>${technical}</note>
+  </measure></part></score-partwise>`;
+  let report: SourceFeatureReport | undefined;
+  const score = importMusicXml(fixture(
+    '<sound dynamics="106.67"/><direction><sound dynamics="0"/></direction>',
+    '<notations><technical><fingering placement="below" alternate="yes">3</fingering></technical></notations>',
+  ), { onSourceFeatures: (inventory) => { report = inventory; } });
+  assert.deepEqual(encodeScoreIR(score), encodeScoreIR(importMusicXml(fixture(""))));
+  assert.ok(report);
+  const fields = new Map(report.features.map(({ path, disposition }) => [path, disposition]));
+  const measure = "/score-partwise/part/measure";
+  for (const path of ["sound", "sound/@dynamics", "direction/sound/@dynamics",
+    "note/notations/technical", "note/notations/technical/fingering", "note/notations/technical/fingering/@alternate"]) {
+    assert.equal(fields.get(`${measure}/${path}`), "deferred", path);
+  }
+  assert.ok([...fields.values()].every((disposition) => disposition !== "unreviewed"));
+  for (const invalid of [
+    '<sound dynamics="80" tempo="96"/>', '<sound dynamics="80" dacapo="yes"/>',
+    '<sound dynamics="80" pan="5"/>', '<sound dynamics="80" time-only="2"/>',
+    '<sound dynamics="80"><offset>1</offset></sound>',
+    '<direction><offset>1</offset><sound dynamics="80"/></direction>',
+  ]) {
+    assert.throws(() => importMusicXml(fixture(invalid)), /Unsupported playback direction/);
+  }
+  for (const invalid of ["-1", "Infinity", "1e2", ""]) {
+    assert.throws(() => importMusicXml(fixture(`<sound dynamics="${invalid}"/>`)), /Invalid sound dynamics/);
+  }
+  importMusicXml(fixture("", '<notations><technical><fingering vendor-scope="x">3</fingering></technical></notations>'),
+    { onSourceFeatures: (inventory) => assert.equal(inventory.features.find(({ path }) => path.endsWith("/@vendor-scope"))?.disposition, "unreviewed") });
+});
 
 test("source feature evidence applies to individual fields and counts unread occurrences", () => {
   const root = new DOMParser().parseFromString(`

@@ -4,7 +4,7 @@ The `0.6.0` preview completes Stage 1 with the frozen Compact Score IR Schema v1
 
 Wave 1 builds from the repository list all 15 Two-Part Inventions (BWV 772–786). Fourteen are playable, with BWV 776 pending source verification. In one of these builds, open `?work=bwv772&movement=invention` or import `@mokele-mbembe/js-bach/works/bwv772/invention` to use the first invention offline. [Inventions source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv772-786-sources.md)
 
-Wave 1 builds also list all 15 Three-Part Sinfonias (BWV 787–801). BWV 787, 792, 795 and 796 are playable offline. The remaining eleven list their pending source checks. Open `?work=bwv787&movement=sinfonia` or import `@mokele-mbembe/js-bach/works/bwv787/sinfonia` for the first Sinfonia. [Sinfonias source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv787-801-sources.md)
+Wave 1 builds also list all 15 Three-Part Sinfonias (BWV 787–801). Ten are playable offline and five list pending source checks. Open `?work=bwv787&movement=sinfonia` or import `@mokele-mbembe/js-bach/works/bwv787/sinfonia` for the first Sinfonia. [Sinfonias source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv787-801-sources.md)
 
 Install the npm preview and run the player from the same directory.
 

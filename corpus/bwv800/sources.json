@@ -39,8 +39,8 @@
         "pending": [
           {
             "kind": "edition-verification",
-            "measure": "9",
-            "description": "The CC0 candidate uses E-flat3 at the second eighth of beat 3 where the BGA and Mutopia readings use F3. The public-domain pair has two unresolved same-pitch count differences."
+            "measure": "5",
+            "description": "The public-domain pair's two same-staff unison collapses reconcile. In m. 5 its bass has A-natural2 on the second sixteenth of beat 4, while the BGA print explicitly marks A-flat2."
           }
         ]
       }

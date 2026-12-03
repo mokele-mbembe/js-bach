@@ -3,13 +3,14 @@ import { test } from "node:test";
 import { decodeScoreIR, encodeScoreIR } from "../src/compact-score.js";
 import { expandWrittenRepeats } from "../src/score-repeats.js";
 import { isTier1Movement, movements, readCorpusFile, readMovementScore, works } from "../scripts/corpus.js";
-import { attackKey, compareSourceAttacks } from "../scripts/source-attacks.js";
+import { attackKey, compareSourceAttacks, verifyCollapsedMidiUnisons } from "../scripts/source-attacks.js";
 
 const sinfonias = works.filter(({ collection }) => collection === "Three-Part Sinfonias");
 const scores = movements.filter(({ workId }) => sinfonias.some((work) => work.workId === workId));
-const playableIds = new Set(["bwv787", "bwv792", "bwv795", "bwv796"]);
+const playableIds = new Set(["bwv787", "bwv788", "bwv790", "bwv792", "bwv793", "bwv794",
+  "bwv795", "bwv796", "bwv799", "bwv801"]);
 
-test("the Sinfonias catalogue exposes four Tier 1 scores and eleven pending works", () => {
+test("the Sinfonias catalogue exposes ten Tier 1 scores and five pending works", () => {
   assert.deepEqual(sinfonias.map(({ workId }) => workId), Array.from({ length: 15 }, (_, index) => `bwv${787 + index}`));
   assert.deepEqual(scores.map(({ id }) => id), [...playableIds].map((id) => `${id}-sinfonia`));
   for (const { workId, availability, defaultMovementId, movements: entries } of sinfonias) {
@@ -23,7 +24,7 @@ test("the Sinfonias catalogue exposes four Tier 1 scores and eleven pending work
 });
 
 for (const movement of scores) {
-  test(`${movement.id} preserves attack multiplicities except for the explicitly anchored held-note overlaps`, () => {
+  test(`${movement.id} reconciles attack multiplicities at only the anchored overlaps and merged unisons`, () => {
     assert.ok(isTier1Movement(movement));
     const score = readMovementScore(movement);
     assert.deepEqual(decodeScoreIR(encodeScoreIR(score)), score);
@@ -31,6 +32,11 @@ for (const movement of scores) {
     const comparison = compareSourceAttacks(score, readCorpusFile(movement.referenceMidi), movement.referenceMidi);
     assert.deepEqual(comparison.midiOnly, []);
     const counts = new Map(comparison.scoreAttackCounts);
+    const unisons = movement.expected.collapsedMidiUnisons ?? [];
+    verifyCollapsedMidiUnisons(comparison, unisons);
+    for (const { tick, midiPitch } of unisons) {
+      counts.set(attackKey({ tick: comparison.toMidiTick(tick), midiPitch }), 1);
+    }
     for (const attack of movement.expected.scoreOnlyAttacks ?? []) {
       const tick = comparison.toMidiTick(attack.tick);
       const key = attackKey({ tick, midiPitch: attack.midiPitch });

@@ -5,7 +5,7 @@ A verified, music-aware compiler and JavaScript runtime for the works of J.S. Ba
 
 The `0.6.0` preview is the Stage 1 milestone. The unified offline catalogue covers 52 works across five genres, with 105 playable movements and two listed as unavailable pending verification. It includes the complete Well-Tempered Clavier, a cello suite, a double violin concerto, a mass movement and an organ chorale. The compact score format is frozen as Schema v1. [Schema v1 specification](docs/compact-score-ir.md) · [Five-family benchmark](docs/schema-v1-baseline.md)
 
-Wave 1 source builds list all 15 Two-Part Inventions (BWV 772–786) and all 15 Three-Part Sinfonias (BWV 787–801). Fourteen Inventions and four Sinfonias are playable. The catalogue now has 82 works, 123 playable movements and 14 unavailable movements with pending reasons. Choose the relevant collection in the local player or open `?work=bwv787&movement=sinfonia`. [Inventions source audit](docs/bwv772-786-sources.md) · [Sinfonias source audit](docs/bwv787-801-sources.md)
+Wave 1 source builds list all 15 Two-Part Inventions (BWV 772–786) and all 15 Three-Part Sinfonias (BWV 787–801). Fourteen Inventions and ten Sinfonias are playable. The catalogue now has 82 works, 129 playable movements and eight unavailable movements with pending reasons. Choose the relevant collection in the local player or open `?work=bwv787&movement=sinfonia`. [Inventions source audit](docs/bwv772-786-sources.md) · [Sinfonias source audit](docs/bwv787-801-sources.md)
 
 With `@mokele-mbembe/js-bach@preview` installed in your browser app, attach the B–A–C–H motif to a button.
 

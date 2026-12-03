@@ -96,6 +96,10 @@ function readNotations(event: Element, retain?: Retain): NotationMark[] {
   return children(event, "notations").flatMap((notations) => {
     const marks = children(notations).flatMap((mark): NotationMark[] => {
       if (mark.localName === "tied") return [];
+      if (mark.localName === "technical") {
+        const indications = children(mark);
+        if (indications.length && indications.every(({ localName }) => localName === "fingering")) return [];
+      }
       if (mark.localName === "ornaments") {
         const ornaments = children(mark);
         if (ornaments.length) retain?.(mark);
@@ -818,6 +822,18 @@ function readPart({ id: partId, measures }: { id: string; measures: readonly Ele
               }
             }
             if (!sound) break;
+            const dynamics = sound.getAttribute("dynamics");
+            if (dynamics !== null) {
+              if (sounds.length !== 1 || sound.attributes.length !== 1 || children(sound).length > 0 ||
+                sound.textContent?.trim() || child(element, "offset")) {
+                throw new Error("Unsupported playback direction");
+              }
+              const value = dynamics.trim();
+              if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(value) || !Number.isFinite(Number(value)) || Number(value) < 0) {
+                throw new Error("Invalid sound dynamics");
+              }
+              break;
+            }
             const marks = readSoundNavigation(sound);
             const tempo = sound.getAttribute("tempo");
             const allowed = [...jumpAttributes, "tempo", ...(marks.length ? ["time-only", "id", "divisions"] : [])];

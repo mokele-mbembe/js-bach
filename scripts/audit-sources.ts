@@ -5,7 +5,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { DOMParser, onErrorStopParsing } from "@xmldom/xmldom";
 import { importMusicXml, readMxlMusicXml } from "../src/import-mxl.js";
 import { isMovementId, isWorkId } from "../src/work-catalog.js";
-import { attackKey, compareSourceAttacks, describeMidiDifferences, type MidiReferenceTiming } from "./source-attacks.js";
+import { readCollapsedMidiUnisons, type CollapsedMidiUnison } from "./source-attack-anchors.js";
+import { compareSourceAttacks, describeMidiDifferences, sharedAttackCountDifferences,
+  verifyCollapsedMidiUnisons, type MidiReferenceTiming } from "./source-attacks.js";
 import { downloadSource, verifySourceBytes } from "./source-download.js";
 import { extractPdmxFile, pdmxMidiUrl, pdmxRelease, pdmxScoreUrl, preparePdmx, type PdmxRow } from "./pdmx-source.js";
 import { sliceScore } from "./score-slice.js";
@@ -27,6 +29,7 @@ interface InputFile {
 interface CandidateMovement {
   kind: string;
   movementId?: string;
+  expected?: { collapsedMidiUnisons?: unknown };
   score: InputFile & { measureRange?: Range };
   referenceMidi: InputFile & MidiReferenceTiming;
 }
@@ -47,7 +50,7 @@ async function readCandidate(path: string) {
   assert.ok(isWorkId(workId), `Invalid work ID in ${path}`);
   assert.ok(Array.isArray(movements) && movements.length > 0, `No movements in ${path}`);
   const label = catalogue?.label ?? (bwv ? `BWV ${bwv}` : workId);
-  const candidates = movements.map(({ kind, movementId = kind, score, referenceMidi }) => {
+  const candidates = movements.map(({ kind, movementId = kind, score, referenceMidi, expected }) => {
     assert.ok(isMovementId(movementId), `Invalid movement ID in ${path}`);
     const name = `${label} ${movementId}`;
     assert.ok(score && referenceMidi, `MusicXML and MIDI inputs are required for ${name}`);
@@ -62,18 +65,21 @@ async function readCandidate(path: string) {
       assert.ok(Array.isArray(range) && range.length === 2 && range.every(Number.isSafeInteger) && range[0] >= 0 && range[0] < range[1],
         `Expected a half-open range [start, end] for ${name}`);
     }
-    return { kind, movementId, score, referenceMidi };
+    const unisons = expected?.collapsedMidiUnisons === undefined ? undefined : readCollapsedMidiUnisons(expected.collapsedMidiUnisons);
+    return { kind, movementId, score, referenceMidi, unisons };
   });
   assert.equal(new Set(candidates.map(({ movementId }) => movementId)).size, candidates.length, `Duplicate movement in ${path}`);
   return { workId, label, bwv: catalogue?.number ?? bwv, movements: candidates };
 }
 
-function movementReport(kind: string, scoreBytes: Buffer, midiBytes: Buffer, measureRange: Range | undefined, { tickRange, repeatMode = "performed" }: MidiReferenceTiming) {
+function movementReport(kind: string, scoreBytes: Buffer, midiBytes: Buffer, measureRange: Range | undefined,
+  { tickRange, repeatMode = "performed" }: MidiReferenceTiming, unisons?: CollapsedMidiUnison[]) {
   const xml = readMxlMusicXml(scoreBytes);
   const combined = importMusicXml(xml);
   const score = measureRange ? sliceScore(combined, measureRange, kind) : combined;
-  const { performedScore, comparisonScore, reference, toMidiTick, attacks, midiGrid, scoreOnly, midiOnly, scoreAttackCounts } =
-    compareSourceAttacks(score, midiBytes, { tickRange, repeatMode });
+  const comparison = compareSourceAttacks(score, midiBytes, { tickRange, repeatMode });
+  const { performedScore, comparisonScore, reference, toMidiTick, attacks, scoreOnly, midiOnly } = comparison;
+  if (unisons !== undefined) verifyCollapsedMidiUnisons(comparison, unisons);
   const { graceNotes, differences } = describeMidiDifferences(comparisonScore, toMidiTick, midiOnly);
   const identification = new DOMParser({ onError: onErrorStopParsing }).parseFromString(xml, "application/xml");
   const rights = Array.from(identification.getElementsByTagName("rights"), (field) => field.textContent?.trim()).filter(Boolean);
@@ -86,14 +92,10 @@ function movementReport(kind: string, scoreBytes: Buffer, midiBytes: Buffer, mea
     scoreTicksPerQuarter: score.ticksPerQuarter, midiTicksPerQuarter: reference.ticksPerQuarter,
     scoreAttacks: attacks.length, midiAttacks: reference.attacks.size, matchingAttacks: attacks.length - scoreOnly.length,
     graceNotes: graceNotes.length, redundantMidiNoteOffs: reference.redundantNoteOffs,
-    sharedAttackCountDifferences: midiGrid.flatMap((attack) => {
-      const key = attackKey(attack);
-      const scoreCount = scoreAttackCounts.get(key) ?? 0;
-      const midiCount = reference.attackCounts.get(key);
-      if (midiCount === undefined || scoreCount === midiCount) return [];
-      const { scoreTick, tick, midiPitch } = attack;
-      return [{ scoreTick, midiTick: tick + reference.startTick, midiPitch, measure: measureAt(scoreTick), scoreCount, midiCount }];
-    }),
+    singleMidiNoteStream: reference.singleNoteStream,
+    verifiedCollapsedMidiUnisons: unisons?.length,
+    sharedAttackCountDifferences: [...sharedAttackCountDifferences(comparison).values()].map((gap) =>
+      ({ ...gap, measure: measureAt(gap.scoreTick) })),
     scoreOnly: scoreOnly.map(({ tick, midiPitch, scoreTick }) => ({
       scoreTick, midiTick: tick + reference.startTick, midiPitch, measure: measureAt(scoreTick),
       withinMidiHold: reference.holds.get(midiPitch)?.some(({ start, end }) => start < tick && tick < end) ?? false,
@@ -156,9 +158,15 @@ function markdown(label: string, movements: AuditedMovement[]) {
       lines.push(`- The MIDI repeats a note-off at tick ${tick} for pitch ${midiPitch} (track index ${track}, channel index ${channel}). The attack count is unaffected.`);
     }
     if (m.sharedAttackCountDifferences.length > 0) {
-      lines.push("", "Shared onsets with different note counts", "", "| Measure | Score tick | MIDI tick | MIDI pitch | Score count | MIDI count |",
-        "| --- | ---: | ---: | ---: | ---: | ---: |", ...m.sharedAttackCountDifferences.map(({ measure, scoreTick, midiTick, midiPitch, scoreCount, midiCount }) =>
-          `| ${measure ?? "—"} | ${scoreTick} | ${midiTick} | ${midiPitch} | ${scoreCount} | ${midiCount} |`));
+      lines.push("", "Shared onsets with different note counts", "",
+        m.singleMidiNoteStream ? "The reference has one MIDI note stream." : "The reference has multiple MIDI note streams.",
+        "", "| Measure | Score tick | MIDI tick | MIDI pitch | Score count | MIDI count | Written voices |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | --- |",
+        ...m.sharedAttackCountDifferences.map(({ measure, scoreTick, midiTick, midiPitch, scoreCount, midiCount, scoreVoices }) =>
+          `| ${measure ?? "—"} | ${scoreTick} | ${midiTick} | ${midiPitch} | ${scoreCount} | ${midiCount} | ${scoreVoices.join(", ")} |`));
+      if (m.verifiedCollapsedMidiUnisons !== undefined) {
+        lines.push("", `Verified ${m.verifiedCollapsedMidiUnisons} individually anchored MIDI unison collapses.`);
+      }
     }
     if (m.scoreOnly.length > 0) {
       lines.push("", "| Measure | Score tick | MIDI tick | MIDI pitch | Within MIDI hold |", "| --- | ---: | ---: | ---: | --- |",
@@ -235,7 +243,7 @@ async function auditCandidate({ workId, label, bwv, movements }: Awaited<ReturnT
       }
       usedWindows.set(key, range);
     };
-    for (const { kind, movementId, score, referenceMidi } of movements) {
+    for (const { kind, movementId, score, referenceMidi, unisons } of movements) {
       const scoreAsset = resolveAsset(score, "mxl", pdmx);
       const midiAsset = resolveAsset(referenceMidi, "mid", pdmx);
       checkWindow(`MusicXML ${scoreAsset.member ?? scoreAsset.download}`, score.measureRange);
@@ -243,7 +251,7 @@ async function auditCandidate({ workId, label, bwv, movements }: Awaited<ReturnT
       const mxl = await acquire(score, scoreAsset, `${movementId}.mxl`);
       const midi = await acquire(referenceMidi, midiAsset, `${movementId}.mid`);
       reports.push({
-        ...movementReport(kind, mxl.bytes, midi.bytes, score.measureRange, referenceMidi),
+        ...movementReport(kind, mxl.bytes, midi.bytes, score.measureRange, referenceMidi, unisons),
         movementId,
         score: mxl.evidence,
         referenceMidi: midi.evidence,

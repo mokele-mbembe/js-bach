@@ -31,6 +31,7 @@ const sinfonia = sinfonias.find(({ workId }) => workId === "bwv787") ??
   assert.fail("BWV 787 is missing from the source catalogue");
 assert.equal(sinfonia.defaultMovementId, "sinfonia");
 const sinfoniaTarget = `${packageName}/works/${sinfonia.workId}/${sinfonia.defaultMovementId}`;
+const auditedSinfoniaTarget = `${packageName}/works/bwv788/sinfonia`;
 const cello = works.find(({ workId }) => workId === "bwv1007") ?? assert.fail("BWV 1007 is missing from the source catalogue");
 assert.deepEqual(cello.movements.map(({ movementId }) => movementId), [
   "prelude", "allemande", "courante", "sarabande", "menuet", "gigue",
@@ -81,6 +82,8 @@ const scenarios = {
   "invention-movement": { movements: [inventionTarget], pitches: [[60]] },
   // The Mutopia reference MIDI for BWV 787 opens with C3.
   "sinfonia-movement": { movements: [sinfoniaTarget], pitches: [[48]] },
+  // Mutopia BWV 788 opens with the middle voice on C5.
+  "sinfonia-with-unisons": { movements: [auditedSinfoniaTarget], pitches: [[72]] },
   "cello-movement": { movements: [celloTarget], pitches: [[43, 50, 59, 57]] },
   "cello-all": { movements: celloMovementSpecs, pitches: celloMovements.map((movement) => [firstPitch(movement)]), all: `${celloWork}/all` },
   "concerto-movement": { movements: [concertoTarget], pitches: [concertoOpening] },
@@ -331,7 +334,7 @@ function checkPayloadRegression(files: Files, scores: ReadonlyMap<string, string
   assert.ok(preludeFile, "Expected the actual prelude payload in emitted JavaScript");
   const [name, contents] = preludeFile;
   // The contributing module paths stay the same when the existing prelude bundle also embeds another score.
-  for (const extra of [fugue, target, inventionTarget, sinfoniaTarget, celloTarget, concertoTarget, kyrieTarget]) {
+  for (const extra of [fugue, target, inventionTarget, sinfoniaTarget, auditedSinfoniaTarget, celloTarget, concertoTarget, kyrieTarget]) {
     const score = scores.get(extra);
     assert.ok(score);
     const altered = new Map(files);
