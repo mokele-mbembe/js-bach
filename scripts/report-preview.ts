@@ -108,6 +108,10 @@ async function checkCelloDefaults(page: Page, address: string, requests: Request
     await page.locator("#stop").click();
   }
 
+  // Work selection retains the previous movement type within the same genre.
+  // Start from the WTC to exercise the suite default when selecting a work.
+  await page.goto(address);
+  await page.getByText("Ready", { exact: true }).waitFor();
   const firstRequest = requests.length;
   await page.locator("#works").getByText(/^BWV 1009 · /).click();
   await play(page, "Prelude");
@@ -466,7 +470,7 @@ try {
       "The packaged /library API passed Node import, read-only voice and event queries including the BWV 848 tie across source voice IDs, and TypeScript declaration checks. Chromium verified scheduled note clocks and seeking, initial mute and stereo pan, name and ID voice controls, callback stops and rejections, and cancellation.", "",
       "Chromium verified the packaged signature API's four triangle oscillator pitches in order, early stop, and playback without score requests.", "",
       "The installed CLI opened a BWV 1007 movement deep link with only the local catalog and selected score. Chromium then played every available movement from the suite.", "",
-      "Work-only links selected and played Prelude for BWV 1009 and Allemande for BWV 1010. Changing the selected work to BWV 1009 in the demo loaded only its Prelude.", "",
+      "Work-only links selected and played Prelude for BWV 1009 and Allemande for BWV 1010. Switching from the WTC to BWV 1009 loaded only the suite's Prelude.", "",
       ...collectionChecks.map(({ collection, played, unavailable }) =>
         `Chromium played and stopped ${played} available movements in ${collection} from offline CLI deep links. Each requested only the local catalogue and its own score. The ${unavailable} unavailable movements displayed their pending reasons without requesting a score.`), "",
       "The installed CLI opened the BWV 1043 Vivace deep link and mixed six independent part buses offline. The other two concerto movements showed their unavailable state without requesting score payloads. The packaged browser API scheduled and isolated each part in solo and checked every full-movement note callback against the published timeline.", "",
