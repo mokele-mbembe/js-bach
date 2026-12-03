@@ -1,0 +1,211 @@
+{
+  "workId": "bwv1009",
+  "catalogue": {
+    "number": "1009",
+    "label": "BWV 1009",
+    "sortKey": 1009
+  },
+  "title": "Cello Suite No. 3 in C major",
+  "key": "C major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Cello Suites",
+  "genre": "suite",
+  "instrumentation": [
+    "cello"
+  ],
+  "aliases": [
+    "BWV 1009",
+    "Cello Suite No. 3"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "courante",
+  "movements": [
+    {
+      "id": "bwv1009-prelude",
+      "movementId": "prelude",
+      "kind": "prelude",
+      "title": "Prelude",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/5/5a/IMSLP01300-BWV1009.pdf"
+        },
+        "pending": [
+          {
+            "kind": "navigation",
+            "measure": "m. 88 to Allemande",
+            "description": "The #5855070 repeat starting at the beginning of the Prelude closes in the Allemande, so the Prelude cannot be sliced independently. The Mutopia #890 conversion left an empty measure at converter m. 78."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1009-allemande",
+      "movementId": "allemande",
+      "kind": "allemande",
+      "title": "Allemande",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/5/5a/IMSLP01300-BWV1009.pdf"
+        },
+        "pending": [
+          {
+            "kind": "navigation",
+            "measure": "first reprise",
+            "description": "The first backward repeat in #5855070 closes a span starting in the Prelude. The direct Mutopia #890 conversion puts the opening forward repeat on the right side of converter m. 1."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1009-courante",
+      "movementId": "courante",
+      "kind": "courante",
+      "title": "Courante",
+      "availability": "playable",
+      "score": {
+        "file": "suite.mxl",
+        "edition": "PDMX v9, MuseScore 5855070",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/3/5855070.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/8/26/QmQjEs2F2PMcUnweYYuFhbnSMDhownT4k242Ajjz7HadZ1.mxl",
+        "sha256": "2a9ef9e5f8a9471c7f58c71fd89c6ba93ed567bdb074200658fab6a4672b2184",
+        "measureRange": [
+          114,
+          200
+        ],
+        "editionNotes": "The pickup, 3/4 reprise boundaries and final C-major chord agree with the Dörffel/BGA print. All 495 written attacks also match the independent BGA/Mutopia #890 MIDI.",
+        "upstream": "https://musescore.com/user/13172/scores/5855070"
+      },
+      "referenceMidi": {
+        "file": "suite.reference.mid",
+        "edition": "PDMX v9, MuseScore 5855070",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/3/5855070.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/8/26/QmQjEs2F2PMcUnweYYuFhbnSMDhownT4k242Ajjz7HadZ1.mid",
+        "sha256": "2bd0f0a3f641fee0ecd40d098384c13d33466319c4265e43fed608317386d0c3",
+        "typesetter": "verits99",
+        "tickRange": [
+          219240,
+          461160
+        ]
+      },
+      "expected": {
+        "measures": 86,
+        "attacks": 990,
+        "collapsedMidiUnisons": []
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv1009-sarabande",
+      "movementId": "sarabande",
+      "kind": "sarabande",
+      "title": "Sarabande",
+      "availability": "playable",
+      "score": {
+        "file": "suite.mxl",
+        "edition": "PDMX v9, MuseScore 5855070",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/3/5855070.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/8/26/QmQjEs2F2PMcUnweYYuFhbnSMDhownT4k242Ajjz7HadZ1.mxl",
+        "sha256": "2a9ef9e5f8a9471c7f58c71fd89c6ba93ed567bdb074200658fab6a4672b2184",
+        "measureRange": [
+          200,
+          224
+        ],
+        "editionNotes": "Both repeats retain the written D3 trill in m. 12. The paired MIDI realizes it with seven additional strikes per pass. The Dörffel/BGA print marks that trill, and all 217 written attacks match the independent BGA/Mutopia #890 MIDI.",
+        "upstream": "https://musescore.com/user/13172/scores/5855070"
+      },
+      "referenceMidi": {
+        "file": "suite.reference.mid",
+        "edition": "PDMX v9, MuseScore 5855070",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/3/5855070.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/8/26/QmQjEs2F2PMcUnweYYuFhbnSMDhownT4k242Ajjz7HadZ1.mid",
+        "sha256": "2bd0f0a3f641fee0ecd40d098384c13d33466319c4265e43fed608317386d0c3",
+        "typesetter": "verits99",
+        "tickRange": [
+          461160,
+          530280
+        ]
+      },
+      "expected": {
+        "measures": 24,
+        "attacks": 434,
+        "collapsedMidiUnisons": [],
+        "realizedOrnamentAttacks": 14
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv1009-bourree",
+      "movementId": "bourree",
+      "kind": "bourree",
+      "title": "Bourrée I & II",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/5/5a/IMSLP01300-BWV1009.pdf"
+        },
+        "pending": [
+          {
+            "kind": "navigation",
+            "measure": "Bourrée I, m. 28",
+            "description": "The #5855070 To Coda points outside the dance pair to the Gigue pickup. The standalone Bourrée I #89239 is only half the pair, and Bourrée II #98130 has a duplicate instrument declaration at opening."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1009-gigue",
+      "movementId": "gigue",
+      "kind": "gigue",
+      "title": "Gigue",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/5/5a/IMSLP01300-BWV1009.pdf"
+        },
+        "pending": [
+          {
+            "kind": "navigation",
+            "measure": "pickup",
+            "description": "The #5855070 Gigue opens on the Coda target of the Bourrées, so the written movement cannot be sliced without changing shared navigation. The Mutopia #890 direct conversion misplaces the forward repeat at converter m. 1."
+          }
+        ]
+      }
+    }
+  ]
+}
