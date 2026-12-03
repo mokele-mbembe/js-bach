@@ -20,7 +20,7 @@ const playable = new Map([
 
 test("Cello Suites 2–4 list all eighteen movements and only the independently checked scores", () => {
   assert.deepEqual(suites.map(({ workId, defaultMovementId }) => [workId, defaultMovementId]), [
-    ["bwv1008", undefined], ["bwv1009", "courante"], ["bwv1010", "gigue"],
+    ["bwv1008", undefined], ["bwv1009", "prelude"], ["bwv1010", "allemande"],
   ]);
   assert.deepEqual(scores.map(({ id }) => id), [...playable.keys()]);
   for (const suite of suites) {

@@ -20,7 +20,7 @@
   "attribution": "authentic",
   "survival": "complete",
   "availability": "playable",
-  "defaultMovementId": "courante",
+  "defaultMovementId": "prelude",
   "movements": [
     {
       "id": "bwv1009-prelude",

@@ -20,7 +20,7 @@
   "attribution": "authentic",
   "survival": "complete",
   "availability": "playable",
-  "defaultMovementId": "gigue",
+  "defaultMovementId": "allemande",
   "movements": [
     {
       "id": "bwv1010-prelude",

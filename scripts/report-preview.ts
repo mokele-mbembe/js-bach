@@ -90,6 +90,33 @@ async function checkCelloDemo(page: Page, address: string, requests: Request[]):
   assert.ok(suiteRequests().every(({ origin }) => origin === url.origin), "Cello playback should work offline");
 }
 
+async function checkCelloDefaults(page: Page, address: string, requests: Request[]): Promise<void> {
+  const url = new URL(address);
+  const selectedMovement = page.locator("#movement-choices input:checked");
+  const corpusPaths = (since: number) => requests.slice(since).map((request) => new URL(request.url()).pathname)
+    .filter((path) => path.startsWith("/corpus/"));
+
+  for (const [workId, movementId, title] of [
+    ["bwv1009", "prelude", "Prelude"], ["bwv1010", "allemande", "Allemande"],
+  ]) {
+    url.search = new URLSearchParams({ work: workId }).toString();
+    const firstRequest = requests.length;
+    await page.goto(url.href);
+    await play(page, title);
+    assert.equal(await selectedMovement.inputValue(), movementId);
+    assert.deepEqual(corpusPaths(firstRequest), [catalog, `/corpus/works/${workId}/${movementId}.js`]);
+    await page.locator("#stop").click();
+  }
+
+  const firstRequest = requests.length;
+  await page.locator("#works").getByText(/^BWV 1009 · /).click();
+  await play(page, "Prelude");
+  assert.equal(await selectedMovement.inputValue(), "prelude");
+  assert.equal(new URL(page.url()).searchParams.get("movement"), "prelude");
+  assert.deepEqual(corpusPaths(firstRequest), ["/corpus/works/bwv1009/prelude.js"]);
+  await page.locator("#stop").click();
+}
+
 async function checkCollectionDeepLinks(page: Page, address: string, requests: Request[], collection: string) {
   const url = new URL(address);
   let played = 0;
@@ -361,6 +388,7 @@ async function checkDemo(address: string, packageRoot: string) {
     await checkCelloDemo(page, address, requests);
     const origin = new URL(address).origin;
     await page.route((target) => target.origin !== origin, (route) => route.abort());
+    await checkCelloDefaults(page, address, requests);
     const collectionChecks = [
       await checkCollectionDeepLinks(page, address, requests, "Two-Part Inventions"),
       await checkCollectionDeepLinks(page, address, requests, "Three-Part Sinfonias"),
@@ -438,6 +466,7 @@ try {
       "The packaged /library API passed Node import, read-only voice and event queries including the BWV 848 tie across source voice IDs, and TypeScript declaration checks. Chromium verified scheduled note clocks and seeking, initial mute and stereo pan, name and ID voice controls, callback stops and rejections, and cancellation.", "",
       "Chromium verified the packaged signature API's four triangle oscillator pitches in order, early stop, and playback without score requests.", "",
       "The installed CLI opened a BWV 1007 movement deep link with only the local catalog and selected score. Chromium then played every available movement from the suite.", "",
+      "Work-only links selected and played Prelude for BWV 1009 and Allemande for BWV 1010. Changing the selected work to BWV 1009 in the demo loaded only its Prelude.", "",
       ...collectionChecks.map(({ collection, played, unavailable }) =>
         `Chromium played and stopped ${played} available movements in ${collection} from offline CLI deep links. Each requested only the local catalogue and its own score. The ${unavailable} unavailable movements displayed their pending reasons without requesting a score.`), "",
       "The installed CLI opened the BWV 1043 Vivace deep link and mixed six independent part buses offline. The other two concerto movements showed their unavailable state without requesting score payloads. The packaged browser API scheduled and isolated each part in solo and checked every full-movement note callback against the published timeline.", "",
