@@ -46,6 +46,7 @@ const celloTarget = `${celloWork}/${celloDefault.movementId}`;
 const couranteTarget = `${packageName}/works/bwv1009/courante`;
 const sarabandeTarget = `${packageName}/works/bwv1009/sarabande`;
 const gigueTarget = `${packageName}/works/bwv1010/gigue`;
+const scordaturaTarget = `${packageName}/works/bwv1011/sarabande`;
 const concerto = works.find(({ workId }) => workId === "bwv1043") ??
   assert.fail("BWV 1043 is missing from the source catalogue");
 assert.deepEqual(concerto.movements.map(({ movementId, availability }) => [movementId, availability]), [
@@ -93,6 +94,7 @@ const scenarios = {
   "cello-courante": { movements: [couranteTarget], pitches: [[60]] },
   "cello-partial-suite": { movements: [couranteTarget, sarabandeTarget], pitches: [[60], [60, 36, 52, 43]], all: `${packageName}/works/bwv1009/all` },
   "cello-gigue": { movements: [gigueTarget], pitches: [[51]] },
+  "cello-scordatura": { movements: [scordaturaTarget], pitches: [[55, 51, 47]] },
   "concerto-movement": { movements: [concertoTarget], pitches: [concertoOpening] },
   "concerto-all": { movements: [concertoTarget], pitches: [concertoOpening], all: `${concertoWork}/all` },
   "mass-movement": { movements: [kyrieTarget], pitches: [kyrieOpening] },
@@ -341,7 +343,8 @@ function checkPayloadRegression(files: Files, scores: ReadonlyMap<string, string
   assert.ok(preludeFile, "Expected the actual prelude payload in emitted JavaScript");
   const [name, contents] = preludeFile;
   // The contributing module paths stay the same when the existing prelude bundle also embeds another score.
-  for (const extra of [fugue, target, inventionTarget, sinfoniaTarget, auditedSinfoniaTarget, celloTarget, couranteTarget, gigueTarget, concertoTarget, kyrieTarget]) {
+  for (const extra of [fugue, target, inventionTarget, sinfoniaTarget, auditedSinfoniaTarget, celloTarget, couranteTarget,
+    gigueTarget, scordaturaTarget, concertoTarget, kyrieTarget]) {
     const score = scores.get(extra);
     assert.ok(score);
     const altered = new Map(files);

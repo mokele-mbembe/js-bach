@@ -38,7 +38,7 @@ const fugue848 = "/corpus/works/bwv848/fugue.js";
 const repeatPrelude = "/corpus/works/bwv869/prelude.js";
 const published030 = { download: 2_393_654, unpacked: 6_135_660, count: 7, body: 41_380, transfer: 42_929 };
 const published060 = { count: 16, body: 47_418, transfer: 51_291, catalogBody: 3_630 };
-const wave1Batch2b = { count: 16, body: 50_307, transfer: 54_180, catalogBody: 6_519 };
+const wave1Batch3 = { count: 16, body: 51_971, transfer: 55_844, catalogBody: 8_183 };
 const compactFirstPlay = { count: 16, nonCatalogueTransferBudget: 52_000 - published060.catalogBody };
 
 async function play(page: Page, title: string): Promise<void> {
@@ -423,10 +423,10 @@ try {
       "| First play | Requests | Response body bytes | Response bytes with headers |", "| --- | ---: | ---: | ---: |",
       `| Published 0.3.0 | ${published030.count} | ${published030.body} | ${published030.transfer} |`,
       `| Published 0.6.0 | ${published060.count} | ${published060.body} | ${published060.transfer} |`,
-      `| Wave 1 Batch 2b (PR #53) | ${wave1Batch2b.count} | ${wave1Batch2b.body} | ${wave1Batch2b.transfer} |`,
+      `| Wave 1 Batch 3 (PR #54) | ${wave1Batch3.count} | ${wave1Batch3.body} | ${wave1Batch3.transfer} |`,
       `| Playwright-observed page requests | ${firstPlay.count} | ${firstPlay.body} | ${firstPlay.transfer} |`,
       `| Catalog and movement | ${firstScore.count} | ${firstScore.body} | ${firstScore.transfer} |`, "",
-      `The gzipped catalogue body is ${catalogBody} B, a change of ${catalogBody - published060.catalogBody} B from 0.6.0 and ${catalogBody - wave1Batch2b.catalogBody} B from Batch 2b. The ${compactFirstPlay.nonCatalogueTransferBudget} B budget covers all other cold-transfer bytes.`, "",
+      `The gzipped catalogue body is ${catalogBody} B, a change of ${catalogBody - published060.catalogBody} B from 0.6.0 and ${catalogBody - wave1Batch3.catalogBody} B from Batch 3. The ${compactFirstPlay.nonCatalogueTransferBudget} B budget covers all other cold-transfer bytes.`, "",
       "### Cold first play by sample", "",
       "| Movement | Requests | Response body bytes | Response bytes with headers |", "| --- | ---: | ---: | ---: |",
       ...coldSamples.map(({ workId, movementId, count, body, transfer }) => `| ${workId}/${movementId} | ${count} | ${body} | ${transfer} |`), "",
