@@ -8,6 +8,8 @@ Wave 1 builds also list all 15 Three-Part Sinfonias (BWV 787–801). Ten are pla
 
 Wave 1 repository builds list all 36 movements of the six Cello Suites (BWV 1007–1012). The offline catalogue gives each movement's verification status and any pending source checks. BWV 1009 is playable in full in the repository build. [Suites 2–4 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1008-1010-sources.md) · [Suite 5 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1011-sources.md) · [Suite 6 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1012-sources.md) · [Mutopia recovery audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1009-1010-mutopia.md)
 
+Wave 1 repository builds list all 32 movements of the Goldberg Variations. Open `?work=bwv988&movement=variation-07` in the offline player, or import `@mokele-mbembe/js-bach/works/bwv988/variation-07` from a repository build to play the first of six verified variations. The `/all` export contains the six playable movements in catalogue order. [Goldberg Variations source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv988-sources.md)
+
 Install the npm preview and run the player from the same directory.
 
 ```sh

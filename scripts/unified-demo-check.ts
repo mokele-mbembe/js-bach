@@ -62,9 +62,9 @@ function corpusResources(requests: readonly Request[]): string[] {
   return requests.map((request) => new URL(request.url()).pathname).filter((path) => path.startsWith("/corpus/"));
 }
 
-export async function measureColdSamples(browser: Browser, address: string) {
+export async function measureColdSamples(browser: Browser, address: string, additionalSamples: readonly ColdTarget[] = []) {
   const rows = [];
-  for (const { workId, movementId, title } of samples) {
+  for (const { workId, movementId, title } of [...samples, ...additionalSamples]) {
     const page = await openOffline(browser, address);
     const requests: Request[] = [];
     page.on("request", (request) => requests.push(request));
