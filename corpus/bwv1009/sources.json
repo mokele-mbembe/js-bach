@@ -27,20 +27,63 @@
       "movementId": "prelude",
       "kind": "prelude",
       "title": "Prelude",
-      "availability": "unavailable",
+      "availability": "playable",
       "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
-          "source": "https://s9.imslp.org/files/imglnks/usimg/5/5a/IMSLP01300-BWV1009.pdf"
-        },
-        "pending": [
-          {
-            "kind": "navigation",
-            "measure": "m. 88 to Allemande",
-            "description": "The #5855070 repeat starting at the beginning of the Prelude closes in the Allemande, so the Prelude cannot be sliced independently. The Mutopia #890 conversion left an empty measure at converter m. 78."
-          }
-        ]
+        "tier": 1
+      },
+      "score": {
+        "file": "prelude.mxl",
+        "edition": "Bach-Gesellschaft, Leipzig, 1879 (Mutopia #890)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Stelios Samelis / Mutopia (Mutopia-2018/01/29-890)",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=890",
+        "upstream": "https://www.mutopiaproject.org/ftp/BachJS/BWV1009/cellosuite3/cellosuite3-lys.zip",
+        "sha256": "ea113bec9766275892675f113004c734f7f24ee30f5d00743b8597fdb250e9ac",
+        "editionNotes": "The first C4 descent, tied C2 and final C-major chord followed by rests agree with BGA pp. 68–69. The original MIDI follows the written score.",
+        "conversion": {
+          "tool": {
+            "name": "python-ly",
+            "version": "0.9.10"
+          },
+          "sources": [
+            {
+              "file": "mutopia-lys.zip",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1009/cellosuite3/cellosuite3-lys.zip",
+              "sha256": "1f00f5807dd93b36a866433d546889565ee93fc4988bb36320f34d81e6cd08c9",
+              "archiveMember": {
+                "file": "cellosuite3-lys/cellosuite3_1_prelude.ly",
+                "sha256": "9ed39314ef44ac836d5eef7c1df54543dfc519ddc16066587d33e0d31bd09e7a"
+              }
+            }
+          ],
+          "recipe": {
+            "file": "convert-mutopia.py",
+            "sha256": "532c3324fd8ce14987301a23f8f07a83d10aeb9ce4701854eda002e23f072c83"
+          },
+          "steps": [
+            "Convert the original cello source, preserving pitches without an octave shift.",
+            "Remove only two empty converter-emitted bars, normalize the initial redundant cursor reset and restore the closing light-heavy barline.",
+            "Normalize metadata and write a deterministic stored MusicXML container."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "prelude.reference.mid",
+        "edition": "Bach-Gesellschaft, Leipzig, 1879 (Mutopia #890)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Stelios Samelis / Mutopia (Mutopia-2018/01/29-890)",
+        "source": "https://www.mutopiaproject.org/ftp/BachJS/BWV1009/cellosuite3/cellosuite3-mids.zip",
+        "archiveMember": "cellosuite3.mid",
+        "sha256": "3599d0c20df4d99e3be042e1a4ef5968231f94b40e855a9c6b09d237033475c0",
+        "typesetter": "Stelios Samelis",
+        "repeatMode": "written"
+      },
+      "expected": {
+        "measures": 88,
+        "attacks": 1007,
+        "collapsedMidiUnisons": []
       }
     },
     {
@@ -48,20 +91,63 @@
       "movementId": "allemande",
       "kind": "allemande",
       "title": "Allemande",
-      "availability": "unavailable",
+      "availability": "playable",
       "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
-          "source": "https://s9.imslp.org/files/imglnks/usimg/5/5a/IMSLP01300-BWV1009.pdf"
-        },
-        "pending": [
-          {
-            "kind": "navigation",
-            "measure": "first reprise",
-            "description": "The first backward repeat in #5855070 closes a span starting in the Prelude. The direct Mutopia #890 conversion puts the opening forward repeat on the right side of converter m. 1."
-          }
-        ]
+        "tier": 1
+      },
+      "score": {
+        "file": "allemande.mxl",
+        "edition": "Bach-Gesellschaft, Leipzig, 1879 (Mutopia #890)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Stelios Samelis / Mutopia (Mutopia-2018/01/29-890)",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=890",
+        "upstream": "https://www.mutopiaproject.org/ftp/BachJS/BWV1009/cellosuite3/cellosuite3-lys.zip",
+        "sha256": "f4b0d019bbb917be187dfc870049f99077e83613a8f2e68a75859999f4c255af",
+        "editionNotes": "The G3–A3–B3 opening and D4–E4–F-sharp4 second pickup, two reprises, double-stop cadence and final C-major chord agree with BGA p. 70. The original MIDI visits each reprise once.",
+        "conversion": {
+          "tool": {
+            "name": "python-ly",
+            "version": "0.9.10"
+          },
+          "sources": [
+            {
+              "file": "mutopia-lys.zip",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1009/cellosuite3/cellosuite3-lys.zip",
+              "sha256": "1f00f5807dd93b36a866433d546889565ee93fc4988bb36320f34d81e6cd08c9",
+              "archiveMember": {
+                "file": "cellosuite3-lys/cellosuite3_2_allemande.ly",
+                "sha256": "41ab5c08e898f9cc135d0f48268846cc457ec85b7804f3d284845b2bcec00a60"
+              }
+            }
+          ],
+          "recipe": {
+            "file": "convert-mutopia.py",
+            "sha256": "532c3324fd8ce14987301a23f8f07a83d10aeb9ce4701854eda002e23f072c83"
+          },
+          "steps": [
+            "Convert the original cello source, preserving pitches without an octave shift.",
+            "Pad and restore both three-sixteenth pickups and their shortened closings. Rejoin the two 2/4 fragments of BGA m. 7 into one 4/4 bar.",
+            "Normalize metadata and write a deterministic stored MusicXML container."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "allemande.reference.mid",
+        "edition": "Bach-Gesellschaft, Leipzig, 1879 (Mutopia #890)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Stelios Samelis / Mutopia (Mutopia-2018/01/29-890)",
+        "source": "https://www.mutopiaproject.org/ftp/BachJS/BWV1009/cellosuite3/cellosuite3-mids.zip",
+        "archiveMember": "cellosuite3-1.mid",
+        "sha256": "18b4bc835ab71d2c41ccf4989607c2936877c71373298332e749366f428ac148",
+        "typesetter": "Stelios Samelis",
+        "repeatMode": "written"
+      },
+      "expected": {
+        "measures": 26,
+        "attacks": 486,
+        "collapsedMidiUnisons": []
       }
     },
     {
@@ -170,20 +256,63 @@
       "movementId": "bourree",
       "kind": "bourree",
       "title": "Bourrée I & II",
-      "availability": "unavailable",
+      "availability": "playable",
       "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
-          "source": "https://s9.imslp.org/files/imglnks/usimg/5/5a/IMSLP01300-BWV1009.pdf"
-        },
-        "pending": [
-          {
-            "kind": "navigation",
-            "measure": "Bourrée I, m. 28",
-            "description": "The #5855070 To Coda points outside the dance pair to the Gigue pickup. The standalone Bourrée I #89239 is only half the pair, and Bourrée II #98130 has a duplicate instrument declaration at opening."
-          }
-        ]
+        "tier": 1
+      },
+      "score": {
+        "file": "bourree.mxl",
+        "edition": "Bach-Gesellschaft, Leipzig, 1879 (Mutopia #890)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Stelios Samelis / Mutopia (Mutopia-2018/01/29-890)",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=890",
+        "upstream": "https://www.mutopiaproject.org/ftp/BachJS/BWV1009/cellosuite3/cellosuite3-lys.zip",
+        "sha256": "d50de908d5618f51821c9ff357843a9f0ad1be292bf3f3c4fb449132d0ebe750",
+        "editionNotes": "BGA p. 72 confirms the C-major and G-minor dances, the lower C2–G2 double-stop, both pairs of reprises and Bourrée I da capo. The original MIDI visits each written section once. The Mutopia editorial flat above A3 in Bourrée II m. 4 is preserved as a notation without retuning MIDI pitch 57.",
+        "conversion": {
+          "tool": {
+            "name": "python-ly",
+            "version": "0.9.10"
+          },
+          "sources": [
+            {
+              "file": "mutopia-lys.zip",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1009/cellosuite3/cellosuite3-lys.zip",
+              "sha256": "1f00f5807dd93b36a866433d546889565ee93fc4988bb36320f34d81e6cd08c9",
+              "archiveMember": {
+                "file": "cellosuite3-lys/cellosuite3_5_bourree.ly",
+                "sha256": "f6131634e562cf40048d173ffd8494501c4af7557016f21c3ee3079db8fd2f21"
+              }
+            }
+          ],
+          "recipe": {
+            "file": "convert-mutopia.py",
+            "sha256": "532c3324fd8ce14987301a23f8f07a83d10aeb9ce4701854eda002e23f072c83"
+          },
+          "steps": [
+            "Convert the original cello source, preserving pitches without an octave shift.",
+            "Convert the two dances separately and restore the four pickups, the lower double-stop following a converter polyphony grouping error, and Bourrée I da capo.",
+            "Normalize metadata and write a deterministic stored MusicXML container."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "bourree.reference.mid",
+        "edition": "Bach-Gesellschaft, Leipzig, 1879 (Mutopia #890)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Stelios Samelis / Mutopia (Mutopia-2018/01/29-890)",
+        "source": "https://www.mutopiaproject.org/ftp/BachJS/BWV1009/cellosuite3/cellosuite3-mids.zip",
+        "archiveMember": "cellosuite3-4.mid",
+        "sha256": "e53cf0df49b9d3748f8d7c4fc5eaa3c1051c129f1bfd86d0a65501929c262c84",
+        "typesetter": "Stelios Samelis",
+        "repeatMode": "written"
+      },
+      "expected": {
+        "measures": 56,
+        "attacks": 349,
+        "collapsedMidiUnisons": []
       }
     },
     {
@@ -191,20 +320,63 @@
       "movementId": "gigue",
       "kind": "gigue",
       "title": "Gigue",
-      "availability": "unavailable",
+      "availability": "playable",
       "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
-          "source": "https://s9.imslp.org/files/imglnks/usimg/5/5a/IMSLP01300-BWV1009.pdf"
-        },
-        "pending": [
-          {
-            "kind": "navigation",
-            "measure": "pickup",
-            "description": "The #5855070 Gigue opens on the Coda target of the Bourrées, so the written movement cannot be sliced without changing shared navigation. The Mutopia #890 direct conversion misplaces the forward repeat at converter m. 1."
-          }
-        ]
+        "tier": 1
+      },
+      "score": {
+        "file": "gigue.mxl",
+        "edition": "Bach-Gesellschaft, Leipzig, 1879 (Mutopia #890)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Stelios Samelis / Mutopia (Mutopia-2018/01/29-890)",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=890",
+        "upstream": "https://www.mutopiaproject.org/ftp/BachJS/BWV1009/cellosuite3/cellosuite3-lys.zip",
+        "sha256": "f8b42a67d170430ddcfc48e9322775d86b0f93fb21bd3d7b561f2734c95bdbd7",
+        "editionNotes": "The G3 and D4–C4 pickups, 3/8 meter, both reprises and final C-major chord agree with BGA p. 73. The Mutopia score has no fermata over the final chord. The original MIDI visits each reprise once.",
+        "conversion": {
+          "tool": {
+            "name": "python-ly",
+            "version": "0.9.10"
+          },
+          "sources": [
+            {
+              "file": "mutopia-lys.zip",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1009/cellosuite3/cellosuite3-lys.zip",
+              "sha256": "1f00f5807dd93b36a866433d546889565ee93fc4988bb36320f34d81e6cd08c9",
+              "archiveMember": {
+                "file": "cellosuite3-lys/cellosuite3_6_gigue.ly",
+                "sha256": "cf4daaf62cd9456c4138f730a79b649c788080f0e246483dbf07c60bf20d748a"
+              }
+            }
+          ],
+          "recipe": {
+            "file": "convert-mutopia.py",
+            "sha256": "532c3324fd8ce14987301a23f8f07a83d10aeb9ce4701854eda002e23f072c83"
+          },
+          "steps": [
+            "Convert the original cello source, preserving pitches without an octave shift.",
+            "Pad and restore both eighth-note pickups and their shortened closings. Remove the empty extra bar emitted after the stem-directed voice block.",
+            "Normalize metadata and write a deterministic stored MusicXML container."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "gigue.reference.mid",
+        "edition": "Bach-Gesellschaft, Leipzig, 1879 (Mutopia #890)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Stelios Samelis / Mutopia (Mutopia-2018/01/29-890)",
+        "source": "https://www.mutopiaproject.org/ftp/BachJS/BWV1009/cellosuite3/cellosuite3-mids.zip",
+        "archiveMember": "cellosuite3-5.mid",
+        "sha256": "1711456aae0d0e0fd8837ee9c205a999b989c34e151a92eb9d6f9da0f5251643",
+        "typesetter": "Stelios Samelis",
+        "repeatMode": "written"
+      },
+      "expected": {
+        "measures": 110,
+        "attacks": 523,
+        "collapsedMidiUnisons": []
       }
     }
   ]

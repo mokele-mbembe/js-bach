@@ -8,9 +8,14 @@ const suiteIds = new Set(["bwv1008", "bwv1009", "bwv1010"]);
 const suites = works.filter(({ workId }) => suiteIds.has(workId));
 const scores = movements.filter(({ workId }) => suiteIds.has(workId));
 const playable = new Map([
-  ["bwv1009-courante", { attacks: 990, written: 86 }],
-  ["bwv1009-sarabande", { attacks: 434, written: 24 }],
-  ["bwv1010-gigue", { attacks: 483, written: 44 }],
+  ["bwv1009-prelude", { attacks: 1_007, written: 88, performed: 88 }],
+  ["bwv1009-allemande", { attacks: 486, written: 26, performed: 52 }],
+  ["bwv1009-courante", { attacks: 990, written: 86, performed: 172 }],
+  ["bwv1009-sarabande", { attacks: 434, written: 24, performed: 48 }],
+  ["bwv1009-bourree", { attacks: 349, written: 56, performed: 142 }],
+  ["bwv1009-gigue", { attacks: 523, written: 110, performed: 220 }],
+  ["bwv1010-allemande", { attacks: 531, written: 42, performed: 84 }],
+  ["bwv1010-gigue", { attacks: 483, written: 44, performed: 88 }],
 ]);
 
 test("Cello Suites 2–4 list all eighteen movements and only the independently checked scores", () => {
@@ -44,7 +49,7 @@ for (const movement of scores) {
     assert.ok(expected);
     const comparison = compareSourceAttacks(score, readCorpusFile(movement.referenceMidi), movement.referenceMidi);
     assert.equal(score.measures.length, expected.written);
-    assert.equal(comparison.performedScore.measures.length, expected.written * 2);
+    assert.equal(comparison.performedScore.measures.length, expected.performed);
     assert.equal(comparison.attacks.length, expected.attacks);
     assert.deepEqual(comparison.scoreOnly, []);
     verifyCollapsedMidiUnisons(comparison, []);
@@ -73,6 +78,24 @@ for (const movement of scores) {
       const visits = comparison.performedScore.measures.map(({ number }) => number);
       const [first, second] = [score.measures.slice(0, 11), score.measures.slice(11)].map((reprise) => reprise.map(({ number }) => number));
       assert.deepEqual(visits, [...first, ...first, ...second, ...second]);
+    }
+    if (movement.id === "bwv1010-allemande") {
+      assert.deepEqual(score.tempoChanges, [{ tick: 0, beatsPerMinute: 90 }]);
+      assert.deepEqual(score.measures.flatMap(({ number, durationTicks, implicit }) =>
+        implicit ? [[number, durationTicks]] : []), [["1", 4], ["17", 28], ["18", 4], ["42", 28]]);
+      const numbers = score.measures.map(({ number }) => number);
+      const first = numbers.slice(0, 17);
+      const second = numbers.slice(17);
+      assert.deepEqual(comparison.performedScore.measures.map(({ number }) => number), [...first, ...first, ...second, ...second]);
+    }
+    if (movement.id === "bwv1009-bourree") {
+      const numbers = score.measures.map(({ number }) => number);
+      const reprises = [[0, 9], [9, 30], [30, 39], [39, 56]].flatMap(([start, end]) => {
+        const bars = numbers.slice(start, end);
+        return [...bars, ...bars];
+      });
+      assert.deepEqual(comparison.performedScore.measures.map(({ number }) => number),
+        [...reprises, ...numbers.slice(0, 30)], "The da capo returns to Bourrée I once and stops before Bourrée II");
     }
   });
 }

@@ -7,7 +7,7 @@ The `0.6.0` preview is the Stage 1 milestone. The unified offline catalogue cove
 
 Wave 1 source builds list all 15 Two-Part Inventions (BWV 772–786) and all 15 Three-Part Sinfonias (BWV 787–801). Fourteen Inventions and ten Sinfonias are playable. [Inventions source audit](docs/bwv772-786-sources.md) · [Sinfonias source audit](docs/bwv787-801-sources.md)
 
-The source catalogue lists all 36 movements of the six Cello Suites (BWV 1007–1012) and gives the verification status of each. Open `?work=bwv1010&movement=gigue` to hear the Gigue from Suite No. 4. [Suites 2–4 source audit](docs/bwv1008-1010-sources.md) · [Suite 5 source audit](docs/bwv1011-sources.md) · [Suite 6 source audit](docs/bwv1012-sources.md)
+The source catalogue lists all 36 movements of the six Cello Suites (BWV 1007–1012) and gives the verification status of each. All six movements of BWV 1009 are playable in repository builds. Open `?work=bwv1010&movement=allemande` to hear the newly verified Allemande from Suite No. 4. [Suites 2–4 source audit](docs/bwv1008-1010-sources.md) · [Suite 5 source audit](docs/bwv1011-sources.md) · [Suite 6 source audit](docs/bwv1012-sources.md) · [Mutopia recovery audit](docs/bwv1009-1010-mutopia.md)
 
 With `@mokele-mbembe/js-bach@preview` installed in your browser app, attach the B–A–C–H motif to a button.
 

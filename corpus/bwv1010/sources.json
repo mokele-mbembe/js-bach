@@ -37,8 +37,8 @@
         "pending": [
           {
             "kind": "edition",
-            "measure": "1",
-            "description": "The standalone #5928060 opens on E-flat3 in a viola arrangement. The cello print opens on E-flat2. The #5855072 cello MIDI fails at absolute tick 115560 (A3), and Mutopia #518 direct conversion emits an untimed part at m. 1."
+            "measure": "59–61",
+            "description": "The standalone #5928060 is a viola edition. The #5855072 cello MIDI has an unmatched A3 note-off. After the Mutopia conversion is reduced to one timed part, an unclosed tie at m. 59 and malformed polyphonic timings in mm. 60–61 still prevent admission."
           }
         ]
       }
@@ -48,20 +48,64 @@
       "movementId": "allemande",
       "kind": "allemande",
       "title": "Allemande",
-      "availability": "unavailable",
+      "availability": "playable",
       "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
-          "source": "https://s9.imslp.org/files/imglnks/usimg/d/db/IMSLP01301-BWV1010.pdf"
-        },
-        "pending": [
-          {
-            "kind": "reference",
-            "measure": "Prelude m. 61 on the suite grid",
-            "description": "The #5855072 and #4508871 cello MIDI files both send an unmatched A3 note-off at absolute tick 115560. A valid movement-local reference is still needed. The direct Mutopia conversion misplaces the repeat at converter m. 1."
-          }
-        ]
+        "tier": 1
+      },
+      "score": {
+        "file": "allemande.mxl",
+        "edition": "Schirmer, 1916, cello edition (Mutopia #518)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Andreas Scherer / Mutopia (Mutopia-2018/01/30-518)",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=518",
+        "upstream": "https://www.mutopiaproject.org/ftp/BachJS/BWV1010/bwv1010/bwv1010-lys.zip",
+        "sha256": "d14a802bc9f358d2a796affc8c59f26ab2e82baa7573d8e79a1ff0ff32ce3067",
+        "editionNotes": "The Mutopia cello wrapper applies one octave down with quarter-note tempo 90. The Schirmer-based engraving writes cut time, and the Dörffel/BGA print uses common time. BGA p. 76 corroborates the B-flat3 opening pickup, the G2–B-flat3–E-flat3–D3 eighth notes ending m. 4, the F3 pickup at the second reprise, and the closing E-flat chord.",
+        "conversion": {
+          "tool": {
+            "name": "python-ly",
+            "version": "0.9.10"
+          },
+          "sources": [
+            {
+              "file": "mutopia-lys.zip",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1010/bwv1010/bwv1010-lys.zip",
+              "sha256": "a3352695090aa55e84037544c39a7dbef050771e16dbccbb2d40d136881a82cf",
+              "archiveMember": {
+                "file": "bwv1010-lys/bwv1010_allemande.ly",
+                "sha256": "a4d2c743c739c32e1f7ee191530c6c7cdcedfc440aa08c7dac487f6a09f62be3"
+              }
+            }
+          ],
+          "recipe": {
+            "file": "convert-allemande.py",
+            "sha256": "1f5813c60de85d43b57e1d2324fde3b522517f52dd2bd6eb8c8f5670a39577cc"
+          },
+          "steps": [
+            "Separate two adjacent source note tokens and temporarily pad both eighth-note pickups to preserve the original relative-pitch context.",
+            "Remove checked padding and restore the two repeats. Recreate the original 2/2 bar boundaries after the second polyphonic passage while preserving every note position, duration, and spelling.",
+            "Apply the source's cello octave descent and quarter-note tempo 90.",
+            "Normalize metadata and write a deterministic stored MusicXML container."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "allemande.reference.mid",
+        "edition": "Schirmer, 1916, cello edition (Mutopia #518)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Andreas Scherer / Mutopia (Mutopia-2018/01/30-518)",
+        "source": "https://www.mutopiaproject.org/ftp/BachJS/BWV1010/bwv1010/bwv1010-mids.zip",
+        "archiveMember": "bwv1010-1.mid",
+        "sha256": "cea28c7a179062c1e35b6debaaff3beeebbbb1076a6337162fa9c23de4789c69",
+        "typesetter": "Andreas Scherer",
+        "repeatMode": "written"
+      },
+      "expected": {
+        "measures": 42,
+        "attacks": 531,
+        "collapsedMidiUnisons": []
       }
     },
     {
@@ -79,8 +123,8 @@
         "pending": [
           {
             "kind": "conversion",
-            "measure": "opening pickup and m. 2",
-            "description": "The direct Mutopia #518 conversion misplaces the forward repeat in converter m. 1. The printed pickup and the acciaccatura at m. 2 also require independent timing checks. Both native cello MIDI exports fail at absolute tick 115560."
+            "measure": "converter m. 21",
+            "description": "The Mutopia #518 conversion still underflows by 24 ticks at a polyphonic passage after the repeat and pickup adjustments. The printed acciaccatura at m. 2 and the remaining triplet durations also need independent checking."
           }
         ]
       }
@@ -100,8 +144,8 @@
         "pending": [
           {
             "kind": "conversion",
-            "measure": "1",
-            "description": "The direct Mutopia #518 conversion puts the opening forward repeat on the right of converter m. 1. The two native cello MIDI files both fail at absolute tick 115560 (A3)."
+            "measure": "converter m. 2",
+            "description": "The Mutopia #518 conversion underflows by two ticks at the first three-voice passage after normalising its reprises. The two native cello MIDI files both fail at absolute tick 115560 (A3)."
           }
         ]
       }
