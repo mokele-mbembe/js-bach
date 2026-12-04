@@ -72,7 +72,7 @@
           {
             "kind": "reference",
             "measure": "second reprise / final release",
-            "description": "The #5495876 original matches the printed m. 20 pitches, but its native MIDI diverges through the second reprise and leaves a held D4 unclosed within the performed score window. Seek a fresh same-edition export or an independently licensed Corrente pair with both reprises and clean releases."
+            "description": "The #5495876 original matches the printed m. 20 pitches, but its native MIDI diverges through the second reprise and places a C-sharp4 release at absolute tick 278759, beyond the performed score window ending at 278640. Seek a fresh same-edition export or an independently licensed Corrente pair with both reprises and clean releases."
           }
         ]
       }
@@ -269,7 +269,7 @@
           },
           {
             "kind": "reference",
-            "measure": "mm. 13 and 16 (movement-local MIDI offsets)",
+            "measure": "source mm. 320 and 179",
             "description": "The isolated #1630656 violin MIDI has an unmatched D4 release at local tick 17280 (source m. 320). The #2459141 edition contains 227 arpeggiation marks across the work and has an unmatched D4 release at local tick 22560 (source m. 179). The clean harp-playback MIDI of #131130 belongs to a two-staff score with 28 duplicated written onsets, so printed chord and voice alignment remains unresolved. Prioritize an original, standalone CC0 or public-domain violin score and its own native MIDI."
           }
         ]
