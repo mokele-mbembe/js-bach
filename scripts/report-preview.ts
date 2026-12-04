@@ -8,7 +8,7 @@ import { createInterface } from "node:readline";
 import { chromium, type Page, type Request } from "playwright";
 import { checkBrowserApi } from "./browser-api-check.js";
 import { compactMovementFiles } from "./compact-package.js";
-import { works } from "./corpus.js";
+import { works, type CorpusWork } from "./corpus.js";
 import { allegro, concerto, kyrie, largo, organ, type OrchestralScore } from "./orchestral-audio-check.js";
 import { checkPianoRoll } from "./piano-roll-check.js";
 import { checkPreviewRaces } from "./preview-races.js";
@@ -178,16 +178,13 @@ async function checkCollectionDeepLinks(page: Page, address: string, requests: R
   return { collection, played, unavailable };
 }
 
-async function checkSoloViolinSelection(page: Page, address: string, requests: Request[]): Promise<void> {
-  const work = works.find(({ collection, availability, movements }) => collection === soloViolinCollection &&
-    availability === "playable" && movements.some((movement) => movement.availability === "unavailable"));
-  if (!work) return;
+async function checkSoloViolinSelection(page: Page, address: string, requests: Request[], work: CorpusWork): Promise<void> {
   const playable = work.movements.find(({ movementId }) => movementId === work.defaultMovementId);
   const pending = work.movements.filter(({ availability }) => availability === "unavailable");
   assert.ok(playable?.availability === "playable");
 
   const url = new URL(address);
-  url.search = new URLSearchParams({ work: work.workId, movement: playable.movementId }).toString();
+  url.search = new URLSearchParams({ work: work.workId }).toString();
   const firstRequest = requests.length;
   const corpusPaths = () => requests.slice(firstRequest).map((request) => new URL(request.url()).pathname)
     .filter((path) => path.startsWith("/corpus/"));
@@ -197,6 +194,7 @@ async function checkSoloViolinSelection(page: Page, address: string, requests: R
   const select = (id: string) => choices.locator(`label:has(input[value="${id}"])`).click();
   await page.goto(url.href);
   await page.getByText("Ready", { exact: true }).waitFor();
+  assert.equal(await choices.locator("input:checked").inputValue(), playable.movementId);
   assert.deepEqual(corpusPaths(), scorePaths);
   for (const genre of ["sonata", "partita"]) {
     assert.equal(await page.locator(`#filter-genre option[value="${genre}"]`).textContent(), genre);
@@ -457,7 +455,9 @@ async function checkDemo(address: string, packageRoot: string) {
       await checkCollectionDeepLinks(page, address, requests, "Violin Concertos"),
       await checkCollectionDeepLinks(page, address, requests, soloViolinCollection),
     ];
-    await checkSoloViolinSelection(page, address, requests);
+    const mixedViolinWorks = works.filter(({ collection, availability, movements }) => collection === soloViolinCollection &&
+      availability === "playable" && movements.some((movement) => movement.availability === "unavailable"));
+    for (const work of mixedViolinWorks) await checkSoloViolinSelection(page, address, requests, work);
     for (const score of [concerto, largo, allegro, kyrie, organ]) await checkOrchestralDemo(page, address, requests, score);
     await checkPreviewRaces(browser, address);
     await checkUnifiedDemo(browser, address);

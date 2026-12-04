@@ -1,0 +1,181 @@
+{
+  "workId": "bwv1005",
+  "catalogue": {
+    "number": "1005",
+    "label": "BWV 1005",
+    "sortKey": 1005
+  },
+  "title": "Violin Sonata No. 3 in C major",
+  "key": "C major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Sonatas and Partitas for Solo Violin",
+  "genre": "sonata",
+  "instrumentation": [
+    "violin"
+  ],
+  "aliases": [
+    "BWV 1005",
+    "Sonata III",
+    "Sonata No. 3 for Solo Violin"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "allegro-assai",
+  "movements": [
+    {
+      "id": "bwv1005-adagio",
+      "movementId": "adagio",
+      "kind": "adagio",
+      "title": "Adagio",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "PDMX v9, MuseScore #5623142",
+          "source": "https://musescore.com/user/13502736/scores/5623142"
+        },
+        "pending": [
+          {
+            "kind": "reference",
+            "measure": "24",
+            "description": "Dörffel p. 38 and P 967 show the 3/4 dotted figure above independent lower chord lines. The native reference sends unmatched E5 note-offs on auxiliary channels at tick 34440, during the second E5 onset in m. 24. The candidate MusicXML places E5 in voices 1 and 3 at separate onsets in the same bar. A separately exported, verified violin MIDI is pending."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1005-fuga",
+      "movementId": "fuga",
+      "kind": "fuga",
+      "title": "Fuga",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "PDMX v9, MuseScore #5623142",
+          "source": "https://musescore.com/user/13502736/scores/5623142"
+        },
+        "pending": [
+          {
+            "kind": "reference",
+            "measure": "227",
+            "description": "Dörffel pp. 39–43 and P 967 show alla breve, the opening half-note G4 and independent inner chord voices. Even with the Adagio removed, the movement-local MIDI interval begins at tick 68640 and fails on unmatched D5 note-offs at native tick 504240 (local tick 435600, m. 227 + 720 ticks). The source places D5 in two written voices there. A fresh, verified solo-violin export is pending."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1005-largo",
+      "movementId": "largo",
+      "kind": "largo",
+      "title": "Largo",
+      "key": "F major",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "PDMX v9, MuseScore #5623142 and #1672496",
+          "source": "https://zenodo.org/records/15571083"
+        },
+        "pending": [
+          {
+            "kind": "comparison",
+            "measure": "4–5",
+            "description": "Musemeister #5623142 matches all 414 principal onsets with 68 anchored MIDI trill attacks, but gives B-flat4 where Dörffel prints D5 in the fourth sixteenth of m. 4. The final two sixteenths of m. 5 are F5/D5 in the candidate and D5/C5 in the print. The similar #5851872 and #6211850 engravings share these readings."
+          },
+          {
+            "kind": "reference",
+            "measure": "7",
+            "description": "The alternate verits99 #1672496 violin MusicXML agrees with those print readings, but its isolated native MIDI fails on an unmatched B4 note-off at tick 764520 (local tick 11880, m. 7 + 360 ticks). A clean same-edition violin reference is pending."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1005-allegro-assai",
+      "movementId": "allegro-assai",
+      "kind": "allegro-assai",
+      "title": "Allegro assai",
+      "availability": "playable",
+      "score": {
+        "file": "allegro-assai.mxl",
+        "edition": "PDMX v9, MuseScore #1672496",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/0/1672496.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "sha256": "cd50181d95a40b79a928f24a51c744fe52e3a2f23277e1a3b80e3139c1ee389d",
+        "upstream": "https://musescore.com/user/13172/scores/1672496",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "verits99-sonata.mxl",
+              "sha256": "32501962fc5455e90de2c85896b3f97c51bd9b7202f50b3f202a4ebb8e4116d2",
+              "url": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-allegro-assai.mjs",
+            "sha256": "d7406273724b15ccaa03b2fcb0e6d0253fc7270051b3000915f4703678099098"
+          },
+          "steps": [
+            "Use the original PDMX v9 archive member mxl/17/23/QmZhoP8yvW3o4d6DrNusSbS1ouX213SVHKnVhyALhDbEaT.mxl.",
+            "Keep zero-based MusicXML interval [426, 528), renumber exported mm. 427–528 locally, and copy inherited divisions, staves, and treble clefs.",
+            "Restore only the repeat barlines at mm. 42, 43 and 102 from Dörffel and P 967. All notes, rests, voices, durations and pitch spellings stay as exported."
+          ]
+        },
+        "editionNotes": "Dörffel pp. 45–47 and P 967 confirm 3/4, the C5–D5–E5–F5 opening, and the reprises over mm. 1–42 and 43–102. In the print m. 81 ends E5–D5–C5 and m. 93 has G5 on its second sixteenth. The verits99 engraving preserves these pitches. Its written-once MIDI matches all 1196 onsets and multiplicities. Playback takes both printed reprises."
+      },
+      "referenceMidi": {
+        "file": "allegro-assai.reference.mid",
+        "edition": "PDMX v9, MuseScore #1672496",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/0/1672496.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "sha256": "51498886076f462e253e4fe703d60455545a31f75a3fecea9bdecfc15726ef10",
+        "upstream": "https://musescore.com/user/13172/scores/1672496",
+        "conversion": {
+          "tool": {
+            "name": "Node.js with midi-file",
+            "version": "22.23.5 / 1.2.4"
+          },
+          "sources": [
+            {
+              "file": "verits99-sonata.mid",
+              "sha256": "18fa0f175ea93d553f32569428394947d61c080080298c08b811bea8833c7924",
+              "url": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-allegro-assai.mjs",
+            "sha256": "d7406273724b15ccaa03b2fcb0e6d0253fc7270051b3000915f4703678099098"
+          },
+          "steps": [
+            "Use the original PDMX v9 archive member mid/17/23/QmZhoP8yvW3o4d6DrNusSbS1ouX213SVHKnVhyALhDbEaT.mid.",
+            "Keep both tracks and all events from the half-open native MIDI interval [794880, 941760), rebase to zero, and set end-of-track at the written boundary.",
+            "The first track contains all 1196 written attacks and paired releases. The second track has no note data in this movement."
+          ]
+        },
+        "typesetter": "verits99",
+        "repeatMode": "written"
+      },
+      "expected": {
+        "measures": 102,
+        "attacks": 1196,
+        "collapsedMidiUnisons": []
+      },
+      "verification": {
+        "tier": 1
+      }
+    }
+  ]
+}

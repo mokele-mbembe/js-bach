@@ -1,0 +1,279 @@
+{
+  "workId": "bwv1004",
+  "catalogue": {
+    "number": "1004",
+    "label": "BWV 1004",
+    "sortKey": 1004
+  },
+  "title": "Violin Partita No. 2 in D minor",
+  "key": "D minor",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Sonatas and Partitas for Solo Violin",
+  "genre": "partita",
+  "instrumentation": [
+    "violin"
+  ],
+  "aliases": [
+    "BWV 1004",
+    "Partita II",
+    "Partita No. 2 for Solo Violin",
+    "Chaconne",
+    "Ciaccona"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "sarabanda",
+  "movements": [
+    {
+      "id": "bwv1004-allemanda",
+      "movementId": "allemanda",
+      "kind": "allemanda",
+      "title": "Allemanda",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Musemeister #5495876, verits99 #1630656/#131130 and mike320 #2459141 (PDMX v9)",
+          "source": "https://zenodo.org/records/15571083"
+        },
+        "pending": [
+          {
+            "kind": "reference",
+            "measure": "pickup / m. 1 and reprise junctions",
+            "description": "Dörffel pp. 27–28 and P 967 show one D4 pickup and two reprises ending at mm. 16 and 32. The native violin files #5495876 and #1630656 have an unmatched D4 release at tick 120. The exact harp-playback pair #131130 adds a duplicate D4 at the opening full bar in both passes and doubles the E5 of the second reprise in both passes. Those unisons are absent from the printed score."
+          },
+          {
+            "kind": "comparison",
+            "measure": "second reprise (X1)",
+            "description": "In #2459141 the extracted Allemanda has an unclosed second reprise. Its full score reaches the nested forward repeat at the following displayed m. 33. Seek a standalone CC0 or public-domain Allemanda with printed reprises and native MIDI."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1004-corrente",
+      "movementId": "corrente",
+      "kind": "corrente",
+      "title": "Corrente",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Musemeister #5495876, verits99 #1630656 and mike320 #2459141 (PDMX v9)",
+          "source": "https://zenodo.org/records/15571083"
+        },
+        "pending": [
+          {
+            "kind": "comparison",
+            "measure": "20",
+            "description": "Dörffel p. 28 prints B-natural5, G-sharp5 and A5 in the final triplet of m. 20. Verits99 #1630656 plays D5 instead of A5 with otherwise exact same-edition MIDI. Candidate #2459141 preserves the final A5 but substitutes B-flat5 for the B-natural5."
+          },
+          {
+            "kind": "reference",
+            "measure": "second reprise / final release",
+            "description": "The #5495876 original matches the printed m. 20 pitches, but its native MIDI diverges through the second reprise and leaves a held D4 unclosed within the performed score window. Seek a fresh same-edition export or an independently licensed Corrente pair with both reprises and clean releases."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1004-sarabanda",
+      "movementId": "sarabanda",
+      "kind": "sarabanda",
+      "title": "Sarabanda",
+      "availability": "playable",
+      "score": {
+        "file": "sarabanda.mxl",
+        "edition": "PDMX v9, MuseScore #5495876",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/4/5495876.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Musemeister / MuseScore",
+        "sha256": "e8a0953887979c8b4ac970f663d76fedc240499424e5316b249d8b007c749625",
+        "upstream": "https://musescore.com/user/13502736/scores/5495876",
+        "editionNotes": "Dörffel p. 29 and P 967 confirm 3/4, the opening D4–A4–D5–F5, the C-sharp5 of the A4–C-sharp5–E5 chord in m. 9, the first repeat after m. 8 and the first and second endings. All 534 principal attacks and their multiplicities match. The 108 additional native onsets are realized trills in mm. 4, 9, 13, 17 and the first ending X1.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "musemeister-partita.mxl",
+              "sha256": "92c89fa412e2d2cd6d0ae8f6b9c8901833c6fe05b48bd3e680e33c0c43673ffa",
+              "url": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-movements.mjs",
+            "sha256": "e997d26ea73fe64dcb166dd43efe40fe05cfec78f18ee33864dac800785e1bc5"
+          },
+          "steps": [
+            "Read the locked native PDMX v9 archive member mxl/3/19/QmdfPVfc5VxBwVvSAVHHcGKTcoYxTtJt4kmhXxzxdzvrvq.mxl.",
+            "Select written MusicXML measures [90, 120) and carry over the one-flat key and treble clef.",
+            "Add the movement title. Preserve all written notes, rest durations, voices, and repeat and ending markings."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "sarabanda.reference.mid",
+        "edition": "PDMX v9, MuseScore #5495876",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/4/5495876.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Musemeister / MuseScore",
+        "sha256": "af5e116e5fc8ebe1f3b70f11aed15b265b5d7ffdae0113fc3d10089b647fd6a3",
+        "upstream": "https://musescore.com/user/13502736/scores/5495876",
+        "typesetter": "Musemeister",
+        "repeatMode": "performed",
+        "conversion": {
+          "tool": {
+            "name": "Node.js with midi-file",
+            "version": "22.23.5 / 1.2.4"
+          },
+          "sources": [
+            {
+              "file": "musemeister-partita.mid",
+              "sha256": "2309207789b9cd9ad7d7082fe395dd6990ccf3050757905e1e2536fc0adba831",
+              "url": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-movements.mjs",
+            "sha256": "e997d26ea73fe64dcb166dd43efe40fe05cfec78f18ee33864dac800785e1bc5"
+          },
+          "steps": [
+            "Read the locked native PDMX v9 archive member mid/3/19/QmdfPVfc5VxBwVvSAVHHcGKTcoYxTtJt4kmhXxzxdzvrvq.mid.",
+            "Select the native 480 PPQ window [281520, 356400) with no unmatched releases or hanging notes.",
+            "Preserve MIDI events within the window and rebase their ticks to zero. Carry source program and timing state into the excerpt."
+          ]
+        }
+      },
+      "expected": {
+        "measures": 30,
+        "attacks": 534,
+        "collapsedMidiUnisons": [],
+        "realizedOrnamentAttacks": 108
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv1004-giga",
+      "movementId": "giga",
+      "kind": "giga",
+      "title": "Giga",
+      "availability": "playable",
+      "score": {
+        "file": "giga.mxl",
+        "edition": "PDMX v9, MuseScore #1630656",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/1/1630656.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "sha256": "72f067e43c752f1ec258b5fa512304e9162d6f52bef35d305e5c9831f3702ac1",
+        "upstream": "https://musescore.com/user/13172/scores/1630656",
+        "editionNotes": "Dörffel pp. 30–31 and P 967 confirm 12/8, the A4 eighth pickup, the B-natural4 in m. 4, a reprise boundary after m. 20, the E5 pickup into the second reprise and the D4 end. The source writes both reprises in full. All 1816 attacks, pitches and relative onsets also agree with the unfolded independent Musemeister score after trimming the padded lead-in.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "verits99-partita.mxl",
+              "sha256": "5e8d4df2380e6603a9ddfde1bbcea4681cc0ce2c882a390a899b8f036ae3a168",
+              "url": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-movements.mjs",
+            "sha256": "e997d26ea73fe64dcb166dd43efe40fe05cfec78f18ee33864dac800785e1bc5"
+          },
+          "steps": [
+            "Read the locked native PDMX v9 archive member mxl/13/38/QmVqALbYGWWFsLARJshsx8UZpe7gUtWX2NR5wDmqtLZFnE.mxl.",
+            "Select source MusicXML measures [227, 308), retaining the written-out reprises and inherited divisions, key and treble clef.",
+            "Assert that the second staff consists solely of full-measure rests throughout this slice and remove that staff and the corresponding backups.",
+            "Remove the asserted three padding rests before the opening eighth pickup and the final eighth rest. Add the movement title and mark the shortened first and last measures implicit."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "giga.reference.mid",
+        "edition": "PDMX v9, MuseScore #1630656",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/1/1630656.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "sha256": "4f69810c672b0b28b6a49e0be5d0bb10f653a5175e880ba08c552f242d49b21f",
+        "upstream": "https://musescore.com/user/13172/scores/1630656",
+        "typesetter": "verits99",
+        "repeatMode": "performed",
+        "conversion": {
+          "tool": {
+            "name": "Node.js with midi-file",
+            "version": "22.23.5 / 1.2.4"
+          },
+          "sources": [
+            {
+              "file": "verits99-partita.mid",
+              "sha256": "ac6f2fb43ac0455ed0ee23f09896bf8afa54ea2377b62444a20ef2087ed0f89f",
+              "url": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-movements.mjs",
+            "sha256": "e997d26ea73fe64dcb166dd43efe40fe05cfec78f18ee33864dac800785e1bc5"
+          },
+          "steps": [
+            "Read the locked native PDMX v9 archive member mid/13/38/QmVqALbYGWWFsLARJshsx8UZpe7gUtWX2NR5wDmqtLZFnE.mid.",
+            "Select native 480 PPQ ticks [358920, 589320), excluding source lead-in and closing silence.",
+            "Rebase the original event timing to zero and carry the program and timing state. The locked window contains all 1816 note attacks and their paired releases."
+          ]
+        }
+      },
+      "expected": {
+        "measures": 81,
+        "attacks": 1816,
+        "collapsedMidiUnisons": []
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv1004-ciaccona",
+      "movementId": "ciaccona",
+      "kind": "ciaccona",
+      "title": "Ciaccona",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Musemeister #5495876, verits99 #1630656/#131130 and mike320 #2459141 (PDMX v9)",
+          "source": "https://zenodo.org/records/15571083"
+        },
+        "pending": [
+          {
+            "kind": "comparison",
+            "measure": "opening, m. 88 and m. 200",
+            "description": "Dörffel pp. 32–37 and P 967 show a 3/4 pickup on the D4–F4–A4 chord and subsequent multi-voice chords and arpeggiation. Musemeister #5495876 explicitly retimes written notes at m. 88, which strict import rejects, and marks another arpeggio passage at m. 200."
+          },
+          {
+            "kind": "reference",
+            "measure": "mm. 13 and 16 (movement-local MIDI offsets)",
+            "description": "The isolated #1630656 violin MIDI has an unmatched D4 release at local tick 17280 (source m. 320). The #2459141 edition contains 227 arpeggiation marks across the work and has an unmatched D4 release at local tick 22560 (source m. 179). The clean harp-playback MIDI of #131130 belongs to a two-staff score with 28 duplicated written onsets, so printed chord and voice alignment remains unresolved. Prioritize an original, standalone CC0 or public-domain violin score and its own native MIDI."
+          }
+        ]
+      }
+    }
+  ]
+}
