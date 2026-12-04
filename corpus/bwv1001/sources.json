@@ -1,0 +1,175 @@
+{
+  "workId": "bwv1001",
+  "catalogue": {
+    "number": "1001",
+    "label": "BWV 1001",
+    "sortKey": 1001
+  },
+  "title": "Violin Sonata No. 1 in G minor",
+  "key": "G minor",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Sonatas and Partitas for Solo Violin",
+  "genre": "sonata",
+  "instrumentation": [
+    "violin"
+  ],
+  "aliases": [
+    "BWV 1001",
+    "Solo Violin Sonata No. 1"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "siciliana",
+  "movements": [
+    {
+      "id": "bwv1001-adagio",
+      "movementId": "adagio",
+      "kind": "adagio",
+      "title": "Adagio",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/4/4f/IMSLP01304-BWV1001.pdf"
+        },
+        "pending": [
+          {
+            "kind": "reference",
+            "measure": "11",
+            "description": "The Dörffel print opens in common time with G3–D4–B-flat4–G5 and closes with a fermata over the same pitch stack. The Musemeister CC0 excerpt has 519 principal attacks; MIDI lacks D5 at tick 20160 and adds E-flat5 at tick 20160 and D5 at tick 20280 without a local ornament mark. The other 115 added attacks have ornament hints. The verits99 #131127 alternate also misses that D5 and adds 34 attacks. The principal-onset reconciliation is pending."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1001-fuga",
+      "movementId": "fuga",
+      "kind": "fuga",
+      "title": "Fuga",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/4/4f/IMSLP01304-BWV1001.pdf"
+        },
+        "pending": [
+          {
+            "kind": "reference",
+            "measure": "24",
+            "description": "Dörffel prints common time and the opening eighth rest followed by repeated D5. The violin MIDI in MuseScore #5549919 and #1671296 sends an unmatched D4 release at native tick 89760 (in the Fuga). The verits99 #131127 alternate encodes cut time, spreads the voices over two staves and adds five performed trill attacks in the final bar. A checked single-staff edition and valid MIDI are pending."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1001-siciliana",
+      "movementId": "siciliana",
+      "kind": "siciliana",
+      "title": "Siciliana",
+      "key": "B-flat major",
+      "availability": "playable",
+      "score": {
+        "file": "siciliana.mxl",
+        "sha256": "acb402f99634dd3ad4ac52be91286ec9d6a3eb9b0bdeba7ed871f9e8aa29c570",
+        "edition": "PDMX v9, MuseScore #5549919",
+        "source": "https://zenodo.org/records/15571083",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Musemeister / MuseScore",
+        "upstream": "https://musescore.com/user/13502736/scores/5549919",
+        "pdmxMetadata": "metadata/4/5549919.json",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "@xmldom/xmldom and fflate",
+            "version": "0.9.12 and 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "musemeister-sonata.mxl",
+              "sha256": "b18a2f172c184e813c8d8ac9b7fae4773055091bc100720d460354084cfbd456",
+              "url": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-siciliana.mjs",
+            "sha256": "56384772d7d3042e581bb61081e90fc8c771a204156723917a31502fbad0cd1d"
+          },
+          "steps": [
+            "Use the original PDMX v9 archive member mxl/13/19/QmVfpFjnM8V5SGTGf1P9cXoMJvEhpJK3n4xeNip5M7TGog.mxl.",
+            "Extract measures [116, 136) of the original score as the 20-measure Siciliana.",
+            "Carry over the unchanged one-flat key signature and treble clef, and identify the movement by title. Retain the 12/8 meter, tempo, written pitches, voices, chords, rests, ties and barlines."
+          ]
+        },
+        "editionNotes": "Dörffel p. 7 confirms the 12/8 single-staff movement with no reprises, the opening B-flat3–D4–F4 dotted figure, the E5 and B-flat5 dyad at m. 11, and the initial B-flat3 / F4 / E-flat5 / A5 chord in m. 20."
+      },
+      "referenceMidi": {
+        "file": "siciliana.reference.mid",
+        "sha256": "f3b65e0954a2d3a63a0b2f9092f751b85d474b1aa3905537783de308dce98765",
+        "edition": "PDMX v9, MuseScore #5549919",
+        "source": "https://zenodo.org/records/15571083",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Musemeister / MuseScore",
+        "upstream": "https://musescore.com/user/13502736/scores/5549919",
+        "pdmxMetadata": "metadata/4/5549919.json",
+        "typesetter": "Musemeister",
+        "repeatMode": "performed",
+        "conversion": {
+          "tool": {
+            "name": "midi-file",
+            "version": "1.2.4"
+          },
+          "sources": [
+            {
+              "file": "musemeister-sonata.mid",
+              "sha256": "146cdee7b15d777f72cd9cc4744a7aea92841af7d9759da57eab18efb0393f68",
+              "url": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-siciliana.mjs",
+            "sha256": "56384772d7d3042e581bb61081e90fc8c771a204156723917a31502fbad0cd1d"
+          },
+          "steps": [
+            "Use the original PDMX v9 archive member mid/13/19/QmVfpFjnM8V5SGTGf1P9cXoMJvEhpJK3n4xeNip5M7TGog.mid.",
+            "Preserve the original note, port and tempo events in the half-open native 480-PPQ window [227520, 285840).",
+            "Rebase the original timing to zero. The standalone reference has 508 attacks and no unmatched note releases."
+          ]
+        }
+      },
+      "expected": {
+        "measures": 20,
+        "attacks": 508,
+        "collapsedMidiUnisons": []
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv1001-presto",
+      "movementId": "presto",
+      "kind": "presto",
+      "title": "Presto",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/4/4f/IMSLP01304-BWV1001.pdf"
+        },
+        "pending": [
+          {
+            "kind": "reference",
+            "measure": "53, 54–55, 125 and 136",
+            "description": "Dörffel prints 3/8, two reprises (mm. 1–54 and 55–136), and D5 as the third sixteenth in m. 125. The original violin MIDI from MuseScore #5549919 and standalone #4363 has an unmatched A4 release at movement-local tick 37680 (m. 53). The verits99 #131127 source writes all 272 played measures out, engraves two staves, and uses the wrong D4 octave at the m. 125 position in both passes."
+          }
+        ]
+      }
+    }
+  ]
+}

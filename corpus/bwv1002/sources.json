@@ -1,0 +1,413 @@
+{
+  "workId": "bwv1002",
+  "catalogue": {
+    "number": "1002",
+    "label": "BWV 1002",
+    "sortKey": 1002
+  },
+  "title": "Violin Partita No. 1 in B minor",
+  "key": "B minor",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Sonatas and Partitas for Solo Violin",
+  "genre": "partita",
+  "instrumentation": [
+    "violin"
+  ],
+  "aliases": [
+    "BWV 1002",
+    "Partita I",
+    "Partita No. 1 for Solo Violin"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "allemanda-double",
+  "movements": [
+    {
+      "id": "bwv1002-allemanda",
+      "movementId": "allemanda",
+      "kind": "allemanda",
+      "title": "Allemanda",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Musemeister and verits99, PDMX v9 MuseScore 5588950 and 131128",
+          "source": "https://zenodo.org/records/15571083"
+        },
+        "pending": [
+          {
+            "kind": "comparison",
+            "measure": "1, 4, 7",
+            "description": "The Dörffel print on pp. 10–11 has a pickup and independent chord lines. The Musemeister native MIDI includes 106 extra ornament onsets, beginning at tick 629 under the first bar’s trill. The verits99 entry also changes D5 to E5 near the end of m. 4 and omits an inner C-sharp5 in the m. 7 four-note chord. The source variants and ornament realization remain unresolved."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1002-allemanda-double",
+      "movementId": "allemanda-double",
+      "kind": "allemanda-double",
+      "title": "Allemanda Double",
+      "availability": "playable",
+      "verification": {
+        "tier": 1
+      },
+      "score": {
+        "file": "allemanda-double.mxl",
+        "edition": "Mutopia #180, Erik Sandberg, 2013-01-12",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=180",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Erik Sandberg / Mutopia Project",
+        "sha256": "0d4d0cd6a6d377c284e35e587a22aad2cc3a6d9ed259cd189e76de43369d52e4",
+        "upstream": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=180",
+        "editionNotes": "Dörffel p. 11 prints common time, an F-sharp5 sixteenth pickup, a natural G4 as the third sixteenth of beat two of m. 7, and two reprisals ending at mm. 12 and 24. Each begins with a sixteenth pickup. The original Mutopia MIDI visits all 26 written measure segments once and matches 380 onsets exactly. Playback follows both printed repeats.",
+        "conversion": {
+          "tool": {
+            "name": "python-ly",
+            "version": "0.9.10"
+          },
+          "sources": [
+            {
+              "file": "mutopia-partita-lys.zip",
+              "sha256": "fe188ad8bce8c6935ad3c2f92c1657b55a9891a1cbda4c0867522683288107cc",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1002/partita-1/partita-1-lys.zip"
+            }
+          ],
+          "recipe": {
+            "file": "convert-mutopia-doubles.py",
+            "sha256": "a61be1fba6a75297feb83936f3f575fbceb90cd0be36aa6765080324cbf04f7c"
+          },
+          "steps": [
+            "Read partita-1-lys/2.ly from the pinned Mutopia archive and preserve the source’s single violin note stream.",
+            "Restore the Dörffel sixteenth pickups and their complementary closures at mm. 12 and 24 after the converter groups them into full bars.",
+            "Write both repeats and keep every pitch, onset and duration. The original Mutopia MIDI visits the score once in written order."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "allemanda-double.reference.mid",
+        "edition": "Mutopia #180, Erik Sandberg, 2013-01-12",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=180",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Erik Sandberg / Mutopia Project",
+        "download": "https://www.mutopiaproject.org/ftp/BachJS/BWV1002/partita-1/partita-1-mids.zip",
+        "archiveMember": "violin-1.mid",
+        "sha256": "51a807104a9b04e568f2658f352b8976fea4a0c9700ff245ec98367b2439ab05",
+        "typesetter": "Erik Sandberg",
+        "repeatMode": "written"
+      },
+      "expected": {
+        "measures": 26,
+        "attacks": 380,
+        "collapsedMidiUnisons": []
+      }
+    },
+    {
+      "id": "bwv1002-corrente",
+      "movementId": "corrente",
+      "kind": "corrente",
+      "title": "Corrente",
+      "availability": "playable",
+      "score": {
+        "file": "corrente.mxl",
+        "edition": "PDMX v9, MuseScore 131128",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/1/131128.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "sha256": "93fbed4676c64f62caf829515deb1c3535d951290b7902eaea2d9eaf8ed78d29",
+        "upstream": "https://musescore.com/user/13172/scores/131128",
+        "editionNotes": "Dörffel pp. 12–13 confirm 3/4, the B4 eighth-note pickup, the three-note B3–F-sharp4–E5 onset in m. 9, reprisals at mm. 32 and 80, and a B5 half note with an eighth rest at the final repeat. The native PDMX harp-program transcription has two treble staves and renders both reprisals in full in score and MIDI. All 948 chronological pitch sets and their relative onsets agree with the separately published single-staff Musemeister score after unfolding. The locked preparation adjusts leading and terminal padding at the excerpt boundaries and preserves the 952 note attacks.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "verits99-partita.mxl",
+              "sha256": "cba7834319a3d80b712d5e9d30c483797b29b992054e1508f307d34129adeaa2",
+              "url": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-corrente.mjs",
+            "sha256": "388c75b9ce6528333a1ca519357398b069399628f5b6840035bab8b7991e187a"
+          },
+          "steps": [
+            "Read original CC0 MusicXML archive member mxl/8/56/QmQzZhwG7L1jpu6ofxYg6ffajNFB6kvtBoM1WT6TLfZnhJ.mxl and retain source measures [98, 259) with inherited divisions, key and clefs.",
+            "Trim the leading 120 divisions of padding rests to recover the printed eighth pickup. At the end keep the B5 half note and set the closing rest to the printed eighth. Keep all note events and the source’s performed reprise order."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "verits99-partita.reference.mid",
+        "edition": "PDMX v9, MuseScore 131128",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/1/131128.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "sha256": "ac81fa31d45b2f669f70273afcda537c674a2191be0cbf35938d26bf391dbdad",
+        "upstream": "https://musescore.com/user/13172/scores/131128",
+        "download": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+        "archiveMember": "mid/8/56/QmQzZhwG7L1jpu6ofxYg6ffajNFB6kvtBoM1WT6TLfZnhJ.mid",
+        "typesetter": "verits99",
+        "tickRange": [
+          187560,
+          417960
+        ]
+      },
+      "expected": {
+        "measures": 161,
+        "attacks": 952,
+        "collapsedMidiUnisons": []
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv1002-corrente-double",
+      "movementId": "corrente-double",
+      "kind": "corrente-double",
+      "title": "Corrente Double",
+      "availability": "playable",
+      "verification": {
+        "tier": 1
+      },
+      "score": {
+        "file": "corrente-double.mxl",
+        "edition": "Mutopia #180, Erik Sandberg, 2013-01-12",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=180",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Erik Sandberg / Mutopia Project",
+        "sha256": "f72ce5db13adc94d6f4f031f5b1885808a9e7ac59776f42c2be5cef91bcc94c3",
+        "upstream": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=180",
+        "editionNotes": "Dörffel pp. 13–15 print 3/4, a B4 sixteenth pickup, A-natural4 at the last sixteenth of m. 7, D-natural4 at the last sixteenth of m. 65, and two reprisals ending at mm. 32 and 80. The original Mutopia MIDI visits all 82 written measure segments once and matches 955 onsets exactly. Playback follows both printed repeats.",
+        "conversion": {
+          "tool": {
+            "name": "python-ly",
+            "version": "0.9.10"
+          },
+          "sources": [
+            {
+              "file": "mutopia-partita-lys.zip",
+              "sha256": "fe188ad8bce8c6935ad3c2f92c1657b55a9891a1cbda4c0867522683288107cc",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1002/partita-1/partita-1-lys.zip"
+            }
+          ],
+          "recipe": {
+            "file": "convert-mutopia-doubles.py",
+            "sha256": "a61be1fba6a75297feb83936f3f575fbceb90cd0be36aa6765080324cbf04f7c"
+          },
+          "steps": [
+            "Read partita-1-lys/4.ly from the pinned Mutopia archive and preserve the source’s single violin note stream.",
+            "Restore the Dörffel sixteenth pickups and their complementary closures at mm. 32 and 80 after the converter groups them into full bars.",
+            "Write both repeats and keep every pitch, onset and duration. The original Mutopia MIDI visits the score once in written order."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "corrente-double.reference.mid",
+        "edition": "Mutopia #180, Erik Sandberg, 2013-01-12",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=180",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Erik Sandberg / Mutopia Project",
+        "download": "https://www.mutopiaproject.org/ftp/BachJS/BWV1002/partita-1/partita-1-mids.zip",
+        "archiveMember": "violin-3.mid",
+        "sha256": "58aa23dad7494dbd8f9df52af291dbdc18c72b3515873e40a40b8969a64927b7",
+        "typesetter": "Erik Sandberg",
+        "repeatMode": "written"
+      },
+      "expected": {
+        "measures": 82,
+        "attacks": 955,
+        "collapsedMidiUnisons": []
+      }
+    },
+    {
+      "id": "bwv1002-sarabande",
+      "movementId": "sarabande",
+      "kind": "sarabande",
+      "title": "Sarabande",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Musemeister and verits99, PDMX v9 MuseScore 5588950 and 131128",
+          "source": "https://zenodo.org/records/15571083"
+        },
+        "pending": [
+          {
+            "kind": "comparison",
+            "measure": "1, 5; 9 at second-reprise return",
+            "description": "Dörffel p. 15 has a 3/4 quadruple stop B3–F-sharp4–D5–F-sharp5 and a first/second ending at m. 8. Musemeister preserves m. 1, but its native MIDI gives 189 displaced onsets starting at the return to m. 9. The verits99 export shifts 86 onsets and substitutes B4 for the A4 of the beat-3 stack in m. 1."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1002-sarabande-double",
+      "movementId": "sarabande-double",
+      "kind": "sarabande-double",
+      "title": "Sarabande Double",
+      "availability": "playable",
+      "score": {
+        "file": "musemeister-partita.mxl",
+        "edition": "PDMX v9, MuseScore 5588950",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/2/5588950.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Musemeister / MuseScore",
+        "sha256": "872d174dead71543862664a5e4fb9f490b9329438f982277c8713cef716743b6",
+        "upstream": "https://musescore.com/musemeister/scores/5588950",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/17/48/QmZvPAUA42RYw4vxVLZryGdvVQsfq97oM8mBdtdoUkymW8.mxl",
+        "measureRange": [
+          250,
+          284
+        ],
+        "editionNotes": "Dörffel p. 16 confirms 9/8, the opening B4–D5–F-sharp5 and both pairs of first/second endings at mm. 8/X1 and 32/X2. The second reprise begins at m. 9. The printed final ending ascends from B3 to B5. The MIDI plays all 64 performed measures."
+      },
+      "referenceMidi": {
+        "file": "sarabande-double.reference.mid",
+        "edition": "PDMX v9, MuseScore 5588950",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/2/5588950.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Musemeister / MuseScore",
+        "sha256": "c79a0f37b3b0f96731260ac6d155c281acf9fbd1390147369d199e827db90986",
+        "upstream": "https://musescore.com/musemeister/scores/5588950",
+        "typesetter": "Musemeister",
+        "repeatMode": "performed",
+        "conversion": {
+          "tool": {
+            "name": "Node.js with midi-file",
+            "version": "22.23.5 / 1.2.4"
+          },
+          "sources": [
+            {
+              "file": "musemeister-partita.reference.mid",
+              "sha256": "3f7e659a6ac5b5d2bde89c86377b6c4434101684eba34752f50041beb7f59838",
+              "url": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1"
+            }
+          ],
+          "recipe": {
+            "file": "extract-reference-midi.mjs",
+            "sha256": "8c28c4224b546d690b439769a170e9ff9390ad46a378fe652f8f447e89915981"
+          },
+          "steps": [
+            "Select all events in the original 480-PPQ MIDI interval [745320, 884040) from archive member mid/17/48/QmZvPAUA42RYw4vxVLZryGdvVQsfq97oM8mBdtdoUkymW8.mid.",
+            "Rebase without changing any event contents or relative timing. Assert correct opening pitch, total attack count and paired releases inside the excerpt. The malformed m. 19 release of the separate Tempo di Borea is outside this range."
+          ]
+        }
+      },
+      "expected": {
+        "measures": 34,
+        "attacks": 569,
+        "collapsedMidiUnisons": []
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv1002-tempo-di-borea",
+      "movementId": "tempo-di-borea",
+      "kind": "tempo-di-borea",
+      "title": "Tempo di Borea",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Musemeister and verits99, PDMX v9 MuseScore 5588950 and 131128",
+          "source": "https://zenodo.org/records/15571083"
+        },
+        "pending": [
+          {
+            "kind": "comparison",
+            "measure": "14, 19",
+            "description": "Dörffel pp. 16–17 have a 2/2 F-sharp5 pickup and a B-minor quadruple stop at m. 1. The verits99 pair drops the middle G4 of the opening chord in m. 14. Musemeister contains that note in the score but its single-track MIDI emits an unpaired A4 release in m. 19 at absolute tick 920040."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1002-tempo-di-borea-double",
+      "movementId": "tempo-di-borea-double",
+      "kind": "tempo-di-borea-double",
+      "title": "Tempo di Borea Double",
+      "availability": "playable",
+      "score": {
+        "file": "musemeister-partita.mxl",
+        "edition": "PDMX v9, MuseScore 5588950",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/2/5588950.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Musemeister / MuseScore",
+        "sha256": "872d174dead71543862664a5e4fb9f490b9329438f982277c8713cef716743b6",
+        "upstream": "https://musescore.com/musemeister/scores/5588950",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/17/48/QmZvPAUA42RYw4vxVLZryGdvVQsfq97oM8mBdtdoUkymW8.mxl",
+        "measureRange": [
+          354,
+          424
+        ],
+        "editionNotes": "Dörffel p. 18 confirms cut time, the B4–D5–F-sharp5 pickup, first repeat at m. 20, the second reprise pickup X1 with simultaneous D5 and F-sharp5 on its final eighth, and the B3 ending at m. 68. All 140 performed measures are represented in the local MIDI reference."
+      },
+      "referenceMidi": {
+        "file": "tempo-di-borea-double.reference.mid",
+        "edition": "PDMX v9, MuseScore 5588950",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/2/5588950.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Musemeister / MuseScore",
+        "sha256": "ef534a430706fff9bf03c81bfcfa0d748e8b4e7af749cfd6adcf76b415cd9521",
+        "upstream": "https://musescore.com/musemeister/scores/5588950",
+        "typesetter": "Musemeister",
+        "repeatMode": "performed",
+        "conversion": {
+          "tool": {
+            "name": "Node.js with midi-file",
+            "version": "22.23.5 / 1.2.4"
+          },
+          "sources": [
+            {
+              "file": "musemeister-partita.reference.mid",
+              "sha256": "3f7e659a6ac5b5d2bde89c86377b6c4434101684eba34752f50041beb7f59838",
+              "url": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1"
+            }
+          ],
+          "recipe": {
+            "file": "extract-reference-midi.mjs",
+            "sha256": "8c28c4224b546d690b439769a170e9ff9390ad46a378fe652f8f447e89915981"
+          },
+          "steps": [
+            "Select all events in the original 480-PPQ MIDI interval [1146600, 1407480) from archive member mid/17/48/QmZvPAUA42RYw4vxVLZryGdvVQsfq97oM8mBdtdoUkymW8.mid.",
+            "Rebase without changing any event contents or relative timing. Assert correct opening pitch, total attack count and paired releases inside the excerpt. The malformed m. 19 release of the separate Tempo di Borea is outside this range."
+          ]
+        }
+      },
+      "expected": {
+        "measures": 70,
+        "attacks": 1108,
+        "collapsedMidiUnisons": []
+      },
+      "verification": {
+        "tier": 1
+      }
+    }
+  ]
+}
