@@ -51,6 +51,11 @@ const couranteTarget = `${packageName}/works/bwv1009/courante`;
 const gigueTarget = `${packageName}/works/bwv1010/gigue`;
 const scordaturaTarget = `${packageName}/works/bwv1011/sarabande`;
 const fourthSuiteAllemande = `${packageName}/works/bwv1010/allemande`;
+const siciliana = scoredMovements.find(({ id }) => id === "bwv1001-siciliana") ??
+  assert.fail("BWV 1001 Siciliana is missing from the source catalogue");
+const sicilianaTarget = `${packageName}/works/bwv1001/siciliana`;
+const violinPartita = `${packageName}/works/bwv1002`;
+const violinPartitaMovements = scoredMovements.filter(({ workId }) => workId === "bwv1002");
 const goldberg = works.find(({ workId }) => workId === "bwv988") ?? assert.fail("BWV 988 is missing from the source catalogue");
 const goldbergWork = `${packageName}/works/${goldberg.workId}`;
 const goldbergMovements = scoredMovements.filter(({ workId }) => workId === goldberg.workId);
@@ -127,6 +132,11 @@ const scenarios = {
   "cello-gigue": { movements: [gigueTarget], pitches: [[51]] },
   "cello-scordatura": { movements: [scordaturaTarget], pitches: [[55, 51, 47]] },
   "cello-allemande": { movements: [fourthSuiteAllemande], pitches: [[58, 63, 62, 60]] },
+  "solo-violin-movement": { movements: [sicilianaTarget], pitches: [[firstPitch(siciliana)]] },
+  "solo-violin-all": {
+    movements: violinPartitaMovements.map(({ movementId }) => `${violinPartita}/${movementId}`),
+    pitches: violinPartitaMovements.map((movement) => [firstPitch(movement)]), all: `${violinPartita}/all`,
+  },
   "goldberg-movement": { movements: [goldbergTarget], pitches: [[firstPitch(goldbergDefault)]] },
   "goldberg-original-movement": { movements: [originalGoldbergTarget], pitches: [[firstPitch(originalGoldberg)]] },
   "goldberg-all": {

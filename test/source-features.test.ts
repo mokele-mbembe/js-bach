@@ -21,6 +21,22 @@ test("placing a clef after a barline changes its engraving only", () => {
   assert.deepEqual(score, importMusicXml(xml("")));
 });
 
+test("note type size is engraving only and leaves actual cue notes unsupported", () => {
+  const xml = (size: string, cue = "") => `<score-partwise version="4.0"><part id="P1"><measure number="1">
+    <attributes><divisions>1</divisions></attributes>
+    <note>${cue}<pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type${size}>quarter</type></note>
+  </measure></part></score-partwise>`;
+  const score = importMusicXml(xml(' size="cue" vendor-size="x"'), {
+    onSourceFeatures: ({ features }) => {
+      const disposition = (suffix: string) => features.find(({ path }) => path.endsWith(suffix))?.disposition;
+      assert.equal(disposition("/note/type/@size"), "layout-drop");
+      assert.equal(disposition("/note/type/@vendor-size"), "unreviewed");
+    },
+  });
+  assert.deepEqual(encodeScoreIR(score), encodeScoreIR(importMusicXml(xml(""))));
+  assert.throws(() => importMusicXml(xml(' size="cue"', "<cue/>")), /Cue and explicitly retimed notes are unsupported/);
+});
+
 test("a printed dotted metronome mark does not override explicit sound tempo", () => {
   const fixture = (mark: string) => `<score-partwise version="4.0"><part id="P1"><measure number="1">
     <attributes><divisions>1</divisions></attributes>

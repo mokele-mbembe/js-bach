@@ -1,0 +1,105 @@
+{
+  "workId": "bwv1003",
+  "catalogue": {
+    "number": "1003",
+    "label": "BWV 1003",
+    "sortKey": 1003
+  },
+  "title": "Violin Sonata No. 2 in A minor",
+  "key": "A minor",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Sonatas and Partitas for Solo Violin",
+  "genre": "sonata",
+  "instrumentation": ["violin"],
+  "aliases": ["BWV 1003", "Solo Violin Sonata No. 2"],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "unavailable",
+  "movements": [
+    {
+      "id": "bwv1003-grave",
+      "movementId": "grave",
+      "kind": "grave",
+      "title": "Grave",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/c/c0/IMSLP01306-BWV1003.pdf"
+        },
+        "pending": [
+          {
+            "kind": "reference",
+            "measure": "22",
+            "description": "Dörffel prints a trill on the final upper-voice D-sharp5 of m. 22. The MusicXML in MuseScore #5598032 and #5855079 omits that local ornament anchor, leaving 15 MIDI-only D-sharp5/E5 attacks from native ticks 41789 to 42209 unexplained by the available score annotations. The 543 principal attacks agree. A source that preserves the last trill and a complete ornament reconciliation are pending."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1003-fuga",
+      "movementId": "fuga",
+      "kind": "fuga",
+      "title": "Fuga",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/c/c0/IMSLP01306-BWV1003.pdf"
+        },
+        "pending": [
+          {
+            "kind": "reference",
+            "measure": "258",
+            "description": "The native MIDI in MuseScore #5598032 and #5855079 has unmatched A4 releases at tick 292320, or 247200 from the movement start, at m. 258 beat 2. The MusicXML has two simultaneous A4 notes in separate written voices there. A valid reference that accounts for both notes is pending."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1003-andante",
+      "movementId": "andante",
+      "kind": "andante",
+      "title": "Andante",
+      "key": "C major",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/c/c0/IMSLP01306-BWV1003.pdf"
+        },
+        "pending": [
+          {
+            "kind": "reference",
+            "measure": "1, 26",
+            "description": "The upper voice reaches C4 in the final sixteenth of m. 1 while the bass C4 is still held. Both complete CC0 violin sources and the standalone #126845 reference produce an unmatched C4 release at movement tick 1320. The standalone uploader also documents an editorial triplet in m. 26. A valid same-edition reference is pending."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1003-allegro",
+      "movementId": "allegro",
+      "kind": "allegro",
+      "title": "Allegro",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/c/c0/IMSLP01306-BWV1003.pdf"
+        },
+        "pending": [
+          {
+            "kind": "edition-verification",
+            "measure": "22",
+            "description": "Both CC0 violin pairs agree with their native MIDI on 2042 attacks and multiplicities. They give F5 as the fourth sixteenth of m. 22, where both Dörffel and Bach's autograph give G5. The autograph confirms the candidates' cut time. MuseScore #131129 gives G5, spells the second note E-flat5 instead of D-sharp5, writes the m. 18 B3 on a separate staff and unfolds both reprises for harp. An independently verified violin edition is pending."
+          }
+        ]
+      }
+    }
+  ]
+}
