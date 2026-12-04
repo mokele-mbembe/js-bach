@@ -52,8 +52,15 @@ async function play(page: Page, title: string): Promise<void> {
   await page.waitForFunction(() => window.jsBachOscillatorStarts > 0);
 }
 
-async function checkCelloDemo(page: Page, address: string, requests: Request[]): Promise<void> {
-  const suite = works.find(({ workId }) => workId === "bwv1007");
+async function waitForUnavailableMovement(page: Page, title: string): Promise<void> {
+  await page.getByText(`${title} is unavailable for playback.`, { exact: true }).waitFor();
+  await page.locator("#movement-review").getByText("Loading verification details…", { exact: true }).waitFor({ state: "hidden" });
+  assert.ok(await page.locator("#retry").isHidden(), "Work metadata should load successfully");
+  assert.ok(await page.locator("#play").isDisabled());
+}
+
+async function checkCelloDemo(page: Page, address: string, requests: Request[], workId: string): Promise<void> {
+  const suite = works.find((work) => work.workId === workId);
   assert.ok(suite);
   const available = suite.movements.filter(({ availability }) => availability === "playable");
   const linked = available.at(-1);
@@ -64,7 +71,8 @@ async function checkCelloDemo(page: Page, address: string, requests: Request[]):
   const firstRequest = requests.length;
   const route = (id: string) => `/corpus/works/${suite.workId}/${id}.js`;
   const suiteRequests = () => requests.slice(firstRequest).map((request) => new URL(request.url()));
-  const scorePaths = () => suiteRequests().map(({ pathname }) => pathname).filter((path) => path.startsWith("/corpus/"));
+  const corpusPaths = () => suiteRequests().map(({ pathname }) => pathname).filter((path) => path.startsWith("/corpus/"));
+  const expectedPaths = new Set([catalog, route(linked.movementId)]);
   const choices = page.locator("#movement-choices");
 
   await page.goto(url.href);
@@ -73,23 +81,23 @@ async function checkCelloDemo(page: Page, address: string, requests: Request[]):
     suite.movements.map(({ movementId }) => movementId));
   await play(page, linked.title);
   await page.locator("#stop").click();
-  assert.deepEqual(scorePaths(), ["/corpus/catalog.js", route(linked.movementId)], "Cold deep link must fetch only the requested score");
+  assert.deepEqual(corpusPaths(), [...expectedPaths], "Cold deep link must fetch only the catalog and selected score");
 
   for (const entry of suite.movements) {
     const playable = entry.availability === "playable";
     await choices.getByText(`${entry.title}${playable ? "" : " · Unavailable"}`, { exact: true }).click();
     if (playable) {
       await play(page, entry.title);
-      assert.match(await page.locator("#credits").innerText(), /BWV 1007/);
+      assert.ok((await page.locator("#credits").innerText()).includes(suite.catalogue.label));
       await page.locator("#stop").click();
+      expectedPaths.add(route(entry.movementId));
     } else {
-      await page.getByText(`${entry.title} is unavailable for playback.`, { exact: true }).waitFor();
-      assert.ok(await page.locator("#play").isDisabled());
+      await waitForUnavailableMovement(page, entry.title);
+      expectedPaths.add(`/corpus/works/${workId}.js`);
     }
     assert.equal(new URL(page.url()).searchParams.get("movement"), entry.movementId);
+    assert.deepEqual(corpusPaths(), [...expectedPaths], `${entry.id} must fetch only its expected corpus files`);
   }
-  assert.deepEqual(scorePaths(), ["/corpus/catalog.js", route(linked.movementId),
-    ...available.filter((entry) => entry !== linked).map(({ movementId }) => route(movementId))]);
   assert.ok(suiteRequests().every(({ origin }) => origin === url.origin), "Cello playback should work offline");
 }
 
@@ -149,9 +157,14 @@ async function checkCollectionDeepLinks(page: Page, address: string, requests: R
         const unavailableLabel = work.availability === "unavailable" ? work.title : label;
         await page.getByText(`${unavailableLabel} is unavailable for playback.`, { exact: true }).waitFor();
         assert.ok(await page.locator("#play").isDisabled(), `${movement.id} must be unavailable`);
-        const pending = movement.verification?.tier === 3 ? movement.verification.pending[0] : undefined;
-        assert.ok(pending, `${movement.id} must have a pending reason in its catalogue record`);
-        await page.locator("#movement-review").getByText(pending.description, { exact: false }).waitFor();
+        const review = page.locator("#movement-review");
+        const verification = movement.verification;
+        assert.ok(verification?.tier === 3 && verification.pending.length, `${movement.id} must have pending evidence`);
+        for (const { measure, description } of verification.pending) {
+          await review.getByText(measure ? `Measure ${measure} · ${description}` : description, { exact: true }).waitFor();
+        }
+        assert.equal(await review.getByRole("link", { name: verification.edition.name }).getAttribute("href"), verification.edition.source);
+        scorePaths.push(`/corpus/works/${work.workId}.js`);
         unavailable++;
       }
       const requested = requests.slice(firstRequest).map((request) => new URL(request.url()));
@@ -174,6 +187,9 @@ async function checkOrchestralDemo(page: Page, address: string, requests: Reques
   const url = new URL(address);
   url.search = new URLSearchParams({ work: workId, movement: movementId }).toString();
   const requestIndex = requests.length;
+  const workRequests = () => requests.slice(requestIndex).map((request) => new URL(request.url()));
+  const corpusPaths = () => workRequests().map(({ pathname }) => pathname).filter((path) => path.startsWith("/corpus/"));
+  const expectedPaths = new Set([catalog, `/corpus/works/${workId}/${movementId}.js`]);
   await page.route((urlToLoad) => urlToLoad.origin !== url.origin, (route) => route.abort());
   await page.goto(url.href);
   await page.getByRole("heading", { name: work.title }).waitFor();
@@ -235,24 +251,24 @@ async function checkOrchestralDemo(page: Page, address: string, requests: Reques
   for (const summary of await page.locator("#voice-choices details summary").all()) await summary.click();
   await page.locator("#voice-choices").getByText(solo.name, { exact: true }).click();
   await play(page, `${title} · ${solo.name}`);
+  assert.deepEqual(corpusPaths(), [...expectedPaths], "Playback and solo must share the selected score");
   const unavailable = work.movements.filter(({ availability }) => availability === "unavailable");
   for (const entry of unavailable) {
     await page.locator("#movement-choices").getByText(`${entry.title} · Unavailable`, { exact: true }).click();
-    await page.getByText(`${entry.title} is unavailable for playback.`, { exact: true }).waitFor();
-    assert.ok(await page.locator("#play").isDisabled());
+    await waitForUnavailableMovement(page, entry.title);
     assert.ok(await page.locator("#stop").isDisabled());
     assert.ok(await panel.isHidden());
     assert.equal(new URL(page.url()).searchParams.get("movement"), entry.movementId);
+    expectedPaths.add(`/corpus/works/${workId}.js`);
+    assert.deepEqual(corpusPaths(), [...expectedPaths], `${entry.id} must fetch only work metadata on the first unavailable selection`);
   }
   if (unavailable.length > 0) {
     await page.locator("#movement-choices").getByText(title, { exact: true }).click();
     await play(page, title);
   }
   await page.locator("#stop").click();
-  const requested = requests.slice(requestIndex).map((request) => new URL(request.url()));
-  assert.ok(requested.every(({ origin }) => origin === url.origin), `${label} must work offline`);
-  assert.deepEqual(requested.map(({ pathname }) => pathname).filter((path) => path.startsWith("/corpus/")),
-    [catalog, `/corpus/works/${workId}/${movementId}.js`], "The demo must fetch only the selected score");
+  assert.ok(workRequests().every(({ origin }) => origin === url.origin), `${label} must work offline`);
+  assert.deepEqual(corpusPaths(), [...expectedPaths], "Returning to the selected score must use the cache");
 }
 
 async function checkDemo(address: string, packageRoot: string) {
@@ -393,7 +409,7 @@ async function checkDemo(address: string, packageRoot: string) {
     await play(page, "Prelude");
     assert.deepEqual(scorePaths(), [catalog, prelude, fugue, fugue847, fugue848, repeatPrelude],
       "Work changes should fetch only the current movement and cache prior loads");
-    await checkCelloDemo(page, address, requests);
+    for (const workId of ["bwv1007", "bwv1008"]) await checkCelloDemo(page, address, requests, workId);
     const origin = new URL(address).origin;
     await page.route((target) => target.origin !== origin, (route) => route.abort());
     await checkCelloDefaults(page, address, requests);
@@ -495,10 +511,11 @@ try {
       "Chromium checked subject and answer jumps and marking after the movement finished in BWV 846. A 1.5× loop in BWV 848 covered the carry-in Alto tie, releases and highlights at B, mute and pan across the wrap, and switching works while the loop was active.", "",
       "The packaged /library API passed Node import, read-only voice and event queries including the BWV 848 tie across source voice IDs, and TypeScript declaration checks. Chromium verified scheduled note clocks and seeking, initial mute and stereo pan, name and ID voice controls, callback stops and rejections, and cancellation.", "",
       "Chromium verified the packaged signature API's four triangle oscillator pitches in order, early stop, and playback without score requests.", "",
-      "The installed CLI opened a BWV 1007 movement deep link with only the local catalog and selected score. Chromium then played every available movement from the suite.", "",
+      "The installed CLI opened movement deep links for BWV 1007 and BWV 1008 with only the local catalog and selected score. Chromium then checked each movement selection and verified that any unavailable movements loaded only work metadata.", "",
       "Work-only links selected and played Prelude for BWV 1009 and Allemande for BWV 1010. Switching from the WTC to BWV 1009 loaded only the suite's Prelude.", "",
       ...collectionChecks.map(({ collection, played, unavailable }) =>
-        `Chromium played and stopped ${played} available movements in ${collection} from offline CLI deep links. Each requested only the local catalogue and its own score. The ${unavailable} unavailable movements displayed their pending reasons without requesting a score.`), "",
+        `Chromium played and stopped ${played} available movements in ${collection} from offline CLI deep links. Each requested only the local catalogue and its own score. The ${unavailable} unavailable movements loaded only the catalogue and their work metadata, displaying the edition and pending evidence.`), "",
+      "Rapid switches between unavailable movements shared the pending request for the same work, canceled it when leaving the work, and reused cached evidence. A failed metadata request kept playback disabled and retried without fetching a score.", "",
       "The installed CLI opened all three BWV 1043 movements and mixed six independent part buses offline. The packaged browser API isolated each part in solo and checked every full-movement note callback against the published timeline.", "",
       "The installed CLI opened the BWV 232 Kyrie eleison II deep link offline, marked it Tier 3, and independently muted and panned all thirteen parts. The browser API isolated every solo and confirmed both oboes d’amore sounded three semitones below their first written pitches.", "",
       "The installed CLI opened the BWV 639 deep link offline. Chromium independently muted, panned and soloed both manual voices and the pedal voice, and checked the staff, part and score-voice IDs on scheduled notes.", "",

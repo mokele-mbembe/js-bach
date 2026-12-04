@@ -74,9 +74,11 @@ const loopRange = element<HTMLOutputElement>("#loop-range");
 const works = new Map<string, DemoWork>();
 const workSearchIndex = new Map<DemoWork, string>();
 const movements = new Map<string, Movement>();
+const workReviews = new Map<string, DemoWork>();
 const availableAnalysis = new Set(document.body.dataset.analysis?.split(" "));
 let activeWork: DemoWork | undefined;
 let pendingMovement: { id: string; controller: AbortController; promise: Promise<Movement> } | undefined;
+let pendingReview: { workId: string; controller: AbortController; promise: Promise<DemoWork> } | undefined;
 let selected: Movement | undefined;
 let selectionAttempt = 0;
 let current: { performance: Performance; label: string; voiceIds: string[] } | undefined;
@@ -226,20 +228,29 @@ function showWorkDetails(work: DemoWork): void {
   workRelationships.hidden = relations.length === 0;
 }
 
-function showMovementReview(entry: DemoMovement | undefined, verification = entry?.metadata.verification): void {
+function showMovementReview(entry: DemoMovement | undefined, verification?: MovementVerification, notice?: string): void {
   movementReview.replaceChildren();
   const tier = verification?.tier ?? entry?.verificationTier;
-  movementReview.hidden = !tier && entry?.availability !== "unavailable";
+  const unavailable = entry?.availability === "unavailable";
+  movementReview.hidden = !tier && !unavailable;
   if (movementReview.hidden) return;
   const summary = document.createElement("p");
   const name = tier === 3 ? "Tier 3 preview" : `Tier ${tier}`;
-  summary.textContent = entry?.availability === "unavailable" ? "Unavailable for playback" : name;
+  summary.textContent = unavailable ? "Unavailable for playback" : name;
+  if (unavailable && verification) {
+    summary.append(" · ", link(verification.edition.name, verification.edition.source));
+  }
   if (verification?.tier === 1) {
     summary.append(" · ", link("Reference MIDI", verification.reference.source));
   } else if (verification?.tier === 2) {
     summary.append(" · ", link(`Review by ${verification.reviewer}`, verification.source));
   }
   movementReview.append(summary);
+  if (notice) {
+    const message = document.createElement("p");
+    message.textContent = notice;
+    movementReview.append(message);
+  }
   if (verification?.tier !== 3 || !verification.pending.length) return;
   const pending = document.createElement("ul");
   for (const { measure, description } of verification.pending) {
@@ -517,6 +528,40 @@ async function fetchModuleData<T>(file: string, signal?: AbortSignal): Promise<T
   return JSON.parse(text.slice(prefix.length, -1)) as T;
 }
 
+function fetchWorkReview(workId: string): Promise<DemoWork> {
+  if (pendingReview?.workId === workId) return pendingReview.promise;
+  const controller = new AbortController();
+  const promise = fetchModuleData<DemoWork>(`works/${workId}.js`, controller.signal).then((work) => {
+    controller.signal.throwIfAborted();
+    if (work.workId !== workId || !Array.isArray(work.movements)) throw new Error(`Unexpected review for ${workId}`);
+    workReviews.set(workId, work);
+    return work;
+  }).finally(() => {
+    if (pendingReview?.controller === controller) pendingReview = undefined;
+  });
+  pendingReview = { workId, controller, promise };
+  return promise;
+}
+
+async function showUnavailableReview(workId: string, entry: DemoMovement, request: number): Promise<void> {
+  const cached = workReviews.get(workId);
+  if (!cached) showMovementReview(entry, undefined, "Loading verification details…");
+  try {
+    const work = cached ?? await fetchWorkReview(workId);
+    if (request !== selectionAttempt) return;
+    const detail = work.movements.find(({ id, movementId }) => id === entry.id && movementId === entry.movementId);
+    if (detail?.availability !== "unavailable" || detail.metadata.verification?.tier !== entry.verificationTier) {
+      throw new Error(`Unexpected review for ${entry.id}`);
+    }
+    showMovementReview(entry, detail.metadata.verification);
+  } catch {
+    if (request !== selectionAttempt) return;
+    workReviews.delete(workId);
+    showMovementReview(entry, undefined, "Could not load verification details. Retry to try again.");
+    retry.hidden = false;
+  }
+}
+
 async function fetchMovement(work: DemoWork, entry: DemoMovement): Promise<Movement> {
   const { id, movementId } = entry;
   if (pendingMovement?.id === id) return pendingMovement.promise;
@@ -611,6 +656,11 @@ async function loadSelection(updateUrl = false): Promise<void> {
     history.replaceState(history.state, "", url);
   }
   const request = ++selectionAttempt;
+  const reviewWorkId = entry?.availability === "unavailable" ? work.workId : undefined;
+  if (pendingReview && pendingReview.workId !== reviewWorkId) {
+    pendingReview.controller.abort();
+    pendingReview = undefined;
+  }
   stopPlayback();
   resetPractice();
   current = undefined;
@@ -632,6 +682,7 @@ async function loadSelection(updateUrl = false): Promise<void> {
     pendingMovement = undefined;
     const label = work.availability === "playable" && entry ? movementLabel(work, entry) : work.title;
     setTransport(false, `${label} is unavailable for playback.`);
+    if (entry?.availability === "unavailable") await showUnavailableReview(work.workId, entry, request);
     return;
   }
   const label = movementLabel(work, entry);
