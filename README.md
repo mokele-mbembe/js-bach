@@ -3,13 +3,7 @@ A verified, music-aware compiler and JavaScript runtime for the works of J.S. Ba
 
 [Listen online](https://mokele-mbembe.github.io/js-bach/)
 
-The `0.6.0` preview is the Stage 1 milestone. The unified offline catalogue covers 52 works across five genres, with 105 playable movements and two listed as unavailable pending verification. It includes the complete Well-Tempered Clavier, a cello suite, a double violin concerto, a mass movement and an organ chorale. The compact score format is frozen as Schema v1. [Schema v1 specification](docs/compact-score-ir.md) · [Five-family benchmark](docs/schema-v1-baseline.md)
-
-Wave 1 source builds list all 15 Two-Part Inventions (BWV 772–786) and all 15 Three-Part Sinfonias (BWV 787–801). Fourteen Inventions and ten Sinfonias are playable. [Inventions source audit](docs/bwv772-786-sources.md) · [Sinfonias source audit](docs/bwv787-801-sources.md)
-
-The source catalogue lists all 36 movements of the six Cello Suites (BWV 1007–1012) and gives the verification status of each. Repository builds include all six movements of BWV 1009 and five of BWV 1008. The BWV 1008 Sarabande still needs a complete reference MIDI. Open `?work=bwv1008&movement=courante` to hear the verified Courante from Suite No. 2. [Suites 2–4 source audit](docs/bwv1008-1010-sources.md) · [Suite 5 source audit](docs/bwv1011-sources.md) · [Suite 6 source audit](docs/bwv1012-sources.md) · [Mutopia recovery audit](docs/bwv1009-1010-mutopia.md)
-
-The source catalogue lists all 32 movements of the Goldberg Variations (BWV 988). Repository builds include 18 Tier 1 variations and open Variation 1 by default. The Aria and its da capo return are still pending. [Goldberg Variations source audit](docs/bwv988-sources.md)
+The `0.7.0` preview catalogue covers **88 works** with **164 playable movements**, including **163 Tier 1** and one playable Tier 3 preview. Another **35 movements** are pending verification. The six repertoire groups cover keyboard counterpoint, keyboard variations, cello suites, violin concertos, masses, and organ chorales. The catalogue exposes eight genre filters because it indexes preludes and fugues, inventions, and sinfonias separately. Compact scores use the frozen Schema v1. [Schema v1 specification](docs/compact-score-ir.md) · [Stage 1 benchmark](docs/schema-v1-baseline.md)
 
 With `@mokele-mbembe/js-bach@preview` installed in your browser app, attach the B–A–C–H motif to a button.
 
@@ -20,7 +14,14 @@ document.querySelector("button").onclick = () => signature();
 
 ## Browse, listen and practise
 
-With Node.js 22.12 or later, install the dependencies and start the local demo.
+Install the preview on Node.js 22 or later and open the address printed by the CLI. The catalogue and all playable scores are available offline after installation.
+
+```sh
+npm install @mokele-mbembe/js-bach@preview
+npm exec --offline -- js-bach
+```
+
+To run the demo from a checkout, use Node.js 22.12 or later.
 
 ```sh
 npm ci
@@ -29,7 +30,21 @@ npm run demo
 
 Search by BWV number, title, alias or key. Filter by collection, genre, instrumentation, playback availability or verification tier, then choose a work and movement. Every playable movement has timeline seeking, an A–B loop, tempo, transposition, historical temperament and A4 controls. The A4 control offers 415 Hz, 440 Hz and custom values from 380 to 500 Hz. [Local player](http://127.0.0.1:4173/)
 
-The catalogue includes all 48 works and 96 movements in The Well-Tempered Clavier. In BWV 846–849 and BWV 855, choose **Fugue → All voices** to see the parts together or choose a solo. Notes brighten while they sound. The mixer groups large ensembles into collapsible sections and **Reset mixer** unmutes and centres all channels. In BWV 846–848, the dashed markers identify the opening subject and answer entrances. [Ebenezer Prout's analysis, Fugues 1–3](https://waltercosand.com/CosandScores/Composers%20L-P/Composers_P/Prout%2C%20Ebenezer/Prout-Analysis_of_Bach%27s_48_Fugues.pdf)
+Append a query to the player address to open a playable movement directly.
+
+| Collection | Playable / listed movements | Offline entry |
+| --- | ---: | --- |
+| The Well-Tempered Clavier I · BWV 846–869 | 48 / 48 | `?work=bwv846&movement=prelude` |
+| The Well-Tempered Clavier II · BWV 870–893 | 48 / 48 | `?work=bwv870&movement=prelude` |
+| [Two-Part Inventions](docs/bwv772-786-sources.md) · BWV 772–786 | 14 / 15 | `?work=bwv772&movement=invention` |
+| [Three-Part Sinfonias](docs/bwv787-801-sources.md) · BWV 787–801 | 10 / 15 | `?work=bwv787&movement=sinfonia` |
+| [Goldberg Variations](docs/bwv988-sources.md) · BWV 988 | 18 / 32 | `?work=bwv988` opens Variation 1 |
+| [Cello Suites](docs/bwv1008-1010-sources.md) · BWV 1007–1012 | 21 / 36 | `?work=bwv1008&movement=courante` |
+| [Violin Concertos](docs/bwv1043-sources.md) · BWV 1043 | 3 / 3 | `?work=bwv1043&movement=largo-ma-non-tanto` |
+| [Masses](docs/bwv232-sources.md) · BWV 232 excerpt | 1 / 1 (Tier 3) | `?work=bwv232&movement=kyrie-eleison-ii` |
+| [Orgelbüchlein](docs/bwv639-sources.md) · BWV 639 excerpt | 1 / 1 | `?work=bwv639&movement=chorale` |
+
+In BWV 846–849 and BWV 855, choose **Fugue → All voices** to see the parts together or choose a solo. Notes brighten while they sound. The mixer groups large ensembles into collapsible sections and **Reset mixer** unmutes and centres all channels. In BWV 846–848, the dashed markers identify the opening subject and answer entrances. [Ebenezer Prout's analysis, Fugues 1–3](https://waltercosand.com/CosandScores/Composers%20L-P/Composers_P/Prout%2C%20Ebenezer/Prout-Analysis_of_Bach%27s_48_Fugues.pdf)
 
 The player follows written repeats and numbered alternate endings, and resolves machine-readable D.C. and D.S. instructions with Fine and Coda. Playback and reference-MIDI checks use the same performed measure sequence. At a jump, a tie continues when the next performed measure supplies its matching continuation. A tie stop whose start was skipped sounds as a new note. Playback uses the selected score's tempo and plays the main written notes at ornaments. The Score IR preserves grace notes as zero-duration events, which the demo skips during playback. [Performance conversion](src/performance.ts) · [Navigation](src/score-navigation.ts) · [Web Audio scheduler](src/oscillator-player.ts)
 
@@ -37,7 +52,7 @@ The player loads the catalogue and selects the BWV 846 prelude by default. It re
 
 **BWV 1007, Cello Suite No. 1 in G major**, includes all six movements. Choose the suite in the catalogue, or append `?work=bwv1007&movement=gigue` to the local player URL to open a single movement. Work and movement selections update the address so it can be opened again from the offline CLI. [BWV 1007 score audit](docs/bwv1007-sources.md)
 
-Open **BWV 1043, Concerto for Two Violins in D minor** at `?work=bwv1043&movement=vivace` and use the mixer to hear the two soloists and four orchestral parts together or separately. Repository builds add the Largo ma non tanto and Allegro. [BWV 1043 source audit](docs/bwv1043-sources.md)
+All three movements of **BWV 1043, Concerto for Two Violins in D minor**, are playable. Open `?work=bwv1043&movement=vivace` and use the mixer to hear the two soloists and four orchestral parts together or separately. [BWV 1043 source audit](docs/bwv1043-sources.md)
 
 **Kyrie eleison II from BWV 232, Mass in B minor**, is a playable Tier 3 preview. Open `?work=bwv232&movement=kyrie-eleison-ii` to hear the 13-part score offline and inspect its verification status. [BWV 232 source audit](docs/bwv232-sources.md)
 
@@ -95,7 +110,7 @@ Choose **Harpsichord** in the demo or pass `instrument: "harpsichord"` to `play(
 
 Run `npm run pack:preview` to build the tarball in `dist/npm/`. It includes the compact corpus, player, and per-movement licensing. Run `npm run pack:source:built` to create the corresponding source and original score archive in `dist/source/`, then run `npm run verify:source:built` to reproduce the package from that archive. After installation, run `npm exec --offline -- js-bach`. [Installed preview guide](docs/npm-preview.md)
 
-For `0.6.0`, the installed `CORRESPONDING-SOURCE.md` points to `js-bach-0.6.0-source.tar.gz` on the immutable `v0.6.0` GitHub Release. Publish the verified archive from the exact `main` commit and confirm its public download before publishing to npm.
+The `0.7.0` package's `CORRESPONDING-SOURCE.md` points to the archive on the immutable `v0.7.0` GitHub Release. Publish the verified archive from the exact `main` commit and confirm its public download before publishing to npm. [js-bach-0.7.0-source.tar.gz](https://github.com/mokele-mbembe/js-bach/releases/download/v0.7.0/js-bach-0.7.0-source.tar.gz)
 
 ### Release a preview on npm
 

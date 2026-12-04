@@ -1,29 +1,37 @@
 # js-bach npm preview
 
-The `0.6.0` preview completes Stage 1 with the frozen Compact Score IR Schema v1 and a unified offline catalogue. It lists 52 works across five genres, with 105 playable movements and two unavailable pending verification. The catalogue includes all 96 movements of The Well-Tempered Clavier, Book I (BWV 846–869) and Book II (BWV 870–893), plus samples for solo cello, double violin concerto, mass and organ chorale. The offline player requires Node.js 22 or later and a browser with Web Audio. [Schema v1 specification](https://github.com/mokele-mbembe/js-bach/blob/main/docs/compact-score-ir.md) · [Five-family benchmark](https://github.com/mokele-mbembe/js-bach/blob/main/docs/schema-v1-baseline.md)
+The `0.7.0` preview catalogue has **88 works** and **164 playable movements**, including **163 Tier 1** and one playable Tier 3 preview. Another **35 movements** are pending verification. It spans six repertoire groups covering keyboard counterpoint, keyboard variations, cello suites, violin concertos, masses, and organ chorales. The catalogue has eight genre filters, including separate filters for preludes and fugues, inventions, and sinfonias. The package uses frozen Compact Score IR Schema v1. [Schema v1 specification](https://github.com/mokele-mbembe/js-bach/blob/main/docs/compact-score-ir.md)
 
-Wave 1 builds from the repository list all 15 Two-Part Inventions (BWV 772–786). Fourteen are playable, with BWV 776 pending source verification. In one of these builds, open `?work=bwv772&movement=invention` or import `@mokele-mbembe/js-bach/works/bwv772/invention` to use the first invention offline. [Inventions source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv772-786-sources.md)
-
-Wave 1 builds also list all 15 Three-Part Sinfonias (BWV 787–801). Ten are playable offline and five list pending source checks. Open `?work=bwv787&movement=sinfonia` or import `@mokele-mbembe/js-bach/works/bwv787/sinfonia` for the first Sinfonia. [Sinfonias source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv787-801-sources.md)
-
-Wave 1 repository builds list all 36 movements of the six Cello Suites (BWV 1007–1012). The offline catalogue shows each movement's verification status and pending source checks. Repository builds include all of BWV 1009 and five of BWV 1008. The BWV 1008 Sarabande still needs a complete reference MIDI. [Suites 2–4 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1008-1010-sources.md) · [Suite 5 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1011-sources.md) · [Suite 6 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1012-sources.md) · [Mutopia recovery audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1009-1010-mutopia.md)
-
-Wave 1 repository builds list all 32 movements of the Goldberg Variations. Open `?work=bwv988` in the offline player, or import `@mokele-mbembe/js-bach/works/bwv988/variation-01` from a repository build to play the first of 18 verified variations. The `/all` export contains those variations in catalogue order. The Aria and its da capo return are still pending. [Goldberg Variations source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv988-sources.md)
-
-Install the npm preview and run the player from the same directory.
+The offline player requires Node.js 22 or later and a browser with Web Audio. Install the npm preview and run the player from the same directory.
 
 ```sh
 npm install @mokele-mbembe/js-bach@preview
-npm exec -- js-bach
+npm exec --offline -- js-bach
 ```
 
 Open the loopback address printed in the terminal. Choose a work and a movement, then click **Play**. Changing the selection stops playback. The default address is `http://127.0.0.1:4173/`. Set `PORT` to use another port.
+
+Append one of these queries to the player address to jump to a playable movement.
+
+| Collection | Playable / listed movements | Offline entry |
+| --- | ---: | --- |
+| The Well-Tempered Clavier I · BWV 846–869 | 48 / 48 | `?work=bwv846&movement=prelude` |
+| The Well-Tempered Clavier II · BWV 870–893 | 48 / 48 | `?work=bwv870&movement=prelude` |
+| [Two-Part Inventions](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv772-786-sources.md) · BWV 772–786 | 14 / 15 | `?work=bwv772&movement=invention` |
+| [Three-Part Sinfonias](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv787-801-sources.md) · BWV 787–801 | 10 / 15 | `?work=bwv787&movement=sinfonia` |
+| [Goldberg Variations](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv988-sources.md) · BWV 988 | 18 / 32 | `?work=bwv988` opens Variation 1 |
+| [Cello Suites](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1008-1010-sources.md) · BWV 1007–1012 | 21 / 36 | `?work=bwv1008&movement=courante` |
+| [Violin Concertos](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1043-sources.md) · BWV 1043 | 3 / 3 | `?work=bwv1043&movement=largo-ma-non-tanto` |
+| [Masses](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv232-sources.md) · BWV 232 excerpt | 1 / 1 (Tier 3) | `?work=bwv232&movement=kyrie-eleison-ii` |
+| [Orgelbüchlein](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv639-sources.md) · BWV 639 excerpt | 1 / 1 | `?work=bwv639&movement=chorale` |
+
+Cello Suite coverage in BWV order is 6/6, 5/6, 6/6, 2/6, 2/6, and 0/6. The Goldberg Aria and Aria da capo remain pending. The `@mokele-mbembe/js-bach/works/bwv988/all` export contains the 18 verified variations in catalogue order. [Suite 5 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1011-sources.md) · [Suite 6 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1012-sources.md)
 
 The player searches titles, BWV numbers, aliases and keys. Filters cover collection, genre, instrumentation, playback availability and verification status. Timeline seeking, A–B loops, historical temperaments, concert pitch, speed and transposition are available for each playable movement. For custom concert pitch, choose **Custom…** and enter an A4 frequency from 380 to 500 Hz. Large mixers group channels and provide a **Reset mixer** button.
 
 BWV 1007 includes all six movements of the cello suite. Append `?work=bwv1007&movement=gigue` to the local player URL to open Gigue directly. [BWV 1007 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1007-sources.md)
 
-Open the six-part Vivace from BWV 1043 at `?work=bwv1043&movement=vivace`, or import `@mokele-mbembe/js-bach/works/bwv1043/vivace` in a browser app. Repository builds also include the Largo ma non tanto and Allegro. Each part has its own mute, solo and pan controls. `getVoices()`, `getPerformance()` and `onNote` include `partId`. [BWV 1043 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1043-sources.md)
+BWV 1043 includes Vivace, Largo ma non tanto and Allegro. Import `@mokele-mbembe/js-bach/works/bwv1043/vivace` to use Vivace in a browser app. Each part has its own mute, solo and pan controls. `getVoices()`, `getPerformance()` and `onNote` include `partId`. [BWV 1043 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1043-sources.md)
 
 Kyrie eleison II from BWV 232 is a playable Tier 3 preview with 13 parts. Open `?work=bwv232&movement=kyrie-eleison-ii` offline or import `@mokele-mbembe/js-bach/works/bwv232/kyrie-eleison-ii`. The score preserves written lyrics and figured bass. Playback uses the written pitches and the documented instrument transpositions. [BWV 232 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv232-sources.md)
 
@@ -176,6 +184,6 @@ The instrument uses the selected tuning and transposition with the same note tim
 
 ## Rebuild and licenses
 
-The installed package's `CORRESPONDING-SOURCE.md` links to `js-bach-0.6.0-source.tar.gz` on the immutable `v0.6.0` GitHub Release. The archive contains the TypeScript source, locked dependencies and build instructions, the MusicXML build inputs, reference MIDI, and upstream notation and conversion recipes for locally converted scores. Extract it and follow `REBUILD.md` to reproduce the npm package byte for byte.
+The installed package's `CORRESPONDING-SOURCE.md` points to the archive on the immutable `v0.7.0` GitHub Release. The archive contains the TypeScript source, locked dependencies and build instructions, the MusicXML build inputs, reference MIDI, and upstream notation and conversion recipes for locally converted scores. Extract it and follow `REBUILD.md` to reproduce the npm package byte for byte. [js-bach-0.7.0-source.tar.gz](https://github.com/mokele-mbembe/js-bach/releases/download/v0.7.0/js-bach-0.7.0-source.tar.gz)
 
 The player code is licensed under [GPL-3.0-only](LICENSE). The [score licenses and credits](SCORE-LICENSES.md) apply to the bundled score data and the original MusicXML and MIDI files.
