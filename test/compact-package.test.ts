@@ -19,13 +19,16 @@ test("compact work directories expose metadata and package only scored movements
       pending: [{ kind: "onsets", description: "Independent onset comparison pending." }],
     },
   };
-  const work: CorpusWork = {
-    ...wtc, workId: "sample.folio", aliases: ["Catalogue 17"], defaultMovementId: "slow",
-    movements: [first, { id: "known-missing", movementId: "inner", title: "Inner movement", kind: "dance", availability: "unavailable" }, second],
-  };
   const lostVerification = {
     tier: 3 as const, edition: { name: "Catalogue reference", source: "https://example.test/catalogue" }, errata: [],
     pending: [{ kind: "survival", description: "Only the catalogue description survives." }],
+  };
+  const work: CorpusWork = {
+    ...wtc, workId: "sample.folio", aliases: ["Catalogue 17"], defaultMovementId: "slow",
+    movements: [first, {
+      id: "known-missing", movementId: "inner", title: "Inner movement", kind: "dance", availability: "unavailable",
+      verification: lostVerification,
+    }, second],
   };
   const lost: CorpusWork = {
     ...wtc, workId: "lost.folio", aliases: [], defaultMovementId: undefined, availability: "unavailable", survival: "lost",
@@ -51,20 +54,26 @@ test("compact work directories expose metadata and package only scored movements
   }
 
   const directory = moduleData<CompactWorkMetadata[]>("catalog.js");
-  assert.deepEqual(directory, [
+  const details = [
     moduleData<CompactWorkMetadata>("works/sample.folio.js"),
     moduleData<CompactWorkMetadata>("works/lost.folio.js"),
-  ]);
+  ];
+  assert.deepEqual(directory, details.map((work) => ({
+    ...work,
+    movements: work.movements.map(({ metadata: { verification, ...metadata }, ...movement }) => ({ ...movement, metadata })),
+  })));
   assert.equal(directory[0].id, "sample.folio");
   assert.equal(directory[0].defaultMovementId, "slow");
   assert.deepEqual(directory[0].movements.map(({ id, availability, verificationTier }) => [id, availability, verificationTier]), [
-    ["folio-opening-token", "playable", 1], ["known-missing", "unavailable", undefined], ["later-appendix", "playable", 3],
+    ["folio-opening-token", "playable", 1], ["known-missing", "unavailable", 3], ["later-appendix", "playable", 3],
   ]);
   assert.equal(directory[1].availability, "unavailable");
   assert.equal(directory[1].movements[0].verificationTier, 3);
-  assert.deepEqual(directory[1].movements[0].metadata.verification, lostVerification);
-  assert.doesNotMatch(moduleText("catalog.js"), /"score"|"referenceMidi"/);
-  assert.doesNotMatch(moduleText("works/sample.folio.js"), /"score"|"verification"|"referenceMidi"/);
+  assert.deepEqual(details[0].movements[1].metadata.verification, lostVerification);
+  assert.deepEqual(details[1].movements[0].metadata.verification, lostVerification);
+  assert.equal(details[0].movements[2].metadata.verification, undefined);
+  assert.doesNotMatch(moduleText("catalog.js"), /"score"|"referenceMidi"|"verification"|"pending"/);
+  assert.doesNotMatch(moduleText("works/sample.folio.js"), /"score"|"referenceMidi"/);
 
   const firstLeaf = moduleData<PackagedCompactMovementAsset>("works/sample.folio/opening.js");
   const secondLeaf = moduleData<PackagedCompactMovementAsset>("works/sample.folio/slow.js");

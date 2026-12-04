@@ -31,7 +31,7 @@ export interface CompactMovementMetadata {
   readonly verification?: MovementVerification;
 }
 
-/** A movement listing. Unavailable movements carry their review record here. */
+/** A movement listing. `/catalog` provides the tier for filtering. `/works/<workId>` includes verification records for unavailable movements when documented. */
 export interface CompactMovementSummary extends Omit<MovementMetadata, "title" | "key" | "verification"> {
   readonly metadata: Pick<CompactMovementMetadata, "title" | "key" | "verification">;
   readonly verificationTier?: MovementVerification["tier"];

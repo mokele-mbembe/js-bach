@@ -41,9 +41,9 @@ document.querySelector("#stop").addEventListener("click", stop);
 
 | Subpath | Default export |
 | --- | --- |
-| `/catalog` | Metadata for all included works and their movements. |
-| `/works/bwv846` | Metadata for a single work, including its movement IDs. |
-| `/works/bwv846/prelude` or `/works/bwv846/fugue` | One compact movement asset with its source credits and verified voice mapping where available. |
+| `/catalog` | Lightweight index of all included works and movements, with search and filter fields. |
+| `/works/bwv846` | Metadata for a single work, including its movement IDs and any review records for unavailable movements. |
+| `/works/bwv846/prelude` or `/works/bwv846/fugue` | One compact movement asset with its verification record, source credits, and verified voice mapping where available. |
 | `/works/bwv846/all` | A readonly array of the work's movement assets. |
 
 The root entry and metadata exports have no score payloads. Use a movement import for one score or `/all` for a complete work. The package includes TypeScript declarations for both metadata and assets.
@@ -62,7 +62,7 @@ The manifest supplies the ordered `movements` and sets `defaultMovementId` for a
 | 2 | Locked score, a named reviewer, a review source, and the complete list of written measures reviewed. | Yes |
 | 3 | Edition and an explicit list of unresolved issues. | Excluded |
 
-Catalogue and work exports show each movement’s tier. The movement asset’s `metadata.verification` includes the edition, the evidence for its tier, and the locations of any score errata. Unavailable movements with a review record expose it in their catalogue metadata. Source manifests retain the detailed expected differences and exact edits. All 96 WTC movements carry Tier 1 records.
+The readonly `/catalog` index and individual `/works/<workId>` exports both use `CompactWorkMetadata` and expose `verificationTier` for filtering. The work export provides `movements[].metadata.verification` for unavailable movements with a review record, including the edition and outstanding issues. Playable movement assets provide their own `metadata.verification` with the edition, tier evidence, and locations of any score errata. Source manifests retain the detailed expected differences and exact edits. All 96 WTC movements carry Tier 1 records.
 
 ### Multipart scores and sounding pitch
 
@@ -117,7 +117,7 @@ The library entry can produce chunks for all 96 movements in a bundled app. Pref
 npm exec --offline -- js-bach
 ```
 
-Open the loopback address printed in the terminal. The CLI serves the installed compact catalog and movement modules. The development player can also display rhythm and transposition research. Run `npm run build:analysis`, then `npm run demo:serve -- --analysis` in the checkout.
+Open the loopback address printed in the terminal. The CLI and static demo load the catalog index, then load a single movement asset for playback or the work's metadata for an unavailable movement's review details. The development player can also display rhythm and transposition research. Run `npm run build:analysis`, then `npm run demo:serve -- --analysis` in the checkout.
 
 ## Rebuild and licenses
 

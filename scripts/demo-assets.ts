@@ -47,6 +47,8 @@ export async function compactDemoAssets(root: URL, catalogText?: string) {
   for (const { workId, availability, defaultMovementId, movements: leaves } of works) {
     assert.ok(isWorkId(workId) && !workIds.has(workId), `Invalid or duplicate work ID ${workId}`);
     workIds.add(workId);
+    const workPath = `works/${workId}.js`;
+    assets.set(`/corpus/${workPath}`, new URL(`dist/${workPath}`, root));
     assert.ok(availability === "playable" || availability === "unavailable", `Invalid availability for ${workId}`);
     assert.ok(Array.isArray(leaves), `Missing movements for ${workId}`);
     if (availability === "playable") {

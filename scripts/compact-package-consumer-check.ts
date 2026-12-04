@@ -493,7 +493,10 @@ function checkInstalledApi(directory: string) {
       const workSpecifier = packageName + "/works/" + workId;
       const { default: detail } = await import(workSpecifier);
       const { default: assets } = await import(workSpecifier + "/all");
-      assert.deepEqual(detail, catalog[index]);
+      assert.deepEqual(catalog[index], {
+        ...detail,
+        movements: detail.movements.map(({ metadata: { verification, ...metadata }, ...movement }) => ({ ...movement, metadata })),
+      });
       assert.deepEqual(detail.catalogue, catalogue);
       assert.deepEqual(detail.aliases, aliases);
       assert.equal(detail.defaultMovementId, defaultMovementId);
@@ -698,12 +701,13 @@ async function checkCli(directory: string, installed: string, entry: string, exp
       request("corpus/catalog.json"),
       request("corpus/bwv846/bwv846-prelude.playback.json"),
       checkModule("corpus/catalog.js", exports.locations.get(catalogSpecifier)!),
+      ...recoveryWorks.map(({ workId }, index) => checkModule(`corpus/works/${workId}.js`, exports.locations.get(recoveryWorkSpecs[index])!)),
     ]);
     assert.equal(legacyCatalog.status, 404, "The legacy catalog route should be unavailable");
     assert.equal(legacyMovement.status, 404, "The legacy playback route should be unavailable");
-    for (const { movementId, availability } of concerto.movements) {
-      if (availability === "unavailable") {
-        const route = `corpus/works/${concerto.workId}/${movementId}.js`;
+    for (const { workId, movements } of recoveryWorks) {
+      for (const { movementId } of movements.filter(({ availability }) => availability === "unavailable")) {
+        const route = `corpus/works/${workId}/${movementId}.js`;
         assert.equal((await request(route)).status, 404, `${route} should not serve a score`);
       }
     }

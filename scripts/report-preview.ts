@@ -149,9 +149,14 @@ async function checkCollectionDeepLinks(page: Page, address: string, requests: R
         const unavailableLabel = work.availability === "unavailable" ? work.title : label;
         await page.getByText(`${unavailableLabel} is unavailable for playback.`, { exact: true }).waitFor();
         assert.ok(await page.locator("#play").isDisabled(), `${movement.id} must be unavailable`);
-        const pending = movement.verification?.tier === 3 ? movement.verification.pending[0] : undefined;
-        assert.ok(pending, `${movement.id} must have a pending reason in its catalogue record`);
-        await page.locator("#movement-review").getByText(pending.description, { exact: false }).waitFor();
+        const review = page.locator("#movement-review");
+        const verification = movement.verification;
+        assert.ok(verification?.tier === 3 && verification.pending.length, `${movement.id} must have pending evidence`);
+        for (const { measure, description } of verification.pending) {
+          await review.getByText(measure ? `Measure ${measure} · ${description}` : description, { exact: true }).waitFor();
+        }
+        assert.equal(await review.getByRole("link", { name: verification.edition.name }).getAttribute("href"), verification.edition.source);
+        scorePaths.push(`/corpus/works/${work.workId}.js`);
         unavailable++;
       }
       const requested = requests.slice(firstRequest).map((request) => new URL(request.url()));
@@ -498,7 +503,8 @@ try {
       "The installed CLI opened a BWV 1007 movement deep link with only the local catalog and selected score. Chromium then played every available movement from the suite.", "",
       "Work-only links selected and played Prelude for BWV 1009 and Allemande for BWV 1010. Switching from the WTC to BWV 1009 loaded only the suite's Prelude.", "",
       ...collectionChecks.map(({ collection, played, unavailable }) =>
-        `Chromium played and stopped ${played} available movements in ${collection} from offline CLI deep links. Each requested only the local catalogue and its own score. The ${unavailable} unavailable movements displayed their pending reasons without requesting a score.`), "",
+        `Chromium played and stopped ${played} available movements in ${collection} from offline CLI deep links. Each requested only the local catalogue and its own score. The ${unavailable} unavailable movements loaded only the catalogue and their work metadata, displaying the edition and pending evidence.`), "",
+      "Rapid switches between unavailable movements shared the pending request for the same work, canceled it when leaving the work, and reused cached evidence. A failed metadata request kept playback disabled and retried without fetching a score.", "",
       "The installed CLI opened all three BWV 1043 movements and mixed six independent part buses offline. The packaged browser API isolated each part in solo and checked every full-movement note callback against the published timeline.", "",
       "The installed CLI opened the BWV 232 Kyrie eleison II deep link offline, marked it Tier 3, and independently muted and panned all thirteen parts. The browser API isolated every solo and confirmed both oboes d’amore sounded three semitones below their first written pitches.", "",
       "The installed CLI opened the BWV 639 deep link offline. Chromium independently muted, panned and soloed both manual voices and the pedal voice, and checked the staff, part and score-voice IDs on scheduled notes.", "",

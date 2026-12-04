@@ -5,6 +5,7 @@ import { createServer } from "node:http";
 import { extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium, type Page, type Request } from "playwright";
+import { checkPendingWorkMetadata } from "./preview-races.js";
 
 declare global {
   interface Window { jsBachPagesPitches: number[] }
@@ -146,7 +147,8 @@ async function checkPages(url: URL, local: boolean) {
         assert.equal((await page.request.get(new URL(path, url).href)).status(), 404);
       }
     }
-    console.log(`Pages smoke passed at ${url.href}: ${initial.length} initial corpus requests, ${firstScoreBytes} response bytes with headers, playback, stop, voice solo, work switch, and licensing.`);
+    await checkPendingWorkMetadata(browser, url);
+    console.log(`Pages smoke passed at ${url.href}: ${initial.length} initial corpus requests, ${firstScoreBytes} response bytes with headers, playback, stop, voice solo, work switch, licensing, and pending verification without score requests.`);
   } finally {
     await browser.close();
   }

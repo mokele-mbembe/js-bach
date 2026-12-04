@@ -91,6 +91,7 @@ function setup(t: TestContext, configure?: (manifest: WorkSource) => void) {
   }];
   writeFileSync(join(root, "dist/catalog.js"), `export default ${JSON.stringify(demoCatalog)};\n`);
   mkdirSync(join(root, "dist/works", work), { recursive: true });
+  writeFileSync(join(root, "dist/works", `${work}.js`), `export default ${JSON.stringify(demoCatalog[0])};\n`);
   for (const { id, movementId } of manifest.movements) {
     const asset = { id, workId: work, movementId };
     writeFileSync(join(root, "dist/works", work, `${movementId}.js`), `export default ${JSON.stringify(asset)};\n`);
@@ -329,6 +330,7 @@ test("the demo negotiates gzip and identity for HTML, scripts, styles and compac
     ["src/oscillator-player.js", "dist/src/oscillator-player.js"],
     ["demo.css", "demo/demo.css"],
     ["corpus/catalog.js", "dist/catalog.js"],
+    [`corpus/works/${work}.js`, `dist/works/${work}.js`],
     [`corpus/works/${work}/prelude.js`, `dist/works/${work}/prelude.js`],
   ] as const) {
     const url = `${address}/${route}`;
@@ -395,6 +397,9 @@ test("demo routes use explicit compact IDs and never expose unavailable movement
   }];
   const bytes = `export default ${JSON.stringify(catalog)};\n`;
   writeFileSync(join(f.root, "dist/catalog.js"), bytes);
+  for (const workEntry of catalog) {
+    writeFileSync(join(f.root, "dist/works", `${workEntry.workId}.js`), `export default ${JSON.stringify(workEntry)};\n`);
+  }
   const folder = join(f.root, "dist/works/fixture.suite");
   mkdirSync(folder);
   writeFileSync(join(folder, "first.js"), "export default {};\n");
@@ -403,6 +408,11 @@ test("demo routes use explicit compact IDs and never expose unavailable movement
 
   const address = await f.startDemo();
   assert.equal(await (await fetch(`${address}/corpus/catalog.js`)).text(), bytes);
+  for (const workEntry of catalog) {
+    const data = await fetch(`${address}/corpus/works/${workEntry.workId}.js`);
+    assert.equal(data.status, 200);
+    assert.equal(await data.text(), `export default ${JSON.stringify(workEntry)};\n`);
+  }
   assert.equal(await (await fetch(`${address}/corpus/works/fixture.suite/second.js`)).text(), leaf);
   assert.equal((await fetch(`${address}/corpus/works/fixture.suite/first.js`)).status, 404);
   assert.equal((await fetch(`${address}/corpus/works/fixture.catalogue-only/index.js`)).status, 404);

@@ -97,6 +97,17 @@ const workMetadataType = [
   "",
 ].join("\n");
 
+export function compactCatalogModule(works: readonly CompactWorkMetadata[]): string {
+  const index = works.map((work) => ({
+    ...work,
+    movements: work.movements.map((movement) => ({
+      ...movement,
+      metadata: { title: movement.metadata.title, key: movement.metadata.key },
+    })),
+  }));
+  return `export default ${JSON.stringify(index)};\n`;
+}
+
 function toMetadata({ title, key, score, referenceMidi, noteErrata, verification }: ScoredMovement): PackagedCompactMovementAsset["metadata"] {
   const conversion = score.conversion;
   return {
@@ -207,7 +218,7 @@ export function writeCompactModules(
     write(`${directory}/all.d.ts`, assetDeclaration(true, imports.length > 0 && allHaveReferenceMidi));
   }
 
-  write("dist/catalog.js", `export default ${JSON.stringify(catalog)};\n`);
+  write("dist/catalog.js", compactCatalogModule(catalog));
   write("dist/catalog.d.ts", workMetadataType);
   write("dist/library.js", [
     'import { createCompactLibrary } from "./src/compact-library.js";',
