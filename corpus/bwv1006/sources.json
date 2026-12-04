@@ -1,0 +1,346 @@
+{
+  "workId": "bwv1006",
+  "catalogue": {
+    "number": "1006",
+    "label": "BWV 1006",
+    "sortKey": 1006
+  },
+  "title": "Violin Partita No. 3 in E major",
+  "key": "E major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Sonatas and Partitas for Solo Violin",
+  "genre": "partita",
+  "instrumentation": [
+    "violin"
+  ],
+  "aliases": [
+    "BWV 1006",
+    "Partita III",
+    "Partita No. 3 for Solo Violin"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "preludio",
+  "movements": [
+    {
+      "id": "bwv1006-preludio",
+      "movementId": "preludio",
+      "kind": "preludio",
+      "title": "Preludio",
+      "availability": "playable",
+      "score": {
+        "file": "preludio.mxl",
+        "edition": "PDMX v9, MuseScore #5654326",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/6/5654326.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Musemeister / MuseScore",
+        "upstream": "https://musescore.com/user/13502736/scores/5654326",
+        "sha256": "f0f2aa6fe4e010de11147203f870bb1feba53c8d76c947847438391fee9c5465",
+        "editionNotes": "Dörffel pp. 48–51 and Bach P 967 confirm 3/4 in E major, an eighth rest followed by E6–D-sharp6–E6, and the final climb from E4 through G-sharp4 and B4 to E6 in m. 138. The 138 bars have no reprises. A second CC0 violin candidate, PDMX #1107286, has identical bar-local pitched note onset, duration, spelling and tie tuples and the same 1635 principal native attacks.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "musemeister-partita.mxl",
+              "sha256": "c0b8507e500975f3a97503c27917b66bdd773f9781eb070a0cf687fb5368e713",
+              "url": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-movements.mjs",
+            "sha256": "af57b57a323ea1e5e367322ee0e938682b235862ae39c70f48e3c1890f585a09"
+          },
+          "steps": [
+            "Use the original PDMX archive member mxl/8/20/QmQFpmt7hVyjSY1HFD1KS3yAGhPmFmZSNcvQmtA4D67vDb.mxl and select the zero-based half-open measure range [0, 138).",
+            "Keep every selected MusicXML note, rest, direction and repeat. Set a local movement title and carry over the inherited E-major key and treble clef when the opening attributes omit them."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "preludio.reference.mid",
+        "edition": "PDMX v9, MuseScore #5654326",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/6/5654326.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Musemeister / MuseScore",
+        "upstream": "https://musescore.com/user/13502736/scores/5654326",
+        "sha256": "eb65f6b5a6039e32ddcfb557dc99b2c6b456c8329f81edd8cc0711407992ec3d",
+        "typesetter": "Musemeister",
+        "repeatMode": "performed",
+        "conversion": {
+          "tool": {
+            "name": "Node.js with midi-file",
+            "version": "22.23.5 / 1.2.4"
+          },
+          "sources": [
+            {
+              "file": "musemeister-partita.mid",
+              "sha256": "85ae02c352fd607add14bcafe1d5b28d89ea01718a06510d67c90397f1ce0e0c",
+              "url": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-movements.mjs",
+            "sha256": "af57b57a323ea1e5e367322ee0e938682b235862ae39c70f48e3c1890f585a09"
+          },
+          "steps": [
+            "Read the unchanged native reference from PDMX archive member mid/8/20/QmQFpmt7hVyjSY1HFD1KS3yAGhPmFmZSNcvQmtA4D67vDb.mid.",
+            "Extract the 480-PPQ MIDI interval [0, 198720) and rebase it to zero. Confirm native opening pitch, attack count and matched note releases."
+          ]
+        }
+      },
+      "expected": {
+        "measures": 138,
+        "attacks": 1635,
+        "collapsedMidiUnisons": []
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv1006-loure",
+      "movementId": "loure",
+      "kind": "loure",
+      "title": "Loure",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Musemeister #5654326 and verits99 #1107286, PDMX v9",
+          "source": "https://zenodo.org/records/15571083"
+        },
+        "pending": [
+          {
+            "kind": "comparison",
+            "measure": "1–2, 12, 14–16, 20, 22, 24",
+            "description": "Dörffel p. 52 prints a 6/4 pickup and reprises at mm. 11 and 24. A note-free native exporter pause at the m. 24 repeat can be isolated. Matching all 576 written principal attacks still leaves 118 added trill notes. The trills encoded on E-sharp5 in m. 15 and D-sharp5 in m. 16 (36 added MIDI attacks over both passes) are absent from the print. The independent ornament reading remains unresolved."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1006-gavotte-en-rondeau",
+      "movementId": "gavotte-en-rondeau",
+      "kind": "gavotte-en-rondeau",
+      "title": "Gavotte en Rondeau",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Musemeister #5654326 and verits99 #1107286, PDMX v9",
+          "source": "https://zenodo.org/records/15571083"
+        },
+        "pending": [
+          {
+            "kind": "comparison",
+            "measure": "32",
+            "description": "Dörffel pp. 52–53 print a cut-time E4/B4 pickup dyad and the m. 8 reprise before the subsequent refrain returns. Native MIDI has an unmatched E5 release at tick 416880 in #5654326 (source m. 32, beat 4 in quarter-note units) and tick 418080 in #1107286. A clean native reference preserving the written refrain passes is pending."
+          },
+          {
+            "kind": "reference",
+            "measure": "10",
+            "description": "Standalone PDMX CC0 #1566711 uses a Piano MusicXML part and has 120 added MIDI attacks plus two unreviewed dynamics markings. A solo-violin reference with clean releases remains preferable."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1006-menuet",
+      "movementId": "menuet",
+      "kind": "menuet",
+      "title": "Menuet I & II",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Musemeister #5654326 and verits99 #1107286, PDMX v9",
+          "source": "https://zenodo.org/records/15571083"
+        },
+        "pending": [
+          {
+            "kind": "comparison",
+            "measure": "I mm. 8, 12, 34; II mm. 2, 10, 16, 32",
+            "description": "Dörffel pp. 54–55 separate two 3/4 dances and the two reprises of each. #5654326 plays I and II in order without the conventional return of I. #1107286 writes out both dances and a single da capo of I (166 bars). Its native window has seven absent principal attacks and fourteen additional attacks, starting at I m. 12 with C-sharp5 in place of the written B4 at tick 27360 and a later B4 at tick 27434. The grace-note timings and comparable printed readings still require review."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1006-bourree",
+      "movementId": "bourree",
+      "kind": "bourree",
+      "title": "Bourrée",
+      "availability": "playable",
+      "score": {
+        "file": "bourree.mxl",
+        "edition": "PDMX v9, MuseScore #5654326",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/6/5654326.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Musemeister / MuseScore",
+        "upstream": "https://musescore.com/user/13502736/scores/5654326",
+        "sha256": "a85dd29ca266d6611c4d0e7959c8e740e0d81b3e25d002d0d5a7836f666826be",
+        "editionNotes": "Dörffel p. 55 and the autograph show E4/B4 in the quarter-note pickup, A4/C-sharp5 at m. 1 and B4/F-sharp5 in the second-reprise pickup. The two reprises close at mm. 16 and 36. After removing one note-free exporter pause at the second-reprise return, all 550 attacks match with no count gaps or invalid releases.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "musemeister-partita.mxl",
+              "sha256": "c0b8507e500975f3a97503c27917b66bdd773f9781eb070a0cf687fb5368e713",
+              "url": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-movements.mjs",
+            "sha256": "af57b57a323ea1e5e367322ee0e938682b235862ae39c70f48e3c1890f585a09"
+          },
+          "steps": [
+            "Use the original PDMX archive member mxl/8/20/QmQFpmt7hVyjSY1HFD1KS3yAGhPmFmZSNcvQmtA4D67vDb.mxl and select the zero-based half-open measure range [332, 370).",
+            "Keep every selected MusicXML note, rest, direction and repeat. Set a local movement title and carry over the inherited E-major key and treble clef when the opening attributes omit them."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "bourree.reference.mid",
+        "edition": "PDMX v9, MuseScore #5654326",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/6/5654326.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Musemeister / MuseScore",
+        "upstream": "https://musescore.com/user/13502736/scores/5654326",
+        "sha256": "c15f2079c1633e18c3665e09f373b0c7eeee2f4b7170d97bea49cbed4a1ad8b5",
+        "typesetter": "Musemeister",
+        "repeatMode": "performed",
+        "conversion": {
+          "tool": {
+            "name": "Node.js with midi-file",
+            "version": "22.23.5 / 1.2.4"
+          },
+          "sources": [
+            {
+              "file": "musemeister-partita.mid",
+              "sha256": "85ae02c352fd607add14bcafe1d5b28d89ea01718a06510d67c90397f1ce0e0c",
+              "url": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-movements.mjs",
+            "sha256": "af57b57a323ea1e5e367322ee0e938682b235862ae39c70f48e3c1890f585a09"
+          },
+          "steps": [
+            "Read the unchanged native reference from PDMX archive member mid/8/20/QmQFpmt7hVyjSY1HFD1KS3yAGhPmFmZSNcvQmtA4D67vDb.mid.",
+            "Extract the 480-PPQ MIDI interval [742320, 880800) and rebase it to zero. Confirm native opening pitch, attack count and matched note releases.",
+            "Remove the native MIDI exporter silence [842160, 842400), the one-second blank between the closing m. 36 and the pickup before m. 17. Verify that no note sounds through it, the only event inside is the temporary tempo of 2000000 microseconds per quarter, and the destination restores 500000. Preserve every note pitch and duration."
+          ]
+        }
+      },
+      "expected": {
+        "measures": 38,
+        "attacks": 550,
+        "collapsedMidiUnisons": []
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv1006-gigue",
+      "movementId": "gigue",
+      "kind": "gigue",
+      "title": "Gigue",
+      "availability": "playable",
+      "score": {
+        "file": "gigue.mxl",
+        "edition": "PDMX v9, MuseScore #5654326",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/6/5654326.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Musemeister / MuseScore",
+        "upstream": "https://musescore.com/user/13502736/scores/5654326",
+        "sha256": "919e9fecc0e77972e85351ea447d7e063e4c5523d280e7159a219c427914ddf6",
+        "editionNotes": "Dörffel p. 56 and Bach P 967 confirm the 6/8 B5 eighth-note pickup, G-sharp5–E5–B4 at the first full bar, an F-sharp5 eighth pickup before m. 17, and a final E4. The two reprises close at mm. 16 and 32. Dörffel and Bach P 967 both mark the final repeat barline with a fermata. Preparation restores that missing mark without changing the written notes or playback duration. The native MIDI matches the 666 written performance attacks.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "musemeister-partita.mxl",
+              "sha256": "c0b8507e500975f3a97503c27917b66bdd773f9781eb070a0cf687fb5368e713",
+              "url": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-movements.mjs",
+            "sha256": "af57b57a323ea1e5e367322ee0e938682b235862ae39c70f48e3c1890f585a09"
+          },
+          "steps": [
+            "Use the original PDMX archive member mxl/8/20/QmQFpmt7hVyjSY1HFD1KS3yAGhPmFmZSNcvQmtA4D67vDb.mxl and select the zero-based half-open measure range [370, 404).",
+            "Keep every selected MusicXML note, rest, direction and repeat. Set a local movement title and carry over the inherited E-major key and treble clef when the opening attributes omit them.",
+            "At the right-hand backward repeat of m. 32, verify the original light-heavy barline and restore the upright fermata shared by Dörffel p. 56 and Bach P 967. The barline, repeat, note events and durations otherwise stay intact."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "gigue.reference.mid",
+        "edition": "PDMX v9, MuseScore #5654326",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/6/5654326.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Musemeister / MuseScore",
+        "upstream": "https://musescore.com/user/13502736/scores/5654326",
+        "sha256": "05be8247c0a2b5d602927ae70a339f38c92a88cf41b3f44885b7dd526048c7ba",
+        "typesetter": "Musemeister",
+        "repeatMode": "performed",
+        "conversion": {
+          "tool": {
+            "name": "Node.js with midi-file",
+            "version": "22.23.5 / 1.2.4"
+          },
+          "sources": [
+            {
+              "file": "musemeister-partita.mid",
+              "sha256": "85ae02c352fd607add14bcafe1d5b28d89ea01718a06510d67c90397f1ce0e0c",
+              "url": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-movements.mjs",
+            "sha256": "af57b57a323ea1e5e367322ee0e938682b235862ae39c70f48e3c1890f585a09"
+          },
+          "steps": [
+            "Read the unchanged native reference from PDMX archive member mid/8/20/QmQFpmt7hVyjSY1HFD1KS3yAGhPmFmZSNcvQmtA4D67vDb.mid.",
+            "Extract the 480-PPQ MIDI interval [881040, 973200) and rebase it to zero. Confirm native opening pitch, attack count and matched note releases."
+          ]
+        }
+      },
+      "expected": {
+        "measures": 34,
+        "attacks": 666,
+        "collapsedMidiUnisons": []
+      },
+      "verification": {
+        "tier": 1
+      }
+    }
+  ]
+}

@@ -56,6 +56,8 @@ const siciliana = scoredMovements.find(({ id }) => id === "bwv1001-siciliana") ?
 const sicilianaTarget = `${packageName}/works/bwv1001/siciliana`;
 const violinPartita = `${packageName}/works/bwv1002`;
 const violinPartitaMovements = scoredMovements.filter(({ workId }) => workId === "bwv1002");
+const eMajorPartita = `${packageName}/works/bwv1006`;
+const eMajorMovements = scoredMovements.filter(({ workId }) => workId === "bwv1006");
 const goldberg = works.find(({ workId }) => workId === "bwv988") ?? assert.fail("BWV 988 is missing from the source catalogue");
 const goldbergWork = `${packageName}/works/${goldberg.workId}`;
 const goldbergMovements = scoredMovements.filter(({ workId }) => workId === goldberg.workId);
@@ -136,6 +138,14 @@ const scenarios = {
   "solo-violin-all": {
     movements: violinPartitaMovements.map(({ movementId }) => `${violinPartita}/${movementId}`),
     pitches: violinPartitaMovements.map((movement) => [firstPitch(movement)]), all: `${violinPartita}/all`,
+  },
+  "solo-violin-d-minor-giga": { movements: [`${packageName}/works/bwv1004/giga`], pitches: [[69]] },
+  "solo-violin-c-major-allegro": { movements: [`${packageName}/works/bwv1005/allegro-assai`], pitches: [[72]] },
+  // The first attack in the violin score and reference MIDI is E6, after an eighth rest.
+  "solo-violin-preludio": { movements: [`${eMajorPartita}/preludio`], pitches: [[88]] },
+  "solo-violin-e-major-all": {
+    movements: eMajorMovements.map(({ movementId }) => `${eMajorPartita}/${movementId}`),
+    pitches: eMajorMovements.map((movement) => [firstPitch(movement)]), all: `${eMajorPartita}/all`,
   },
   "goldberg-movement": { movements: [goldbergTarget], pitches: [[firstPitch(goldbergDefault)]] },
   "goldberg-original-movement": { movements: [originalGoldbergTarget], pitches: [[firstPitch(originalGoldberg)]] },
