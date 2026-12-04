@@ -9,7 +9,7 @@ import { chromium, type Page, type Request } from "playwright";
 import { checkBrowserApi } from "./browser-api-check.js";
 import { compactMovementFiles } from "./compact-package.js";
 import { works } from "./corpus.js";
-import { concerto, kyrie, organ, type OrchestralScore } from "./orchestral-audio-check.js";
+import { allegro, concerto, kyrie, largo, organ, type OrchestralScore } from "./orchestral-audio-check.js";
 import { checkPianoRoll } from "./piano-roll-check.js";
 import { checkPreviewRaces } from "./preview-races.js";
 import { checkUnifiedDemo, measureColdSamples, measureTransfer } from "./unified-demo-check.js";
@@ -41,6 +41,7 @@ const published060 = { count: 16, body: 47_418, transfer: 51_291, catalogBody: 3
 const wave1Batch3 = { count: 16, body: 51_971, transfer: 55_844, catalogBody: 8_183 };
 const wave1Batch4 = { count: 16, body: 53_064, transfer: 56_937, catalogBody: 9_276 };
 const wave1Batch4b = { count: 16, body: 52_844, transfer: 56_717, catalogBody: 9_056 };
+const wave1Batch5 = { count: 16, body: 55_936, transfer: 59_810, catalogBody: 12_148 };
 const compactFirstPlay = { count: 16, nonCatalogueTransferBudget: 52_000 - published060.catalogBody };
 
 async function play(page: Page, title: string): Promise<void> {
@@ -98,6 +99,7 @@ async function checkCelloDefaults(page: Page, address: string, requests: Request
     .filter((path) => path.startsWith("/corpus/"));
 
   for (const [workId, movementId, title] of [
+    ["bwv1008", "prelude", "Prelude"],
     ["bwv1009", "prelude", "Prelude"], ["bwv1010", "allemande", "Allemande"],
   ]) {
     url.search = new URLSearchParams({ work: workId }).toString();
@@ -399,14 +401,20 @@ async function checkDemo(address: string, packageRoot: string) {
       await checkCollectionDeepLinks(page, address, requests, "Three-Part Sinfonias"),
       await checkCollectionDeepLinks(page, address, requests, "Cello Suites"),
       await checkCollectionDeepLinks(page, address, requests, "Goldberg Variations"),
+      await checkCollectionDeepLinks(page, address, requests, "Violin Concertos"),
     ];
-    for (const score of [concerto, kyrie, organ]) await checkOrchestralDemo(page, address, requests, score);
+    for (const score of [concerto, largo, allegro, kyrie, organ]) await checkOrchestralDemo(page, address, requests, score);
     await checkPreviewRaces(browser, address);
     await checkUnifiedDemo(browser, address);
     const goldberg = works.find(({ workId }) => workId === "bwv988");
     const goldbergDefault = goldberg?.movements.find(({ movementId }) => movementId === goldberg.defaultMovementId);
     assert.ok(goldberg && goldbergDefault?.availability === "playable", "Expected a playable Goldberg default movement");
-    const additional = [{ workId: goldberg.workId, movementId: goldbergDefault.movementId, title: goldbergDefault.title }];
+    const additional = [
+      { workId: goldberg.workId, movementId: goldbergDefault.movementId, title: goldbergDefault.title },
+      { workId: "bwv1008", movementId: "courante", title: "Courante" },
+      { workId: largo.workId, movementId: largo.movementId, title: "Largo ma non tanto" },
+      { workId: allegro.workId, movementId: allegro.movementId, title: "Allegro" },
+    ];
     const coldSamples = [{ workId: "bwv846", movementId: "prelude", ...firstPlay }, ...await measureColdSamples(browser, address, additional)];
     const ensembleAudio = await checkBrowserApi(browser, address, packageRoot);
     await checkPianoRoll(browser, address);
@@ -465,9 +473,10 @@ try {
       `| Wave 1 Batch 3 (PR #54) | ${wave1Batch3.count} | ${wave1Batch3.body} | ${wave1Batch3.transfer} |`,
       `| Wave 1 Batch 4 | ${wave1Batch4.count} | ${wave1Batch4.body} | ${wave1Batch4.transfer} |`,
       `| Wave 1 Batch 4b (eca5624) | ${wave1Batch4b.count} | ${wave1Batch4b.body} | ${wave1Batch4b.transfer} |`,
+      `| Wave 1 Batch 5 (fe80df3) | ${wave1Batch5.count} | ${wave1Batch5.body} | ${wave1Batch5.transfer} |`,
       `| Playwright-observed page requests | ${firstPlay.count} | ${firstPlay.body} | ${firstPlay.transfer} |`,
       `| Catalog and movement | ${firstScore.count} | ${firstScore.body} | ${firstScore.transfer} |`, "",
-      `The gzipped catalogue body is ${catalogBody} B, a change of ${catalogBody - published060.catalogBody} B from 0.6.0 and ${catalogBody - wave1Batch4b.catalogBody} B from Batch 4b. The ${compactFirstPlay.nonCatalogueTransferBudget} B budget covers all other cold-transfer bytes.`, "",
+      `The gzipped catalogue body is ${catalogBody} B, a change of ${catalogBody - published060.catalogBody} B from 0.6.0 and ${catalogBody - wave1Batch5.catalogBody} B from Batch 5. The ${compactFirstPlay.nonCatalogueTransferBudget} B budget covers all other cold-transfer bytes.`, "",
       "### Cold first play by sample", "",
       "| Movement | Requests | Response body bytes | Response bytes with headers |", "| --- | ---: | ---: | ---: |",
       ...coldSamples.map(({ workId, movementId, count, body, transfer }) => `| ${workId}/${movementId} | ${count} | ${body} | ${transfer} |`), "",
@@ -480,7 +489,7 @@ try {
       "Work-only links selected and played Prelude for BWV 1009 and Allemande for BWV 1010. Switching from the WTC to BWV 1009 loaded only the suite's Prelude.", "",
       ...collectionChecks.map(({ collection, played, unavailable }) =>
         `Chromium played and stopped ${played} available movements in ${collection} from offline CLI deep links. Each requested only the local catalogue and its own score. The ${unavailable} unavailable movements displayed their pending reasons without requesting a score.`), "",
-      "The installed CLI opened the BWV 1043 Vivace deep link and mixed six independent part buses offline. The other two concerto movements showed their unavailable state without requesting score payloads. The packaged browser API scheduled and isolated each part in solo and checked every full-movement note callback against the published timeline.", "",
+      "The installed CLI opened all three BWV 1043 movements and mixed six independent part buses offline. The packaged browser API isolated each part in solo and checked every full-movement note callback against the published timeline.", "",
       "The installed CLI opened the BWV 232 Kyrie eleison II deep link offline, marked it Tier 3, and independently muted and panned all thirteen parts. The browser API isolated every solo and confirmed both oboes d’amore sounded three semitones below their first written pitches.", "",
       "The installed CLI opened the BWV 639 deep link offline. Chromium independently muted, panned and soloed both manual voices and the pedal voice, and checked the staff, part and score-voice IDs on scheduled notes.", "",
       "Offline Chromium rendering confirmed that centered pan and the no-panner fallback match the direct output level, and that hard pan isolates the intended channel at constant stereo power.", "",

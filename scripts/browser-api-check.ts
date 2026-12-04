@@ -8,7 +8,7 @@ import type { BrowserPlayer } from "../src/browser-player.js";
 import { encodeScoreIRBase64 } from "../src/compact-score.js";
 import type { Instrument, ScheduledNote } from "../src/oscillator-player.js";
 import type { PerformanceEvent } from "../src/playback-asset.js";
-import { checkOrchestralAudio, concerto, kyrie, organ, type OrchestralScore } from "./orchestral-audio-check.js";
+import { allegro, checkOrchestralAudio, concerto, kyrie, largo, organ, type OrchestralScore } from "./orchestral-audio-check.js";
 import { checkEnsembleAudio, type EnsembleAudioCase } from "./ensemble-audio-check.js";
 
 const packageName = "@mokele-mbembe/js-bach";
@@ -851,7 +851,7 @@ export async function checkBrowserApi(browser: Browser, address: string, package
     await checkLongHarpsichordDecay(page, imports[libraryName]);
     await checkTransposedPart(page);
     const ensemble = await checkEnsembleAudio(page);
-    for (const score of [concerto, kyrie, organ]) {
+    for (const score of [concerto, largo, allegro, kyrie, organ]) {
       await checkPartSolos(page, imports[libraryName], score);
       ensemble.push(await checkOrchestralAudio(page, imports[libraryName], score));
     }

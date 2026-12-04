@@ -19,27 +19,88 @@
   ],
   "attribution": "authentic",
   "survival": "complete",
-  "availability": "unavailable",
+  "availability": "playable",
   "movements": [
     {
       "id": "bwv1008-prelude",
       "movementId": "prelude",
       "kind": "prelude",
       "title": "Prelude",
-      "availability": "unavailable",
-      "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
-          "source": "https://s9.imslp.org/files/imglnks/usimg/e/ef/IMSLP01299-BWV1008.pdf"
+      "availability": "playable",
+      "score": {
+        "file": "prelude.mxl",
+        "edition": "OpenScore Transcriptions, MuseScore #5073021",
+        "source": "https://musescore.com/openscore-transcriptions/scores/5073021",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "upstream": "https://musescore.com/openscore-transcriptions/scores/5073021",
+        "sha256": "faea33ea6d311f2817c2fa70e0a41b907dbf6fae235184d2a481c30ee9759812",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "@xmldom/xmldom and fflate",
+            "version": "0.9.12 and 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "openscore-suite.mxl",
+              "sha256": "92dac2b00b166fd051c2d9b7e59c0637342fcbe48e5419134cde6151590437d8",
+              "url": "https://s3w.musescore.com/musescore.scoredata/g/3fe772f079fe7456a4c406abb87c94da681ff7cd/score.mxl"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-movements.mjs",
+            "sha256": "87d5b0399d6ec7d0f4a9f19f928c2f8d92bbc7237c0b2996e21c31c088dd9ec2"
+          },
+          "steps": [
+            "Extract source measures [0, 63) to a standalone score. Rename the movement title to Prelude.",
+            "Keep all 63 measures, notes, directions and the final barline unchanged. The subsequent Allemande repeat does not become part of the Prelude."
+          ]
         },
-        "pending": [
-          {
-            "kind": "edition",
-            "measure": "1",
-            "description": "The #879851 suite opens in C-sharp minor. The D-minor #4430776 pair has an unmatched MIDI note-off at absolute tick 275160 (D3). Its opening reprise crosses the Prelude/Allemande slice."
-          }
-        ]
+        "editionNotes": "The 1879 BGA pp. 64–65 confirm the 3/4 opening D3–F3–A3, m. 48 fermata and closing D-minor chord. All 649 written attacks match the independent Mutopia #1487 transcription of the BGA print."
+      },
+      "referenceMidi": {
+        "file": "prelude.reference.mid",
+        "edition": "OpenScore Transcriptions, MuseScore #5073021",
+        "source": "https://musescore.com/openscore-transcriptions/scores/5073021",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "upstream": "https://musescore.com/openscore-transcriptions/scores/5073021",
+        "sha256": "14f420e4e4b5bc6c48652d1515cc1ca87777fbea635eb271bc79583c5f6c857f",
+        "typesetter": "OpenScore Transcriptions",
+        "repeatMode": "performed",
+        "conversion": {
+          "tool": {
+            "name": "midi-file",
+            "version": "1.2.4"
+          },
+          "sources": [
+            {
+              "file": "openscore-suite.mid",
+              "sha256": "7e5efb71e40ea4c8f79dda3265dff47f2a6aa6b7f9a0cf3f9de30d88fe3f915a",
+              "url": "https://s3w.musescore.com/musescore.scoredata/g/3fe772f079fe7456a4c406abb87c94da681ff7cd/score.mid"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-movements.mjs",
+            "sha256": "87d5b0399d6ec7d0f4a9f19f928c2f8d92bbc7237c0b2996e21c31c088dd9ec2"
+          },
+          "steps": [
+            "Keep the original note on/off, port and tempo events in the half-open 480-PPQ MIDI range [0, 90840).",
+            "Rebase the range start to tick zero and re-encode without changing any captured note event or its relative time.",
+            "Verify the complete excerpt with the strict MIDI parser. The original unmodified file is retained for reproduction."
+          ]
+        }
+      },
+      "expected": {
+        "measures": 63,
+        "attacks": 649,
+        "collapsedMidiUnisons": []
+      },
+      "verification": {
+        "tier": 1
       }
     },
     {
@@ -47,20 +108,83 @@
       "movementId": "allemande",
       "kind": "allemande",
       "title": "Allemande",
-      "availability": "unavailable",
-      "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
-          "source": "https://s9.imslp.org/files/imglnks/usimg/e/ef/IMSLP01299-BWV1008.pdf"
+      "availability": "playable",
+      "score": {
+        "file": "allemande.mxl",
+        "edition": "OpenScore Transcriptions, MuseScore #5073021",
+        "source": "https://musescore.com/openscore-transcriptions/scores/5073021",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "upstream": "https://musescore.com/openscore-transcriptions/scores/5073021",
+        "sha256": "e297a9343d6a3762579caf3fec77245c1d9eef80ccbab94b13c72e568672677e",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "@xmldom/xmldom and fflate",
+            "version": "0.9.12 and 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "openscore-suite.mxl",
+              "sha256": "92dac2b00b166fd051c2d9b7e59c0637342fcbe48e5419134cde6151590437d8",
+              "url": "https://s3w.musescore.com/musescore.scoredata/g/3fe772f079fe7456a4c406abb87c94da681ff7cd/score.mxl"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-movements.mjs",
+            "sha256": "87d5b0399d6ec7d0f4a9f19f928c2f8d92bbc7237c0b2996e21c31c088dd9ec2"
+          },
+          "steps": [
+            "Extract source measures [63, 89) and rename the movement title to Allemande.",
+            "Copy the definition of the existing left forward-repeat barline to the opening pickup so the first reprise is local to the Allemande.",
+            "Restore the inherited bass clef and keep all constituent notes and second-reprise marks unchanged."
+          ]
         },
-        "pending": [
-          {
-            "kind": "navigation",
-            "measure": "pickup to first reprise",
-            "description": "In #4430776 the opening reprise begins in the Prelude and closes in the Allemande. The candidate also fails MIDI validation at absolute tick 275160 (D3)."
-          }
-        ]
+        "editionNotes": "BGA p. 65 begins the first reprise with the Allemande pickup and has C4 as m. 3’s first upper note. The independent Mutopia #1487 engraving prints D4 there and agrees on the remaining 371 attacks. Native MIDI matches all 744 performed principal attacks and has 36 additional ornament attacks at the printed trills in mm. 8, 13, 17 and 19."
+      },
+      "referenceMidi": {
+        "file": "allemande.reference.mid",
+        "edition": "OpenScore Transcriptions, MuseScore #5073021",
+        "source": "https://musescore.com/openscore-transcriptions/scores/5073021",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "upstream": "https://musescore.com/openscore-transcriptions/scores/5073021",
+        "sha256": "a322507291ae7d7a9b4d090f5dc64c4ae657af0bf6419a2486b1fe2954309e9b",
+        "typesetter": "OpenScore Transcriptions",
+        "repeatMode": "performed",
+        "conversion": {
+          "tool": {
+            "name": "midi-file",
+            "version": "1.2.4"
+          },
+          "sources": [
+            {
+              "file": "openscore-suite.mid",
+              "sha256": "7e5efb71e40ea4c8f79dda3265dff47f2a6aa6b7f9a0cf3f9de30d88fe3f915a",
+              "url": "https://s3w.musescore.com/musescore.scoredata/g/3fe772f079fe7456a4c406abb87c94da681ff7cd/score.mid"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-movements.mjs",
+            "sha256": "87d5b0399d6ec7d0f4a9f19f928c2f8d92bbc7237c0b2996e21c31c088dd9ec2"
+          },
+          "steps": [
+            "Keep the original note on/off, port and tempo events in the half-open 480-PPQ MIDI range [90840, 183000).",
+            "Rebase the range start to tick zero and re-encode without changing any captured note event or its relative time.",
+            "Verify the complete excerpt with the strict MIDI parser. The original unmodified file is retained for reproduction."
+          ]
+        }
+      },
+      "expected": {
+        "measures": 26,
+        "attacks": 744,
+        "collapsedMidiUnisons": [],
+        "realizedOrnamentAttacks": 36
+      },
+      "verification": {
+        "tier": 1
       }
     },
     {
@@ -68,20 +192,63 @@
       "movementId": "courante",
       "kind": "courante",
       "title": "Courante",
-      "availability": "unavailable",
+      "availability": "playable",
+      "score": {
+        "file": "openscore-suite.mxl",
+        "edition": "OpenScore Transcriptions, MuseScore #5073021",
+        "source": "https://musescore.com/openscore-transcriptions/scores/5073021",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "upstream": "https://musescore.com/openscore-transcriptions/scores/5073021",
+        "sha256": "92dac2b00b166fd051c2d9b7e59c0637342fcbe48e5419134cde6151590437d8",
+        "measureRange": [
+          89,
+          123
+        ],
+        "editionNotes": "BGA p. 66 confirms the D4 pickup, both reprises, G3 on the third sixteenth of beat 3 in printed m. 7, and the dotted-eighth D2 ending in m. 32. All 371 written attacks match the independent Mutopia #1487 transcription of the BGA print. Measures are sliced from the full, unmodified direct MuseScore MXL."
+      },
+      "referenceMidi": {
+        "file": "courante.reference.mid",
+        "edition": "OpenScore Transcriptions, MuseScore #5073021",
+        "source": "https://musescore.com/openscore-transcriptions/scores/5073021",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "upstream": "https://musescore.com/openscore-transcriptions/scores/5073021",
+        "sha256": "3541411f9e3afecf7fe207f9eae31a3a6b33d4223a93fd82a784e08b7f639d35",
+        "typesetter": "OpenScore Transcriptions",
+        "repeatMode": "performed",
+        "conversion": {
+          "tool": {
+            "name": "midi-file",
+            "version": "1.2.4"
+          },
+          "sources": [
+            {
+              "file": "openscore-suite.mid",
+              "sha256": "7e5efb71e40ea4c8f79dda3265dff47f2a6aa6b7f9a0cf3f9de30d88fe3f915a",
+              "url": "https://s3w.musescore.com/musescore.scoredata/g/3fe772f079fe7456a4c406abb87c94da681ff7cd/score.mid"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-movements.mjs",
+            "sha256": "87d5b0399d6ec7d0f4a9f19f928c2f8d92bbc7237c0b2996e21c31c088dd9ec2"
+          },
+          "steps": [
+            "Keep the original note on/off, port and tempo events in the half-open 480-PPQ MIDI range [183000, 275160).",
+            "Rebase the range start to tick zero and re-encode without changing any captured note event or its relative time.",
+            "Verify the complete excerpt with the strict MIDI parser. The original unmodified file is retained for reproduction."
+          ]
+        }
+      },
+      "expected": {
+        "measures": 34,
+        "attacks": 742,
+        "collapsedMidiUnisons": []
+      },
       "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
-          "source": "https://s9.imslp.org/files/imglnks/usimg/e/ef/IMSLP01299-BWV1008.pdf"
-        },
-        "pending": [
-          {
-            "kind": "edition",
-            "measure": "7",
-            "description": "CC0 #5380936 passes all 718 MIDI attacks, but the third sixteenth of beat 3 is F3 (XML m. 8). The Dörffel/BGA print and Mutopia #1487 have G3. Verify an independent edition or choose another eligible pair."
-          }
-        ]
+        "tier": 1
       }
     },
     {
@@ -99,8 +266,8 @@
         "pending": [
           {
             "kind": "reference",
-            "measure": "2 on the performed grid",
-            "description": "The #4430776 full-suite MIDI sends an unmatched D3 note-off at absolute tick 275160. The first movement boundary is also unresolved, so no audited movement-local MIDI slice is available."
+            "measure": "m. 1 opening, both first-reprise passes",
+            "description": "The original OpenScore #5073021 MIDI emits unmatched D3 releases at native ticks 275160, 275639, 292440 and 292919. A movement-local MIDI slice still fails immediately on the first release."
           }
         ]
       }
@@ -110,20 +277,83 @@
       "movementId": "menuet",
       "kind": "menuet",
       "title": "Menuet I & II",
-      "availability": "unavailable",
-      "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
-          "source": "https://s9.imslp.org/files/imglnks/usimg/e/ef/IMSLP01299-BWV1008.pdf"
+      "availability": "playable",
+      "score": {
+        "file": "menuet.mxl",
+        "edition": "OpenScore Transcriptions, MuseScore #5073021",
+        "source": "https://musescore.com/openscore-transcriptions/scores/5073021",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "upstream": "https://musescore.com/openscore-transcriptions/scores/5073021",
+        "sha256": "b985daede8681d4bf68f90c478b3429da3db878a32db17813badb7499c085861",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "@xmldom/xmldom and fflate",
+            "version": "0.9.12 and 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "openscore-suite.mxl",
+              "sha256": "92dac2b00b166fd051c2d9b7e59c0637342fcbe48e5419134cde6151590437d8",
+              "url": "https://s3w.musescore.com/musescore.scoredata/g/3fe772f079fe7456a4c406abb87c94da681ff7cd/score.mxl"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-movements.mjs",
+            "sha256": "87d5b0399d6ec7d0f4a9f19f928c2f8d92bbc7237c0b2996e21c31c088dd9ec2"
+          },
+          "steps": [
+            "Extract source measures [151, 199), rename the movement title and restore the inherited bass clef.",
+            "Remove the unused opening Segno and replace To Coda at the end of Menuet I with a standalone Fine. Apply Menuet II’s da capo on pass 2, after both of its reprises are complete.",
+            "Keep all notes, tempos, meter and reprises. The return plays Menuet I once and ends before the Gigue."
+          ]
         },
-        "pending": [
-          {
-            "kind": "navigation",
-            "measure": "Menuet II, m. 24",
-            "description": "The #4430776 To Coda in the combined Minuet range points to the opening marker of the Gigue. Verify the return to Menuet I independently against the printed pair."
-          }
-        ]
+        "editionNotes": "BGA pp. 66–67 prints the Menuet I da capo after both Menuet II reprises. The MXL ornaments produce 173 additional native MIDI attacks, all accounted for at mm. 17, 18, 23, 25, 32 and 45. All 140 written Menuet I and 118 Menuet II attacks match the independent Mutopia #1487 transcription."
+      },
+      "referenceMidi": {
+        "file": "menuet.reference.mid",
+        "edition": "OpenScore Transcriptions, MuseScore #5073021",
+        "source": "https://musescore.com/openscore-transcriptions/scores/5073021",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "upstream": "https://musescore.com/openscore-transcriptions/scores/5073021",
+        "sha256": "35465a945b50bffad10a01d0227b7428e13a233a0efd18c28440540291599433",
+        "typesetter": "OpenScore Transcriptions",
+        "repeatMode": "performed",
+        "conversion": {
+          "tool": {
+            "name": "midi-file",
+            "version": "1.2.4"
+          },
+          "sources": [
+            {
+              "file": "openscore-suite.mid",
+              "sha256": "7e5efb71e40ea4c8f79dda3265dff47f2a6aa6b7f9a0cf3f9de30d88fe3f915a",
+              "url": "https://s3w.musescore.com/musescore.scoredata/g/3fe772f079fe7456a4c406abb87c94da681ff7cd/score.mid"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-movements.mjs",
+            "sha256": "87d5b0399d6ec7d0f4a9f19f928c2f8d92bbc7237c0b2996e21c31c088dd9ec2"
+          },
+          "steps": [
+            "Keep the original note on/off, port and tempo events in the half-open 480-PPQ MIDI range [355800, 528600).",
+            "Rebase the range start to tick zero and re-encode without changing any captured note event or its relative time.",
+            "Verify the complete excerpt with the strict MIDI parser. The original unmodified file is retained for reproduction."
+          ]
+        }
+      },
+      "expected": {
+        "measures": 48,
+        "attacks": 656,
+        "collapsedMidiUnisons": [],
+        "realizedOrnamentAttacks": 173
+      },
+      "verification": {
+        "tier": 1
       }
     },
     {
@@ -131,21 +361,85 @@
       "movementId": "gigue",
       "kind": "gigue",
       "title": "Gigue",
-      "availability": "unavailable",
-      "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
-          "source": "https://s9.imslp.org/files/imglnks/usimg/e/ef/IMSLP01299-BWV1008.pdf"
+      "availability": "playable",
+      "score": {
+        "file": "gigue.mxl",
+        "edition": "OpenScore Transcriptions, MuseScore #5073021",
+        "source": "https://musescore.com/openscore-transcriptions/scores/5073021",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "upstream": "https://musescore.com/openscore-transcriptions/scores/5073021",
+        "sha256": "31cb85695944b00e911efd8307c9331fc0262ff138ac4a271ee010816bcec8b6",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "@xmldom/xmldom and fflate",
+            "version": "0.9.12 and 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "openscore-suite.mxl",
+              "sha256": "92dac2b00b166fd051c2d9b7e59c0637342fcbe48e5419134cde6151590437d8",
+              "url": "https://s3w.musescore.com/musescore.scoredata/g/3fe772f079fe7456a4c406abb87c94da681ff7cd/score.mxl"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-movements.mjs",
+            "sha256": "87d5b0399d6ec7d0f4a9f19f928c2f8d92bbc7237c0b2996e21c31c088dd9ec2"
+          },
+          "steps": [
+            "Extract source measures [199, 277) and rename the movement title to Gigue.",
+            "Remove the opening Coda destination used by the preceding Menuet pair and copy the inherited bass clef to the Gigue pickup.",
+            "Keep all written note data, tempo marks and both local reprises unchanged."
+          ]
         },
-        "pending": [
-          {
-            "kind": "navigation",
-            "measure": "pickup",
-            "description": "The #4430776 Gigue starts with the Coda target of the preceding Minuets. The complete reference also fails with an unmatched note-off at absolute tick 275160 (D3)."
-          }
-        ]
+        "editionNotes": "The 1879 BGA p. 67 confirms both reprises, the A3 eighth-note pickup, and the trill on F3 in m. 8. All 407 written attacks match the independent Mutopia #1487 transcription. The native MIDI adds seven trill attacks per pass of m. 8."
+      },
+      "referenceMidi": {
+        "file": "gigue.reference.mid",
+        "edition": "OpenScore Transcriptions, MuseScore #5073021",
+        "source": "https://musescore.com/openscore-transcriptions/scores/5073021",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "upstream": "https://musescore.com/openscore-transcriptions/scores/5073021",
+        "sha256": "3f9bcabea151d6a103f512af38ed741d2e211c4e5076037daa4af7ac10fa9d0e",
+        "typesetter": "OpenScore Transcriptions",
+        "repeatMode": "performed",
+        "conversion": {
+          "tool": {
+            "name": "midi-file",
+            "version": "1.2.4"
+          },
+          "sources": [
+            {
+              "file": "openscore-suite.mid",
+              "sha256": "7e5efb71e40ea4c8f79dda3265dff47f2a6aa6b7f9a0cf3f9de30d88fe3f915a",
+              "url": "https://s3w.musescore.com/musescore.scoredata/g/3fe772f079fe7456a4c406abb87c94da681ff7cd/score.mid"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-movements.mjs",
+            "sha256": "87d5b0399d6ec7d0f4a9f19f928c2f8d92bbc7237c0b2996e21c31c088dd9ec2"
+          },
+          "steps": [
+            "Keep the original note on/off, port and tempo events in the half-open 480-PPQ MIDI range [528600, 638040).",
+            "Rebase the range start to tick zero and re-encode without changing any captured note event or its relative time.",
+            "Verify the complete excerpt with the strict MIDI parser. The original unmodified file is retained for reproduction."
+          ]
+        }
+      },
+      "expected": {
+        "measures": 78,
+        "attacks": 814,
+        "collapsedMidiUnisons": [],
+        "realizedOrnamentAttacks": 14
+      },
+      "verification": {
+        "tier": 1
       }
     }
-  ]
+  ],
+  "defaultMovementId": "prelude"
 }

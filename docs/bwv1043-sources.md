@@ -1,12 +1,12 @@
 # BWV 1043 source and conversion audit
 
-The source is David Chan's public-domain engraving of the 1874 Bach-Gesellschaft edition, **Mutopia-2015/09/02-3**. Mutopia publishes the complete original six-part score as LilyPond 2.16.2 and supplies MIDI from the same engraving. The source archive retains the original LilyPond ZIP, the converted Vivace MusicXML, the conversion recipe, and the unchanged Vivace reference MIDI. [Mutopia edition](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=3)
+The Vivace source is David Chan's public-domain engraving of the 1874 Bach-Gesellschaft edition, **Mutopia-2015/09/02-3**. Mutopia publishes the complete original six-part score as LilyPond 2.16.2 and supplies MIDI from the same engraving. The source archive retains the original LilyPond ZIP, the converted Vivace MusicXML, the conversion recipe, and the unchanged Vivace reference MIDI. The Largo and Allegro use verits99's CC0 MuseScore edition, independently checked against the same Bach-Gesellschaft print. [Mutopia edition](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=3) · [MuseScore edition](https://musescore.com/user/13172/scores/3524781)
 
 | Movement | Status | Evidence |
 | --- | --- | --- |
 | I. Vivace | Playable, Tier 1 | 88 aligned measures in all six parts, with identical pitch, onset and release ticks in each of the six original MIDI tracks. |
-| II. Largo ma non tanto | Unavailable | A preliminary Python converter run produced unequal measure lengths in m. 30 (44 vs. 48 ticks in the first two parts). The conversion of this passage needs a source-level audit. |
-| III. Allegro | Unavailable | A preliminary Python converter run emitted a chord member without a preceding pitched note in part 2, m. 135. The converter's chord structure needs review against the LilyPond and MIDI. |
+| II. Largo ma non tanto | Playable, Tier 1 | 50 aligned measures in six parts and two individually anchored MIDI attacks from the source's explicit editorial mordent. |
+| III. Allegro | Playable, Tier 1 | 155 aligned measures, including the pickup, with exact attack multiplicity in all six parts. |
 
 ## Original files
 
@@ -62,3 +62,50 @@ The written score uses 4 ticks per quarter note and the original MIDI uses 384. 
 | P6 | Continuo | 557 |
 
 The [source regression](../test/bwv1043-source.test.ts) compares all 3,491 pitch/onset/release triplets by track, so a part swap or an incorrect release fails even if the combined attack multiset still agrees. The converted score retains eight trill marks and six note fermatas. Playable durations come from the written durations and ties. Printed dynamics, articulation details, and direction words have no independent effect on the current synthesizer. Source feature inventory records the deferred fields with reasons.
+
+## Largo and Allegro in Wave 1 Batch 6A
+
+The maintainer downloaded the original MusicXML, MIDI and MuseScore project directly from the same score page on 2026-12-04. The listing credits verits99, shows 293 measures and eight parts, and identifies a Creative Commons copyright waiver (CC0 1.0). The exported MusicXML identifies MuseScore 3.6.2 and contains no `<rights>` override. The project metadata links back to the same score URL and has an empty copyright field. The original MusicXML and MIDI are locked in the source archive. The MuseScore project was used for audit evidence. [MuseScore #3524781](https://musescore.com/user/13172/scores/3524781) · [MuseScore licence guidance](https://musescore.com/score-uploading-guidelines) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+| Original export | SHA-256 |
+| --- | --- |
+| `musescore-3524781.mxl` | `d6cc531555be31fe7734f879ec2151826bab3129d52d04669aa354a7195d9089` |
+| `musescore-3524781.mid` | `fe992026cc5137d1e04f31d36c38b6202a237949dae6215d5dfcd467729d2da2` |
+| MuseScore project inspected for provenance | `f14522c61d54baefdb9a4ccb8bbecce38e703d3eeeef507cc74c42e9e6156742` |
+
+The downloads came from MuseScore's `s3w.musescore.com/musescore.scoredata/g/713c53d614c285f3cbaf66abd2f81523b4a49ba5/` directory as `score.mxl` and `score.mid`. The manifest records the origin paths with the expiring signed query omitted. Fresh exports are available through the public score page.
+
+The independent print is Wilhelm Rust's 1874 Bach-Gesellschaft edition, Band 21.1, pp. 39–62 (IMSLP #02300, SHA-256 `bd221be18b5d1fb769af07115d5ef9a96e0a33855dfeea036aa93300efd1c4fe`). Its six staves are two solo violins, two ripieno violins, viola and continuo. The BGA continuo has figures below the staff, which the MuseScore edition omits. The two extra MuseScore parts are Harpsichord and Harp. The upper hand of each copies the viola and the lower hand copies the continuo, with the same pitches, onsets and written durations. [BGA score scan](https://ks15.imslp.org/files/imglnks/usimg/6/6c/IMSLP02300-Bach_-_BGA_-_BWV_1043.pdf)
+
+| Movement | Source boundaries and print anchors |
+| --- | --- |
+| Largo | MusicXML ordinals 89–138 and native MIDI ticks `[171840, 316320)` at 480 PPQ. In the 12/8 opening on BGA p. 48, Solo Violin II begins on F5 against A4, F4, C4 and F3 in the four lower parts. The closing F-major chord and barline agree with p. 52. The print's Solo Violin II m. 32 has D5–C♯5–D5. The digital edition adds an inverted mordent to C♯5, which yields one additional D5 and C♯5 attack at movement-relative ticks 91,020 and 91,080. All six parts contain 50 complete bars. |
+| Allegro | MusicXML ordinals 139–293 and native MIDI ticks `[316320, 537600)` at 480 PPQ. BGA p. 53 opens in 3/4 with the D5–C♯5 pickup in Solo Violin I and Violin I, A4–G4 in Violin II and F4–E4 in the viola. The source includes an eighth-note lead-in before the pickup's two sixteenths. BGA p. 62 closes with D4 in the upper three parts and A3, F3 and D2 below, with fermatas. The original MXL keeps the pickup and the following 154 bars in score order. |
+
+Both print boundaries are closing barlines. Neither of the native movement excerpts contains repeat or jump instructions. The MIDI's first six physical tracks correspond in source order to the six retained MusicXML parts. The four discarded Harpsichord/Harp tracks each cover one hand. The original Harp tracks yield 22 unmatched releases during Largo and six during Allegro. None occurs in a retained track.
+
+| Retained part / native track | Largo written attacks | Largo native MIDI attacks | Allegro attacks in each |
+| --- | ---: | ---: | ---: |
+| Solo Violin I / 1 | 595 | 595 | 1,424 |
+| Solo Violin II / 2 | 639 | 641 | 1,319 |
+| Violin I / 3 | 218 | 218 | 694 |
+| Violin II / 4 | 217 | 217 | 511 |
+| Viola / 5 | 212 | 212 | 475 |
+| Continuo / 6 | 387 | 387 | 666 |
+| Total | 2,268 | 2,270 | 5,089 |
+
+The Largo has 2,100 distinct metered onset/pitch keys and the Allegro has 4,370. Part-and-track comparison keeps every occurrence at shared keys. The only difference is the two extra notes in the Largo mordent. The retained tracks have no unmatched releases or count differences after accounting for those two notes.
+
+### Reproduce the checked-in excerpts
+
+Run the locked Node recipe with an empty output directory. It checks the two original hashes before cutting the MusicXML and MIDI. For Largo m. 1 it retains the tempo word and quarter-note marking of 60, which agrees with the MIDI, and removes the contradictory hidden tempo of 96 attached to the plain text direction. The recipe retains every selected note and barline, restores the inherited key and clef at the slice start, and restores inherited MIDI port state. Its MIDI output copies all retained note attacks, releases and tempo events and rebases them to the movement start.
+
+```sh
+output=$(mktemp -d)
+node corpus/bwv1043/prepare-musescore-movements.mjs "$output"
+for file in largo-ma-non-tanto.mxl largo-ma-non-tanto.reference.mid allegro.mxl allegro.reference.mid; do
+  cmp "corpus/bwv1043/$file" "$output/$file"
+done
+```
+
+The exact hashes of all four outputs and the recipe are in the [source manifest](../corpus/bwv1043/sources.json). The previous Mutopia conversion remains a separate source. Its Largo conversion yielded unequal part durations in m. 30, and its Allegro conversion emitted an invalid chord continuation in m. 135.

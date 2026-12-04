@@ -98,14 +98,17 @@ const workMetadataType = [
 ].join("\n");
 
 function toMetadata({ title, key, score, referenceMidi, noteErrata, verification }: ScoredMovement): PackagedCompactMovementAsset["metadata"] {
+  const conversion = score.conversion;
   return {
     title, key, verification,
     score: {
       edition: score.edition, source: score.source, sha256: score.sha256, license: score.license, licenseUrl: score.licenseUrl,
       upstream: score.upstream, attribution: score.attribution,
       ...(score.licenseNotes !== undefined && { licenseNotes: score.licenseNotes }),
-      changes: [score.conversion
-        ? `Converted from ${score.edition} LilyPond to MusicXML with ${score.conversion.tool.name} ${score.conversion.tool.version} and the documented normalization recipe, then to js-bach compact Score IR.`
+      changes: [conversion
+        ? conversion.inputFormat === "musicxml"
+          ? `Prepared a standalone MusicXML movement from ${score.edition} with the documented ${conversion.tool.name} ${conversion.tool.version} recipe, then converted it to js-bach compact Score IR.`
+          : `Converted from ${score.edition} LilyPond to MusicXML with ${conversion.tool.name} ${conversion.tool.version} and the documented normalization recipe, then to js-bach compact Score IR.`
         : `Converted from ${score.edition} MusicXML to js-bach compact Score IR.`,
         ...(score.measureRange ? ["Selected the documented measure range."] : []),
         ...(noteErrata?.length ? ["Applied the documented note errata."] : []),
@@ -114,7 +117,9 @@ function toMetadata({ title, key, score, referenceMidi, noteErrata, verification
     ...(referenceMidi && { referenceMidi: {
       typesetter: referenceMidi.typesetter, edition: referenceMidi.edition, source: referenceMidi.source,
       sha256: referenceMidi.sha256, license: referenceMidi.license, licenseUrl: referenceMidi.licenseUrl,
-      attribution: referenceMidi.attribution, changes: "Used as an unmodified reference for onset verification.",
+      attribution: referenceMidi.attribution, changes: referenceMidi.conversion
+        ? "Extracted the documented movement from the original MIDI for onset verification. The original and recipe are in the corresponding source archive."
+        : "Used as an unmodified reference for onset verification.",
     } }),
   };
 }
@@ -238,11 +243,12 @@ export function verifyOriginalScores() {
   for (const { manifestFile, movements } of works) {
     for (const { score, referenceMidi } of movements) {
       for (const file of [score, referenceMidi]) {
-        if (file) verify(new URL(file.file, manifestFile), file.sha256);
-      }
-      if (score?.conversion) {
-        for (const { url, sha256, archiveMember } of conversionFiles(manifestFile, score.conversion)) {
-          verify(url, sha256, archiveMember);
+        if (!file) continue;
+        verify(new URL(file.file, manifestFile), file.sha256);
+        if (file.conversion) {
+          for (const { url, sha256, archiveMember } of conversionFiles(manifestFile, file.conversion)) {
+            verify(url, sha256, archiveMember);
+          }
         }
       }
     }

@@ -7,7 +7,7 @@ The `0.6.0` preview is the Stage 1 milestone. The unified offline catalogue cove
 
 Wave 1 source builds list all 15 Two-Part Inventions (BWV 772–786) and all 15 Three-Part Sinfonias (BWV 787–801). Fourteen Inventions and ten Sinfonias are playable. [Inventions source audit](docs/bwv772-786-sources.md) · [Sinfonias source audit](docs/bwv787-801-sources.md)
 
-The source catalogue lists all 36 movements of the six Cello Suites (BWV 1007–1012) and gives the verification status of each. All six movements of BWV 1009 are playable in repository builds. Open `?work=bwv1010&movement=allemande` to hear the newly verified Allemande from Suite No. 4. [Suites 2–4 source audit](docs/bwv1008-1010-sources.md) · [Suite 5 source audit](docs/bwv1011-sources.md) · [Suite 6 source audit](docs/bwv1012-sources.md) · [Mutopia recovery audit](docs/bwv1009-1010-mutopia.md)
+The source catalogue lists all 36 movements of the six Cello Suites (BWV 1007–1012) and gives the verification status of each. Repository builds include all six movements of BWV 1009 and five of BWV 1008. The BWV 1008 Sarabande still needs a complete reference MIDI. Open `?work=bwv1008&movement=courante` to hear the verified Courante from Suite No. 2. [Suites 2–4 source audit](docs/bwv1008-1010-sources.md) · [Suite 5 source audit](docs/bwv1011-sources.md) · [Suite 6 source audit](docs/bwv1012-sources.md) · [Mutopia recovery audit](docs/bwv1009-1010-mutopia.md)
 
 The source catalogue lists all 32 movements of the Goldberg Variations (BWV 988). Six variations are playable with Tier 1 verification. The offline player opens Variation 7 by default while the Aria and its da capo return are pending. [Goldberg Variations source audit](docs/bwv988-sources.md)
 
@@ -37,7 +37,7 @@ The player loads the catalogue and selects the BWV 846 prelude by default. It re
 
 **BWV 1007, Cello Suite No. 1 in G major**, includes all six movements. Choose the suite in the catalogue, or append `?work=bwv1007&movement=gigue` to the local player URL to open a single movement. Work and movement selections update the address so it can be opened again from the offline CLI. [BWV 1007 score audit](docs/bwv1007-sources.md)
 
-Open **Vivace from BWV 1043, Concerto for Two Violins in D minor** at `?work=bwv1043&movement=vivace` and use the mixer to hear the two soloists and four orchestral parts together or separately. The two unavailable movements are Largo ma non tanto and Allegro, whose score conversions await verification. [BWV 1043 source audit](docs/bwv1043-sources.md)
+Open **BWV 1043, Concerto for Two Violins in D minor** at `?work=bwv1043&movement=vivace` and use the mixer to hear the two soloists and four orchestral parts together or separately. Repository builds add the Largo ma non tanto and Allegro. [BWV 1043 source audit](docs/bwv1043-sources.md)
 
 **Kyrie eleison II from BWV 232, Mass in B minor**, is a playable Tier 3 preview. Open `?work=bwv232&movement=kyrie-eleison-ii` to hear the 13-part score offline and inspect its verification status. [BWV 232 source audit](docs/bwv232-sources.md)
 
