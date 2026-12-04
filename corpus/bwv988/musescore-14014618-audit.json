@@ -1,0 +1,1569 @@
+[
+  {
+    "id": "variation-01",
+    "title": "Variation 1",
+    "scoreRange": [
+      32,
+      64
+    ],
+    "midiRange": [
+      48960,
+      97440
+    ],
+    "midiRanges": [
+      [
+        48960,
+        72000
+      ],
+      [
+        73440,
+        96480
+      ]
+    ],
+    "mutes": 567,
+    "writtenAttacks": 552,
+    "writtenKeys": 550,
+    "midiAttacks": 552,
+    "bga": "264–265",
+    "evidence": "BGA p. 264, system 2, first bar (m. 4): lower-staff crossing voice D3 at +1200 ticks, matched by P2 and MIDI (older verits99 F-sharp3). The midpoint reprise marks on p. 264 and final marks on p. 265 divide the printed 3/4 movement into two 16-bar reprises. No pitches, onsets, or shared counts differ.",
+    "ornaments": []
+  },
+  {
+    "id": "variation-03",
+    "title": "Variation 3 — Canon at the Unison",
+    "scoreRange": [
+      98,
+      114
+    ],
+    "midiRange": [
+      132000,
+      181680
+    ],
+    "midiRanges": [
+      [
+        132000,
+        155040
+      ],
+      [
+        157920,
+        180960
+      ]
+    ],
+    "mutes": 0,
+    "writtenAttacks": 599,
+    "writtenKeys": 599,
+    "midiAttacks": 599,
+    "bga": "266–267",
+    "evidence": "Canon at the unison in 12/8, two 8-bar reprises. BGA p. 267 system 1 second bar m. 6 includes printed C-sharp5 at +1440 and +2400; system 3 second bar and system 4 first bar (mm. 10 and 11) include D-sharp5 at +1440, with the tied continuation at +2160. No pitches, onsets, or shared counts differ.",
+    "ornaments": []
+  },
+  {
+    "id": "variation-05",
+    "title": "Variation 5",
+    "scoreRange": [
+      148,
+      180
+    ],
+    "midiRange": [
+      206160,
+      254400
+    ],
+    "midiRanges": [
+      [
+        206160,
+        229200
+      ],
+      [
+        230640,
+        253680
+      ]
+    ],
+    "mutes": 258,
+    "writtenAttacks": 517,
+    "writtenKeys": 516,
+    "midiAttacks": 543,
+    "bga": "268–269",
+    "evidence": "BGA p. 268 lower half begins the 3/4 crossing-hands dance marked a 1 ovvero 2 Clav. BGA p. 269 system 2 second bar (m. 14) places the B4 at +600 in the lower treble staff; the revised source corrects the older G4. BGA p. 269 systems 1, 3 and 4 show the turns and ornaments in mm. 11, 12, 17, 20, 21 and 22. All native MIDI differences are confined to the matching literal ornament spans.",
+    "ornaments": [
+      {
+        "printedMeasure": 11,
+        "partId": "P2",
+        "voice": "5",
+        "sourceOnset": 960,
+        "scoreTick": 15360,
+        "midiPitch": 76,
+        "notation": "mordent",
+        "extras": [
+          [
+            15420,
+            74
+          ],
+          [
+            15480,
+            76
+          ]
+        ]
+      },
+      {
+        "printedMeasure": 12,
+        "partId": "P1",
+        "voice": "1",
+        "sourceOnset": 1200,
+        "scoreTick": 17040,
+        "midiPitch": 79,
+        "notation": "turn",
+        "shift": {
+          "scoreTick": 17040,
+          "midiTick": 17100,
+          "midiPitch": 79
+        },
+        "extras": [
+          [
+            17040,
+            81
+          ],
+          [
+            17160,
+            78
+          ],
+          [
+            17220,
+            79
+          ]
+        ]
+      },
+      {
+        "printedMeasure": 17,
+        "partId": "P1",
+        "voice": "1",
+        "sourceOnset": 960,
+        "scoreTick": 24000,
+        "midiPitch": 78,
+        "notation": "mordent",
+        "shift": {
+          "scoreTick": 24000,
+          "midiTick": 24180,
+          "midiPitch": 78
+        },
+        "extras": [
+          [
+            24000,
+            79
+          ],
+          [
+            24240,
+            79
+          ],
+          [
+            24300,
+            78
+          ],
+          [
+            24360,
+            76
+          ],
+          [
+            24420,
+            78
+          ]
+        ]
+      },
+      {
+        "printedMeasure": 20,
+        "partId": "P1",
+        "voice": "1",
+        "sourceOnset": 240,
+        "scoreTick": 27600,
+        "midiPitch": 75,
+        "notation": "inverted-mordent",
+        "shift": {
+          "scoreTick": 27600,
+          "midiTick": 27660,
+          "midiPitch": 75
+        },
+        "extras": [
+          [
+            27600,
+            76
+          ],
+          [
+            27720,
+            76
+          ],
+          [
+            27780,
+            75
+          ]
+        ]
+      },
+      {
+        "printedMeasure": 20,
+        "partId": "P1",
+        "voice": "1",
+        "sourceOnset": 960,
+        "scoreTick": 28320,
+        "midiPitch": 55,
+        "notation": "inverted-mordent",
+        "shift": {
+          "scoreTick": 28320,
+          "midiTick": 28380,
+          "midiPitch": 55
+        },
+        "extras": [
+          [
+            28320,
+            57
+          ],
+          [
+            28440,
+            57
+          ],
+          [
+            28500,
+            55
+          ]
+        ]
+      },
+      {
+        "printedMeasure": 21,
+        "partId": "P1",
+        "voice": "1",
+        "sourceOnset": 960,
+        "scoreTick": 29760,
+        "midiPitch": 50,
+        "notation": "mordent",
+        "shift": {
+          "scoreTick": 29760,
+          "midiTick": 29940,
+          "midiPitch": 50
+        },
+        "extras": [
+          [
+            29760,
+            52
+          ],
+          [
+            30000,
+            52
+          ],
+          [
+            30060,
+            50
+          ],
+          [
+            30120,
+            48
+          ],
+          [
+            30180,
+            50
+          ]
+        ]
+      },
+      {
+        "printedMeasure": 22,
+        "partId": "P1",
+        "voice": "1",
+        "sourceOnset": 960,
+        "scoreTick": 31200,
+        "midiPitch": 45,
+        "notation": "mordent",
+        "shift": {
+          "scoreTick": 31200,
+          "midiTick": 31279,
+          "midiPitch": 45
+        },
+        "extras": [
+          [
+            31200,
+            47
+          ],
+          [
+            31359,
+            47
+          ],
+          [
+            31439,
+            45
+          ],
+          [
+            31518,
+            43
+          ],
+          [
+            31598,
+            45
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "variation-09",
+    "title": "Variation 9 — Canon at the Third",
+    "scoreRange": [
+      280,
+      296
+    ],
+    "midiRange": [
+      375840,
+      408480
+    ],
+    "midiRanges": [
+      [
+        375840,
+        391200
+      ],
+      [
+        391200,
+        406560
+      ]
+    ],
+    "mutes": 0,
+    "writtenAttacks": 367,
+    "writtenKeys": 365,
+    "midiAttacks": 378,
+    "bga": "273",
+    "evidence": "BGA p. 273 systems 3–6, Canon at the third in common time. Systems 5 and 6 show the printed grace notes and ornaments around mm. 12–13 and the ornament at m. 16. The bass D2 at +720 in the last bar matches the print. The written tape follows the two 8-measure reprises once each; all native differences are within the named ornaments.",
+    "ornaments": [
+      {
+        "printedMeasure": 12,
+        "partId": "P1",
+        "voice": "1",
+        "sourceOnset": 0,
+        "scoreTick": 21120,
+        "midiPitch": 64,
+        "notation": "grace",
+        "shift": {
+          "scoreTick": 21120,
+          "midiTick": 21239,
+          "midiPitch": 64
+        },
+        "extras": [
+          [
+            21120,
+            66
+          ]
+        ]
+      },
+      {
+        "printedMeasure": 12,
+        "partId": "P1",
+        "voice": "1",
+        "sourceOnset": 480,
+        "scoreTick": 21600,
+        "midiPitch": 63,
+        "notation": "inverted-mordent",
+        "shift": {
+          "scoreTick": 21600,
+          "midiTick": 21660,
+          "midiPitch": 63
+        },
+        "extras": [
+          [
+            21600,
+            64
+          ],
+          [
+            21720,
+            64
+          ],
+          [
+            21780,
+            63
+          ]
+        ]
+      },
+      {
+        "printedMeasure": 13,
+        "partId": "P1",
+        "voice": "2",
+        "sourceOnset": 0,
+        "scoreTick": 23040,
+        "midiPitch": 60,
+        "notation": "grace",
+        "shift": {
+          "scoreTick": 23040,
+          "midiTick": 23159,
+          "midiPitch": 60
+        },
+        "extras": [
+          [
+            23040,
+            62
+          ]
+        ]
+      },
+      {
+        "printedMeasure": 13,
+        "partId": "P1",
+        "voice": "2",
+        "sourceOnset": 480,
+        "scoreTick": 23520,
+        "midiPitch": 59,
+        "notation": "inverted-mordent",
+        "shift": {
+          "scoreTick": 23520,
+          "midiTick": 23580,
+          "midiPitch": 59
+        },
+        "extras": [
+          [
+            23520,
+            60
+          ],
+          [
+            23640,
+            60
+          ],
+          [
+            23700,
+            59
+          ]
+        ]
+      },
+      {
+        "printedMeasure": 16,
+        "partId": "P1",
+        "voice": "1",
+        "sourceOnset": 480,
+        "scoreTick": 29280,
+        "midiPitch": 78,
+        "notation": "inverted-mordent",
+        "shift": {
+          "scoreTick": 29280,
+          "midiTick": 29339,
+          "midiPitch": 78
+        },
+        "extras": [
+          [
+            29280,
+            79
+          ],
+          [
+            29399,
+            79
+          ],
+          [
+            29460,
+            78
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "variation-15",
+    "title": "Variation 15 — Canon at the Fifth",
+    "scoreRange": [
+      456,
+      488
+    ],
+    "midiRange": [
+      663840,
+      696480
+    ],
+    "midiRanges": [
+      [
+        663840,
+        679200
+      ],
+      [
+        679200,
+        694560
+      ]
+    ],
+    "mutes": 0,
+    "writtenAttacks": 525,
+    "writtenKeys": 522,
+    "midiAttacks": 529,
+    "bga": "282–283",
+    "evidence": "BGA p. 282 opens the 2/4 contrary-motion canon with a two-flat G-minor signature. M. 7 F-sharp4 at +720 carries the short trill. M. 8 soprano has the A5 grace into G5, and the lower treble starts F-sharp4/G4/A4 at +600/+720/+840 after the sixteenth rest. Source and reference preserve these notes and their positions.",
+    "ornaments": [
+      {
+        "printedMeasure": 7,
+        "partId": "P1",
+        "voice": "5",
+        "sourceOnset": 720,
+        "scoreTick": 6480,
+        "midiPitch": 66,
+        "notation": "inverted-mordent",
+        "shift": {
+          "scoreTick": 6480,
+          "midiTick": 6510,
+          "midiPitch": 66
+        },
+        "extras": [
+          [
+            6480,
+            67
+          ],
+          [
+            6540,
+            67
+          ],
+          [
+            6570,
+            66
+          ]
+        ]
+      },
+      {
+        "printedMeasure": 8,
+        "partId": "P1",
+        "voice": "1",
+        "sourceOnset": 120,
+        "scoreTick": 6840,
+        "midiPitch": 79,
+        "notation": "grace",
+        "shift": {
+          "scoreTick": 6840,
+          "midiTick": 6900,
+          "midiPitch": 79
+        },
+        "extras": [
+          [
+            6840,
+            81
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "variation-19",
+    "title": "Variation 19",
+    "scoreRange": [
+      602,
+      634
+    ],
+    "midiRange": [
+      863040,
+      887520
+    ],
+    "midiRanges": [
+      [
+        863040,
+        874560
+      ],
+      [
+        874560,
+        886080
+      ]
+    ],
+    "mutes": 360,
+    "writtenAttacks": 341,
+    "writtenKeys": 340,
+    "midiAttacks": 341,
+    "bga": "289",
+    "evidence": "BGA p. 289 in 3/8 and a 1 Clav. shows the C4 tie from m. 31 +480 through m. 32 +0 and the final repeat. The revised edition retains this cross-bar tie with no native reattack. No differences in pitch, onset or multiplicity.",
+    "ornaments": []
+  },
+  {
+    "id": "variation-20",
+    "title": "Variation 20",
+    "scoreRange": [
+      634,
+      666
+    ],
+    "midiRange": [
+      887520,
+      935520
+    ],
+    "midiRanges": [
+      [
+        887520,
+        910560
+      ],
+      [
+        910560,
+        933600
+      ]
+    ],
+    "mutes": 319,
+    "writtenAttacks": 607,
+    "writtenKeys": 607,
+    "midiAttacks": 623,
+    "bga": "290–291",
+    "evidence": "BGA p. 290 print m. 13 G4 at +1120 and m. 14 C-sharp4 at +800 both match the revision. Two turns and five mordents exhaust all native differences, with no unknown or duplicated attacks.",
+    "ornaments": [
+      {
+        "printedMeasure": 9,
+        "partId": "P2",
+        "voice": "5",
+        "sourceOnset": 480,
+        "scoreTick": 12000,
+        "midiPitch": 83,
+        "notation": "mordent",
+        "extras": [
+          [
+            12060,
+            81
+          ],
+          [
+            12120,
+            83
+          ]
+        ]
+      },
+      {
+        "printedMeasure": 10,
+        "partId": "P2",
+        "voice": "5",
+        "sourceOnset": 480,
+        "scoreTick": 13440,
+        "midiPitch": 81,
+        "notation": "mordent",
+        "extras": [
+          [
+            13500,
+            79
+          ],
+          [
+            13560,
+            81
+          ]
+        ]
+      },
+      {
+        "printedMeasure": 11,
+        "partId": "P1",
+        "voice": "1",
+        "sourceOnset": 480,
+        "scoreTick": 14880,
+        "midiPitch": 52,
+        "notation": "mordent",
+        "extras": [
+          [
+            14940,
+            50
+          ],
+          [
+            15000,
+            52
+          ]
+        ]
+      },
+      {
+        "printedMeasure": 12,
+        "partId": "P1",
+        "voice": "1",
+        "sourceOnset": 480,
+        "scoreTick": 16320,
+        "midiPitch": 49,
+        "notation": "mordent",
+        "extras": [
+          [
+            16380,
+            47
+          ],
+          [
+            16440,
+            49
+          ]
+        ]
+      },
+      {
+        "printedMeasure": 15,
+        "partId": "P1",
+        "voice": "1",
+        "sourceOnset": 1200,
+        "scoreTick": 21360,
+        "midiPitch": 73,
+        "notation": "turn",
+        "shift": {
+          "scoreTick": 21360,
+          "midiTick": 21420,
+          "midiPitch": 73
+        },
+        "extras": [
+          [
+            21360,
+            74
+          ],
+          [
+            21480,
+            71
+          ],
+          [
+            21540,
+            73
+          ]
+        ]
+      },
+      {
+        "printedMeasure": 18,
+        "partId": "P2",
+        "voice": "5",
+        "sourceOnset": 960,
+        "scoreTick": 25440,
+        "midiPitch": 71,
+        "notation": "mordent",
+        "extras": [
+          [
+            25500,
+            69
+          ],
+          [
+            25560,
+            71
+          ]
+        ]
+      },
+      {
+        "printedMeasure": 31,
+        "partId": "P1",
+        "voice": "1",
+        "sourceOnset": 1200,
+        "scoreTick": 44400,
+        "midiPitch": 66,
+        "notation": "turn",
+        "shift": {
+          "scoreTick": 44400,
+          "midiTick": 44460,
+          "midiPitch": 66
+        },
+        "extras": [
+          [
+            44400,
+            67
+          ],
+          [
+            44520,
+            64
+          ],
+          [
+            44580,
+            66
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "variation-21",
+    "title": "Variation 21 — Canon at the Seventh",
+    "scoreRange": [
+      666,
+      682
+    ],
+    "midiRange": [
+      935520,
+      968160
+    ],
+    "midiRanges": [
+      [
+        935520,
+        950880
+      ],
+      [
+        950880,
+        966240
+      ]
+    ],
+    "mutes": 480,
+    "fermataTempos": [
+      {
+        "tick": 966120,
+        "bpm": 21,
+        "resumeTick": 966239
+      }
+    ],
+    "writtenAttacks": 460,
+    "writtenKeys": 459,
+    "midiAttacks": 472,
+    "bga": "292",
+    "evidence": "BGA p. 292 m. 4 final inner F-sharp4 carries the marked sharp on the same line and supports the revised edition. The only MIDI differences are two literal upper-neighbor ornament realizations in m. 6, entering the written D4 and C-sharp5 late.",
+    "ornaments": [
+      {
+        "printedMeasure": 6,
+        "partId": "P2",
+        "voice": "5",
+        "sourceOnset": 0,
+        "scoreTick": 9600,
+        "midiPitch": 62,
+        "notation": "inverted-mordent",
+        "shift": {
+          "scoreTick": 9600,
+          "midiTick": 9629,
+          "midiPitch": 62
+        },
+        "extras": [
+          [
+            9600,
+            64
+          ],
+          [
+            9659,
+            64
+          ],
+          [
+            9689,
+            62
+          ]
+        ]
+      },
+      {
+        "printedMeasure": 6,
+        "partId": "P2",
+        "voice": "1",
+        "sourceOnset": 960,
+        "scoreTick": 10560,
+        "midiPitch": 73,
+        "notation": "inverted-mordent",
+        "shift": {
+          "scoreTick": 10560,
+          "midiTick": 10650,
+          "midiPitch": 73
+        },
+        "extras": [
+          [
+            10560,
+            74
+          ],
+          [
+            10679,
+            74
+          ],
+          [
+            10709,
+            73
+          ],
+          [
+            10740,
+            74
+          ],
+          [
+            10769,
+            73
+          ],
+          [
+            10799,
+            74
+          ],
+          [
+            10830,
+            73
+          ],
+          [
+            10859,
+            74
+          ],
+          [
+            10889,
+            73
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "variation-22",
+    "title": "Variation 22",
+    "scoreRange": [
+      682,
+      714
+    ],
+    "midiRange": [
+      968160,
+      1031040
+    ],
+    "midiRanges": [
+      [
+        968160,
+        998880
+      ],
+      [
+        998880,
+        1029600
+      ]
+    ],
+    "mutes": 0,
+    "writtenAttacks": 552,
+    "writtenKeys": 274,
+    "midiAttacks": 586,
+    "bga": "293",
+    "evidence": "BGA p. 293 confirms cut time, long G5 trill in m. 11, D4 at m. 18 +480, and the sustained bass F-sharp3 and G3 in m. 28. Both original digital manuals deliberately double identical notes and ornament timing, independently paired to their native tracks.",
+    "ornaments": [
+      {
+        "printedMeasure": 11,
+        "partId": "P1",
+        "voice": "1",
+        "sourceOnset": 0,
+        "scoreTick": 19200,
+        "midiPitch": 79,
+        "notation": "inverted-mordent",
+        "shift": {
+          "scoreTick": 19200,
+          "midiTick": 19305,
+          "midiPitch": 79
+        },
+        "extras": [
+          [
+            19200,
+            81
+          ],
+          [
+            19411,
+            81
+          ],
+          [
+            19516,
+            79
+          ],
+          [
+            19622,
+            81
+          ],
+          [
+            19728,
+            79
+          ],
+          [
+            19833,
+            81
+          ],
+          [
+            19939,
+            79
+          ],
+          [
+            20044,
+            81
+          ],
+          [
+            20150,
+            79
+          ],
+          [
+            20256,
+            81
+          ],
+          [
+            20361,
+            79
+          ],
+          [
+            20467,
+            81
+          ],
+          [
+            20572,
+            79
+          ],
+          [
+            20678,
+            81
+          ],
+          [
+            20784,
+            79
+          ],
+          [
+            20889,
+            81
+          ],
+          [
+            20995,
+            79
+          ]
+        ]
+      },
+      {
+        "printedMeasure": 11,
+        "partId": "P2",
+        "voice": "1",
+        "sourceOnset": 0,
+        "scoreTick": 19200,
+        "midiPitch": 79,
+        "notation": "inverted-mordent",
+        "shift": {
+          "scoreTick": 19200,
+          "midiTick": 19305,
+          "midiPitch": 79
+        },
+        "extras": [
+          [
+            19200,
+            81
+          ],
+          [
+            19411,
+            81
+          ],
+          [
+            19516,
+            79
+          ],
+          [
+            19622,
+            81
+          ],
+          [
+            19728,
+            79
+          ],
+          [
+            19833,
+            81
+          ],
+          [
+            19939,
+            79
+          ],
+          [
+            20044,
+            81
+          ],
+          [
+            20150,
+            79
+          ],
+          [
+            20256,
+            81
+          ],
+          [
+            20361,
+            79
+          ],
+          [
+            20467,
+            81
+          ],
+          [
+            20572,
+            79
+          ],
+          [
+            20678,
+            81
+          ],
+          [
+            20784,
+            79
+          ],
+          [
+            20889,
+            81
+          ],
+          [
+            20995,
+            79
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "variation-24",
+    "title": "Variation 24 — Canon at the Octave",
+    "scoreRange": [
+      746,
+      778
+    ],
+    "midiRange": [
+      1079280,
+      1152000
+    ],
+    "midiRanges": [
+      [
+        1079280,
+        1113840
+      ],
+      [
+        1116000,
+        1150560
+      ]
+    ],
+    "mutes": 634,
+    "writtenAttacks": 598,
+    "writtenKeys": 596,
+    "midiAttacks": 650,
+    "bga": "296–297",
+    "evidence": "BGA p. 296 confirms 9/8, the D4 grace into the tied C-sharp4 at m. 10 and the final C-sharp4 at +1920. BGA p. 297 shows the long trills at mm. 17 and 19 continuing over the barline, the two turns at mm. 20 and 22, and the m. 24 mordents. Native playback doubles the four grace attacks on both manuals. All eight shifted principals and 52 remaining native occurrences are independently pinned.",
+    "ornaments": [
+      {
+        "printedMeasure": 2,
+        "partId": "P1",
+        "voice": "1",
+        "sourceOnset": 1440,
+        "scoreTick": 3600,
+        "midiPitch": 76,
+        "notation": "grace",
+        "extras": [
+          [
+            3600,
+            76
+          ]
+        ]
+      },
+      {
+        "printedMeasure": 2,
+        "partId": "P2",
+        "voice": "1",
+        "sourceOnset": 1440,
+        "scoreTick": 3600,
+        "midiPitch": 78,
+        "notation": "grace",
+        "shift": {
+          "scoreTick": 3600,
+          "midiTick": 3660,
+          "midiPitch": 78
+        },
+        "extras": [
+          [
+            3600,
+            76
+          ]
+        ]
+      },
+      {
+        "printedMeasure": 4,
+        "partId": "P1",
+        "voice": "2",
+        "sourceOnset": 1440,
+        "scoreTick": 7920,
+        "midiPitch": 64,
+        "notation": "grace",
+        "extras": [
+          [
+            7920,
+            64
+          ]
+        ]
+      },
+      {
+        "printedMeasure": 4,
+        "partId": "P2",
+        "voice": "2",
+        "sourceOnset": 1440,
+        "scoreTick": 7920,
+        "midiPitch": 66,
+        "notation": "grace",
+        "shift": {
+          "scoreTick": 7920,
+          "midiTick": 7980,
+          "midiPitch": 66
+        },
+        "extras": [
+          [
+            7920,
+            64
+          ]
+        ]
+      },
+      {
+        "printedMeasure": 10,
+        "partId": "P1",
+        "voice": "2",
+        "sourceOnset": 0,
+        "scoreTick": 19440,
+        "midiPitch": 62,
+        "notation": "grace",
+        "extras": [
+          [
+            19440,
+            62
+          ]
+        ]
+      },
+      {
+        "printedMeasure": 10,
+        "partId": "P2",
+        "voice": "2",
+        "sourceOnset": 0,
+        "scoreTick": 19440,
+        "midiPitch": 61,
+        "notation": "grace",
+        "shift": {
+          "scoreTick": 19440,
+          "midiTick": 19920,
+          "midiPitch": 61
+        },
+        "extras": [
+          [
+            19440,
+            62
+          ]
+        ]
+      },
+      {
+        "printedMeasure": 12,
+        "partId": "P1",
+        "voice": "1",
+        "sourceOnset": 0,
+        "scoreTick": 23760,
+        "midiPitch": 74,
+        "notation": "grace",
+        "extras": [
+          [
+            23760,
+            74
+          ]
+        ]
+      },
+      {
+        "printedMeasure": 12,
+        "partId": "P2",
+        "voice": "1",
+        "sourceOnset": 0,
+        "scoreTick": 23760,
+        "midiPitch": 73,
+        "notation": "grace",
+        "shift": {
+          "scoreTick": 23760,
+          "midiTick": 24240,
+          "midiPitch": 73
+        },
+        "extras": [
+          [
+            23760,
+            74
+          ]
+        ]
+      },
+      {
+        "printedMeasure": 17,
+        "partId": "P2",
+        "voice": "1",
+        "sourceOnset": 0,
+        "scoreTick": 34560,
+        "midiPitch": 69,
+        "notation": "inverted-mordent",
+        "shift": {
+          "scoreTick": 34560,
+          "midiTick": 34920,
+          "midiPitch": 69
+        },
+        "extras": [
+          [
+            34560,
+            71
+          ],
+          [
+            35039,
+            71
+          ],
+          [
+            35159,
+            69
+          ],
+          [
+            35280,
+            71
+          ],
+          [
+            35399,
+            69
+          ],
+          [
+            35519,
+            71
+          ],
+          [
+            35640,
+            69
+          ],
+          [
+            35759,
+            71
+          ],
+          [
+            35879,
+            69
+          ],
+          [
+            36000,
+            71
+          ],
+          [
+            36119,
+            69
+          ],
+          [
+            36239,
+            71
+          ],
+          [
+            36360,
+            69
+          ],
+          [
+            36479,
+            71
+          ],
+          [
+            36599,
+            69
+          ],
+          [
+            36720,
+            71
+          ],
+          [
+            36839,
+            69
+          ]
+        ]
+      },
+      {
+        "printedMeasure": 19,
+        "partId": "P2",
+        "voice": "1",
+        "sourceOnset": 0,
+        "scoreTick": 38880,
+        "midiPitch": 81,
+        "notation": "inverted-mordent",
+        "shift": {
+          "scoreTick": 38880,
+          "midiTick": 39240,
+          "midiPitch": 81
+        },
+        "extras": [
+          [
+            38880,
+            83
+          ],
+          [
+            39359,
+            83
+          ],
+          [
+            39479,
+            81
+          ],
+          [
+            39600,
+            83
+          ],
+          [
+            39719,
+            81
+          ],
+          [
+            39839,
+            83
+          ],
+          [
+            39960,
+            81
+          ],
+          [
+            40079,
+            83
+          ],
+          [
+            40199,
+            81
+          ],
+          [
+            40320,
+            83
+          ],
+          [
+            40439,
+            81
+          ],
+          [
+            40559,
+            83
+          ],
+          [
+            40680,
+            81
+          ],
+          [
+            40799,
+            83
+          ],
+          [
+            40919,
+            81
+          ],
+          [
+            41040,
+            83
+          ],
+          [
+            41159,
+            81
+          ]
+        ]
+      },
+      {
+        "printedMeasure": 20,
+        "partId": "P2",
+        "voice": "5",
+        "sourceOnset": 960,
+        "scoreTick": 42000,
+        "midiPitch": 64,
+        "notation": "turn",
+        "shift": {
+          "scoreTick": 42000,
+          "midiTick": 42060,
+          "midiPitch": 64
+        },
+        "extras": [
+          [
+            42000,
+            66
+          ],
+          [
+            42120,
+            63
+          ],
+          [
+            42180,
+            64
+          ]
+        ]
+      },
+      {
+        "printedMeasure": 22,
+        "partId": "P2",
+        "voice": "1",
+        "sourceOnset": 960,
+        "scoreTick": 46320,
+        "midiPitch": 76,
+        "notation": "turn",
+        "shift": {
+          "scoreTick": 46320,
+          "midiTick": 46380,
+          "midiPitch": 76
+        },
+        "extras": [
+          [
+            46320,
+            78
+          ],
+          [
+            46440,
+            75
+          ],
+          [
+            46500,
+            76
+          ]
+        ]
+      },
+      {
+        "printedMeasure": 24,
+        "partId": "P2",
+        "voice": "5",
+        "sourceOnset": 0,
+        "scoreTick": 49680,
+        "midiPitch": 52,
+        "notation": "mordent",
+        "extras": [
+          [
+            49739,
+            50
+          ],
+          [
+            49799,
+            52
+          ]
+        ]
+      },
+      {
+        "printedMeasure": 24,
+        "partId": "P2",
+        "voice": "1",
+        "sourceOnset": 720,
+        "scoreTick": 50400,
+        "midiPitch": 71,
+        "notation": "mordent",
+        "extras": [
+          [
+            50459,
+            69
+          ],
+          [
+            50519,
+            71
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "variation-28",
+    "title": "Variation 28",
+    "scoreRange": [
+      877,
+      909
+    ],
+    "midiRange": [
+      1294560,
+      1342080
+    ],
+    "midiRanges": [
+      [
+        1294560,
+        1317600
+      ],
+      [
+        1317600,
+        1340640
+      ]
+    ],
+    "mutes": 480,
+    "writtenAttacks": 983,
+    "writtenKeys": 982,
+    "midiAttacks": 983,
+    "bga": "303–305",
+    "evidence": "BGA p. 303 m. 3 third beat puts C-sharp5–D5 at +1020/+1080 in the measured trill below A5, whereas the earlier candidate repeated its D5–E5 figure. The revised file matches that passage and both reprises. The two MIDI manuals preserve all selected pitch/onset counts.",
+    "ornaments": []
+  },
+  {
+    "id": "variation-29",
+    "title": "Variation 29",
+    "scoreRange": [
+      909,
+      941
+    ],
+    "midiRange": [
+      1342080,
+      1388400
+    ],
+    "midiRanges": [
+      [
+        1342080,
+        1365120
+      ],
+      [
+        1365120,
+        1388160
+      ]
+    ],
+    "mutes": 322,
+    "writtenAttacks": 717,
+    "writtenKeys": 717,
+    "midiAttacks": 718,
+    "bga": "306–307",
+    "evidence": "BGA p. 306 anchors m. 5 +1200 D5/G4/B4, m. 9 +320 C4 and m. 13 +560 F-sharp3. BGA p. 307 closing m. 32 has a C5 grace into B4. The only native differences are that on-beat grace and the corresponding B4 delay.",
+    "ornaments": [
+      {
+        "printedMeasure": 32,
+        "partId": "P1",
+        "voice": "1",
+        "sourceOnset": 0,
+        "scoreTick": 44640,
+        "midiPitch": 71,
+        "notation": "grace",
+        "shift": {
+          "scoreTick": 44640,
+          "midiTick": 44760,
+          "midiPitch": 71
+        },
+        "extras": [
+          [
+            44640,
+            72
+          ]
+        ]
+      }
+    ]
+  }
+]

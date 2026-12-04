@@ -198,7 +198,7 @@ export function describeMidiDifferences(score: ScoreIR, toMidiTick: (tick: numbe
   const arpeggiatedNotes: { start: number; end: number; midiPitch: number }[] = [];
   const writtenOrnaments: {
     start: number; end: number; midiPitch: number; partId: string; instrumentId?: string; voice: string; tieStart: boolean;
-    measure: string; kind: string;
+    measure: string; kind: string; compound: boolean;
   }[] = [];
   const soleInstruments = soleInstrumentsByPart(score.parts);
   for (const { measure, note, pitch } of soundingNotes(score)) {
@@ -217,20 +217,23 @@ export function describeMidiDifferences(score: ScoreIR, toMidiTick: (tick: numbe
     if (note.notations.some(({ kind }) => kind === "arpeggiate")) {
       arpeggiatedNotes.push({ start: attack.tick, end, midiPitch: attack.midiPitch });
     }
-    const ornament = note.notations.find(({ kind }) => kind === "trill-mark" || kind === "inverted-mordent" || kind === "mordent");
+    const ornament = note.notations.find(({ kind }) => kind === "trill-mark" || kind === "inverted-mordent" || kind === "mordent" || kind === "turn");
     if (previous) {
       previous.end = end;
       previous.tieStart = note.tieStart;
     } else if (ornament) {
       writtenOrnaments.push({ start: attack.tick, end, midiPitch: attack.midiPitch, partId: scope, instrumentId: instrument, voice: note.voice, tieStart: note.tieStart,
-        measure: measure.number, kind: ornament.kind });
+        measure: measure.number, kind: ornament.kind,
+        compound: ornament.kind === "turn" || (ornament.kind === "mordent" && ornament.attributes.long === "yes") });
     }
   }
   const differences = midiOnly.map((attack) => ({
     attack,
-    ornaments: writtenOrnaments.filter(({ start, end, midiPitch, kind }) => {
-      const interval = kind === "mordent" ? midiPitch - attack.midiPitch : attack.midiPitch - midiPitch;
-      return start <= attack.tick && attack.tick < end && interval >= 0 && interval <= 2;
+    ornaments: writtenOrnaments.filter(({ start, end, midiPitch, kind, compound }) => {
+      const interval = attack.midiPitch - midiPitch;
+      const neighbor = compound ? Math.abs(interval) <= 2
+        : kind === "mordent" ? -2 <= interval && interval <= 0 : 0 <= interval && interval <= 2;
+      return start <= attack.tick && attack.tick < end && neighbor;
     }).map(({ measure, kind, voice }) => ({ measure, kind, voice })),
     onBeatGrace: graceNotes.some((note) => note.midiPitch === attack.midiPitch && note.tick === attack.tick),
     earlyGrace: graceNotes.some((note) => note.midiPitch === attack.midiPitch && attack.tick < note.tick

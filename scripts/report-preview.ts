@@ -42,6 +42,7 @@ const wave1Batch3 = { count: 16, body: 51_971, transfer: 55_844, catalogBody: 8_
 const wave1Batch4 = { count: 16, body: 53_064, transfer: 56_937, catalogBody: 9_276 };
 const wave1Batch4b = { count: 16, body: 52_844, transfer: 56_717, catalogBody: 9_056 };
 const wave1Batch5 = { count: 16, body: 55_936, transfer: 59_810, catalogBody: 12_148 };
+const wave1Batch6a = { count: 16, body: 55_508, transfer: 59_382, catalogBody: 11_720 };
 const compactFirstPlay = { count: 16, nonCatalogueTransferBudget: 52_000 - published060.catalogBody };
 
 async function play(page: Page, title: string): Promise<void> {
@@ -409,8 +410,16 @@ async function checkDemo(address: string, packageRoot: string) {
     const goldberg = works.find(({ workId }) => workId === "bwv988");
     const goldbergDefault = goldberg?.movements.find(({ movementId }) => movementId === goldberg.defaultMovementId);
     assert.ok(goldberg && goldbergDefault?.availability === "playable", "Expected a playable Goldberg default movement");
+    const goldbergStart = requests.length;
+    await page.goto(`${address}?work=bwv988`);
+    assert.equal(await page.locator("#movement-choices input:checked").inputValue(), goldbergDefault.movementId);
+    await play(page, goldbergDefault.title);
+    assert.deepEqual(requests.slice(goldbergStart).map((request) => new URL(request.url()).pathname)
+      .filter((path) => path.startsWith("/corpus/")), [catalog, `/corpus/works/bwv988/${goldbergDefault.movementId}.js`]);
+    await page.locator("#stop").click();
     const additional = [
       { workId: goldberg.workId, movementId: goldbergDefault.movementId, title: goldbergDefault.title },
+      { workId: "bwv988", movementId: "variation-07", title: "Variation 7" },
       { workId: "bwv1008", movementId: "courante", title: "Courante" },
       { workId: largo.workId, movementId: largo.movementId, title: "Largo ma non tanto" },
       { workId: allegro.workId, movementId: allegro.movementId, title: "Allegro" },
@@ -474,9 +483,10 @@ try {
       `| Wave 1 Batch 4 | ${wave1Batch4.count} | ${wave1Batch4.body} | ${wave1Batch4.transfer} |`,
       `| Wave 1 Batch 4b (eca5624) | ${wave1Batch4b.count} | ${wave1Batch4b.body} | ${wave1Batch4b.transfer} |`,
       `| Wave 1 Batch 5 (fe80df3) | ${wave1Batch5.count} | ${wave1Batch5.body} | ${wave1Batch5.transfer} |`,
+      `| Wave 1 Batch 6A (c9f3228) | ${wave1Batch6a.count} | ${wave1Batch6a.body} | ${wave1Batch6a.transfer} |`,
       `| Playwright-observed page requests | ${firstPlay.count} | ${firstPlay.body} | ${firstPlay.transfer} |`,
       `| Catalog and movement | ${firstScore.count} | ${firstScore.body} | ${firstScore.transfer} |`, "",
-      `The gzipped catalogue body is ${catalogBody} B, a change of ${catalogBody - published060.catalogBody} B from 0.6.0 and ${catalogBody - wave1Batch5.catalogBody} B from Batch 5. The ${compactFirstPlay.nonCatalogueTransferBudget} B budget covers all other cold-transfer bytes.`, "",
+      `The gzipped catalogue body is ${catalogBody} B, a change of ${catalogBody - published060.catalogBody} B from 0.6.0 and ${catalogBody - wave1Batch6a.catalogBody} B from Batch 6A. The ${compactFirstPlay.nonCatalogueTransferBudget} B budget covers all other cold-transfer bytes.`, "",
       "### Cold first play by sample", "",
       "| Movement | Requests | Response body bytes | Response bytes with headers |", "| --- | ---: | ---: | ---: |",
       ...coldSamples.map(({ workId, movementId, count, body, transfer }) => `| ${workId}/${movementId} | ${count} | ${body} | ${transfer} |`), "",

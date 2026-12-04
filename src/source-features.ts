@@ -32,7 +32,7 @@ function paths(parent: string, fields: readonly string[]): string[] {
 // Keep the layout review to named fields. A new descendant of a print or
 // notation container still needs its own review or reader evidence.
 const layoutPaths = new Set([
-  ...paths(score, ["credit/@page", "defaults"]),
+  ...paths(score, ["credit/@page", "credit/credit-words/@underline", "defaults"]),
   `${partList}/score-part/part-abbreviation`,
   ...paths(`${partList}/part-group`, ["group-name", "group-abbreviation", "group-symbol", "group-barline"]),
   ...paths(partList, ["part-group", "part-group/@type", "part-group/@number"]),
@@ -107,6 +107,8 @@ const deferredGroups: [string[], string][] = [
   [paths(notation, ["tied", "tied/@type"]), "Playback tie elements preserve sounded continuity. Engraved tie marks can carry additional notation variants."],
   [paths(notation, ["articulations/staccato"]),
     "The source staccato mark is preserved. The current performance uses written note durations without articulation shortening."],
+  [paths(notation, ["articulations/breath-mark"]),
+    "A printed breath mark gives phrasing guidance. It has no fixed duration in the score, and the current player uses the written note timing."],
   [paths(notation, ["ornaments", "articulations/staccatissimo", "tuplet/tuplet-actual", "tuplet/tuplet-actual/tuplet-number", "tuplet/tuplet-actual/tuplet-type",
     "tuplet/tuplet-normal", "tuplet/tuplet-normal/tuplet-number", "tuplet/tuplet-normal/tuplet-type"]),
     "Legacy notation summaries flatten nested articulation and tuplet details."],
