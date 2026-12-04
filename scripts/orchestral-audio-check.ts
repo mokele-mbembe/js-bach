@@ -31,6 +31,30 @@ export const concerto: OrchestralScore = {
   ],
 };
 
+export const largo: OrchestralScore = {
+  workId: "bwv1043", movementId: "largo-ma-non-tanto", label: "BWV 1043 Largo ma non tanto", durationSeconds: 300,
+  parts: [
+    { id: "P1", name: "Solo Violin I", notes: 595, firstPitch: { written: 84, transpose: 0 } },
+    { id: "P2", name: "Solo Violin II", notes: 639, firstPitch: { written: 77, transpose: 0 } },
+    { id: "P3", name: "Violin I", notes: 218 },
+    { id: "P4", name: "Violin II", notes: 217 },
+    { id: "P5", name: "Viola", notes: 212 },
+    { id: "P6", name: "Continuo", notes: 387 },
+  ],
+};
+
+export const allegro: OrchestralScore = {
+  workId: "bwv1043", movementId: "allegro", label: "BWV 1043 Allegro", durationSeconds: 212.0909090909091,
+  parts: [
+    { id: "P1", name: "Solo Violin I", notes: 1424, firstPitch: { written: 74, transpose: 0 } },
+    { id: "P2", name: "Solo Violin II", notes: 1319, firstPitch: { written: 74, transpose: 0 } },
+    { id: "P3", name: "Violin I", notes: 694 },
+    { id: "P4", name: "Violin II", notes: 511 },
+    { id: "P5", name: "Viola", notes: 475 },
+    { id: "P6", name: "Continuo", notes: 666 },
+  ],
+};
+
 export const kyrie: OrchestralScore = {
   workId: "bwv232", movementId: "kyrie-eleison-ii", label: "BWV 232 Kyrie eleison II", durationSeconds: 164.65116279069767,
   parts: [

@@ -71,7 +71,7 @@ try {
     "# Score licenses", "",
     "The player code is GPL-3.0-only. Each digital score and its converted playback data retain the terms below.", "",
     "js-bach converts MusicXML to compact Score IR, selects the documented measure ranges, and applies the note errata recorded in the corresponding source manifests. The source manifests credit upstream engravers and document any additional changes.", "",
-    `The MusicXML build inputs, unmodified reference MIDI, and original notation files and recipes for local conversions are in the [corresponding source archive](${sourceArchiveURL}).`, "",
+    `The MusicXML build inputs, reference MIDI, original sources and recipes for local conversions are in the [corresponding source archive](${sourceArchiveURL}).`, "",
     "| Movement | Edition credit | Compact score terms and MusicXML source | Reference MIDI |",
     "| --- | --- | --- | --- |",
   ];
@@ -82,10 +82,11 @@ try {
       const credit = score.attribution ?? score.edition;
       const midiCredit = referenceMidi && (referenceMidi.attribution ?? `${referenceMidi.typesetter} / ${referenceMidi.edition}`);
       const midiNotice = referenceMidi
-        ? `${midiCredit} · ${scoreLicense(referenceMidi, id)} · [MIDI source](${referenceMidi.source})`
+        ? `${midiCredit} · ${scoreLicense(referenceMidi, id)} · [MIDI source](${referenceMidi.source})${referenceMidi.conversion
+          ? " · Movement excerpt and recipe in the corresponding source archive" : ""}`
         : "—";
       const scoreNotice = score.conversion
-        ? `[LilyPond source](${score.source}) · MusicXML conversion with ${score.conversion.tool.name} ${score.conversion.tool.version} · Recipe in the corresponding source archive`
+        ? `[${score.conversion.inputFormat === "musicxml" ? "MusicXML" : "LilyPond"} source](${score.source}) · MusicXML preparation with ${score.conversion.tool.name} ${score.conversion.tool.version} · Recipe in the corresponding source archive`
         : `[MusicXML source](${score.source})`;
       const licenseNotes = score.licenseNotes ? ` · ${score.licenseNotes}` : "";
       notices.push(`| ${catalogue.label} ${title} | ${credit} | ${scoreLicense(score, id)} · ${scoreNotice}${licenseNotes} | ${midiNotice} |`);

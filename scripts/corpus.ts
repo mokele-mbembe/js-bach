@@ -42,9 +42,13 @@ type ScoreSource = CorpusFile & {
   upstream?: string;
   licenseNotes?: string;
   measureRange?: [start: number, end: number];
+  conversion?: SourceConversion & { inputFormat?: "musicxml" };
+};
+type ReferenceMidiSource = CorpusFile & MidiReferenceTiming & {
+  typesetter: string;
+  engraving?: string;
   conversion?: SourceConversion;
 };
-type ReferenceMidiSource = CorpusFile & MidiReferenceTiming & { typesetter: string; engraving?: string };
 
 interface NoteErratum extends NoteLocation {
   expected: Pick<NoteEvent, "durationTicks" | "tieStart" | "tieStop">;
@@ -189,8 +193,7 @@ function fileSource(value: unknown, label: string): CorpusFile {
   };
 }
 
-function scoreConversion(value: unknown, id: string): SourceConversion {
-  const label = `${id} score conversion`;
+function sourceConversion(value: unknown, label: string): SourceConversion {
   const conversion = object(value, label);
   const lock = (input: unknown, description: string) => {
     const file = object(input, description);
@@ -219,12 +222,21 @@ function scoreConversion(value: unknown, id: string): SourceConversion {
 
 function scoreSource(value: unknown, id: string): ScoreSource {
   const score = object(value, `${id} score`);
+  const label = `${id} score conversion`;
+  const conversion = score.conversion === undefined ? undefined : object(score.conversion, label);
   return {
     ...fileSource(score, `${id} score`),
     ...(score.upstream !== undefined && { upstream: text(score.upstream, `${id} score upstream`) }),
     ...(score.licenseNotes !== undefined && { licenseNotes: text(score.licenseNotes, `${id} score license notes`) }),
     ...(score.measureRange !== undefined && { measureRange: range(score.measureRange, `${id} measure range`) }),
-    ...(score.conversion !== undefined && { conversion: scoreConversion(score.conversion, id) }),
+    ...(conversion && {
+      conversion: {
+        ...sourceConversion(conversion, label),
+        ...(conversion.inputFormat !== undefined && {
+          inputFormat: oneOf(conversion.inputFormat, ["musicxml"] as const, `${label} input format`),
+        }),
+      },
+    }),
   };
 }
 
@@ -236,6 +248,7 @@ function midiSource(value: unknown, id: string): ReferenceMidiSource {
     ...(midi.engraving !== undefined && { engraving: text(midi.engraving, `${id} reference MIDI engraving`) }),
     ...(midi.tickRange !== undefined && { tickRange: range(midi.tickRange, `${id} reference MIDI tick range`) }),
     ...(midi.repeatMode !== undefined && { repeatMode: oneOf(midi.repeatMode, ["performed", "written"] as const, `${id} repeat mode`) }),
+    ...(midi.conversion !== undefined && { conversion: sourceConversion(midi.conversion, `${id} MIDI conversion`) }),
   };
 }
 

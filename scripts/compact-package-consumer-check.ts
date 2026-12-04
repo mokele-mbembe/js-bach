@@ -43,6 +43,9 @@ const celloMovements = scoredMovements.filter(({ workId }) => workId === cello.w
 const celloDefault = celloMovements.find(({ movementId }) => movementId === cello.defaultMovementId) ??
   assert.fail("BWV 1007 must have a playable default");
 const celloTarget = `${celloWork}/${celloDefault.movementId}`;
+const secondSuite = `${packageName}/works/bwv1008`;
+const secondSuiteCourante = `${secondSuite}/courante`;
+const secondSuiteMovements = scoredMovements.filter(({ workId }) => workId === "bwv1008");
 const thirdSuite = `${packageName}/works/bwv1009`;
 const couranteTarget = `${packageName}/works/bwv1009/courante`;
 const gigueTarget = `${packageName}/works/bwv1010/gigue`;
@@ -57,13 +60,20 @@ const goldbergTarget = `${goldbergWork}/${goldbergDefault.movementId}`;
 const concerto = works.find(({ workId }) => workId === "bwv1043") ??
   assert.fail("BWV 1043 is missing from the source catalogue");
 assert.deepEqual(concerto.movements.map(({ movementId, availability }) => [movementId, availability]), [
-  ["vivace", "playable"], ["largo-ma-non-tanto", "unavailable"], ["allegro", "unavailable"],
-], "BWV 1043 must list the Vivace and both unavailable movements in concerto order");
+  ["vivace", "playable"], ["largo-ma-non-tanto", "playable"], ["allegro", "playable"],
+], "BWV 1043 must list all three playable movements in concerto order");
 assert.equal(concerto.defaultMovementId, "vivace");
 const concertoWork = `${packageName}/works/${concerto.workId}`;
 const concertoTarget = `${concertoWork}/${concerto.defaultMovementId}`;
+const largoTarget = `${concertoWork}/largo-ma-non-tanto`;
+const allegroTarget = `${concertoWork}/allegro`;
+const recoveryWorks = ["bwv776", "bwv1043", "bwv1008"].map((id) =>
+  works.find(({ workId }) => workId === id) ?? assert.fail(`Missing source recovery work ${id}`));
+const recoveryWorkSpecs = recoveryWorks.map(({ workId }) => `${packageName}/works/${workId}`);
 // The four opening pitches come from the Mutopia MIDI's four parts that enter together.
 const concertoOpening = [62, 62, 65, 50];
+const largoOpening = [77, 69, 65, 60, 53];
+const allegroOpening = [74, 74, 69, 65];
 const mass = works.find(({ workId }) => workId === "bwv232") ?? assert.fail("BWV 232 is missing from the source catalogue");
 assert.equal(mass.defaultMovementId, "kyrie-eleison-ii");
 const massWork = `${packageName}/works/${mass.workId}`;
@@ -87,6 +97,7 @@ const celloMovementSpecs = celloMovements.map(({ movementId }) => `${celloWork}/
 const scenarios = {
   signature: { movements: [], pitches: [[70, 69, 72, 71]] },
   catalog: { movements: [], pitches: [] },
+  "source-recovery-metadata": { movements: [], pitches: [] },
   "one-movement": { movements: [target], pitches: [[60]] },
   "two-movements": { movements: [target, secondTarget], pitches: [[60], [72]] },
   "work-all": { movements: [`${wholeWork}/prelude`, `${wholeWork}/fugue`], pitches: [[77], [68]], all: `${wholeWork}/all` },
@@ -99,6 +110,12 @@ const scenarios = {
   "cello-movement": { movements: [celloTarget], pitches: [[43, 50, 59, 57]] },
   "cello-all": { movements: celloMovementSpecs, pitches: celloMovements.map((movement) => [firstPitch(movement)]), all: `${celloWork}/all` },
   "cello-courante": { movements: [couranteTarget], pitches: [[60]] },
+  "cello-second-suite-courante": { movements: [secondSuiteCourante], pitches: [[62, 62, 57]] },
+  "cello-second-suite-all": {
+    movements: secondSuiteMovements.map(({ movementId }) => `${secondSuite}/${movementId}`),
+    pitches: secondSuiteMovements.map((movement) => [firstPitch(movement)]),
+    all: `${secondSuite}/all`,
+  },
   "cello-third-suite": {
     movements: ["prelude", "allemande", "courante", "sarabande", "bourree", "gigue"].map((id) => `${thirdSuite}/${id}`),
     pitches: [[60], [55], [60], [60, 36, 52, 43], [52], [55]],
@@ -114,7 +131,10 @@ const scenarios = {
     all: `${goldbergWork}/all`,
   },
   "concerto-movement": { movements: [concertoTarget], pitches: [concertoOpening] },
-  "concerto-all": { movements: [concertoTarget], pitches: [concertoOpening], all: `${concertoWork}/all` },
+  "concerto-largo": { movements: [largoTarget], pitches: [largoOpening] },
+  "concerto-allegro": { movements: [allegroTarget], pitches: [allegroOpening] },
+  "concerto-all": { movements: [concertoTarget, largoTarget, allegroTarget],
+    pitches: [concertoOpening, largoOpening, allegroOpening], all: `${concertoWork}/all` },
   "mass-movement": { movements: [kyrieTarget], pitches: [kyrieOpening] },
   "mass-all": { movements: [kyrieTarget], pitches: [kyrieOpening], all: `${massWork}/all` },
   "organ-movement": { movements: [organTarget], pitches: [organOpening] },
@@ -150,9 +170,24 @@ function summarizeWork({ availability, defaultMovementId, movements }: CorpusWor
   };
 }
 
+const metadataSummary = `({ availability, defaultMovementId, movements }) => ({
+  availability, defaultMovementId,
+  movements: movements.map(({ id, availability, verificationTier }) => [id, availability, verificationTier ?? null]),
+})`;
+
 function fixture(directory: string, scenario: Scenario): void {
   mkdirSync(directory);
   writeFileSync(join(directory, "index.html"), html("./app.js"));
+  if (scenario === "source-recovery-metadata") {
+    writeFileSync(join(directory, "app.js"), `
+      ${recoveryWorkSpecs.map((specifier, index) => `import work${index} from ${JSON.stringify(specifier)};`).join("\n")}
+      const summarize = ${metadataSummary};
+      const state = window.compactPackageCheck;
+      state.recovery = [${recoveryWorkSpecs.map((_, index) => `work${index}`).join(", ")}].map(summarize);
+      state.ready = true;
+    `);
+    return;
+  }
   if (scenario === "catalog") {
     writeFileSync(join(directory, "app.js"), `
       import catalog from ${JSON.stringify(catalogSpecifier)};
@@ -162,10 +197,7 @@ function fixture(directory: string, scenario: Scenario): void {
       import mass from ${JSON.stringify(massWork)};
       import organ from ${JSON.stringify(organWork)};
       const state = window.compactPackageCheck;
-      const summarize = ({ availability, defaultMovementId, movements }) => ({
-        availability, defaultMovementId,
-        movements: movements.map(({ id, availability, verificationTier }) => [id, availability, verificationTier ?? null]),
-      });
+      const summarize = ${metadataSummary};
       state.catalog = {
         workCount: catalog.length,
         movementCount: catalog.flatMap(({ movements }) => movements).length,
@@ -304,10 +336,10 @@ function checkGraph(label: string, scenario: Scenario, { modules }: Bundle, inst
   assert.ok(installedModules.length > 0, `${label} expected contributing modules from the installed archive`);
   const loaded = installedModules.flatMap((path) => exports.movements.get(path) ?? []).sort();
   assert.deepEqual(loaded, [...scenarios[scenario].movements].sort(), `${label} unexpected movement modules in emitted JavaScript`);
-  if (scenario === "signature" || scenario === "catalog") {
+  if (scenario === "signature" || scenario === "catalog" || scenario === "source-recovery-metadata") {
     const allowed = new Set(scenario === "catalog"
       ? [catalogSpecifier, openingWork, celloWork, concertoWork, massWork, organWork].map((name) => exports.locations.get(name)!)
-      : []);
+      : scenario === "source-recovery-metadata" ? recoveryWorkSpecs.map((name) => exports.locations.get(name)!) : []);
     for (const path of allowed) assert.ok(installedModules.includes(path), `${label} should include metadata at ${path}`);
     const corpusCode = installedModules.filter((path) => (exports.aggregate.has(path) && !allowed.has(path)) ||
       /(?:^|[/\\])(?:compact-(?:score(?:-[\w-]+)?|performance|library)|performance|score-(?:ir|voices|ties|repeats|navigation))\.js$/.test(path));
@@ -362,7 +394,8 @@ function checkPayloadRegression(files: Files, scores: ReadonlyMap<string, string
   const [name, contents] = preludeFile;
   // The contributing module paths stay the same when the existing prelude bundle also embeds another score.
   for (const extra of [fugue, target, inventionTarget, sinfoniaTarget, auditedSinfoniaTarget, celloTarget, couranteTarget,
-    gigueTarget, scordaturaTarget, fourthSuiteAllemande, goldbergTarget, concertoTarget, kyrieTarget]) {
+    secondSuiteCourante, gigueTarget, scordaturaTarget, fourthSuiteAllemande, goldbergTarget, concertoTarget, largoTarget,
+    allegroTarget, kyrieTarget]) {
     const score = scores.get(extra);
     assert.ok(score);
     const altered = new Map(files);
@@ -548,11 +581,15 @@ function checkTypes(directory: string): void {
     import celloWork from ${JSON.stringify(celloWork)};
     import cello from ${JSON.stringify(celloTarget)};
     import celloAll from ${JSON.stringify(`${celloWork}/all`)};
+    import secondSuiteCourante from ${JSON.stringify(secondSuiteCourante)};
+    import secondSuiteAll from ${JSON.stringify(`${secondSuite}/all`)};
     import goldbergWork from ${JSON.stringify(goldbergWork)};
     import goldberg from ${JSON.stringify(goldbergTarget)};
     import goldbergAll from ${JSON.stringify(`${goldbergWork}/all`)};
     import concertoWork from ${JSON.stringify(concertoWork)};
     import vivace from ${JSON.stringify(concertoTarget)};
+    import largo from ${JSON.stringify(largoTarget)};
+    import allegro from ${JSON.stringify(allegroTarget)};
     import concertoAll from ${JSON.stringify(`${concertoWork}/all`)};
     import massWork from ${JSON.stringify(massWork)};
     import kyrie from ${JSON.stringify(kyrieTarget)};
@@ -561,7 +598,7 @@ function checkTypes(directory: string): void {
     import chorale from ${JSON.stringify(organTarget)};
     import organAll from ${JSON.stringify(`${organWork}/all`)};
     // @ts-expect-error Unavailable movements have metadata and no payload export.
-    import allegro from ${JSON.stringify(`${concertoWork}/allegro`)};
+    import unavailableSarabande from ${JSON.stringify(`${secondSuite}/sarabande`)};
     import * as library from ${JSON.stringify(`${packageName}/library`)};
 
     const asset: CompactMovementAsset = prelude;
@@ -573,6 +610,8 @@ function checkTypes(directory: string): void {
     const sinfoniaPerformance: Promise<PerformanceTimeline> = getPerformance(sinfonia);
     const suite: CompactWorkMetadata = celloWork;
     const suiteMovements: readonly PackagedCompactMovementAsset[] = celloAll;
+    const secondSuiteMovements: readonly PackagedCompactMovementAsset[] = secondSuiteAll;
+    const courantePerformance: Promise<PerformanceTimeline> = getPerformance(secondSuiteCourante);
     const variations: CompactWorkMetadata = goldbergWork;
     const goldbergMovements: readonly PackagedCompactMovementAsset[] = goldbergAll;
     const goldbergPerformance: Promise<PerformanceTimeline> = getPerformance(goldberg);
@@ -610,6 +649,8 @@ function checkTypes(directory: string): void {
     const general: Promise<MixedPlayback> = library.play(celloWork.workId, { movement: cello.movementId });
     const ensemble: Promise<MixedPlayback> = library.play(concertoWork.workId, { movement: vivace.movementId });
     const vivacePerformance: Promise<PerformanceTimeline> = getPerformance(vivace);
+    const largoPerformance: Promise<PerformanceTimeline> = getPerformance(largo);
+    const allegroPerformance: Promise<PerformanceTimeline> = getPerformance(allegro);
     // @ts-expect-error The root API requires an imported movement asset.
     play("bwv846");
     // @ts-expect-error The exported array is readonly.
@@ -690,6 +731,7 @@ declare global {
         mass: ReturnType<typeof summarizeWork>;
         organ: ReturnType<typeof summarizeWork>;
       };
+      recovery?: ReturnType<typeof summarizeWork>[];
     };
   }
 }
@@ -739,6 +781,9 @@ async function checkBrowser(browser: Browser, { files }: Bundle, scenario: Scena
         organ: summarizeWork(organ),
       });
     }
+    if (scenario === "source-recovery-metadata") {
+      assert.deepEqual(await page.evaluate(() => window.compactPackageCheck.recovery), recoveryWorks.map(summarizeWork));
+    }
     for (const [index, expected] of scenarios[scenario].pitches.entries()) {
       await page.locator(index === 0 ? "#play" : `#play-${index + 1}`).click();
       await page.waitForFunction((notes) => {
@@ -771,7 +816,7 @@ function checkArchive(tarball: string): void {
   const files = execFileSync("tar", ["-tzf", tarball], { encoding: "utf8" }).trimEnd().split("\n")
     .map((path) => path.replace(/^package\//, ""));
   const excluded = files.filter((path) => path === "source" || path.startsWith("source/") ||
-    /\.(?:mxl|musicxml|mid|midi|ly|py|zip|playback\.json)$/i.test(path) || /(?:^|\/)catalog\.json$/.test(path));
+    /\.(?:mxl|musicxml|mid|midi|mscz|ly|py|zip|playback\.json)$/i.test(path) || /(?:^|\/)catalog\.json$/.test(path));
   assert.deepEqual(excluded, [], "Compact npm archive contains source scores or legacy JSON assets");
   for (const notice of ["LICENSE", "SCORE-LICENSES.md", "CORRESPONDING-SOURCE.md"]) {
     assert.ok(files.includes(notice), `Missing ${notice} from runtime tarball`);

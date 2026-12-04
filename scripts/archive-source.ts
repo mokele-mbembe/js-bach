@@ -32,11 +32,13 @@ for (const { sourceDirectory, manifest, manifestFile, movements } of works) {
   const directory = `corpus/${sourceDirectory}`;
   files.set(`${directory}/sources.json`, manifest);
   for (const { score, referenceMidi } of movements) {
-    if (score) include(`${directory}/${score.file}`, score.sha256);
-    if (score?.conversion) {
-      for (const { file, sha256 } of conversionFiles(manifestFile, score.conversion)) include(`${directory}/${file}`, sha256);
+    for (const asset of [score, referenceMidi]) {
+      if (!asset) continue;
+      include(`${directory}/${asset.file}`, asset.sha256);
+      if (asset.conversion) {
+        for (const { file, sha256 } of conversionFiles(manifestFile, asset.conversion)) include(`${directory}/${file}`, sha256);
+      }
     }
-    if (referenceMidi) include(`${directory}/${referenceMidi.file}`, referenceMidi.sha256);
   }
 }
 
@@ -46,7 +48,7 @@ files.set("REBUILD.json", Buffer.from(`${JSON.stringify({ version, ...toolchain 
 files.set("REBUILD.md", Buffer.from([
   `# Rebuild js-bach ${version}`, "",
   `[Corresponding source archive](${sourceArchiveURL})`, "",
-  "The source and reference files are under `corpus/`. The source manifests record their editions, redistribution terms, SHA-256 values, and any note errata. Converted scores include their upstream source and conversion recipe. The Node rebuild uses the locked MusicXML directly.", "",
+  "The source and reference files are under `corpus/`. The source manifests record their editions, redistribution terms, SHA-256 values, and any note errata. Locally prepared files include their original inputs and reproducible recipes. The Node rebuild uses the locked MusicXML directly.", "",
   `The verified npm tarball uses Node ${toolchain.node}, npm ${toolchain.npm}, and zlib ${toolchain.zlib} on ${toolchain.platform}/${toolchain.arch}. Use that toolchain to reproduce the published tarball byte for byte.`, "",
   "```sh", "npm ci", "npm run build", "npm run build:compact:built", "npm run pack:preview:built", "```", "",
   `The rebuilt npm archive is \`${releaseFiles.npm}\`.`, "",

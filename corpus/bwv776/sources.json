@@ -32,15 +32,20 @@
       "verification": {
         "tier": 3,
         "edition": {
-          "name": "PDMX v9, MuseScore 5959406",
-          "source": "https://musescore.com/user/30732005/scores/5959406",
-          "sha256": "e9b6f4e3afdf80eb98482aae1ac151874b2ed0a8c5751a0b6b0f9899b902d013"
+          "name": "ClassicLAL, MuseScore 12805117",
+          "source": "https://musescore.com/user/39644817/scores/12805117",
+          "sha256": "660c62b78bbda383abc1c5de4fb3cb7ad0d363cd197ff728b444c7d9637c8a81"
         },
         "pending": [
           {
             "kind": "edition-verification",
-            "measure": "32",
-            "description": "PDMX #5959406 imports its static dynamics and 156 fingerings as deferred evidence and accounts for all 791 MIDI onsets. The final cadence lacks the last F5 of the three short notes before beat 2 in BGA and Bach's fair copy. The alternate CC0 and public-domain candidates retain the earlier identified pitch discrepancies or are arrangements."
+            "measure": "19, 32",
+            "description": "ClassicLAL's two visible staves and MIDI have D-natural5 on the third sixteenth of beat 3 in m. 19. BGA and Bach's fair copy show D-flat5. The m. 32 opening grace is measured and its principal G5 is reattacked."
+          },
+          {
+            "kind": "midi-verification",
+            "measure": "1, 3, 32",
+            "description": "The hidden harpsichord staff supplies 150 ornament attacks. The full comparison has 10 score-only onsets and 34 shared-count gaps, beginning with the opening E-flat3. Stripping the hidden staff or its MIDI track would leave mismatches."
           }
         ]
       }

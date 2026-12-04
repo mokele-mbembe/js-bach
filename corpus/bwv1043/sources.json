@@ -81,20 +81,83 @@
       "kind": "largo",
       "title": "Largo ma non tanto",
       "key": "F major",
-      "availability": "unavailable",
+      "availability": "playable",
+      "score": {
+        "file": "largo-ma-non-tanto.mxl",
+        "edition": "MuseScore 3524781, verits99",
+        "source": "https://musescore.com/user/13172/scores/3524781",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "upstream": "https://musescore.com/user/13172/scores/3524781",
+        "sha256": "5cc3d30e4caf40f7f51da0c1e89f423f4b4e1230eb5d4c635d69a6e6a2e0e43e",
+        "editionNotes": "Downloaded from the original MuseScore score page by the repository maintainer using its MusicXML export, 2026-12-04. Select measures 89–138 of the 293-measure original. The 1874 Bach-Gesellschaft print confirms the six retained part roles, the movement boundaries and the opening and closing music. The source adds an editorial inverted mordent over C-sharp5 in Solo Violin II, measure 32, whose two extra MIDI attacks are checked separately.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom, fflate and midi-file",
+            "version": "22.23.5 / 0.9.12 / 0.8.3 / 1.2.4"
+          },
+          "sources": [
+            {
+              "file": "musescore-3524781.mxl",
+              "url": "https://s3w.musescore.com/musescore.scoredata/g/713c53d614c285f3cbaf66abd2f81523b4a49ba5/score.mxl",
+              "sha256": "d6cc531555be31fe7734f879ec2151826bab3129d52d04669aa354a7195d9089"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-musescore-movements.mjs",
+            "sha256": "336a1877897ef7a6c4dc1e0fd0f3aafa1bf94088ca0c3aa2bafa33bc7860490b"
+          },
+          "steps": [
+            "Copy ordinals 89–138 from all six distinct printed parts, restoring each part’s inherited key and clef.",
+            "Remove P7 Harpsichord and P8 Harp, exact duplicates of the P5 viola and P6 continuo attacks, and name the retained parts from their printed roles.",
+            "Retain the Largo text and the quarter-note metronome marking of 60, confirmed by native MIDI. Remove the conflicting sound tempo 96 on the plain text direction.",
+            "Set the movement title and write a deterministic MusicXML container. Every retained note, direction other than the described tempo sound, and barline is kept."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "largo-ma-non-tanto.reference.mid",
+        "edition": "MuseScore 3524781, verits99",
+        "source": "https://musescore.com/user/13172/scores/3524781",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "typesetter": "verits99",
+        "sha256": "7e610f5f6bfde9826d037b8f5e86f8853260a5494527126640a71bc66510fc5a",
+        "repeatMode": "performed",
+        "engraving": "MIDI export downloaded alongside MusicXML from the same MuseScore score page on 2026-12-04.",
+        "conversion": {
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom, fflate and midi-file",
+            "version": "22.23.5 / 0.9.12 / 0.8.3 / 1.2.4"
+          },
+          "sources": [
+            {
+              "file": "musescore-3524781.mid",
+              "url": "https://s3w.musescore.com/musescore.scoredata/g/713c53d614c285f3cbaf66abd2f81523b4a49ba5/score.mid",
+              "sha256": "fe992026cc5137d1e04f31d36c38b6202a237949dae6215d5dfcd467729d2da2"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-musescore-movements.mjs",
+            "sha256": "336a1877897ef7a6c4dc1e0fd0f3aafa1bf94088ca0c3aa2bafa33bc7860490b"
+          },
+          "steps": [
+            "Keep the first six physical MIDI tracks and select their events at absolute 480-PPQ ticks [171840, 316320).",
+            "Preserve all selected note attacks, releases and tempo events, rebase to tick zero and restore the port for tracks that inherit it. Exclude the four left/right keyboard and harp doubling tracks."
+          ]
+        }
+      },
+      "expected": {
+        "measures": 50,
+        "attacks": 2100,
+        "collapsedMidiUnisons": [],
+        "realizedOrnamentAttacks": 2
+      },
       "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Bach-Gesellschaft, Leipzig, 1874 (Mutopia #3)",
-          "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=3"
-        },
-        "pending": [
-          {
-            "kind": "conversion",
-            "measure": "30",
-            "description": "The experimental MusicXML conversion leaves part P2 (Solo Violin II) with a different measure duration from the other parts. Align against the LilyPond score and audit against the unchanged Mutopia MIDI before playback."
-          }
-        ]
+        "tier": 1
       }
     },
     {
@@ -103,20 +166,81 @@
       "kind": "allegro",
       "title": "Allegro",
       "key": "D minor",
-      "availability": "unavailable",
+      "availability": "playable",
+      "score": {
+        "file": "allegro.mxl",
+        "edition": "MuseScore 3524781, verits99",
+        "source": "https://musescore.com/user/13172/scores/3524781",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "upstream": "https://musescore.com/user/13172/scores/3524781",
+        "sha256": "83447bbdc56e886aa39d2547ad60efa62cf5994eb24171cd6655fe71d5a4534c",
+        "editionNotes": "Downloaded from the original MuseScore score page by the repository maintainer using its MusicXML export, 2026-12-04. Select measures 139–293 of the 293-measure original. The 1874 Bach-Gesellschaft print confirms the six retained part roles, the movement boundaries and the opening and closing music.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom, fflate and midi-file",
+            "version": "22.23.5 / 0.9.12 / 0.8.3 / 1.2.4"
+          },
+          "sources": [
+            {
+              "file": "musescore-3524781.mxl",
+              "url": "https://s3w.musescore.com/musescore.scoredata/g/713c53d614c285f3cbaf66abd2f81523b4a49ba5/score.mxl",
+              "sha256": "d6cc531555be31fe7734f879ec2151826bab3129d52d04669aa354a7195d9089"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-musescore-movements.mjs",
+            "sha256": "336a1877897ef7a6c4dc1e0fd0f3aafa1bf94088ca0c3aa2bafa33bc7860490b"
+          },
+          "steps": [
+            "Copy ordinals 139–293 from all six distinct printed parts, restoring each part’s inherited key and clef.",
+            "Remove P7 Harpsichord and P8 Harp, exact duplicates of the P5 viola and P6 continuo attacks, and name the retained parts from their printed roles.",
+            "Set the movement title and write a deterministic MusicXML container. Every retained note, direction other than the described tempo sound, and barline is kept."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "allegro.reference.mid",
+        "edition": "MuseScore 3524781, verits99",
+        "source": "https://musescore.com/user/13172/scores/3524781",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "typesetter": "verits99",
+        "sha256": "f11284ccf3d4b25b4110543b22640580fa2057a9cb1c9c465e609742164586ca",
+        "repeatMode": "performed",
+        "engraving": "MIDI export downloaded alongside MusicXML from the same MuseScore score page on 2026-12-04.",
+        "conversion": {
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom, fflate and midi-file",
+            "version": "22.23.5 / 0.9.12 / 0.8.3 / 1.2.4"
+          },
+          "sources": [
+            {
+              "file": "musescore-3524781.mid",
+              "url": "https://s3w.musescore.com/musescore.scoredata/g/713c53d614c285f3cbaf66abd2f81523b4a49ba5/score.mid",
+              "sha256": "fe992026cc5137d1e04f31d36c38b6202a237949dae6215d5dfcd467729d2da2"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-musescore-movements.mjs",
+            "sha256": "336a1877897ef7a6c4dc1e0fd0f3aafa1bf94088ca0c3aa2bafa33bc7860490b"
+          },
+          "steps": [
+            "Keep the first six physical MIDI tracks and select their events at absolute 480-PPQ ticks [316320, 537600).",
+            "Preserve all selected note attacks, releases and tempo events, rebase to tick zero and restore the port for tracks that inherit it. Exclude the four left/right keyboard and harp doubling tracks."
+          ]
+        }
+      },
+      "expected": {
+        "measures": 155,
+        "attacks": 4370,
+        "collapsedMidiUnisons": []
+      },
       "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Bach-Gesellschaft, Leipzig, 1874 (Mutopia #3)",
-          "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=3"
-        },
-        "pending": [
-          {
-            "kind": "conversion",
-            "measure": "135",
-            "description": "The experimental MusicXML conversion emits a chord tone without a preceding pitched note in part P2 (Solo Violin II). Resolve the converted chord structure and verify measure alignment and MIDI attacks before playback."
-          }
-        ]
+        "tier": 1
       }
     }
   ]

@@ -10,21 +10,21 @@ assert.ok(concerto, "BWV 1043 is missing from the catalogue");
 const vivace = movements.find(({ id }) => id === "bwv1043-vivace");
 assert.ok(vivace, "Vivace is missing from the playable movements");
 
-test("BWV 1043 lists three movements and only Vivace contributes a verified score", () => {
+test("BWV 1043 lists all three Tier 1 movements in order and defaults to Vivace", () => {
   assert.equal(concerto.survival, "complete");
   assert.equal(concerto.availability, "playable");
   assert.equal(concerto.defaultMovementId, "vivace");
   assert.deepEqual(concerto.movements.map(({ movementId, availability, verification }) =>
     [movementId, availability, verification?.tier, isStrictVerification(verification)]), [
     ["vivace", "playable", 1, true],
-    ["largo-ma-non-tanto", "unavailable", 3, false],
-    ["allegro", "unavailable", 3, false],
+    ["largo-ma-non-tanto", "playable", 1, true],
+    ["allegro", "playable", 1, true],
   ]);
-  assert.deepEqual(movements.filter(({ workId }) => workId === concerto.workId), [vivace]);
+  assert.deepEqual(movements.filter(({ workId }) => workId === concerto.workId).map(({ id }) => id),
+    ["bwv1043-vivace", "bwv1043-largo-ma-non-tanto", "bwv1043-allegro"]);
   for (const movement of concerto.movements.slice(1)) {
-    assert.equal(movement.score, undefined);
-    assert.equal(movement.verification?.tier, 3);
-    assert.ok(movement.verification.pending.some(({ kind }) => kind === "conversion"));
+    assert.equal(movement.score?.conversion?.sources[0].file, "musescore-3524781.mxl");
+    assert.equal(movement.referenceMidi?.conversion?.sources[0].file, "musescore-3524781.mid");
   }
 });
 

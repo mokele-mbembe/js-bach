@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import type { Browser, Page, Request } from "playwright";
+import { works } from "./corpus.js";
 
 interface ColdTarget {
   workId: string;
@@ -136,10 +137,9 @@ export async function checkUnifiedDemo(browser: Browser, address: string): Promi
     await search.fill("1043");
     await choose("bwv1043");
     await play(page, "Vivace");
-    await page.locator("#movement-choices").getByText("Largo ma non tanto · Unavailable", { exact: true }).click();
-    assert.ok(await page.locator("#play").isDisabled(), "Unavailable movements must disable transport");
-    await page.locator("#movement-review").getByText(/Align against the LilyPond score/).waitFor();
-    assert.ok(corpusResources(requests).every((path) => !path.includes("largo-ma-non-tanto")));
+    await page.locator("#movement-choices").getByText("Largo ma non tanto", { exact: true }).click();
+    await play(page, "Largo ma non tanto");
+    assert.ok(corpusResources(requests).includes("/corpus/works/bwv1043/largo-ma-non-tanto.js"));
 
     await clear();
     await page.locator("#filter-instrumentation").selectOption("organ (two manuals and pedal)");
@@ -190,8 +190,20 @@ export async function checkUnifiedDemo(browser: Browser, address: string): Promi
     const sequence = corpusResources(requests);
     assert.deepEqual(sequence, [
       "/corpus/catalog.js", "/corpus/works/bwv846/prelude.js", "/corpus/works/bwv232/kyrie-eleison-ii.js",
-      "/corpus/works/bwv1043/vivace.js", "/corpus/works/bwv639/chorale.js", "/corpus/works/bwv1007/prelude.js",
+      "/corpus/works/bwv1043/vivace.js", "/corpus/works/bwv1043/largo-ma-non-tanto.js",
+      "/corpus/works/bwv639/chorale.js", "/corpus/works/bwv1007/prelude.js",
     ]);
+
+    await search.fill("1008");
+    await choose("bwv1008");
+    await page.locator("#movement-choices").getByText("Sarabande · Unavailable", { exact: true }).click();
+    assert.ok(await page.locator("#play").isDisabled(), "Unavailable movements must disable transport");
+    const sarabande = works.find(({ workId }) => workId === "bwv1008")?.movements
+      .find(({ movementId }) => movementId === "sarabande");
+    const pending = sarabande?.verification?.tier === 3 ? sarabande.verification.pending[0] : undefined;
+    assert.ok(pending);
+    await page.locator("#movement-review").getByText(pending.description, { exact: false }).waitFor();
+    assert.ok(!corpusResources(requests).includes("/corpus/works/bwv1008/sarabande.js"));
     assert.ok(requests.every((request) => new URL(request.url()).origin === new URL(address).origin));
   } finally {
     await page.close();

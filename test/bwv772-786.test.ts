@@ -21,6 +21,21 @@ test("the Two-Part Inventions catalogue exposes 14 Tier 1 scores and the pending
   }
 });
 
+test("BWV 776 keeps the ClassicLAL pitch and hidden playback staff blockers visible", () => {
+  const work = inventions.find(({ workId }) => workId === "bwv776");
+  const movement = work?.movements[0];
+  assert.equal(movement?.availability, "unavailable");
+  const verification = movement?.verification;
+  assert.ok(verification?.tier === 3);
+  assert.match(verification.edition.source, /\/scores\/12805117$/u);
+  assert.deepEqual(verification.pending.map(({ kind, measure }) => [kind, measure]), [
+    ["edition-verification", "19, 32"],
+    ["midi-verification", "1, 3, 32"],
+  ]);
+  assert.match(verification.pending[0].description, /D-natural5.*D-flat5/u);
+  assert.match(verification.pending[1].description, /150 ornament attacks.*34 shared-count gaps/u);
+});
+
 for (const movement of scores) {
   test(`${movement.id} preserves the attack multiset after the documented grace realizations`, () => {
     assert.ok(isTier1Movement(movement));
