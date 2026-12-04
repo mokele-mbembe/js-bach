@@ -6,6 +6,7 @@ export const projectRoot = new URL("../../", import.meta.url);
 export const releaseManifest = JSON.parse(readFileSync(new URL("package.json", projectRoot), "utf8")) as {
   version: string;
   description: string;
+  keywords: string[];
   license: string;
   engines: { node: string };
   repository: { type: string; url: string };

@@ -1,7 +1,19 @@
 {
   "name": "js-bach",
-  "version": "0.6.0",
-  "description": "Offline browser player and compact score catalogue for the works of J.S. Bach",
+  "version": "0.7.0",
+  "description": "Offline browser player and compact J.S. Bach catalogue covering six repertoire groups, 88 works, 164 playable movements (163 Tier 1) and 35 pending movements",
+  "keywords": [
+    "bach",
+    "classical-music",
+    "sheet-music",
+    "musicxml",
+    "web-audio",
+    "score-ir",
+    "offline-player",
+    "well-tempered-clavier",
+    "goldberg-variations",
+    "cello-suites"
+  ],
   "private": true,
   "type": "module",
   "license": "GPL-3.0-only",

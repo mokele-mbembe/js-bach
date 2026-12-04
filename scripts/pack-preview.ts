@@ -12,7 +12,7 @@ assert.equal(process.argv.length, 2, "Usage: npm run pack:preview:built");
 const npm = process.env.npm_execpath;
 assert.ok(npm, "Run this script through npm run pack:preview");
 
-const { version, description, license, engines, repository } = releaseManifest;
+const { version, description, keywords, license, engines, repository } = releaseManifest;
 const corpus = readCompactCorpus();
 verifyOriginalScores();
 
@@ -40,7 +40,7 @@ function scoreLicense({ license, licenseUrl }: { license: string; licenseUrl?: s
 try {
   const cliEntry = "dist/scripts/serve-demo.js";
   write("package.json", `${JSON.stringify({
-    name: "@mokele-mbembe/js-bach", version, description, type: "module", license, engines, repository,
+    name: "@mokele-mbembe/js-bach", version, description, keywords, type: "module", license, engines, repository,
     bin: { "js-bach": cliEntry },
     sideEffects: false,
     exports: compactExports,
