@@ -57,6 +57,9 @@ const goldbergMovements = scoredMovements.filter(({ workId }) => workId === gold
 const goldbergDefault = goldbergMovements.find(({ movementId }) => movementId === goldberg.defaultMovementId) ??
   assert.fail("BWV 988 must have a playable default");
 const goldbergTarget = `${goldbergWork}/${goldbergDefault.movementId}`;
+const originalGoldberg = goldbergMovements.find(({ movementId }) => movementId === "variation-07") ??
+  assert.fail("BWV 988 must retain the previously verified Variation 7");
+const originalGoldbergTarget = `${goldbergWork}/${originalGoldberg.movementId}`;
 const concerto = works.find(({ workId }) => workId === "bwv1043") ??
   assert.fail("BWV 1043 is missing from the source catalogue");
 assert.deepEqual(concerto.movements.map(({ movementId, availability }) => [movementId, availability]), [
@@ -125,6 +128,7 @@ const scenarios = {
   "cello-scordatura": { movements: [scordaturaTarget], pitches: [[55, 51, 47]] },
   "cello-allemande": { movements: [fourthSuiteAllemande], pitches: [[58, 63, 62, 60]] },
   "goldberg-movement": { movements: [goldbergTarget], pitches: [[firstPitch(goldbergDefault)]] },
+  "goldberg-original-movement": { movements: [originalGoldbergTarget], pitches: [[firstPitch(originalGoldberg)]] },
   "goldberg-all": {
     movements: goldbergMovements.map(({ movementId }) => `${goldbergWork}/${movementId}`),
     pitches: goldbergMovements.map((movement) => [firstPitch(movement)]),
@@ -394,7 +398,7 @@ function checkPayloadRegression(files: Files, scores: ReadonlyMap<string, string
   const [name, contents] = preludeFile;
   // The contributing module paths stay the same when the existing prelude bundle also embeds another score.
   for (const extra of [fugue, target, inventionTarget, sinfoniaTarget, auditedSinfoniaTarget, celloTarget, couranteTarget,
-    secondSuiteCourante, gigueTarget, scordaturaTarget, fourthSuiteAllemande, goldbergTarget, concertoTarget, largoTarget,
+    secondSuiteCourante, gigueTarget, scordaturaTarget, fourthSuiteAllemande, goldbergTarget, originalGoldbergTarget, concertoTarget, largoTarget,
     allegroTarget, kyrieTarget]) {
     const score = scores.get(extra);
     assert.ok(score);
@@ -585,6 +589,7 @@ function checkTypes(directory: string): void {
     import secondSuiteAll from ${JSON.stringify(`${secondSuite}/all`)};
     import goldbergWork from ${JSON.stringify(goldbergWork)};
     import goldberg from ${JSON.stringify(goldbergTarget)};
+    import originalGoldberg from ${JSON.stringify(originalGoldbergTarget)};
     import goldbergAll from ${JSON.stringify(`${goldbergWork}/all`)};
     import concertoWork from ${JSON.stringify(concertoWork)};
     import vivace from ${JSON.stringify(concertoTarget)};
@@ -615,6 +620,7 @@ function checkTypes(directory: string): void {
     const variations: CompactWorkMetadata = goldbergWork;
     const goldbergMovements: readonly PackagedCompactMovementAsset[] = goldbergAll;
     const goldbergPerformance: Promise<PerformanceTimeline> = getPerformance(goldberg);
+    const originalGoldbergPerformance: Promise<PerformanceTimeline> = getPerformance(originalGoldberg);
     const concerto: CompactWorkMetadata = concertoWork;
     const concertoMovements: readonly PackagedCompactMovementAsset[] = concertoAll;
     const mass: CompactWorkMetadata = massWork;

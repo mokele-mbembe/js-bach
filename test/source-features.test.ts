@@ -163,6 +163,25 @@ test("printed dynamics and staccato are explicitly deferred without hiding unkno
   }
 });
 
+test("a credit underline and a breath mark do not change the written timing", () => {
+  const fixture = (credit: string, marks: string) => `<score-partwise version="4.0">
+    <credit><credit-words${credit}>Edition</credit-words></credit>
+    <part id="P1"><measure number="1"><attributes><divisions>1</divisions></attributes>
+      <note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration>
+      <notations><articulations>${marks}</articulations></notations></note>
+    </measure></part></score-partwise>`;
+  const score = importMusicXml(fixture(' underline="1" vendor-format="x"', '<breath-mark/><vendor-pause/>'), {
+    onSourceFeatures: ({ features }) => {
+      const disposition = (suffix: string) => features.find(({ path }) => path.endsWith(suffix))?.disposition;
+      assert.equal(disposition("/credit-words/@underline"), "layout-drop");
+      assert.equal(disposition("/breath-mark"), "deferred");
+      assert.equal(disposition("/@vendor-format"), "unreviewed");
+      assert.equal(disposition("/vendor-pause"), "unreviewed");
+    },
+  });
+  assert.deepEqual(encodeScoreIR(score), encodeScoreIR(importMusicXml(fixture("", ""))));
+});
+
 test("every checked-in corpus source feature has reader evidence or a reviewed disposition", () => {
   const scores = new Map(movements.map(({ score }) => [score.url.href, score]));
   const unreviewed = new Map<string, { first: string; count: number }>();
