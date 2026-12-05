@@ -247,12 +247,20 @@ function midiSource(value: unknown, id: string): ReferenceMidiSource {
   const label = `${id} MIDI track baseline`;
   const partTracks = midi.partTracks === undefined ? undefined : array(midi.partTracks, label).map((value) => {
     const row = object(value, label);
-    assert.ok(Object.keys(row).every((key) => ["partId", "track", "attacks"].includes(key)),
+    assert.ok(Object.keys(row).every((key) => ["partId", "track", "attacks", "ornaments"].includes(key)),
       `Unknown field in ${label}`);
     return {
       partId: text(row.partId, `${label} part ID`),
       track: count(row.track, `${label} track`),
       attacks: count(row.attacks, `${label} attacks`),
+      ...(row.ornaments !== undefined && { ornaments: array(row.ornaments, `${label} ornaments`).map((value) => {
+        const group = object(value, `${label} ornament`);
+        assert.ok(Object.keys(group).every((key) => ["anchorTick", "anchorPitch", "attacks"].includes(key)),
+          `Unknown ornament field in ${label}`);
+        const attacks = array(group.attacks, `${label} ornament attacks`).map((value) => attack(value, `${label} ornament attack`));
+        assert.ok(attacks.length > 0, `Empty ornament attack group in ${label}`);
+        return { anchorTick: count(group.anchorTick, `${label} ornament tick`), anchorPitch: pitch(group.anchorPitch, label), attacks };
+      }) }),
     };
   });
   if (partTracks) {
@@ -434,7 +442,8 @@ function normalizeVerification(value: unknown, movement: SourceMovement): Moveme
           shiftedMidiAttacks: expected.shiftedMidiAttacks?.length ?? 0,
           ...(expected.collapsedMidiUnisons?.length && { collapsedMidiUnisons: expected.collapsedMidiUnisons.length }),
           graceNotes: expected.graceNotes ?? 0,
-          realizedOrnamentAttacks: expected.realizedOrnamentAttacks ?? 0,
+          realizedOrnamentAttacks: referenceMidi.partTracks?.reduce((total, { ornaments }) =>
+            total + (ornaments ?? []).reduce((count, { attacks }) => count + attacks.length, 0), 0) ?? expected.realizedOrnamentAttacks ?? 0,
           redundantMidiNoteOffs: expected.redundantMidiNoteOffs ?? 0,
         },
       };

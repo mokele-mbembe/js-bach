@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { movements, performanceForMovement, readMovementScore } from "./corpus.js";
+import { movements, performanceForMovement, readMovementScore, works } from "./corpus.js";
 import type { OrchestralScore } from "./orchestral-audio-check.js";
 
 // First written pitches read in Rust, paired with the source's sounding interval.
@@ -11,7 +11,8 @@ const transposed: Record<string, Record<string, { written: number; transpose: nu
 };
 
 export function brandenburgAudioCases(): OrchestralScore[] {
-  return movements.filter(({ workId }) => ["bwv1046", "bwv1047", "bwv1048"].includes(workId)).map((movement) => {
+  const concertos = new Set(works.filter(({ collection }) => collection === "Brandenburg Concertos").map(({ workId }) => workId));
+  return movements.filter(({ workId }) => concertos.has(workId)).map((movement) => {
     const score = readMovementScore(movement);
     const performance = performanceForMovement(score, movement);
     assert.ok(score.parts && performance.voices, movement.id);
@@ -21,7 +22,8 @@ export function brandenburgAudioCases(): OrchestralScore[] {
       counts.set(voiceId, (counts.get(voiceId) ?? 0) + 1);
     }
     return {
-      workId: movement.workId, movementId: movement.movementId, label: `${movement.catalogue.label} ${movement.title}`,
+      workId: movement.workId, movementId: movement.movementId,
+      label: `${movement.catalogue.label} ${movement.title}${movement.movementId === "allegro-finale" ? " (finale)" : ""}`,
       durationSeconds: performance.durationSeconds,
       parts: performance.voices.map(({ id, name, partId }) => ({ id, name, partId, notes: counts.get(id) ?? 0,
         ...(transposed[movement.id]?.[id] && { firstPitch: transposed[movement.id][id] }),

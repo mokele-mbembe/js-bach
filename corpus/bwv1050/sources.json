@@ -1,0 +1,115 @@
+{
+  "workId": "bwv1050",
+  "catalogue": {
+    "number": "1050",
+    "label": "BWV 1050",
+    "sortKey": 1050
+  },
+  "title": "Brandenburg Concerto No. 5 in D major",
+  "key": "D major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Brandenburg Concertos",
+  "genre": "concerto",
+  "instrumentation": [
+    "traverso",
+    "principal violin",
+    "ripieno violin",
+    "ripieno viola",
+    "violoncello",
+    "violone",
+    "concertato harpsichord"
+  ],
+  "aliases": [
+    "BWV 1050",
+    "Brandenburg Concerto No. 5"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "unavailable",
+  "movements": [
+    {
+      "id": "bwv1050-allegro",
+      "movementId": "allegro",
+      "kind": "allegro",
+      "title": "Allegro",
+      "key": "D major",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Wilhelm Rust, Bach-Gesellschaft Vol. 19, 1871, pp. 127–148",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/e/ed/IMSLP02043-BWV1050.pdf",
+          "sha256": "d65ac88d7aa2c8c78401af87596ed6abb3d42d9bbf1228b7b4d87657cca0360e"
+        },
+        "pending": [
+          {
+            "kind": "pitch",
+            "measure": "1",
+            "description": "Rust p. 127 begins the harpsichord with its written chord, then leaves the upper staff empty under accompagnamento. PDMX #5859127 adds sounding right-hand accompaniment, including F♯4 and A4 on the second eighth of quarter beat 2, in both MusicXML and native MIDI. Find a source pair that distinguishes editorial realization from the written score."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1050-affettuoso",
+      "movementId": "affettuoso",
+      "kind": "affettuoso",
+      "title": "Affettuoso",
+      "key": "B minor",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Wilhelm Rust, Bach-Gesellschaft Vol. 19, 1871, pp. 149–151",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/e/ed/IMSLP02043-BWV1050.pdf",
+          "sha256": "d65ac88d7aa2c8c78401af87596ed6abb3d42d9bbf1228b7b4d87657cca0360e"
+        },
+        "pending": [
+          {
+            "kind": "pitch",
+            "measure": "1",
+            "description": "Rust p. 149 prints an upper-staff rest in the harpsichord under accomp.; PDMX #5859127 begins that staff with an editorial F♯4–B4 chord and a D4 inner line in score and native MIDI."
+          },
+          {
+            "kind": "tempo",
+            "measure": "1",
+            "description": "The PDMX MusicXML declares Adagio at 71 BPM and a separate quarter = 60 at the same offset. Native MIDI at tick 437,760 uses quarter = 60. Rust titles the movement Affettuoso."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1050-allegro-finale",
+      "movementId": "allegro-finale",
+      "kind": "allegro",
+      "title": "Allegro",
+      "key": "D major",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Wilhelm Rust, Bach-Gesellschaft Vol. 19, 1871, pp. 152–164",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/e/ed/IMSLP02043-BWV1050.pdf",
+          "sha256": "d65ac88d7aa2c8c78401af87596ed6abb3d42d9bbf1228b7b4d87657cca0360e"
+        },
+        "pending": [
+          {
+            "kind": "pitch",
+            "measure": "9",
+            "description": "Rust p. 152 has an empty upper staff in the cembalo at m. 9. PDMX #5859127 adds D5 and F♯5 on the second beat in both its score and the native right-hand track."
+          },
+          {
+            "kind": "pitch",
+            "measure": "36",
+            "description": "Rust p. 153 and Bach’s 1721 dedication score Am.B. 78 (scan p. 27) give B4 on the first attack in both traverso and principal violin. Mutopia #548 gives traverso D5 (MIDI 74) in flute.ly line 66 and the original track 1 at tick 26,880; its principal violin keeps the B4 (MIDI 71)."
+          },
+          {
+            "kind": "transcription",
+            "measure": "m. 191 in candidate XML",
+            "description": "Mutopia #548 preserves separate keyboard hands and a clean native reference. The python-ly 0.9.10 probe emits 532 measure slots from the unfolded alternative structure and places no timed content in the first part at slot 191. A score-derived conversion must preserve the 310-bar timeline, cross-staff notation and the figured-bass anchors before it can be checked track by track."
+          }
+        ]
+      }
+    }
+  ]
+}

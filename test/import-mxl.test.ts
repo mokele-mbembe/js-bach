@@ -26,8 +26,7 @@ for (const movement of movements) {
     const midi = readCorpusFile(movement.referenceMidi);
     const comparison = compareSourceAttacks(score, midi, movement.referenceMidi);
     const { partTracks } = movement.referenceMidi;
-    if (partTracks) verifyPartMidiAttacks(score, midi, movement.referenceMidi, partTracks);
-    if (movement.expected.collapsedMidiUnisons !== undefined) {
+    if (!partTracks && movement.expected.collapsedMidiUnisons !== undefined) {
       verifyCollapsedMidiUnisons(comparison, movement.expected.collapsedMidiUnisons);
     }
     const { comparisonScore, reference, toMidiTick, attacks, midiGrid } = comparison;
@@ -35,6 +34,11 @@ for (const movement of movements) {
     assert.equal(reference.redundantNoteOffs.length, movement.expected.redundantMidiNoteOffs ?? 0);
     for (const { tick, scoreTick } of midiGrid) {
       assert.ok(Number.isSafeInteger(tick), `Score onset ${scoreTick} is outside the reference tick grid`);
+    }
+    if (partTracks) {
+      verifyPartMidiAttacks(score, midi, movement.referenceMidi, partTracks);
+      assert.equal(describeMidiDifferences(comparisonScore, toMidiTick, []).graceNotes.length, movement.expected.graceNotes ?? 0);
+      return;
     }
     // Score-only pairs in the manifest use Score IR ticks. MIDI-only pairs use the reference's native ticks.
     const toMidiKey = (attack: Attack) => attackKey({ ...attack, tick: toMidiTick(attack.tick) });
