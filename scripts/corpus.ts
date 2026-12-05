@@ -10,6 +10,7 @@ import {
   isMovementId, isWorkId, normalizeWorkAlias, type MovementMetadata, type MovementVerification, type VerificationEdition, type WorkMetadata,
 } from "../src/work-catalog.js";
 import { sliceScore } from "./score-slice.js";
+import type { PartMidiBaseline } from "./part-source-attacks.js";
 import { readCollapsedMidiUnisons, type CollapsedMidiUnison } from "./source-attack-anchors.js";
 import type { MidiReferenceTiming, ShiftedMidiAttack } from "./source-attacks.js";
 
@@ -48,6 +49,7 @@ type ReferenceMidiSource = CorpusFile & MidiReferenceTiming & {
   typesetter: string;
   engraving?: string;
   conversion?: SourceConversion;
+  partTracks?: PartMidiBaseline[];
 };
 
 interface NoteErratum extends NoteLocation {
@@ -242,6 +244,22 @@ function scoreSource(value: unknown, id: string): ScoreSource {
 
 function midiSource(value: unknown, id: string): ReferenceMidiSource {
   const midi = object(value, `${id} reference MIDI`);
+  const label = `${id} MIDI track baseline`;
+  const partTracks = midi.partTracks === undefined ? undefined : array(midi.partTracks, label).map((value) => {
+    const row = object(value, label);
+    assert.ok(Object.keys(row).every((key) => ["partId", "track", "attacks"].includes(key)),
+      `Unknown field in ${label}`);
+    return {
+      partId: text(row.partId, `${label} part ID`),
+      track: count(row.track, `${label} track`),
+      attacks: count(row.attacks, `${label} attacks`),
+    };
+  });
+  if (partTracks) {
+    assert.ok(partTracks.length > 0, `Empty ${label}`);
+    assert.equal(new Set(partTracks.map(({ partId }) => partId)).size, partTracks.length, `Duplicate score part in ${label}`);
+    assert.equal(new Set(partTracks.map(({ track }) => track)).size, partTracks.length, `Duplicate physical track in ${label}`);
+  }
   return {
     ...fileSource(midi, `${id} reference MIDI`),
     typesetter: text(midi.typesetter, `${id} reference MIDI typesetter`),
@@ -249,6 +267,7 @@ function midiSource(value: unknown, id: string): ReferenceMidiSource {
     ...(midi.tickRange !== undefined && { tickRange: range(midi.tickRange, `${id} reference MIDI tick range`) }),
     ...(midi.repeatMode !== undefined && { repeatMode: oneOf(midi.repeatMode, ["performed", "written"] as const, `${id} repeat mode`) }),
     ...(midi.conversion !== undefined && { conversion: sourceConversion(midi.conversion, `${id} MIDI conversion`) }),
+    ...(partTracks && { partTracks }),
   };
 }
 
@@ -397,6 +416,12 @@ function normalizeVerification(value: unknown, movement: SourceMovement): Moveme
   switch (verification.tier) {
     case 1:
       assert.ok(score && referenceMidi && expected, `Tier 1 ${id} requires a score, reference MIDI, and an expected attack baseline`);
+      if (referenceMidi.partTracks) {
+        assert.ok(!expected.redundantMidiNoteOffs && !expected.overlappingScoreAttacks && !expected.scoreOnlyAttacks?.length &&
+          !expected.unplayedScoreAttacks?.length && !expected.shiftedMidiAttacks?.length && !expected.collapsedMidiUnisons?.length &&
+          !expected.midiOnlyAttacks?.length && !expected.realizedOrnamentAttacks,
+        `Track baselines require exact principal attacks and releases for ${id}`);
+      }
       return {
         tier: 1, edition, errata,
         reference: { edition: referenceMidi.edition, source: referenceMidi.source, sha256: referenceMidi.sha256 },

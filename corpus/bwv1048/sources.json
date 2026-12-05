@@ -1,0 +1,213 @@
+{
+  "workId": "bwv1048",
+  "catalogue": {
+    "number": "1048",
+    "label": "BWV 1048",
+    "sortKey": 1048
+  },
+  "title": "Brandenburg Concerto No. 3 in G major",
+  "key": "G major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Brandenburg Concertos",
+  "genre": "concerto",
+  "instrumentation": [
+    "three violins",
+    "three violas",
+    "three violoncellos",
+    "violone",
+    "harpsichord continuo"
+  ],
+  "aliases": [
+    "BWV 1048",
+    "Brandenburg Concerto No. 3"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "adagio",
+  "movements": [
+    {
+      "id": "bwv1048-allegro",
+      "movementId": "allegro",
+      "kind": "allegro",
+      "title": "I. [Allegro]",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "PDMX v9, MuseScore #4927174 and #3508116",
+          "source": "https://zenodo.org/records/15571083"
+        },
+        "pending": [
+          {
+            "kind": "comparison",
+            "measure": "11",
+            "description": "Rust p. 60 has a written D4 in all three violoncellos at the opening of m. 11. The #4927174 third violoncello score and MIDI both give D3 instead. Its native MIDI also adds trill attacks in mm. 72 and 77."
+          },
+          {
+            "kind": "comparison",
+            "measure": "136",
+            "description": "Rust p. 74 closes with a fermata on a dotted-quarter G2 in Violoncello I. The #3508116 ten-track export matches its own MusicXML but gives a half note without a fermata. A verified same-edition pair is pending."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1048-adagio",
+      "movementId": "adagio",
+      "kind": "adagio",
+      "title": "Adagio",
+      "key": "E minor",
+      "availability": "playable",
+      "score": {
+        "file": "adagio.mxl",
+        "edition": "PDMX v9, OpenScore Transcriptions, MuseScore #4927174",
+        "source": "https://zenodo.org/records/15571083",
+        "upstream": "https://musescore.com/openscore-transcriptions/scores/4927174",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "licenseNotes": "PDMX metadata/0/4927174.json records the uploader's CC0 waiver and the v9 index reports no internal-license conflict. The MusicXML has no rights element and credits its originating transcription to the frirobi48 score page.",
+        "attribution": "OpenScore Transcriptions / frirobi48 / MuseScore",
+        "sha256": "56c2985431efd62b53ce12527bc789686ef34d83f1f8e5b16bfe504f1981ee0f",
+        "editionNotes": "Wilhelm Rust, Bach-Gesellschaft Vol. 19 (1871), p. 74 confirms exactly two half-note chords, a fermata on the second chord in every part, and one shared Violone e Cembalo stave below nine independently written string parts. Retain the original written bass and its native octave-down sounding projection. The standalone movement adds no realization, ornament attacks or cadenza.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "openscore-4927174.mxl",
+              "sha256": "eea87b4c88be75c9dd6f46d41150981822effc9b4d8388a427b421b6d0a95bc0",
+              "url": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-adagio.mjs",
+            "sha256": "e72fd0858513deca72311f067eca528175197b1360011ea60611106977dda5ef"
+          },
+          "steps": [
+            "Use PDMX v9 member mxl/17/54/QmZyx15HCPNxW3kjiB6CaEoruVyFr2FpBG3KA29xn66w3p.mxl.",
+            "Retain source measure number 137, ordinal 138, from P1–P10. Copy the inherited divisions, key, clefs and Violone octave transpose. Preserve both half notes and the second-note fermatas on all retained parts.",
+            "Check that P11 Clavicembalo repeats the two written bass notes and remove its separate doubling to match Rust's single shared continuo stave. The original full score remains archived."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "adagio.reference.mid",
+        "edition": "PDMX v9, OpenScore Transcriptions, MuseScore #4927174",
+        "source": "https://zenodo.org/records/15571083",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / frirobi48 / MuseScore",
+        "typesetter": "OpenScore Transcriptions / frirobi48",
+        "repeatMode": "performed",
+        "sha256": "ab7a75ad388c88684761b91f6e345d70147f4af4177ca87b7250d36f0095c3fa",
+        "conversion": {
+          "tool": {
+            "name": "Node.js with midi-file",
+            "version": "22.23.5 / 1.2.4"
+          },
+          "sources": [
+            {
+              "file": "openscore-4927174.mid",
+              "sha256": "2e553513931d9e22fffbb7149cacd591babe11b32aa177805812a8f18e369ce8",
+              "url": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-adagio.mjs",
+            "sha256": "e72fd0858513deca72311f067eca528175197b1360011ea60611106977dda5ef"
+          },
+          "steps": [
+            "Use PDMX v9 member mid/17/54/QmZyx15HCPNxW3kjiB6CaEoruVyFr2FpBG3KA29xn66w3p.mid.",
+            "Retain native tracks 0–9 at absolute 480-PPQ ticks [261120, 263040), rebase to zero, and restore track name, key, port, program and tempo declarations where present. Verify two attacks and two paired releases on every retained track.",
+            "Check that native track 10 doubles the printed bass at written pitch. Skip it to match the ten printed staves and leave all retained notes intact."
+          ]
+        },
+        "partTracks": [
+          {
+            "partId": "P1",
+            "track": 0,
+            "attacks": 2
+          },
+          {
+            "partId": "P2",
+            "track": 1,
+            "attacks": 2
+          },
+          {
+            "partId": "P3",
+            "track": 2,
+            "attacks": 2
+          },
+          {
+            "partId": "P4",
+            "track": 3,
+            "attacks": 2
+          },
+          {
+            "partId": "P5",
+            "track": 4,
+            "attacks": 2
+          },
+          {
+            "partId": "P6",
+            "track": 5,
+            "attacks": 2
+          },
+          {
+            "partId": "P7",
+            "track": 6,
+            "attacks": 2
+          },
+          {
+            "partId": "P8",
+            "track": 7,
+            "attacks": 2
+          },
+          {
+            "partId": "P9",
+            "track": 8,
+            "attacks": 2
+          },
+          {
+            "partId": "P10",
+            "track": 9,
+            "attacks": 2
+          }
+        ]
+      },
+      "expected": {
+        "measures": 1,
+        "attacks": 12,
+        "collapsedMidiUnisons": []
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv1048-allegro-finale",
+      "movementId": "allegro-finale",
+      "kind": "allegro",
+      "title": "III. Allegro",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "PDMX v9, MuseScore #4927174 and #3508116",
+          "source": "https://zenodo.org/records/15571083"
+        },
+        "pending": [
+          {
+            "kind": "comparison",
+            "measure": "15",
+            "description": "The #4927174 MusicXML and ten native MIDI tracks agree through both reprises, but Violin I plays C-sharp5 on beat 2 of m. 15. Rust p. 77 prints C-natural5 there. The #3508116 alternate omits the second reprise and disagrees with the printed Violin I in m. 9. A verified same-edition pair is pending."
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -58,6 +58,10 @@ const violinPartita = `${packageName}/works/bwv1002`;
 const violinPartitaMovements = scoredMovements.filter(({ workId }) => workId === "bwv1002");
 const eMajorPartita = `${packageName}/works/bwv1006`;
 const eMajorMovements = scoredMovements.filter(({ workId }) => workId === "bwv1006");
+const brandenburgWork = `${packageName}/works/bwv1046`;
+const brandenburgMovements = scoredMovements.filter(({ workId }) => workId === "bwv1046");
+const cadence = scoredMovements.find(({ id }) => id === "bwv1048-adagio") ??
+  assert.fail("BWV 1048 Adagio is missing from the source catalogue");
 const goldberg = works.find(({ workId }) => workId === "bwv988") ?? assert.fail("BWV 988 is missing from the source catalogue");
 const goldbergWork = `${packageName}/works/${goldberg.workId}`;
 const goldbergMovements = scoredMovements.filter(({ workId }) => workId === goldberg.workId);
@@ -159,6 +163,11 @@ const scenarios = {
   "concerto-allegro": { movements: [allegroTarget], pitches: [allegroOpening] },
   "concerto-all": { movements: [concertoTarget, largoTarget, allegroTarget],
     pitches: [concertoOpening, largoOpening, allegroOpening], all: `${concertoWork}/all` },
+  "brandenburg-adagio": { movements: [`${packageName}/works/bwv1048/adagio`], pitches: [[firstPitch(cadence)]] },
+  "brandenburg-all": {
+    movements: brandenburgMovements.map(({ movementId }) => `${brandenburgWork}/${movementId}`),
+    pitches: brandenburgMovements.map((movement) => [firstPitch(movement)]), all: `${brandenburgWork}/all`,
+  },
   "mass-movement": { movements: [kyrieTarget], pitches: [kyrieOpening] },
   "mass-all": { movements: [kyrieTarget], pitches: [kyrieOpening], all: `${massWork}/all` },
   "organ-movement": { movements: [organTarget], pitches: [organOpening] },

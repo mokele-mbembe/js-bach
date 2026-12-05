@@ -1,0 +1,131 @@
+{
+  "workId": "bwv1047",
+  "catalogue": {
+    "number": "1047",
+    "label": "BWV 1047",
+    "sortKey": 1047
+  },
+  "title": "Brandenburg Concerto No. 2 in F major",
+  "key": "F major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Brandenburg Concertos",
+  "genre": "concerto",
+  "instrumentation": [
+    "trumpet in F",
+    "recorder",
+    "oboe",
+    "solo violin",
+    "two ripieno violins",
+    "viola",
+    "violone",
+    "violoncello and harpsichord continuo"
+  ],
+  "aliases": [
+    "BWV 1047",
+    "Brandenburg Concerto No. 2"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "unavailable",
+  "movements": [
+    {
+      "id": "bwv1047-allegro",
+      "movementId": "allegro",
+      "kind": "allegro",
+      "title": "Allegro",
+      "key": "F major",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Wilhelm Rust, Bach-Gesellschaft Vol. 19, 1871, pp. 33–45",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/5/5d/IMSLP02040-BWV1047.pdf",
+          "sha256": "ae3d2ca305f8cbc78f60ae98c3a586324f348f4cc55d8711278035352b0f1156"
+        },
+        "pending": [
+          {
+            "kind": "pitch",
+            "measure": "10",
+            "description": "Rust p. 34 prints a final F2 eighth in the violone. PDMX #4572781 omits that attack in both score and native MIDI."
+          },
+          {
+            "kind": "pitch",
+            "measure": "20",
+            "description": "Rust p. 35 has E5 on the fourth quarter beat in Ripieno Violin II. PDMX #4572781 supplies C5."
+          },
+          {
+            "kind": "transposition",
+            "measure": "pickup",
+            "description": "The trumpet's written C4 must sound F4 (MIDI 65). Mutopia #1680 and PDMX #1634641 produce MIDI 53, and the latter also has an unmatched native MIDI release at tick 59,760."
+          },
+          {
+            "kind": "pitch",
+            "measure": "95",
+            "description": "Mutopia #1680 differs from Rust p. 43 at the written E5 and G5 trumpet notes, even after accounting for its octave discrepancy."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1047-andante",
+      "movementId": "andante",
+      "kind": "andante",
+      "title": "Andante",
+      "key": "D minor",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Wilhelm Rust, Bach-Gesellschaft Vol. 19, 1871, pp. 46–47",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/5/5d/IMSLP02040-BWV1047.pdf",
+          "sha256": "ae3d2ca305f8cbc78f60ae98c3a586324f348f4cc55d8711278035352b0f1156"
+        },
+        "pending": [
+          {
+            "kind": "pitch",
+            "measure": "7",
+            "description": "Rust p. 46 and Bach’s autograph Am.B. 78 f. 22r both give E5–D5 on oboe and a final F3 eighth in the continuo. Mutopia #1680's score and MIDI use D5–C5 and G3."
+          },
+          {
+            "kind": "pitch",
+            "measure": "16",
+            "description": "Rust p. 46 prints D3 as the second continuo eighth. PDMX #4572781 has C3 and its native MIDI also has unexplained principal attacks."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1047-allegro-assai",
+      "movementId": "allegro-assai",
+      "kind": "allegro-assai",
+      "title": "Allegro assai",
+      "key": "F major",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Wilhelm Rust, Bach-Gesellschaft Vol. 19, 1871, pp. 48–56",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/5/5d/IMSLP02040-BWV1047.pdf",
+          "sha256": "ae3d2ca305f8cbc78f60ae98c3a586324f348f4cc55d8711278035352b0f1156"
+        },
+        "pending": [
+          {
+            "kind": "pitch",
+            "measure": "79",
+            "description": "Rust p. 53 prints C5 on the final trumpet eighth, sounding F5. PDMX #4572781 instead writes D5 and sounds G5 in both score and MIDI."
+          },
+          {
+            "kind": "transposition",
+            "measure": "1",
+            "description": "The opening written trumpet C5–G5 must sound F5–C6 (MIDI 77/84). Mutopia #1680 sounds an octave low."
+          },
+          {
+            "kind": "pitch",
+            "measure": "5",
+            "description": "Rust p. 48 prints a final trumpet E5 sixteenth. Mutopia #1680 writes D5."
+          }
+        ]
+      }
+    }
+  ]
+}
