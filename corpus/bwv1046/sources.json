@@ -1,0 +1,382 @@
+{
+  "workId": "bwv1046",
+  "catalogue": {
+    "number": "1046",
+    "label": "BWV 1046",
+    "sortKey": 1046
+  },
+  "title": "Brandenburg Concerto No. 1 in F major",
+  "key": "F major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Brandenburg Concertos",
+  "genre": "concerto",
+  "instrumentation": [
+    "two hunting horns in F",
+    "three oboes",
+    "bassoon",
+    "violino piccolo",
+    "two violins",
+    "viola",
+    "violoncello",
+    "violone and continuo"
+  ],
+  "aliases": [
+    "BWV 1046",
+    "Brandenburg Concerto No. 1"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "allegro",
+  "movements": [
+    {
+      "id": "bwv1046-allegro",
+      "movementId": "allegro",
+      "kind": "allegro",
+      "title": "Allegro",
+      "key": "F major",
+      "availability": "playable",
+      "verification": {
+        "tier": 1
+      },
+      "score": {
+        "file": "verits99-5856348-reviewed.mxl",
+        "sha256": "8a958dbb8a10b58a2b523d38485995cdcd6525e300db83772432e7cedbcd70ab",
+        "edition": "PDMX v9, MuseScore #5856348",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "source": "https://zenodo.org/records/15571083",
+        "upstream": "https://musescore.com/user/13172/scores/5856348",
+        "licenseNotes": "PDMX v9 records CC0 1.0 with no license conflict. The original score carries no conflicting rights statement. The derived excerpt preserves audited printed markings in supported MusicXML forms.",
+        "measureRange": [
+          0,
+          84
+        ],
+        "editionNotes": "Rust pp. 3–12 show the unnamed first movement in alla breve and the printed closing fermatas omitted by the digital edition. The source heading reads Allegretto. Written notes C4 in Corno II and G4 in Corno I sound F3 and C4. The opening written piccolo arpeggio D4–F♯4–A4 sounds F4–A4–C5, matching Violin I. The shared low line retains the native 16-foot violone convention.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "verits99-5856348.mxl",
+              "sha256": "10c7fcccc9b5f257e89f7cadadf585d0f5cc697f548f94c8b5a5e053f86db192",
+              "url": "https://zenodo.org/records/15571083"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-movements.mjs",
+            "sha256": "756f65d12112291769f09dc4fc12860fc07561a62f8f4fe1909bc7c0e5d230d1"
+          },
+          "steps": [
+            "Read the byte-identical PDMX v9 archive member mxl/1/12/QmbBwXeQbDgTbHZg3aB6n2bXUhpVs9ZSMDX3awLdtEk9UU.mxl; retain the first 123 aligned measures in all twelve parts.",
+            "Preserve the source mezzo-forte markings as printed words and translate printed dash pairs to dashed brackets with the same anchors. Preserve the four reviewed articulation annotations as other-notation at their source positions. All note pitches, timing, ties, transposition and sound instructions are unchanged.",
+            "Write a deterministic MusicXML container. The declared measure range selects the movement with inherited attributes."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "allegro.reference.mid",
+        "sha256": "1f92ec51a753fd4102fead887794863e2b7684aa4286ede360dc7e18099070dc",
+        "edition": "PDMX v9, MuseScore #5856348",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "source": "https://zenodo.org/records/15571083",
+        "typesetter": "verits99",
+        "engraving": "Native PDMX v9 track events in the half-open MIDI window [0, 161280) at 480 PPQ, rebased to tick 0. The original twelve-track order is retained.",
+        "repeatMode": "performed",
+        "conversion": {
+          "tool": {
+            "name": "Node.js with midi-file",
+            "version": "22.23.5 / 1.2.4"
+          },
+          "sources": [
+            {
+              "file": "verits99-5856348.mid",
+              "sha256": "5a760f7f0f2d6d411897604de5dc9f2d60e0042a6d9a0d4df3a8fd9324451ba2",
+              "url": "https://zenodo.org/records/15571083"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-movements.mjs",
+            "sha256": "756f65d12112291769f09dc4fc12860fc07561a62f8f4fe1909bc7c0e5d230d1"
+          },
+          "steps": [
+            "Read the byte-identical PDMX v9 archive member mid/1/12/QmbBwXeQbDgTbHZg3aB6n2bXUhpVs9ZSMDX3awLdtEk9UU.mid.",
+            "Extract native MIDI ticks [0, 161280) on each physical track, then rebase to tick 0 without retiming individual notes.",
+            "Verify complete attack and release pairs on every track and preserve the native track order. End each extracted physical track at the movement boundary."
+          ]
+        },
+        "partTracks": [
+          {
+            "partId": "P1",
+            "track": 0,
+            "attacks": 461
+          },
+          {
+            "partId": "P2",
+            "track": 1,
+            "attacks": 426
+          },
+          {
+            "partId": "P3",
+            "track": 2,
+            "attacks": 807
+          },
+          {
+            "partId": "P4",
+            "track": 3,
+            "attacks": 653
+          },
+          {
+            "partId": "P5",
+            "track": 4,
+            "attacks": 540
+          },
+          {
+            "partId": "P6",
+            "track": 5,
+            "attacks": 676
+          },
+          {
+            "partId": "P7",
+            "track": 6,
+            "attacks": 772
+          },
+          {
+            "partId": "P8",
+            "track": 7,
+            "attacks": 755
+          },
+          {
+            "partId": "P9",
+            "track": 8,
+            "attacks": 621
+          },
+          {
+            "partId": "P10",
+            "track": 9,
+            "attacks": 497
+          },
+          {
+            "partId": "P11",
+            "track": 10,
+            "attacks": 682
+          },
+          {
+            "partId": "P12",
+            "track": 11,
+            "attacks": 659
+          }
+        ]
+      },
+      "expected": {
+        "measures": 84,
+        "attacks": 4704
+      }
+    },
+    {
+      "id": "bwv1046-adagio",
+      "movementId": "adagio",
+      "kind": "adagio",
+      "title": "Adagio",
+      "key": "D minor",
+      "availability": "playable",
+      "verification": {
+        "tier": 1
+      },
+      "score": {
+        "file": "verits99-5856348-reviewed.mxl",
+        "sha256": "8a958dbb8a10b58a2b523d38485995cdcd6525e300db83772432e7cedbcd70ab",
+        "edition": "PDMX v9, MuseScore #5856348",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "source": "https://zenodo.org/records/15571083",
+        "upstream": "https://musescore.com/user/13172/scores/5856348",
+        "licenseNotes": "PDMX v9 records CC0 1.0 with no license conflict. The original score carries no conflicting rights statement. The derived excerpt preserves audited printed markings in supported MusicXML forms.",
+        "measureRange": [
+          84,
+          123
+        ],
+        "editionNotes": "Rust pp. 13–16 show the 3/4 Adagio, A-major opening sonority, silent horns, and Phrygian half cadence on A. The piccolo enters on written A♯4, sounding C♯5 in unison with Violin I. The native violone convention places its opening A one octave below cello. Rust prints terminal fermatas throughout the ensemble; the digital edition gives P12 the closing fermata and P1 an explicit caesura.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "verits99-5856348.mxl",
+              "sha256": "10c7fcccc9b5f257e89f7cadadf585d0f5cc697f548f94c8b5a5e053f86db192",
+              "url": "https://zenodo.org/records/15571083"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-movements.mjs",
+            "sha256": "756f65d12112291769f09dc4fc12860fc07561a62f8f4fe1909bc7c0e5d230d1"
+          },
+          "steps": [
+            "Read the byte-identical PDMX v9 archive member mxl/1/12/QmbBwXeQbDgTbHZg3aB6n2bXUhpVs9ZSMDX3awLdtEk9UU.mxl; retain the first 123 aligned measures in all twelve parts.",
+            "Preserve the source mezzo-forte markings as printed words and translate printed dash pairs to dashed brackets with the same anchors. Preserve the four reviewed articulation annotations as other-notation at their source positions. All note pitches, timing, ties, transposition and sound instructions are unchanged.",
+            "Write a deterministic MusicXML container. The declared measure range selects the movement with inherited attributes."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "adagio.reference.mid",
+        "sha256": "4641a5fce4593d3449b1cefe7a2d5510343d5332a2fca833c16026bd7e30f8a4",
+        "edition": "PDMX v9, MuseScore #5856348",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "source": "https://zenodo.org/records/15571083",
+        "typesetter": "verits99",
+        "engraving": "Native PDMX v9 track events in the half-open MIDI window [162720, 218880) at 480 PPQ, rebased to tick 0. The original twelve-track order is retained.",
+        "repeatMode": "performed",
+        "conversion": {
+          "tool": {
+            "name": "Node.js with midi-file",
+            "version": "22.23.5 / 1.2.4"
+          },
+          "sources": [
+            {
+              "file": "verits99-5856348.mid",
+              "sha256": "5a760f7f0f2d6d411897604de5dc9f2d60e0042a6d9a0d4df3a8fd9324451ba2",
+              "url": "https://zenodo.org/records/15571083"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-movements.mjs",
+            "sha256": "756f65d12112291769f09dc4fc12860fc07561a62f8f4fe1909bc7c0e5d230d1"
+          },
+          "steps": [
+            "Read the byte-identical PDMX v9 archive member mid/1/12/QmbBwXeQbDgTbHZg3aB6n2bXUhpVs9ZSMDX3awLdtEk9UU.mid.",
+            "Extract native MIDI ticks [162720, 218880) on each physical track, then rebase to tick 0 without retiming individual notes.",
+            "Verify complete attack and release pairs on every track and preserve the native track order. End each extracted physical track at the movement boundary."
+          ]
+        },
+        "partTracks": [
+          {
+            "partId": "P1",
+            "track": 0,
+            "attacks": 0
+          },
+          {
+            "partId": "P2",
+            "track": 1,
+            "attacks": 0
+          },
+          {
+            "partId": "P3",
+            "track": 2,
+            "attacks": 273
+          },
+          {
+            "partId": "P4",
+            "track": 3,
+            "attacks": 96
+          },
+          {
+            "partId": "P5",
+            "track": 4,
+            "attacks": 95
+          },
+          {
+            "partId": "P6",
+            "track": 5,
+            "attacks": 197
+          },
+          {
+            "partId": "P7",
+            "track": 6,
+            "attacks": 258
+          },
+          {
+            "partId": "P8",
+            "track": 7,
+            "attacks": 116
+          },
+          {
+            "partId": "P9",
+            "track": 8,
+            "attacks": 98
+          },
+          {
+            "partId": "P10",
+            "track": 9,
+            "attacks": 97
+          },
+          {
+            "partId": "P11",
+            "track": 10,
+            "attacks": 197
+          },
+          {
+            "partId": "P12",
+            "track": 11,
+            "attacks": 197
+          }
+        ]
+      },
+      "expected": {
+        "measures": 39,
+        "attacks": 1233
+      }
+    },
+    {
+      "id": "bwv1046-allegro-iii",
+      "movementId": "allegro-iii",
+      "kind": "allegro",
+      "title": "Allegro",
+      "key": "F major",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "PDMX v9, MuseScore #5856348",
+          "source": "https://musescore.com/user/13172/scores/5856348"
+        },
+        "pending": [
+          {
+            "kind": "reference",
+            "measure": "m. 17, violino piccolo",
+            "description": "The native #5856348 reference releases MIDI pitch 65 without a matched attack at movement tick 23,280 (whole-file tick 243,600, 480 PPQ). The written 6/8 opening and closing fermata agree with Rust pp. 16–27. A complete matched physical-track reference is still needed."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1046-menuetto",
+      "movementId": "menuetto",
+      "kind": "menuetto",
+      "title": "Menuetto – Trio I – Polacca – Trio II",
+      "key": "F major",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "PDMX v9, MuseScore #5856348",
+          "source": "https://musescore.com/user/13172/scores/5856348"
+        },
+        "pending": [
+          {
+            "kind": "comparison",
+            "measure": "Menuetto Fine and dance reprise boundaries (Rust pp. 27–30)",
+            "description": "Rust prescribes a Menuetto return after each dance, with first and second endings in the Menuetto, Trio I and Polacca. Candidate #5856348 instead copies three Menuetto returns into the written score. Its native MIDI leaves an additional 1,440-tick empty interval before the first Trio I bar that does not follow from the candidate measure sequence. The subsequent pauses, ornaments and return endings need independent alignment."
+          },
+          {
+            "kind": "reference",
+            "measure": "Trio I m. 1 and first Menuetto return",
+            "description": "The first oboe enters at movement MIDI tick 70,560 rather than the 69,120 predicted from the written candidate. Public-domain #3379416 also has conflicting simultaneous tempo declarations at the first Menuetto return and includes a separate editorial harpsichord realization."
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -9,6 +9,7 @@ import { encodeScoreIRBase64 } from "../src/compact-score.js";
 import type { Instrument, ScheduledNote } from "../src/oscillator-player.js";
 import type { PerformanceEvent } from "../src/playback-asset.js";
 import { allegro, checkOrchestralAudio, concerto, kyrie, largo, organ, type OrchestralScore } from "./orchestral-audio-check.js";
+import { brandenburgAudioCases } from "./brandenburg-audio-cases.js";
 import { checkEnsembleAudio, type EnsembleAudioCase } from "./ensemble-audio-check.js";
 
 const packageName = "@mokele-mbembe/js-bach";
@@ -366,7 +367,8 @@ async function checkTransposedPart(page: Page): Promise<void> {
 }
 
 async function checkPartSolos(page: Page, entry: string, score: OrchestralScore): Promise<void> {
-  await page.evaluate(async ({ entry, workId, movementId, label }) => {
+  const parts = score.parts.filter(({ notes }) => notes > 0);
+  await page.evaluate(async ({ entry, workId, movementId, label, soloIds }) => {
     const { getVoices, play } = await import(entry) as BrowserPlayer;
     const voices = await getVoices(workId, { movement: movementId });
     const button = document.createElement("button");
@@ -374,7 +376,8 @@ async function checkPartSolos(page: Page, entry: string, score: OrchestralScore)
     button.textContent = `Play ${label} solo`;
     let index = 0;
     button.onclick = async () => {
-      const part = voices[index++];
+      const soloId = soloIds[index++];
+      const part = voices.find(({ id }) => id === soloId)!;
       const audio = window.jsBachApiAudio;
       audio.starts = [];
       const notes: ScheduledNote[] = [];
@@ -413,10 +416,10 @@ async function checkPartSolos(page: Page, entry: string, score: OrchestralScore)
       }
     };
     document.body.append(button);
-  }, { entry, workId: score.workId, movementId: score.movementId, label: score.label });
+  }, { entry, workId: score.workId, movementId: score.movementId, label: score.label, soloIds: parts.map(({ id }) => id) });
 
   const button = page.locator("#part-solo");
-  for (const [index, { id, name, partId = id, staff, scoreVoice, firstPitch }] of score.parts.entries()) {
+  for (const [index, { id, name, partId = id, staff, scoreVoice, firstPitch }] of parts.entries()) {
     await button.click();
     const completed = await page.waitForFunction((index) => {
       const { dataset } = document.querySelector<HTMLButtonElement>("#part-solo")!;
@@ -851,7 +854,7 @@ export async function checkBrowserApi(browser: Browser, address: string, package
     await checkLongHarpsichordDecay(page, imports[libraryName]);
     await checkTransposedPart(page);
     const ensemble = await checkEnsembleAudio(page);
-    for (const score of [concerto, largo, allegro, kyrie, organ]) {
+    for (const score of [concerto, largo, allegro, kyrie, organ, ...brandenburgAudioCases()]) {
       await checkPartSolos(page, imports[libraryName], score);
       ensemble.push(await checkOrchestralAudio(page, imports[libraryName], score));
     }

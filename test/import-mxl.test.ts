@@ -6,6 +6,7 @@ import { wtcMovementIds } from "../scripts/corpus-baseline.js";
 import { importMusicXml, importMxl } from "../src/import-mxl.js";
 import { getScoreAttacks, midiPitch, type Attack, type NoteEvent, type ScoreIR } from "../src/score-ir.js";
 import { readCollapsedMidiUnisons } from "../scripts/source-attack-anchors.js";
+import { verifyPartMidiAttacks } from "../scripts/part-source-attacks.js";
 import { attackKey, compareSourceAttacks, describeMidiDifferences, reconcileShiftedMidiAttacks,
   verifyCollapsedMidiUnisons } from "../scripts/source-attacks.js";
 
@@ -22,7 +23,10 @@ for (const movement of movements) {
     const score = readMovementScore(movement);
     if (wtcMovementIds.includes(movement.id)) assert.equal(score.workNumber, movement.catalogue.label);
     assert.equal(score.measures.length, movement.expected.measures);
-    const comparison = compareSourceAttacks(score, readCorpusFile(movement.referenceMidi), movement.referenceMidi);
+    const midi = readCorpusFile(movement.referenceMidi);
+    const comparison = compareSourceAttacks(score, midi, movement.referenceMidi);
+    const { partTracks } = movement.referenceMidi;
+    if (partTracks) verifyPartMidiAttacks(score, midi, movement.referenceMidi, partTracks);
     if (movement.expected.collapsedMidiUnisons !== undefined) {
       verifyCollapsedMidiUnisons(comparison, movement.expected.collapsedMidiUnisons);
     }

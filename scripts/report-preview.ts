@@ -7,6 +7,7 @@ import { dirname, join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { chromium, type Page, type Request } from "playwright";
 import { checkBrowserApi } from "./browser-api-check.js";
+import { brandenburgAudioCases } from "./brandenburg-audio-cases.js";
 import { compactMovementFiles } from "./compact-package.js";
 import { works, type CorpusWork } from "./corpus.js";
 import { allegro, concerto, kyrie, largo, organ, type OrchestralScore } from "./orchestral-audio-check.js";
@@ -262,6 +263,11 @@ async function checkOrchestralDemo(page: Page, address: string, requests: Reques
   assert.equal(new Set(swatches).size, parts.length, "Each part must have its own piano-roll color");
   const gainBefore = await page.evaluate(() => window.jsBachVoiceGainChanges.length);
   const panBefore = await page.evaluate(() => window.jsBachVoicePanChanges.length);
+  if (score.durationSeconds < 10) {
+    const rate = page.locator("#tempo-rate");
+    await rate.fill("0.5");
+    await rate.press("Tab");
+  }
   await play(page, title);
   const spread = panel.getByRole("button", { name: "Spread voices" });
   await spread.click();
@@ -453,12 +459,15 @@ async function checkDemo(address: string, packageRoot: string) {
       await checkCollectionDeepLinks(page, address, requests, "Cello Suites"),
       await checkCollectionDeepLinks(page, address, requests, "Goldberg Variations"),
       await checkCollectionDeepLinks(page, address, requests, "Violin Concertos"),
+      await checkCollectionDeepLinks(page, address, requests, "Brandenburg Concertos"),
       await checkCollectionDeepLinks(page, address, requests, soloViolinCollection),
     ];
     const mixedViolinWorks = works.filter(({ collection, availability, movements }) => collection === soloViolinCollection &&
       availability === "playable" && movements.some((movement) => movement.availability === "unavailable"));
     for (const work of mixedViolinWorks) await checkSoloViolinSelection(page, address, requests, work);
-    for (const score of [concerto, largo, allegro, kyrie, organ]) await checkOrchestralDemo(page, address, requests, score);
+    for (const score of [concerto, largo, allegro, kyrie, organ, ...brandenburgAudioCases()]) {
+      await checkOrchestralDemo(page, address, requests, score);
+    }
     await checkPreviewRaces(browser, address);
     await checkUnifiedDemo(browser, address);
     const goldberg = works.find(({ workId }) => workId === "bwv988");
