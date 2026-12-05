@@ -293,8 +293,9 @@ async function checkOrchestralDemo(page: Page, address: string, requests: Reques
   await play(page, `${title} · ${solo.name}`);
   assert.deepEqual(corpusPaths(), [...expectedPaths], "Playback and solo must share the selected score");
   const unavailable = work.movements.filter(({ availability }) => availability === "unavailable");
+  const chooseMovement = (id: string) => page.locator(`#movement-choices label:has(input[value="${id}"])`).click();
   for (const entry of unavailable) {
-    await page.locator("#movement-choices").getByText(`${entry.title} · Unavailable`, { exact: true }).click();
+    await chooseMovement(entry.movementId);
     await waitForUnavailableMovement(page, entry.title);
     assert.ok(await page.locator("#stop").isDisabled());
     assert.ok(await panel.isHidden());
@@ -303,7 +304,7 @@ async function checkOrchestralDemo(page: Page, address: string, requests: Reques
     assert.deepEqual(corpusPaths(), [...expectedPaths], `${entry.id} must fetch only work metadata on the first unavailable selection`);
   }
   if (unavailable.length > 0) {
-    await page.locator("#movement-choices").getByText(title, { exact: true }).click();
+    await chooseMovement(movementId);
     await play(page, title);
   }
   await page.locator("#stop").click();

@@ -12,16 +12,16 @@ import { decodeScoreIR, encodeScoreIR } from "../src/compact-score.js";
 import { importMusicXml } from "../src/import-mxl.js";
 import { midiPitch, soundingNotes, type ScoreIR } from "../src/score-ir.js";
 
-const batch = new Set(["bwv1046", "bwv1047", "bwv1048"]);
-const worksInBatch = works.filter(({ workId }) => batch.has(workId));
+const collection = "Brandenburg Concertos";
+const worksInBatch = works.filter((work) => work.collection === collection);
 const scores = movements.filter((movement) => worksInBatch.some(({ workId }) => movement.workId === workId));
 
-test("the first three Brandenburg concertos preserve all ten catalogue positions", () => {
+test("the six Brandenburg concertos preserve all 19 catalogue positions", () => {
   assert.deepEqual(worksInBatch.map(({ workId, genre, movements }) => [workId, genre, movements.length]), [
     ["bwv1046", "concerto", 4], ["bwv1047", "concerto", 3], ["bwv1048", "concerto", 3],
+    ["bwv1049", "concerto", 3], ["bwv1050", "concerto", 3], ["bwv1051", "concerto", 3],
   ]);
   for (const work of worksInBatch) {
-    assert.equal(work.collection, "Brandenburg Concertos");
     const first = work.movements.find(({ availability }) => availability === "playable");
     assert.equal(work.defaultMovementId, first?.movementId, work.workId);
     for (const movement of work.movements) {
@@ -98,6 +98,22 @@ test("BWV 1048 Adagio preserves just the two printed chords on all ten staves", 
   assert.equal(all.length, 20);
 });
 
+test("BWV 1051 retains the independent gamba, cello and low continuo registers", () => {
+  for (const [id, first] of [
+    ["bwv1051-allegro", [70, 70, 62, 53, 46, 34]],
+    ["bwv1051-allegro-finale", [65, 65, 65, 62, 58, 46]],
+  ] as const) {
+    const score = writtenScore(id);
+    assert.deepEqual(score.parts?.map(({ name }) => name), [
+      "Viola da braccio I", "Viola da braccio II", "Viola da gamba I", "Viola da gamba II", "Violoncello", "Violone e Cembalo",
+    ]);
+    const notes = [...soundingNotes(score)];
+    assert.deepEqual(score.parts?.map(({ id }) => notes.find(({ note }) => note.partId === id && !note.grace && !note.tieStop)?.pitch),
+      first);
+    assert.ok(score.measures.every(({ attributeChanges }) => !attributeChanges?.some(({ transposes }) => transposes?.length)));
+  }
+});
+
 test("physical tracks reject swaps and missing unisons that pooled pitch locations cannot detect", () => {
   const note = (partId: string, step: "C" | "D", offsetTicks: number) => ({
     kind: "note" as const, pitch: { step, alter: 0, octave: 5 }, partId, offsetTicks, durationTicks: 2,
@@ -120,6 +136,29 @@ test("physical tracks reject swaps and missing unisons that pooled pitch locatio
   assert.throws(() => verifyPartMidiAttacks(score, midi, {}, baseline.map((row) => ({ ...row, track: 1 - row.track }))),
     /Missing written attacks/);
   assert.throws(() => verifyPartMidiAttacks(score, encode([tracks[0], []]), {}, baseline), /Missing written attacks in P2/);
+});
+
+test("a physical-track ornament exception locks the written anchor, attack and multiplicity", () => {
+  const notes = `<note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration>
+    <notations><ornaments><trill-mark/></ornaments></notations></note>`;
+  const score = importMusicXml(`<score-partwise version="4.0"><part-list>
+    <score-part id="P1"><part-name>Trill part</part-name></score-part><score-part id="P2"><part-name>Other part</part-name></score-part>
+    </part-list><part id="P1"><measure number="1"><attributes><divisions>4</divisions></attributes>${notes}</measure></part>
+    <part id="P2"><measure number="1"><attributes><divisions>4</divisions></attributes>
+    <forward><duration>1</duration></forward><note><pitch><step>D</step><octave>5</octave></pitch><duration>3</duration></note>
+    </measure></part></score-partwise>`);
+  const noteOn = (deltaTime: number, noteNumber: number): MidiEvent => ({ type: "noteOn", channel: 0, velocity: 64, deltaTime, noteNumber });
+  const noteOff = (deltaTime: number, noteNumber: number): MidiEvent => ({ type: "noteOff", channel: 0, velocity: 0, deltaTime, noteNumber });
+  const firstTrack = [noteOn(0, 72), noteOn(1, 74), noteOff(1, 74), noteOff(2, 72)];
+  const midi = (track: MidiEvent[]) => Uint8Array.from(writeMidi({ header: { format: 1, numTracks: 2, ticksPerBeat: 4 },
+    tracks: [track, [noteOn(1, 74), noteOff(3, 74)]] }));
+  const exact = { anchorTick: 0, anchorPitch: 72, attacks: [{ tick: 1, midiPitch: 74 }] };
+  const baseline = (ornaments: typeof exact[]) => [{ partId: "P1", track: 0, attacks: 1, ornaments }, { partId: "P2", track: 1, attacks: 1 }];
+  verifyPartMidiAttacks(score, midi(firstTrack), {}, baseline([exact]));
+  assert.throws(() => verifyPartMidiAttacks(score, midi(firstTrack), {}, baseline([])), /Unexpected MIDI-only attacks in P1/);
+  assert.throws(() => verifyPartMidiAttacks(score, midi(firstTrack), {}, baseline([{ ...exact, anchorTick: 1 }])), /match one written anchor/);
+  assert.throws(() => verifyPartMidiAttacks(score, midi([noteOn(0, 72), noteOn(1, 74), noteOn(0, 74),
+    noteOff(1, 74), noteOff(0, 74), noteOff(2, 72)]), {}, baseline([exact])), /must have multiplicity one/);
 });
 
 test("Brandenburg Node source recipes reproduce their locked outputs", () => {

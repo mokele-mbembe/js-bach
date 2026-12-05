@@ -1,0 +1,110 @@
+{
+  "workId": "bwv1049",
+  "catalogue": {
+    "number": "1049",
+    "label": "BWV 1049",
+    "sortKey": 1049
+  },
+  "title": "Brandenburg Concerto No. 4 in G major",
+  "key": "G major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Brandenburg Concertos",
+  "genre": "concerto",
+  "instrumentation": [
+    "two recorders",
+    "solo violin",
+    "two ripieno violins",
+    "viola",
+    "violoncello",
+    "violone",
+    "harpsichord continuo"
+  ],
+  "aliases": [
+    "BWV 1049",
+    "Brandenburg Concerto No. 4"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "unavailable",
+  "movements": [
+    {
+      "id": "bwv1049-allegro",
+      "movementId": "allegro",
+      "kind": "allegro",
+      "title": "Allegro",
+      "key": "G major",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Wilhelm Rust, Bach-Gesellschaft Vol. 19, 1871, pp. 85–105",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/8/8d/IMSLP02042-BWV1049.pdf",
+          "sha256": "0e9a4acbdc73939bdb39065b735826454d223b6fe369ea7f7e8e81e83c05c90a"
+        },
+        "pending": [
+          {
+            "kind": "comparison",
+            "measure": "162",
+            "description": "Rust p. 92 and Bach's dedication autograph Am.B. 78 (IMSLP #247189, PDF p. 9) both mark G-sharp5 at the first recorder's trill. PDMX #5855137 and the pinned OpenScore transcription write G5, and the PDMX recorder track attacks MIDI 79 at tick 116,160 and repeatedly returns to it in the trill. A score and native reference that agree with the written sharp are pending."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1049-andante",
+      "movementId": "andante",
+      "kind": "andante",
+      "title": "Andante",
+      "key": "E minor",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Wilhelm Rust, Bach-Gesellschaft Vol. 19, 1871, pp. 106–109",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/8/8d/IMSLP02042-BWV1049.pdf",
+          "sha256": "0e9a4acbdc73939bdb39065b735826454d223b6fe369ea7f7e8e81e83c05c90a"
+        },
+        "pending": [
+          {
+            "kind": "comparison",
+            "measure": "1",
+            "description": "Rust p. 106 starts a full 3/4 bar with the E2–E3–E4 continuo. PDMX #5855137 puts the start in source m. 428 of the Allegro and moves the change to 3/4 into the bar. The native bass notes struck at tick 307,920 and released at 309,839 belong to the Andante."
+          },
+          {
+            "kind": "reference",
+            "measure": "source m. 14",
+            "description": "PDMX #5855137 has 36 unpaired releases in the Andante. The first is A5 on the principal violin and first ripieno violin tracks at native tick 326,880 (480 PPQ). OpenScore #5382630 needs an independently licensed matching native MIDI."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1049-presto",
+      "movementId": "presto",
+      "kind": "presto",
+      "title": "Presto",
+      "key": "G major",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Wilhelm Rust, Bach-Gesellschaft Vol. 19, 1871, pp. 110–124",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/8/8d/IMSLP02042-BWV1049.pdf",
+          "sha256": "0e9a4acbdc73939bdb39065b735826454d223b6fe369ea7f7e8e81e83c05c90a"
+        },
+        "pending": [
+          {
+            "kind": "comparison",
+            "measure": "1 and 244",
+            "description": "Rust p. 110 opens with a quarter rest before the cello and continuo figures, and p. 124 closes with an all-part fermata. PDMX #5855137 m. 1 omits the bass rests and m. 244 is a silent bar. A source with the printed boundaries is needed."
+          },
+          {
+            "kind": "reference",
+            "measure": "source m. 35",
+            "description": "PDMX #5855137 has 42 unpaired releases in the Presto, starting with A4 on the principal violin and first ripieno violin tracks at native tick 478,560 (480 PPQ). OpenScore #5382631 needs an independently licensed matching native MIDI."
+          }
+        ]
+      }
+    }
+  ]
+}

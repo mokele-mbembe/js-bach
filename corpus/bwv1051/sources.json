@@ -1,0 +1,730 @@
+{
+  "workId": "bwv1051",
+  "catalogue": {
+    "number": "1051",
+    "label": "BWV 1051",
+    "sortKey": 1051
+  },
+  "title": "Brandenburg Concerto No. 6 in B-flat major",
+  "key": "B-flat major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Brandenburg Concertos",
+  "genre": "concerto",
+  "instrumentation": [
+    "two violas da braccio",
+    "two violas da gamba",
+    "violoncello",
+    "violone and harpsichord continuo"
+  ],
+  "aliases": [
+    "BWV 1051",
+    "Brandenburg Concerto No. 6"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "allegro",
+  "movements": [
+    {
+      "id": "bwv1051-allegro",
+      "movementId": "allegro",
+      "kind": "allegro",
+      "title": "Allegro",
+      "key": "B-flat major",
+      "availability": "playable",
+      "verification": {
+        "tier": 1
+      },
+      "score": {
+        "file": "allegro.mxl",
+        "sha256": "a06a8ef3f01faf5ed2e975d08eacab9a37d1bd6ffa90090e3392e1f4bd90b276",
+        "edition": "PDMX v9, MuseScore #4566751",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "source": "https://zenodo.org/records/15571083",
+        "upstream": "https://musescore.com/user/13172/scores/4566751",
+        "licenseNotes": "PDMX v9 marks the original pair CC0 1.0 with no license conflict. The MusicXML identification has no rights restriction. The edited movement slice retains the source attribution.",
+        "editionNotes": "Rust pp. 167–177 give 130 alla breve measures and the final quarter-note fermatas. The two viola entrances, gambas, upper bass and concluding chord match the independent printed anchors. The shared bottom line uses the candidate’s 16-foot violone register instead of adding a separate realized keyboard part. The CC0 edition contains additional editorial trill marks and retains its own verified native ornament realizations.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "verits99-4566751.mxl",
+              "sha256": "2419911bbc0f9259f02e2a7ccf1a9f3b62ce75123e3a92040a246f1f297d7227",
+              "url": "https://zenodo.org/records/15571083"
+            },
+            {
+              "file": "verits99-4566751.mid",
+              "sha256": "652e869a0581b9a4cfdfa3a18a3fb5331119a46c7453f0c143ddb111c93a34d7",
+              "url": "https://zenodo.org/records/15571083"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-movements.mjs",
+            "sha256": "87e76ec9426c833f003a6d6ae2fd41cf1c715c48333b013c544183987b49b828"
+          },
+          "steps": [
+            "Read and verify the PDMX v9 CC0 MusicXML and its unchanged native six-track MIDI.",
+            "Extract source measures 1–130 with their original meter, tempo, notes and fermatas.",
+            "Label the six physical staves distinctly in Rust’s order without changing instrument metadata or sounding octaves."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "verits99-4566751.mid",
+        "sha256": "652e869a0581b9a4cfdfa3a18a3fb5331119a46c7453f0c143ddb111c93a34d7",
+        "edition": "PDMX v9, MuseScore #4566751",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "source": "https://zenodo.org/records/15571083",
+        "upstream": "https://musescore.com/user/13172/scores/4566751",
+        "typesetter": "verits99 / MuseScore",
+        "engraving": "Unmodified six-track MuseScore export at 480 PPQ. Physical track indices are zero-based and each ornament attack is specified in movement-local MIDI ticks.",
+        "tickRange": [
+          0,
+          249600
+        ],
+        "partTracks": [
+          {
+            "partId": "P1",
+            "track": 0,
+            "attacks": 1606,
+            "ornaments": [
+              {
+                "anchorTick": 45600,
+                "anchorPitch": 69,
+                "attacks": [
+                  {
+                    "tick": 45660,
+                    "midiPitch": 70
+                  },
+                  {
+                    "tick": 45720,
+                    "midiPitch": 69
+                  },
+                  {
+                    "tick": 45780,
+                    "midiPitch": 70
+                  }
+                ]
+              },
+              {
+                "anchorTick": 74400,
+                "anchorPitch": 64,
+                "attacks": [
+                  {
+                    "tick": 74459,
+                    "midiPitch": 65
+                  },
+                  {
+                    "tick": 74519,
+                    "midiPitch": 64
+                  },
+                  {
+                    "tick": 74580,
+                    "midiPitch": 65
+                  },
+                  {
+                    "tick": 74639,
+                    "midiPitch": 64
+                  },
+                  {
+                    "tick": 74699,
+                    "midiPitch": 65
+                  }
+                ]
+              },
+              {
+                "anchorTick": 98400,
+                "anchorPitch": 71,
+                "attacks": [
+                  {
+                    "tick": 98459,
+                    "midiPitch": 72
+                  },
+                  {
+                    "tick": 98519,
+                    "midiPitch": 71
+                  },
+                  {
+                    "tick": 98580,
+                    "midiPitch": 72
+                  },
+                  {
+                    "tick": 98639,
+                    "midiPitch": 71
+                  },
+                  {
+                    "tick": 98699,
+                    "midiPitch": 72
+                  }
+                ]
+              },
+              {
+                "anchorTick": 137760,
+                "anchorPitch": 66,
+                "attacks": [
+                  {
+                    "tick": 137819,
+                    "midiPitch": 67
+                  },
+                  {
+                    "tick": 137879,
+                    "midiPitch": 66
+                  },
+                  {
+                    "tick": 137940,
+                    "midiPitch": 67
+                  },
+                  {
+                    "tick": 137999,
+                    "midiPitch": 66
+                  },
+                  {
+                    "tick": 138059,
+                    "midiPitch": 67
+                  }
+                ]
+              },
+              {
+                "anchorTick": 151200,
+                "anchorPitch": 66,
+                "attacks": [
+                  {
+                    "tick": 151259,
+                    "midiPitch": 67
+                  },
+                  {
+                    "tick": 151319,
+                    "midiPitch": 66
+                  },
+                  {
+                    "tick": 151380,
+                    "midiPitch": 67
+                  },
+                  {
+                    "tick": 151439,
+                    "midiPitch": 66
+                  },
+                  {
+                    "tick": 151499,
+                    "midiPitch": 67
+                  }
+                ]
+              },
+              {
+                "anchorTick": 209760,
+                "anchorPitch": 72,
+                "attacks": [
+                  {
+                    "tick": 209819,
+                    "midiPitch": 74
+                  },
+                  {
+                    "tick": 209879,
+                    "midiPitch": 72
+                  },
+                  {
+                    "tick": 209940,
+                    "midiPitch": 74
+                  },
+                  {
+                    "tick": 209999,
+                    "midiPitch": 72
+                  },
+                  {
+                    "tick": 210059,
+                    "midiPitch": 74
+                  }
+                ]
+              },
+              {
+                "anchorTick": 217440,
+                "anchorPitch": 69,
+                "attacks": [
+                  {
+                    "tick": 217499,
+                    "midiPitch": 70
+                  },
+                  {
+                    "tick": 217559,
+                    "midiPitch": 69
+                  },
+                  {
+                    "tick": 217620,
+                    "midiPitch": 70
+                  },
+                  {
+                    "tick": 217679,
+                    "midiPitch": 69
+                  },
+                  {
+                    "tick": 217739,
+                    "midiPitch": 70
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "partId": "P2",
+            "track": 1,
+            "attacks": 1449,
+            "ornaments": [
+              {
+                "anchorTick": 45600,
+                "anchorPitch": 64,
+                "attacks": [
+                  {
+                    "tick": 45659,
+                    "midiPitch": 65
+                  },
+                  {
+                    "tick": 45719,
+                    "midiPitch": 64
+                  },
+                  {
+                    "tick": 45780,
+                    "midiPitch": 65
+                  },
+                  {
+                    "tick": 45839,
+                    "midiPitch": 64
+                  },
+                  {
+                    "tick": 45899,
+                    "midiPitch": 65
+                  }
+                ]
+              },
+              {
+                "anchorTick": 74400,
+                "anchorPitch": 67,
+                "attacks": [
+                  {
+                    "tick": 74459,
+                    "midiPitch": 69
+                  },
+                  {
+                    "tick": 74519,
+                    "midiPitch": 67
+                  },
+                  {
+                    "tick": 74580,
+                    "midiPitch": 69
+                  },
+                  {
+                    "tick": 74639,
+                    "midiPitch": 67
+                  },
+                  {
+                    "tick": 74699,
+                    "midiPitch": 69
+                  }
+                ]
+              },
+              {
+                "anchorTick": 123360,
+                "anchorPitch": 57,
+                "attacks": [
+                  {
+                    "tick": 123419,
+                    "midiPitch": 58
+                  },
+                  {
+                    "tick": 123479,
+                    "midiPitch": 57
+                  },
+                  {
+                    "tick": 123540,
+                    "midiPitch": 58
+                  },
+                  {
+                    "tick": 123599,
+                    "midiPitch": 57
+                  },
+                  {
+                    "tick": 123659,
+                    "midiPitch": 58
+                  }
+                ]
+              },
+              {
+                "anchorTick": 137760,
+                "anchorPitch": 57,
+                "attacks": [
+                  {
+                    "tick": 137819,
+                    "midiPitch": 58
+                  },
+                  {
+                    "tick": 137879,
+                    "midiPitch": 57
+                  },
+                  {
+                    "tick": 137940,
+                    "midiPitch": 58
+                  },
+                  {
+                    "tick": 137999,
+                    "midiPitch": 57
+                  },
+                  {
+                    "tick": 138059,
+                    "midiPitch": 58
+                  }
+                ]
+              },
+              {
+                "anchorTick": 151200,
+                "anchorPitch": 57,
+                "attacks": [
+                  {
+                    "tick": 151259,
+                    "midiPitch": 58
+                  },
+                  {
+                    "tick": 151319,
+                    "midiPitch": 57
+                  },
+                  {
+                    "tick": 151380,
+                    "midiPitch": 58
+                  },
+                  {
+                    "tick": 151439,
+                    "midiPitch": 57
+                  },
+                  {
+                    "tick": 151499,
+                    "midiPitch": 58
+                  }
+                ]
+              },
+              {
+                "anchorTick": 173280,
+                "anchorPitch": 62,
+                "attacks": [
+                  {
+                    "tick": 173339,
+                    "midiPitch": 63
+                  },
+                  {
+                    "tick": 173399,
+                    "midiPitch": 62
+                  },
+                  {
+                    "tick": 173460,
+                    "midiPitch": 63
+                  },
+                  {
+                    "tick": 173519,
+                    "midiPitch": 62
+                  },
+                  {
+                    "tick": 173579,
+                    "midiPitch": 63
+                  }
+                ]
+              },
+              {
+                "anchorTick": 209760,
+                "anchorPitch": 69,
+                "attacks": [
+                  {
+                    "tick": 209819,
+                    "midiPitch": 70
+                  },
+                  {
+                    "tick": 209879,
+                    "midiPitch": 69
+                  },
+                  {
+                    "tick": 209940,
+                    "midiPitch": 70
+                  },
+                  {
+                    "tick": 209999,
+                    "midiPitch": 69
+                  },
+                  {
+                    "tick": 210059,
+                    "midiPitch": 70
+                  }
+                ]
+              },
+              {
+                "anchorTick": 217440,
+                "anchorPitch": 60,
+                "attacks": [
+                  {
+                    "tick": 217499,
+                    "midiPitch": 62
+                  },
+                  {
+                    "tick": 217559,
+                    "midiPitch": 60
+                  },
+                  {
+                    "tick": 217620,
+                    "midiPitch": 62
+                  },
+                  {
+                    "tick": 217679,
+                    "midiPitch": 60
+                  },
+                  {
+                    "tick": 217739,
+                    "midiPitch": 62
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "partId": "P3",
+            "track": 2,
+            "attacks": 980
+          },
+          {
+            "partId": "P4",
+            "track": 3,
+            "attacks": 909
+          },
+          {
+            "partId": "P5",
+            "track": 4,
+            "attacks": 1004
+          },
+          {
+            "partId": "P6",
+            "track": 5,
+            "attacks": 716
+          }
+        ]
+      },
+      "expected": {
+        "measures": 130,
+        "attacks": 6127
+      }
+    },
+    {
+      "id": "bwv1051-adagio-ma-non-tanto",
+      "movementId": "adagio-ma-non-tanto",
+      "kind": "adagio",
+      "title": "Adagio ma non tanto",
+      "key": "E-flat major",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Wilhelm Rust, Bach-Gesellschaft Vol. 19 (1871), pp. 178–181",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/f/fd/IMSLP02044-BWV1051.pdf",
+          "sha256": "27800c5e7e25d58fc4105a09b6a629988604ea0d428900037fa901d22109e9fe"
+        },
+        "pending": [
+          {
+            "kind": "comparison",
+            "measure": "1 and closing bar 62",
+            "description": "Rust prints 3/2 and a dotted-half fermata in its short closing bar. Candidate #4566751 writes 6/4 and replaces that bar with a whole-note fermata followed by a half rest. The full movement’s written meter and boundaries need reconciliation."
+          },
+          {
+            "kind": "reference",
+            "measure": "47 (source measure 177), Viola da braccio II",
+            "description": "Rust p. 181 and the candidate print a B-flat 4 grace before a quarter-note A4. The unmodified MIDI attacks B-flat 4 at absolute tick 382,080 and delays the principal A4 to tick 382,320 at 480 PPQ. Exact written-onset verification still needs a matching reference or an independently reviewed explicit timing policy."
+          },
+          {
+            "kind": "reference",
+            "measure": "6, 15, 25 and 49",
+            "description": "The native ornament realizations create extra pooled counts at pitches simultaneously written in another physical part. Each of the 619 native extra note attacks in the movement must be reconciled by track, keeping the two tacet gambas separate."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1051-allegro-finale",
+      "movementId": "allegro-finale",
+      "kind": "allegro",
+      "title": "Allegro",
+      "key": "B-flat major",
+      "availability": "playable",
+      "verification": {
+        "tier": 1
+      },
+      "score": {
+        "file": "allegro-finale.mxl",
+        "sha256": "f8e5816f7ffc24c0529cf7b6a5309f15c330e7b1a382ab0a158729a64ec26e19",
+        "edition": "PDMX v9, MuseScore #4566751",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "source": "https://zenodo.org/records/15571083",
+        "upstream": "https://musescore.com/user/13172/scores/4566751",
+        "licenseNotes": "PDMX v9 marks the original pair CC0 1.0 with no license conflict. The MusicXML identification has no rights restriction. The edited movement slice retains the source attribution.",
+        "editionNotes": "Rust pp. 182–192 give 12/8 and a single eighth-note F4 pickup on both violas. The clipped source padding restores that pickup without changing a native attack. Rust prints the double E4 trills at printed mm. 22 and 87 and a final cadential trill on the two violas. The CC0 edition retains the two earlier ornaments and all six terminal fermatas, but omits the final cadential marks.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "verits99-4566751.mxl",
+              "sha256": "2419911bbc0f9259f02e2a7ccf1a9f3b62ce75123e3a92040a246f1f297d7227",
+              "url": "https://zenodo.org/records/15571083"
+            },
+            {
+              "file": "verits99-4566751.mid",
+              "sha256": "652e869a0581b9a4cfdfa3a18a3fb5331119a46c7453f0c143ddb111c93a34d7",
+              "url": "https://zenodo.org/records/15571083"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-movements.mjs",
+            "sha256": "87e76ec9426c833f003a6d6ae2fd41cf1c715c48333b013c544183987b49b828"
+          },
+          "steps": [
+            "Read and verify the PDMX v9 CC0 MusicXML and its unchanged native six-track MIDI.",
+            "Extract source measures 193–303. Restore the inherited divisions and clefs, then remove exactly 2,640 simultaneous leading silent MIDI ticks of score padding to restore the single written F4 eighth-note pickup in Rust p. 182. Compare the unchanged native MIDI beginning at that pickup.",
+            "Label the six physical staves distinctly in Rust’s order without changing instrument metadata or sounding octaves."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "verits99-4566751.mid",
+        "sha256": "652e869a0581b9a4cfdfa3a18a3fb5331119a46c7453f0c143ddb111c93a34d7",
+        "edition": "PDMX v9, MuseScore #4566751",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "source": "https://zenodo.org/records/15571083",
+        "upstream": "https://musescore.com/user/13172/scores/4566751",
+        "typesetter": "verits99 / MuseScore",
+        "engraving": "Unmodified six-track MuseScore export at 480 PPQ. Physical track indices are zero-based and each ornament attack is specified in movement-local MIDI ticks.",
+        "tickRange": [
+          430800,
+          747840
+        ],
+        "partTracks": [
+          {
+            "partId": "P1",
+            "track": 0,
+            "attacks": 1308,
+            "ornaments": [
+              {
+                "anchorTick": 62640,
+                "anchorPitch": 64,
+                "attacks": [
+                  {
+                    "tick": 62700,
+                    "midiPitch": 65
+                  },
+                  {
+                    "tick": 62760,
+                    "midiPitch": 64
+                  },
+                  {
+                    "tick": 62820,
+                    "midiPitch": 65
+                  }
+                ]
+              },
+              {
+                "anchorTick": 249840,
+                "anchorPitch": 64,
+                "attacks": [
+                  {
+                    "tick": 249900,
+                    "midiPitch": 65
+                  },
+                  {
+                    "tick": 249960,
+                    "midiPitch": 64
+                  },
+                  {
+                    "tick": 250020,
+                    "midiPitch": 65
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "partId": "P2",
+            "track": 1,
+            "attacks": 1334,
+            "ornaments": [
+              {
+                "anchorTick": 62640,
+                "anchorPitch": 64,
+                "attacks": [
+                  {
+                    "tick": 62700,
+                    "midiPitch": 65
+                  },
+                  {
+                    "tick": 62760,
+                    "midiPitch": 64
+                  },
+                  {
+                    "tick": 62820,
+                    "midiPitch": 65
+                  }
+                ]
+              },
+              {
+                "anchorTick": 249840,
+                "anchorPitch": 64,
+                "attacks": [
+                  {
+                    "tick": 249900,
+                    "midiPitch": 65
+                  },
+                  {
+                    "tick": 249960,
+                    "midiPitch": 64
+                  },
+                  {
+                    "tick": 250020,
+                    "midiPitch": 65
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "partId": "P3",
+            "track": 2,
+            "attacks": 426
+          },
+          {
+            "partId": "P4",
+            "track": 3,
+            "attacks": 424
+          },
+          {
+            "partId": "P5",
+            "track": 4,
+            "attacks": 1080
+          },
+          {
+            "partId": "P6",
+            "track": 5,
+            "attacks": 389
+          }
+        ]
+      },
+      "expected": {
+        "measures": 111,
+        "attacks": 4299
+      }
+    }
+  ]
+}
