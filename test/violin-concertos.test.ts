@@ -5,10 +5,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { DOMParser, XMLSerializer } from "@xmldom/xmldom";
 import { parseMidi, type MidiEvent } from "midi-file";
 import { isTier1Movement, movements, performanceForMovement, readCorpusFile, readMovementScore, works } from "../scripts/corpus.js";
 import { verifyPartMidiAttacks } from "../scripts/part-source-attacks.js";
 import { decodeScoreIR, encodeScoreIR } from "../src/compact-score.js";
+import { importMusicXml, readMxlMusicXml } from "../src/import-mxl.js";
 import { soundingNotes } from "../src/score-ir.js";
 import { expandWrittenRepeats } from "../src/score-repeats.js";
 
@@ -166,6 +168,33 @@ test("the early BWV 1042 Adagio grace requires one adjacent written anchor and i
     tracks.map((track) => track === viola ? { ...track, earlyGraceAttacks: [{ ...grace, midiTick: 29_909 }] } : track)), /distinct MIDI grace/);
   assert.throws(() => verifyPartMidiAttacks(score, midi, movement.referenceMidi,
     tracks.map((track) => track === viola ? { ...track, earlyGraceAttacks: [grace, grace] } : track)), /one on-time principal/);
+});
+
+test("the early BWV 1042 Adagio grace rejects explicit MusicXML timing rules", () => {
+  const movement = verifiedMovement("bwv1042-adagio");
+  const midi = readCorpusFile(movement.referenceMidi);
+  const tracks = movement.referenceMidi.partTracks;
+  assert.ok(tracks);
+  const xml = readMxlMusicXml(readCorpusFile(movement.score));
+  const document = new DOMParser().parseFromString(xml, "application/xml");
+  const viola = Array.from(document.getElementsByTagName("part")).find((part) => part.getAttribute("id") === "P4");
+  const measure = Array.from(viola?.getElementsByTagName("measure") ?? []).find((bar) => bar.getAttribute("number") === "27");
+  const grace = measure?.getElementsByTagName("grace").item(0);
+  assert.ok(grace);
+  const serializer = new XMLSerializer();
+
+  for (const attribute of ["steal-time-following", "make-time"]) {
+    grace.setAttribute(attribute, "50");
+    const score = importMusicXml(serializer.serializeToString(document));
+    const written = [...soundingNotes(score)].find(({ measure, note }) => measure.number === "27" && note.partId === "P4" && note.grace);
+    assert.equal(written?.note.grace?.attributes[attribute], "50");
+    assert.throws(() => verifyPartMidiAttacks(score, midi, movement.referenceMidi, tracks),
+      new RegExp(`Early MIDI grace .* unsupported MusicXML timing attribute ${attribute}`));
+    grace.removeAttribute(attribute);
+  }
+
+  grace.setAttribute("slash", "yes");
+  verifyPartMidiAttacks(importMusicXml(serializer.serializeToString(document)), midi, movement.referenceMidi, tracks);
 });
 
 test("BWV 1042 Allegro gives the first pass its continuo pickup and closes at Fine on the da capo", () => {

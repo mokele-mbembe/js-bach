@@ -123,7 +123,7 @@ The recipe verifies the original ZIP and python-ly 0.9.10, takes the source stav
 | P5 · Continuo | 5 | 379 | 379 |
 | Total | | 1,592 | 1,593 |
 
-The 384-PPQ control track contains no notes. The only articulation difference in the native attack and release comparison is the viola at the m. 26–27 boundary. The written C-sharp4 preceding the grace starts at tick 29,856 and is notated to tick 29,952. The native track shortens that note to 29,908, plays the written C-sharp4 grace at 29,908–29,951, and retains the B3 principal at 29,952–30,336. All 1,591 other written note spans and all 1,592 principal attacks match their native track. The per-track exception anchors only that anticipated grace, with its positive release before the same-stream B3 principal. The compact score retains the grace as written. No source feature is unreviewed.
+The 384-PPQ control track contains no notes. The only articulation difference in the native attack and release comparison is the viola at the m. 26–27 boundary. The written C-sharp4 preceding the grace starts at tick 29,856 and is notated to tick 29,952. The native track shortens that note to 29,908, plays the written C-sharp4 grace at 29,908–29,951, and retains the B3 principal at 29,952–30,336. All 1,591 other written note spans and all 1,592 principal attacks match their native track. The per-track exception anchors only that anticipated grace, with its positive release before the same-stream B3 principal. This exception requires a written grace without an explicit MusicXML timing rule. The compact score retains the grace as written. No source feature is unreviewed.
 
 ## Source recipe replay
 

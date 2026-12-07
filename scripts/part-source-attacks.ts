@@ -65,10 +65,11 @@ function reconcilePartGraces(comparison: ReturnType<typeof compareSourceAttacks>
     assert.equal(principals.length, 1, `Grace shift must identify one written principal ${anchorKey} in ${label}`);
     const [{ measure, note, scoreTick }] = principals;
     const previousEvent = measure.events[measure.events.indexOf(note) - 1];
-    assert.equal(atAnchor.filter(({ note: grace, pitch }) => grace === previousEvent && pitch === gracePitch &&
+    const writtenGrace = atAnchor.find(({ note: grace, pitch }) => grace === previousEvent && pitch === gracePitch &&
       grace.grace && !grace.chord && !note.chord && !("steal-time-previous" in grace.grace.attributes) &&
-      grace.voice === note.voice && grace.staff === note.staff && grace.instrumentId === note.instrumentId).length, 1,
-    `Grace shift must identify one written grace immediately before its principal ${graceKey} in ${label}`);
+      grace.voice === note.voice && grace.staff === note.staff && grace.instrumentId === note.instrumentId);
+    assert.ok(writtenGrace?.note.grace,
+      `Grace shift must identify one written grace immediately before its principal ${graceKey} in ${label}`);
     if (onBeat) {
       assert.ok(anchorTick < principalMidiTick && principalMidiTick < toMidiTick(scoreTick + note.durationTicks),
         `Grace shift must stay within principal duration ${anchorKey} in ${label}`);
@@ -76,6 +77,10 @@ function reconcilePartGraces(comparison: ReturnType<typeof compareSourceAttacks>
         !graceKeys.has(principalKey) && !principalKeys.has(principalKey),
         `Grace shift requires one displaced principal ${anchorKey} in ${label}`);
     } else {
+      const attributes = writtenGrace.note.grace.attributes;
+      const explicitTiming = ["steal-time-following", "make-time"].find((attribute) => attribute in attributes);
+      assert.ok(explicitTiming === undefined,
+        `Early MIDI grace ${graceKey} has unsupported MusicXML timing attribute ${explicitTiming} in ${label}`);
       assert.ok(graceTick >= 0 && graceTick < anchorTick && anchorTick - graceTick <= reference.ticksPerQuarter / 2,
         `Early MIDI grace ${graceKey} must precede its anchor by at most half a quarter note in ${label}`);
       assert.ok(reference.attackCounts.get(anchorKey) === 1 && !principalKeys.has(principalKey),
