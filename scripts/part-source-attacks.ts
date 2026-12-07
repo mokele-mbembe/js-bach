@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { parseMidi, writeMidi } from "midi-file";
-import type { Attack, ScoreIR } from "../src/score-ir.js";
-import { attackKey, compareSourceAttacks, describeMidiDifferences, verifyCollapsedMidiUnisons, type MidiReferenceTiming } from "./source-attacks.js";
+import { soundingNotes, type Attack, type MeasureIR, type NoteEvent, type ScoreIR } from "../src/score-ir.js";
+import { attackKey, compareSourceAttacks, describeMidiDifferences, reconcileShiftedMidiAttacks, verifyCollapsedMidiUnisons,
+  type MidiReferenceTiming } from "./source-attacks.js";
 
 export interface PartMidiOrnament {
   anchorTick: number;
@@ -14,6 +15,67 @@ export interface PartMidiBaseline {
   track: number;
   attacks: number;
   ornaments?: PartMidiOrnament[];
+  graceAttacks?: PartMidiGraceAttack[];
+}
+
+/** Track-local native MIDI ticks measured from the start of the comparison. */
+export interface PartMidiGraceAttack {
+  anchorTick: number;
+  anchorPitch: number;
+  principalMidiTick: number;
+  gracePitch: number;
+}
+
+function reconcileOnBeatGraces(comparison: ReturnType<typeof compareSourceAttacks>, graces: readonly PartMidiGraceAttack[], label: string) {
+  const { comparisonScore, reference, toMidiTick, scoreOnly, midiOnly } = comparison;
+  if (!graces.length) return { remainingScoreOnly: scoreOnly, remainingMidiOnly: midiOnly };
+  const anchorTicks = new Set(graces.map(({ anchorTick }) => anchorTick));
+  const byTick = new Map<number, { measure: MeasureIR; note: NoteEvent; pitch: number; scoreTick: number }[]>();
+  for (const { measure, note, pitch } of soundingNotes(comparisonScore)) {
+    const scoreTick = measure.startTick + note.offsetTicks;
+    const tick = toMidiTick(scoreTick);
+    if (!anchorTicks.has(tick)) continue;
+    const entries = byTick.get(tick) ?? [];
+    entries.push({ measure, note, pitch, scoreTick });
+    byTick.set(tick, entries);
+  }
+  const graceKeys = new Set<string>();
+  const principalKeys = new Set<string>();
+  const missing = new Set(scoreOnly.map(attackKey));
+  const extra = new Set(midiOnly.map(attackKey));
+  const shifts = graces.map(({ anchorTick, anchorPitch, principalMidiTick, gracePitch }) => {
+    const anchorKey = attackKey({ tick: anchorTick, midiPitch: anchorPitch });
+    const graceKey = attackKey({ tick: anchorTick, midiPitch: gracePitch });
+    const principalKey = attackKey({ tick: principalMidiTick, midiPitch: anchorPitch });
+    const atAnchor = byTick.get(anchorTick) ?? [];
+    const principals = atAnchor.filter(({ note, pitch }) => !note.grace && !note.tieStop && pitch === anchorPitch);
+    assert.equal(principals.length, 1, `Grace shift must identify one written principal ${anchorKey} in ${label}`);
+    const [{ measure, note, scoreTick }] = principals;
+    const previousEvent = measure.events[measure.events.indexOf(note) - 1];
+    assert.equal(atAnchor.filter(({ note: grace, pitch }) => grace === previousEvent && pitch === gracePitch &&
+      grace.grace && !grace.chord && !note.chord && !("steal-time-previous" in grace.grace.attributes) &&
+      grace.voice === note.voice && grace.staff === note.staff && grace.instrumentId === note.instrumentId).length, 1,
+    `Grace shift must identify one written grace immediately before its principal ${graceKey} in ${label}`);
+    assert.ok(anchorTick < principalMidiTick && principalMidiTick < toMidiTick(scoreTick + note.durationTicks),
+      `Grace shift must stay within principal duration ${anchorKey} in ${label}`);
+    assert.ok(missing.has(anchorKey) && extra.has(principalKey) && reference.attackCounts.get(principalKey) === 1 &&
+      !graceKeys.has(principalKey) && !principalKeys.has(principalKey),
+      `Grace shift requires one displaced principal ${anchorKey} in ${label}`);
+    assert.ok(!graceKeys.has(graceKey) && !principalKeys.has(graceKey) && extra.has(graceKey) && reference.attackCounts.get(graceKey) === 1,
+      `Grace shift requires one distinct MIDI grace ${graceKey} in ${label}`);
+    assert.equal(reference.attackStreams.get(graceKey), reference.attackStreams.get(principalKey),
+      `MIDI grace ${graceKey} and its principal must share the same stream in ${label}`);
+    assert.ok(reference.holds.get(gracePitch)?.some(({ start, end }) => start === anchorTick && start < end && end <= principalMidiTick),
+      `MIDI grace ${graceKey} must release by the principal attack in ${label}`);
+    assert.ok(reference.holds.get(anchorPitch)?.some(({ start, end }) => start === principalMidiTick && start < end),
+      `MIDI principal ${principalKey} must have positive duration in ${label}`);
+    graceKeys.add(graceKey);
+    principalKeys.add(principalKey);
+    return { scoreTick, midiTick: principalMidiTick, midiPitch: anchorPitch };
+  });
+  const remaining = reconcileShiftedMidiAttacks(comparison, shifts);
+  return { remainingScoreOnly: [...remaining.remainingScoreOnly.values()],
+    remainingMidiOnly: [...remaining.remainingMidiOnly.values()].filter((attack) => !graceKeys.has(attackKey(attack))) };
 }
 
 /** Compare physical source tracks before pooling concurrent pitches from different parts. */
@@ -36,7 +98,7 @@ export function verifyPartMidiAttacks(score: ScoreIR, bytes: Uint8Array, timing:
     }), `Unassigned sounding MIDI track ${index}`);
   }
 
-  for (const { partId, track, attacks, ornaments = [] } of baselines) {
+  for (const { partId, track, attacks, ornaments = [], graceAttacks = [] } of baselines) {
     const label = `${partId} vs MIDI track ${track}`;
     assert.ok(tracks[track], `Missing ${label}`);
     const scopedScore = { ...score, measures: score.measures.map((measure) => ({
@@ -45,17 +107,18 @@ export function verifyPartMidiAttacks(score: ScoreIR, bytes: Uint8Array, timing:
     const scopedMidi = Uint8Array.from(writeMidi({ header: { ...header, numTracks: 1 }, tracks: [tracks[track]] }));
     const comparison = compareSourceAttacks(scopedScore, scopedMidi, timing);
     assert.equal([...comparison.scoreAttackCounts.values()].reduce((total, count) => total + count, 0), attacks, label);
-    assert.deepEqual(comparison.scoreOnly, [], `Missing written attacks in ${label}`);
     verifyCollapsedMidiUnisons(comparison, []);
     assert.deepEqual(comparison.reference.redundantNoteOffs, [], `Redundant releases in ${label}`);
+    const { remainingScoreOnly, remainingMidiOnly } = reconcileOnBeatGraces(comparison, graceAttacks, label);
+    assert.deepEqual(remainingScoreOnly, [], `Missing written attacks in ${label}`);
 
     const expected = new Map(ornaments.flatMap((ornament) => ornament.attacks.map((attack) => [attackKey(attack), ornament] as const)));
     assert.equal(expected.size, ornaments.reduce((total, ornament) => total + ornament.attacks.length, 0),
       `Duplicate ornament MIDI attacks in ${label}`);
-    assert.deepEqual(comparison.midiOnly.map(attackKey).sort(), [...expected.keys()].sort(), `Unexpected MIDI-only attacks in ${label}`);
+    assert.deepEqual(remainingMidiOnly.map(attackKey).sort(), [...expected.keys()].sort(), `Unexpected MIDI-only attacks in ${label}`);
     if (expected.size) {
-      const { comparisonScore, toMidiTick, midiOnly, reference } = comparison;
-      for (const { attack, ornamentAnchors } of describeMidiDifferences(comparisonScore, toMidiTick, midiOnly).differences) {
+      const { comparisonScore, toMidiTick, reference } = comparison;
+      for (const { attack, ornamentAnchors } of describeMidiDifferences(comparisonScore, toMidiTick, remainingMidiOnly).differences) {
         const key = attackKey(attack);
         const { anchorTick, anchorPitch } = expected.get(key)!;
         assert.equal(ornamentAnchors.filter(({ tick, midiPitch }) => tick === anchorTick && midiPitch === anchorPitch).length, 1,

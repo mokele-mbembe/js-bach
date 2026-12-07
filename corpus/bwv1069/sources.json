@@ -1,0 +1,146 @@
+{
+  "workId": "bwv1069",
+  "catalogue": {
+    "number": "1069",
+    "label": "BWV 1069",
+    "sortKey": 1069
+  },
+  "title": "Orchestral Suite No. 4 in D major",
+  "key": "D major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Orchestral Suites",
+  "genre": "suite",
+  "instrumentation": [
+    "three trumpets",
+    "timpani",
+    "three oboes",
+    "bassoon",
+    "strings",
+    "continuo"
+  ],
+  "aliases": [
+    "BWV 1069",
+    "Orchestral Suite No. 4",
+    "Ouverture No. 4"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "unavailable",
+  "movements": [
+    {
+      "id": "bwv1069-ouverture",
+      "movementId": "ouverture",
+      "kind": "ouverture",
+      "title": "Ouverture",
+      "key": "D major",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Alfred Dörffel, Bach-Gesellschaft Vol. 31.1, 1885, pp. 66–82",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/d/d7/IMSLP01469-BWV1069.pdf",
+          "sha256": "cf6082910c8a77e6376b531f97942e4554726acd948f1aac7cf69659e6cc0842"
+        },
+        "pending": [
+          {
+            "kind": "source",
+            "measure": "opening and 9/8 transitions",
+            "description": "Dörffel prints 12 parts with three D trumpets and pitched timpani. The first and second endings on pp. 68 and 82 bracket the 9/8 section, with common time restored on p. 80. The Brodersen engraving and orchestral MIDI are CC BY-NC 3.0. The CC BY-SA 4.0 Gardner PDF omits the 9/8 section."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1069-bourree",
+      "movementId": "bourree",
+      "kind": "bourree",
+      "title": "Bourrée I & II",
+      "key": "D major",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Alfred Dörffel, Bach-Gesellschaft Vol. 31.1, 1885, pp. 83–86",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/d/d7/IMSLP01469-BWV1069.pdf",
+          "sha256": "cf6082910c8a77e6376b531f97942e4554726acd948f1aac7cf69659e6cc0842"
+        },
+        "pending": [
+          {
+            "kind": "source",
+            "measure": "Bourrée II opening and final bar",
+            "description": "Dörffel gives Bourrée II to winds and strings with a moving bassoon line, silent trumpets and timpani, and a return to Bourrée I at the close. The Brodersen engraving and orchestral MIDI are CC BY-NC 3.0. No eligible same-edition pair was found for both dances."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1069-gavotte",
+      "movementId": "gavotte",
+      "kind": "gavotte",
+      "title": "Gavotte",
+      "key": "D major",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Alfred Dörffel, Bach-Gesellschaft Vol. 31.1, 1885, pp. 87–88",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/d/d7/IMSLP01469-BWV1069.pdf",
+          "sha256": "cf6082910c8a77e6376b531f97942e4554726acd948f1aac7cf69659e6cc0842"
+        },
+        "pending": [
+          {
+            "kind": "source",
+            "measure": "pickup and second repeat",
+            "description": "Dörffel prints a half-bar pickup, a repeated first section and a second section with a backward repeat. The opening and final cadence include all three D trumpets and timpani. The Brodersen engraving and orchestral MIDI are CC BY-NC 3.0. No eligible same-edition orchestral pair was found."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1069-menuet",
+      "movementId": "menuet",
+      "kind": "menuet",
+      "title": "Menuet I & II",
+      "key": "D major",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Alfred Dörffel, Bach-Gesellschaft Vol. 31.1, 1885, pp. 89–92",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/d/d7/IMSLP01469-BWV1069.pdf",
+          "sha256": "cf6082910c8a77e6376b531f97942e4554726acd948f1aac7cf69659e6cc0842"
+        },
+        "pending": [
+          {
+            "kind": "source",
+            "measure": "Menuet II opening and da capo",
+            "description": "PDMX #6322388 uses one piano part. Dörffel prints woodwinds and strings in Menuet I and a trio for two violins, viola and continuo in Menuet II. Both dances have alternate endings and Menuet II calls for a return to Menuet I. No eligible same-edition pair was found."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1069-rejouissance",
+      "movementId": "rejouissance",
+      "kind": "rejouissance",
+      "title": "Réjouissance",
+      "key": "D major",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Alfred Dörffel, Bach-Gesellschaft Vol. 31.1, 1885, pp. 92–95",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/d/d7/IMSLP01469-BWV1069.pdf",
+          "sha256": "cf6082910c8a77e6376b531f97942e4554726acd948f1aac7cf69659e6cc0842"
+        },
+        "pending": [
+          {
+            "kind": "source",
+            "measure": "opening, repeats and final bar",
+            "description": "Dörffel prints the three D trumpets and pitched timpani in the opening, a sectional repeat on p. 93 and a closing fermata. The Brodersen engraving and orchestral MIDI are CC BY-NC 3.0. No eligible same-edition orchestral pair was found."
+          }
+        ]
+      }
+    }
+  ]
+}

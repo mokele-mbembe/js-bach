@@ -1,0 +1,299 @@
+{
+  "workId": "bwv1068",
+  "catalogue": {
+    "number": "1068",
+    "label": "BWV 1068",
+    "sortKey": 1068
+  },
+  "title": "Orchestral Suite No. 3 in D major",
+  "key": "D major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Orchestral Suites",
+  "genre": "suite",
+  "instrumentation": [
+    "three trumpets",
+    "timpani",
+    "two oboes",
+    "strings",
+    "continuo"
+  ],
+  "aliases": [
+    "BWV 1068",
+    "Orchestral Suite No. 3",
+    "Overture No. 3"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "air",
+  "movements": [
+    {
+      "id": "bwv1068-ouverture",
+      "movementId": "ouverture",
+      "kind": "ouverture",
+      "title": "Ouverture",
+      "key": "D major",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Alfred Dörffel, Bach-Gesellschaft Vol. 31.1, 1885, pp. 40–54",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/3/3b/IMSLP01468-BWV1068.pdf",
+          "sha256": "d90babc9921805d1a05f4e82f880299f87785559c808bdd0a2036d0c41026fa5"
+        },
+        "pending": [
+          {
+            "kind": "source",
+            "measure": "opening, both endings and the slow return",
+            "description": "PDMX #4858115 has 25 bars for soprano recorder, C trumpet and two organs. Dörffel prints three D trumpet lines, pitched timpani, two oboes, strings and continuo, with the fast second-ending entrance and segno on p. 42, common-time return on p. 52 and final alternate endings on p. 54. The complete Brodersen XML/MIDI edition is CC BY-NC 3.0."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1068-air",
+      "movementId": "air",
+      "kind": "air",
+      "title": "Air",
+      "key": "D major",
+      "availability": "playable",
+      "score": {
+        "file": "air.mxl",
+        "sha256": "a650c7964becbc3ab38a892b6b95b0fd7c1b84a89a0f321bee4b0f6d391b02b4",
+        "edition": "PDMX v9, MuseScore #2970446",
+        "license": "Public Domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "attribution": "EddAlfred / MuseScore",
+        "source": "https://zenodo.org/records/15571083",
+        "upstream": "https://musescore.com/user/11316911/scores/2970446",
+        "licenseNotes": "PDMX v9 reports Public Domain Mark 1.0 with no license conflict for MuseScore revision 4798346. The original MusicXML identification contains no conflicting rights declaration. The matching MusicXML and MIDI are unmodified.",
+        "editionNotes": "Dörffel, Bach-Gesellschaft Vol. 31.1 (1885), pp. 54–55, gives Violin I, Violin II, Viola and a single written continuo line. This edition labels that bass Violoncello and writes out the first repeat (24 source bars, 36 played) while retaining the repeat of the second strain. Independent checks resolve the four pitch differences in PDMX #4013426 and confirm that the source keeps the printed grace and trill pitches. Its native MIDI plays the six graces on the beat and delays each matching principal by exactly half its written length (60 or 240 native ticks). The source consolidates five written same-pitch pairs and preserves their combined durations. The terminal fermatas printed by Dörffel are absent from this source; written final pitches and half-note lengths agree."
+      },
+      "referenceMidi": {
+        "file": "air.mid",
+        "sha256": "748b4f2f9c67401b7c5793509a28e54881a57c5eed28ec0163f6a6e9a1534da5",
+        "edition": "PDMX v9, MuseScore #2970446",
+        "license": "Public Domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "attribution": "EddAlfred / MuseScore",
+        "source": "https://zenodo.org/records/15571083",
+        "typesetter": "EddAlfred / MuseScore",
+        "engraving": "Unmodified four-track MuseScore export at 480 PPQ. Track indices are zero-based. Grace and trill anchors use the native MIDI grid after repeat expansion.",
+        "partTracks": [
+          {
+            "partId": "P1",
+            "track": 0,
+            "attacks": 276,
+            "graceAttacks": [
+              {
+                "anchorTick": 2400,
+                "anchorPitch": 76,
+                "principalMidiTick": 2460,
+                "gracePitch": 78
+              },
+              {
+                "anchorTick": 3360,
+                "anchorPitch": 69,
+                "principalMidiTick": 3600,
+                "gracePitch": 71
+              },
+              {
+                "anchorTick": 13920,
+                "anchorPitch": 76,
+                "principalMidiTick": 13980,
+                "gracePitch": 78
+              },
+              {
+                "anchorTick": 14880,
+                "anchorPitch": 69,
+                "principalMidiTick": 15120,
+                "gracePitch": 71
+              },
+              {
+                "anchorTick": 32640,
+                "anchorPitch": 76,
+                "principalMidiTick": 32700,
+                "gracePitch": 78
+              },
+              {
+                "anchorTick": 55680,
+                "anchorPitch": 76,
+                "principalMidiTick": 55740,
+                "gracePitch": 78
+              }
+            ],
+            "ornaments": [
+              {
+                "anchorTick": 44880,
+                "anchorPitch": 73,
+                "attacks": [
+                  {
+                    "tick": 44910,
+                    "midiPitch": 74
+                  },
+                  {
+                    "tick": 44940,
+                    "midiPitch": 73
+                  },
+                  {
+                    "tick": 44970,
+                    "midiPitch": 74
+                  }
+                ]
+              },
+              {
+                "anchorTick": 67920,
+                "anchorPitch": 73,
+                "attacks": [
+                  {
+                    "tick": 67950,
+                    "midiPitch": 74
+                  },
+                  {
+                    "tick": 67980,
+                    "midiPitch": 73
+                  },
+                  {
+                    "tick": 68010,
+                    "midiPitch": 74
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "partId": "P2",
+            "track": 1,
+            "attacks": 198,
+            "ornaments": [
+              {
+                "anchorTick": 44640,
+                "anchorPitch": 67,
+                "attacks": [
+                  {
+                    "tick": 44670,
+                    "midiPitch": 69
+                  },
+                  {
+                    "tick": 44700,
+                    "midiPitch": 67
+                  },
+                  {
+                    "tick": 44730,
+                    "midiPitch": 69
+                  }
+                ]
+              },
+              {
+                "anchorTick": 67680,
+                "anchorPitch": 67,
+                "attacks": [
+                  {
+                    "tick": 67710,
+                    "midiPitch": 69
+                  },
+                  {
+                    "tick": 67740,
+                    "midiPitch": 67
+                  },
+                  {
+                    "tick": 67770,
+                    "midiPitch": 69
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "partId": "P3",
+            "track": 2,
+            "attacks": 210
+          },
+          {
+            "partId": "P4",
+            "track": 3,
+            "attacks": 283
+          }
+        ],
+        "upstream": "https://musescore.com/user/11316911/scores/2970446"
+      },
+      "expected": {
+        "measures": 24,
+        "attacks": 959,
+        "graceNotes": 6
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv1068-gavotte",
+      "movementId": "gavotte",
+      "kind": "gavotte",
+      "title": "Gavotte I & II",
+      "key": "D major",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Alfred Dörffel, Bach-Gesellschaft Vol. 31.1, 1885, pp. 55–59",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/3/3b/IMSLP01468-BWV1068.pdf",
+          "sha256": "d90babc9921805d1a05f4e82f880299f87785559c808bdd0a2036d0c41026fa5"
+        },
+        "pending": [
+          {
+            "kind": "source",
+            "measure": "both reprises and Gavotte I da capo",
+            "description": "PDMX #5935018 is a recorder and viola da gamba arrangement. PDMX #1068956 uses three harpsichords. The required ten-line orchestral pair must preserve both dances and the printed Gavotte I da capo on p. 59. The complete Brodersen XML/MIDI edition is CC BY-NC 3.0."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1068-bourree",
+      "movementId": "bourree",
+      "kind": "bourree",
+      "title": "Bourrée",
+      "key": "D major",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Alfred Dörffel, Bach-Gesellschaft Vol. 31.1, 1885, pp. 59–61",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/3/3b/IMSLP01468-BWV1068.pdf",
+          "sha256": "d90babc9921805d1a05f4e82f880299f87785559c808bdd0a2036d0c41026fa5"
+        },
+        "pending": [
+          {
+            "kind": "source",
+            "measure": "opening pickup, both reprises and closing bar",
+            "description": "Dörffel prints the ten-line ensemble from the pickup on p. 59, with the first repeated section closing on the same page and the second closing on p. 61. No eligible orchestral pair was verified. The complete Brodersen XML/MIDI edition is CC BY-NC 3.0."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1068-gigue",
+      "movementId": "gigue",
+      "kind": "gigue",
+      "title": "Gigue",
+      "key": "D major",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Alfred Dörffel, Bach-Gesellschaft Vol. 31.1, 1885, pp. 61–65",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/3/3b/IMSLP01468-BWV1068.pdf",
+          "sha256": "d90babc9921805d1a05f4e82f880299f87785559c808bdd0a2036d0c41026fa5"
+        },
+        "pending": [
+          {
+            "kind": "source",
+            "measure": "opening 6/8 pickup and both reprises",
+            "description": "Dörffel gives a 6/8 pickup at the opening on p. 61 and repeat boundaries on pp. 62–63 and 65. No eligible orchestral pair was verified. The Brodersen XML/MIDI edition is CC BY-NC 3.0 and the Feller orchestral engraving on IMSLP is a CC BY-NC 4.0 PDF."
+          }
+        ]
+      }
+    }
+  ]
+}
