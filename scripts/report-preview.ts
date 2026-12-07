@@ -7,7 +7,7 @@ import { dirname, join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { chromium, type Page, type Request } from "playwright";
 import { checkBrowserApi } from "./browser-api-check.js";
-import { brandenburgAudioCases } from "./brandenburg-audio-cases.js";
+import { catalogueAudioCases } from "./catalogue-audio-cases.js";
 import { compactMovementFiles } from "./compact-package.js";
 import { works, type CorpusWork } from "./corpus.js";
 import { allegro, concerto, kyrie, largo, organ, type OrchestralScore } from "./orchestral-audio-check.js";
@@ -461,12 +461,13 @@ async function checkDemo(address: string, packageRoot: string) {
       await checkCollectionDeepLinks(page, address, requests, "Goldberg Variations"),
       await checkCollectionDeepLinks(page, address, requests, "Violin Concertos"),
       await checkCollectionDeepLinks(page, address, requests, "Brandenburg Concertos"),
+      await checkCollectionDeepLinks(page, address, requests, "Orchestral Suites"),
       await checkCollectionDeepLinks(page, address, requests, soloViolinCollection),
     ];
     const mixedViolinWorks = works.filter(({ collection, availability, movements }) => collection === soloViolinCollection &&
       availability === "playable" && movements.some((movement) => movement.availability === "unavailable"));
     for (const work of mixedViolinWorks) await checkSoloViolinSelection(page, address, requests, work);
-    for (const score of [concerto, largo, allegro, kyrie, organ, ...brandenburgAudioCases()]) {
+    for (const score of [concerto, largo, allegro, kyrie, organ, ...catalogueAudioCases()]) {
       await checkOrchestralDemo(page, address, requests, score);
     }
     await checkPreviewRaces(browser, address);

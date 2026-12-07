@@ -1,0 +1,199 @@
+{
+  "workId": "bwv1067",
+  "catalogue": {
+    "number": "1067",
+    "label": "BWV 1067",
+    "sortKey": 1067
+  },
+  "title": "Orchestral Suite No. 2 in B minor",
+  "key": "B minor",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Orchestral Suites",
+  "genre": "suite",
+  "instrumentation": [
+    "flute",
+    "strings",
+    "continuo"
+  ],
+  "aliases": [
+    "BWV 1067",
+    "Orchestral Suite No. 2",
+    "Overture No. 2"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "unavailable",
+  "movements": [
+    {
+      "id": "bwv1067-ouverture",
+      "movementId": "ouverture",
+      "kind": "ouverture",
+      "title": "Ouverture",
+      "key": "B minor",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Alfred Dörffel, Bach-Gesellschaft Vol. 31.1, 1885, pp. 24–32",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/4/48/IMSLP16317-Bach_-_Orchestral_Suite_No.2_Dover.pdf",
+          "sha256": "e88504b0d90f34a07cd492cc32bb7d7293974873b9d6179ffe6bc73ae08d3c77"
+        },
+        "pending": [
+          {
+            "kind": "source",
+            "measure": "opening and transitions",
+            "description": "The 1885 score has alternate endings in the opening, a segno at the imitative entry and a later 3/4 Lentement with alternate endings. No eligible original-ensemble MusicXML and same-edition MIDI pair was found for these transitions. The complete IMSLP Brodersen pair is CC BY-NC 3.0."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1067-rondeau",
+      "movementId": "rondeau",
+      "kind": "rondeau",
+      "title": "Rondeau",
+      "key": "B minor",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Alfred Dörffel, Bach-Gesellschaft Vol. 31.1, 1885, pp. 32–33",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/4/48/IMSLP16317-Bach_-_Orchestral_Suite_No.2_Dover.pdf",
+          "sha256": "e88504b0d90f34a07cd492cc32bb7d7293974873b9d6179ffe6bc73ae08d3c77"
+        },
+        "pending": [
+          {
+            "kind": "source",
+            "measure": "pickup and final bar",
+            "description": "Dörffel gives a written-out cut-time Rondeau with a pickup and final fermata. No eligible original-ensemble pair was found. The complete IMSLP Brodersen pair is CC BY-NC 3.0."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1067-sarabande",
+      "movementId": "sarabande",
+      "kind": "sarabande",
+      "title": "Sarabande",
+      "key": "B minor",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Alfred Dörffel, Bach-Gesellschaft Vol. 31.1, 1885, p. 34",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/4/48/IMSLP16317-Bach_-_Orchestral_Suite_No.2_Dover.pdf",
+          "sha256": "e88504b0d90f34a07cd492cc32bb7d7293974873b9d6179ffe6bc73ae08d3c77"
+        },
+        "pending": [
+          {
+            "kind": "comparison",
+            "measure": "2",
+            "description": "PDMX #5942001 writes consecutive 7 and 6 figures before the same dotted-quarter G3 in the printed continuo part, without a duration on the first figure. The onset of the second figure is unresolved in the export and the importer rejects it."
+          },
+          {
+            "kind": "reference",
+            "measure": "1, 2 and later bars",
+            "description": "The written continuo has no native MIDI attacks. The native pair also contains separate cello, violone and realised harpsichord, with 50 missing written attack positions each in the flute and first violin after a diagnostic import without the figures. These require explicit ornament and score checks before admission."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1067-bourree",
+      "movementId": "bourree",
+      "kind": "bourree",
+      "title": "Bourrée I & II",
+      "key": "B minor",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Alfred Dörffel, Bach-Gesellschaft Vol. 31.1, 1885, pp. 35–36",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/4/48/IMSLP16317-Bach_-_Orchestral_Suite_No.2_Dover.pdf",
+          "sha256": "e88504b0d90f34a07cd492cc32bb7d7293974873b9d6179ffe6bc73ae08d3c77"
+        },
+        "pending": [
+          {
+            "kind": "comparison",
+            "measure": "source m. 40",
+            "description": "PDMX #5954440 is a five-flute arrangement and has conflicting machine-readable jumps at the end of the second Bourrée. Dörffel prints flute, strings and continuo, with a return to Bourrée I at the end of Bourrée II."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1067-polonaise",
+      "movementId": "polonaise",
+      "kind": "polonaise",
+      "title": "Polonaise & Double",
+      "key": "B minor",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Alfred Dörffel, Bach-Gesellschaft Vol. 31.1, 1885, pp. 36–37",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/4/48/IMSLP16317-Bach_-_Orchestral_Suite_No.2_Dover.pdf",
+          "sha256": "e88504b0d90f34a07cd492cc32bb7d7293974873b9d6179ffe6bc73ae08d3c77"
+        },
+        "pending": [
+          {
+            "kind": "source",
+            "measure": "Double and da capo",
+            "description": "Dörffel gives the Double to flute and continuo, with alternate endings and an explicit return to the Polonaise. No eligible same-edition multipart pair was found. The complete IMSLP Brodersen pair is CC BY-NC 3.0."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1067-menuet",
+      "movementId": "menuet",
+      "kind": "menuet",
+      "title": "Menuet",
+      "key": "B minor",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Alfred Dörffel, Bach-Gesellschaft Vol. 31.1, 1885, pp. 37–38",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/4/48/IMSLP16317-Bach_-_Orchestral_Suite_No.2_Dover.pdf",
+          "sha256": "e88504b0d90f34a07cd492cc32bb7d7293974873b9d6179ffe6bc73ae08d3c77"
+        },
+        "pending": [
+          {
+            "kind": "comparison",
+            "measure": "opening and repeats",
+            "description": "The open PDMX #3408791 and #5862513 candidates are a flute and harpsichord reduction and a violin duet, respectively. Dörffel prints the five original ensemble staves with repeated sections and a closing fermata."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1067-badinerie",
+      "movementId": "badinerie",
+      "kind": "badinerie",
+      "title": "Badinerie",
+      "key": "B minor",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Alfred Dörffel, Bach-Gesellschaft Vol. 31.1, 1885, pp. 38–39",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/4/48/IMSLP16317-Bach_-_Orchestral_Suite_No.2_Dover.pdf",
+          "sha256": "e88504b0d90f34a07cd492cc32bb7d7293974873b9d6179ffe6bc73ae08d3c77"
+        },
+        "pending": [
+          {
+            "kind": "comparison",
+            "measure": "source mm. 17–43",
+            "description": "Public-domain PDMX #1060576 repeats the first section, then writes 26 rest-only bars on all seven parts. Its forward repeat at source m. 18 is unclosed. Dörffel prints a complete sounding second section ending in a backward repeat and fermata."
+          },
+          {
+            "kind": "source",
+            "measure": "second section",
+            "description": "Digitális Kottatár has an open CC0 orchestral PDF but lists no editable score and matching reference MIDI. The scored flute and harpsichord reduction in PDMX #3408791 is not an original-ensemble source."
+          }
+        ]
+      }
+    }
+  ]
+}
