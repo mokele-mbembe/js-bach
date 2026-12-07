@@ -5,8 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { writeMidi, type MidiEvent } from "midi-file";
-import { isTier1Movement, movements, readMovementScore, works } from "../scripts/corpus.js";
+import { parseMidi, writeMidi, type MidiEvent } from "midi-file";
+import { isTier1Movement, movements, readCorpusFile, readMovementScore, works } from "../scripts/corpus.js";
 import { verifyPartMidiAttacks } from "../scripts/part-source-attacks.js";
 import { decodeScoreIR, encodeScoreIR } from "../src/compact-score.js";
 import { importMusicXml } from "../src/import-mxl.js";
@@ -112,6 +112,41 @@ test("BWV 1051 retains the independent gamba, cello and low continuo registers",
       first);
     assert.ok(score.measures.every(({ attributeChanges }) => !attributeChanges?.some(({ transposes }) => transposes?.length)));
   }
+});
+
+test("BWV 1051 finale restores the eighth pickup and retains the audited digital cadence", () => {
+  const movement = scores.find(({ id }) => id === "bwv1051-allegro-finale");
+  assert.ok(movement && isTier1Movement(movement));
+  const score = readMovementScore(movement);
+  const pickup = score.measures[0];
+  const closing = score.measures.at(-1)!;
+  assert.equal(pickup.implicit, true);
+  assert.equal(pickup.durationTicks, score.ticksPerQuarter / 2);
+  assert.equal(closing.durationTicks, 6 * score.ticksPerQuarter);
+
+  const pitches = [70, 70, 65, 62, 46, 34];
+  const closingChord = [...soundingNotes(score)].filter(({ measure, note }) =>
+    measure === closing && note.notations.some(({ kind }) => kind === "fermata"));
+  assert.deepEqual(closingChord.map(({ note, pitch }) => [note.partId, pitch]), pitches.map((pitch, index) => [`P${index + 1}`, pitch]));
+  for (const { note } of closingChord) {
+    assert.equal(note.durationTicks, 1.5 * score.ticksPerQuarter);
+    assert.equal(note.offsetTicks + note.durationTicks, closing.durationTicks);
+  }
+
+  const { header, tracks } = parseMidi(readCorpusFile(movement.referenceMidi));
+  assert.equal(header.ticksPerBeat, 480);
+  const finalPairs = tracks.map((track) => {
+    let tick = 0;
+    return track.flatMap((event) => {
+      tick += event.deltaTime;
+      if (event.type !== "noteOn" && event.type !== "noteOff") return [];
+      return [{ tick, pitch: event.noteNumber, attack: event.type === "noteOn" && event.velocity > 0 }];
+    }).slice(-2);
+  });
+  // The native gate releases one tick before the digital score's dotted-quarter endpoint.
+  assert.deepEqual(finalPairs, pitches.map((pitch) => [
+    { tick: 747_120, pitch, attack: true }, { tick: 747_839, pitch, attack: false },
+  ]));
 });
 
 test("physical tracks reject swaps and missing unisons that pooled pitch locations cannot detect", () => {

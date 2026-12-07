@@ -532,7 +532,7 @@
           {
             "kind": "comparison",
             "measure": "1 and closing bar 62",
-            "description": "Rust prints 3/2 and a dotted-half fermata in its short closing bar. Candidate #4566751 writes 6/4 and replaces that bar with a whole-note fermata followed by a half rest. The full movement’s written meter and boundaries need reconciliation."
+            "description": "In Rust p. 181, the four sounding parts each have a dotted whole note with a fermata, filling the closing 3/2 bar. Candidate #4566751 writes the same six-quarter span in 6/4, with a whole note under the fermata followed by a half rest in each sounding part. The candidate shortens the written sustained sound by two quarter notes. The written meter, final cadence and m. 47 MIDI grace timing still need reconciliation."
           },
           {
             "kind": "reference",
@@ -567,7 +567,7 @@
         "source": "https://zenodo.org/records/15571083",
         "upstream": "https://musescore.com/user/13172/scores/4566751",
         "licenseNotes": "PDMX v9 marks the original pair CC0 1.0 with no license conflict. The MusicXML identification has no rights restriction. The edited movement slice retains the source attribution.",
-        "editionNotes": "Rust pp. 182–192 give 12/8 and a single eighth-note F4 pickup on both violas. The clipped source padding restores that pickup without changing a native attack. Rust prints the double E4 trills at printed mm. 22 and 87 and a final cadential trill on the two violas. The CC0 edition retains the two earlier ornaments and all six terminal fermatas, but omits the final cadential marks.",
+        "editionNotes": "Rust pp. 182–192 give 12/8 and a single eighth-note F4 pickup on both violas. The clipped source padding restores that pickup without changing a native attack. Rust p. 192 closes with six quarter notes under fermatas in an 11-eighth-note bar. The CC0 score and its native MIDI sustain the final chord one eighth note longer, using dotted quarters in a full 12/8 bar. The bounded terminal variant is retained for this Tier 1 score and MIDI pair, whose principal attacks, closing pitches and multiplicities agree on all six tracks. The CC0 edition retains the double E4 trills at printed mm. 22 and 87 and all six terminal fermatas. The two cadential trill signs in Rust are absent from the CC0 edition.",
         "conversion": {
           "inputFormat": "musicxml",
           "tool": {
