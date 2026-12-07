@@ -179,6 +179,28 @@ test("printed dynamics and staccato are explicitly deferred without hiding unkno
   }
 });
 
+test("orchestral dynamics and dashed continuation lines do not change compact music or hide unknown fields", () => {
+  const xml = (start: string, end: string) => `<score-partwise version="4.0"><part id="P1"><measure number="1">
+    <attributes><divisions>1</divisions></attributes>
+    <direction><direction-type><words>Allegro</words>${start}</direction-type><sound tempo="100"/></direction>
+    <note><pitch><step>C</step><octave>4</octave></pitch><duration>2</duration></note>
+    <direction><direction-type><words>Fine phrase</words>${end}</direction-type></direction>
+  </measure></part></score-partwise>`;
+  let report: SourceFeatureReport | undefined;
+  const score = importMusicXml(xml('<dynamics><pp/><mf/><ff timing="custom"/></dynamics><dashes type="start" number="1"/>',
+    '<dashes type="stop" number="1" playback="custom"/>'), { onSourceFeatures: (inventory) => { report = inventory; } });
+  assert.deepEqual(encodeScoreIR(score), encodeScoreIR(importMusicXml(xml("", ""))));
+  assert.ok(report);
+  const prefix = "/score-partwise/part/measure/direction/direction-type/";
+  const dispositions = new Map(report.features.map(({ path, disposition }) => [path, disposition]));
+  for (const name of ["dynamics/pp", "dynamics/mf", "dynamics/ff", "dashes", "dashes/@type", "dashes/@number"]) {
+    assert.equal(dispositions.get(prefix + name), "deferred", name);
+  }
+  for (const name of ["dynamics/ff/@timing", "dashes/@playback"]) {
+    assert.equal(dispositions.get(prefix + name), "unreviewed", name);
+  }
+});
+
 test("a credit underline and a breath mark do not change the written timing", () => {
   const fixture = (credit: string, marks: string) => `<score-partwise version="4.0">
     <credit><credit-words${credit}>Edition</credit-words></credit>

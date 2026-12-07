@@ -227,21 +227,25 @@ export function describeMidiDifferences(score: ScoreIR, toMidiTick: (tick: numbe
         compound: ornament.kind === "turn" || (ornament.kind === "mordent" && ornament.attributes.long === "yes") });
     }
   }
-  const differences = midiOnly.map((attack) => ({
-    attack,
-    ornaments: writtenOrnaments.filter(({ start, end, midiPitch, kind, compound }) => {
+  const differences = midiOnly.map((attack) => {
+    const matches = writtenOrnaments.filter(({ start, end, midiPitch, kind, compound }) => {
       const interval = attack.midiPitch - midiPitch;
       const neighbor = compound ? Math.abs(interval) <= 2
         : kind === "mordent" ? -2 <= interval && interval <= 0 : 0 <= interval && interval <= 2;
       return start <= attack.tick && attack.tick < end && neighbor;
-    }).map(({ measure, kind, voice }) => ({ measure, kind, voice })),
-    onBeatGrace: graceNotes.some((note) => note.midiPitch === attack.midiPitch && note.tick === attack.tick),
-    earlyGrace: graceNotes.some((note) => note.midiPitch === attack.midiPitch && attack.tick < note.tick
-      && note.tick - attack.tick <= toMidiTick(score.ticksPerQuarter) / 2),
-    staggeredChord: arpeggiatedNotes.some(({ start, end, midiPitch }) =>
-      midiPitch === attack.midiPitch && start < attack.tick && attack.tick < end,
-    ),
-    tieContinuation: continuations.has(attackKey(attack)),
-  }));
+    });
+    return {
+      attack,
+      ornaments: matches.map(({ measure, kind, voice }) => ({ measure, kind, voice })),
+      ornamentAnchors: matches.map(({ start, midiPitch }) => ({ tick: start, midiPitch })),
+      onBeatGrace: graceNotes.some((note) => note.midiPitch === attack.midiPitch && note.tick === attack.tick),
+      earlyGrace: graceNotes.some((note) => note.midiPitch === attack.midiPitch && attack.tick < note.tick
+        && note.tick - attack.tick <= toMidiTick(score.ticksPerQuarter) / 2),
+      staggeredChord: arpeggiatedNotes.some(({ start, end, midiPitch }) =>
+        midiPitch === attack.midiPitch && start < attack.tick && attack.tick < end,
+      ),
+      tieContinuation: continuations.has(attackKey(attack)),
+    };
+  });
   return { graceNotes, differences };
 }
