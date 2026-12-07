@@ -1,0 +1,577 @@
+{
+  "workId": "bwv1041",
+  "catalogue": {
+    "number": "1041",
+    "label": "BWV 1041",
+    "sortKey": 1041
+  },
+  "title": "Violin Concerto in A minor",
+  "key": "A minor",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Violin Concertos",
+  "genre": "concerto",
+  "instrumentation": [
+    "solo violin",
+    "strings",
+    "continuo"
+  ],
+  "aliases": [
+    "BWV 1041",
+    "Violin Concerto No. 1",
+    "A Minor Violin Concerto"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "allegro",
+  "movements": [
+    {
+      "id": "bwv1041-allegro",
+      "movementId": "allegro",
+      "kind": "allegro",
+      "title": "[Allegro]",
+      "key": "A minor",
+      "availability": "playable",
+      "score": {
+        "file": "allegro.mxl",
+        "sha256": "10607288f25c18bfbd12ddd05d369ccbcd20b7a06bcc43100190fcab80f0e21d",
+        "edition": "PDMX v9, MuseScore #1650616 (verits99)",
+        "source": "https://zenodo.org/records/15571083",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "upstream": "https://musescore.com/user/13172/scores/1650616",
+        "licenseNotes": "The PDMX v9 row and archived MuseScore metadata mark revision 2498006 CC0 1.0 with no license conflict. The MusicXML identification contains no contrary rights declaration.",
+        "editionNotes": "Rust, 1874, pp. 3–8 confirms the eighth-note anacrusis in 2/4, uninterrupted form, important solo readings and the A-minor closing chord. The export distributes the single printed continuo among cello and double bass, chiefly at the lower octave. Both source lines and MIDI tracks are retained. The first movement has no tempo declaration in the manuscript-facing export and uses 120 BPM, matching its native MIDI. Part names are expanded for the mixer.",
+        "conversion": {
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom, fflate and midi-file",
+            "version": "22.23.5 / 0.9.12 / 0.8.3 / 1.2.4"
+          },
+          "sources": [
+            {
+              "file": "1650616-source.mxl",
+              "url": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+              "sha256": "ca9c1a816ccfc0a0a79d3f9e230f2f31536e7e38f44703bc7fac499f8d2159da"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-allegro.mjs",
+            "sha256": "86caf84daa1ee3bbebb4ac15743c2fd0709f78e8c8428e70be34dd3db5a5edba"
+          },
+          "steps": [
+            "Extract the first 172 measures (0–171) identically from each of the six original parts.",
+            "Identify the three generically named violin lines and two continuo instruments by their original roles. Set the movement title to [Allegro]. Preserve every score event inside the excerpt."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "allegro.reference.mid",
+        "sha256": "ac042701fdbd79e23ee0ceae32ee46c07679c3583105e9eb137d6a3c15743a88",
+        "edition": "PDMX v9, MuseScore #1650616 (verits99)",
+        "source": "https://zenodo.org/records/15571083",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "typesetter": "verits99",
+        "engraving": "Six-track window [0, 164400) of the matching native 480-PPQ MuseScore export.",
+        "repeatMode": "performed",
+        "partTracks": [
+          {
+            "partId": "P1",
+            "track": 0,
+            "attacks": 1071,
+            "ornaments": [
+              {
+                "anchorTick": 16080,
+                "anchorPitch": 78,
+                "attacks": [
+                  {
+                    "tick": 16140,
+                    "midiPitch": 79
+                  },
+                  {
+                    "tick": 16200,
+                    "midiPitch": 78
+                  },
+                  {
+                    "tick": 16260,
+                    "midiPitch": 79
+                  },
+                  {
+                    "tick": 16320,
+                    "midiPitch": 78
+                  },
+                  {
+                    "tick": 16380,
+                    "midiPitch": 79
+                  },
+                  {
+                    "tick": 16440,
+                    "midiPitch": 78
+                  },
+                  {
+                    "tick": 16500,
+                    "midiPitch": 79
+                  },
+                  {
+                    "tick": 16560,
+                    "midiPitch": 78
+                  },
+                  {
+                    "tick": 16620,
+                    "midiPitch": 79
+                  }
+                ]
+              },
+              {
+                "anchorTick": 21840,
+                "anchorPitch": 67,
+                "attacks": [
+                  {
+                    "tick": 21900,
+                    "midiPitch": 69
+                  },
+                  {
+                    "tick": 21960,
+                    "midiPitch": 67
+                  },
+                  {
+                    "tick": 22020,
+                    "midiPitch": 69
+                  }
+                ]
+              },
+              {
+                "anchorTick": 68880,
+                "anchorPitch": 78,
+                "attacks": [
+                  {
+                    "tick": 68940,
+                    "midiPitch": 79
+                  },
+                  {
+                    "tick": 69000,
+                    "midiPitch": 78
+                  },
+                  {
+                    "tick": 69060,
+                    "midiPitch": 79
+                  },
+                  {
+                    "tick": 69120,
+                    "midiPitch": 78
+                  },
+                  {
+                    "tick": 69180,
+                    "midiPitch": 79
+                  },
+                  {
+                    "tick": 69240,
+                    "midiPitch": 78
+                  },
+                  {
+                    "tick": 69300,
+                    "midiPitch": 79
+                  },
+                  {
+                    "tick": 69360,
+                    "midiPitch": 78
+                  },
+                  {
+                    "tick": 69420,
+                    "midiPitch": 79
+                  }
+                ]
+              },
+              {
+                "anchorTick": 79440,
+                "anchorPitch": 67,
+                "attacks": [
+                  {
+                    "tick": 79500,
+                    "midiPitch": 69
+                  },
+                  {
+                    "tick": 79560,
+                    "midiPitch": 67
+                  },
+                  {
+                    "tick": 79620,
+                    "midiPitch": 69
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "partId": "P2",
+            "track": 1,
+            "attacks": 546,
+            "ornaments": [
+              {
+                "anchorTick": 16080,
+                "anchorPitch": 78,
+                "attacks": [
+                  {
+                    "tick": 16140,
+                    "midiPitch": 79
+                  },
+                  {
+                    "tick": 16200,
+                    "midiPitch": 78
+                  },
+                  {
+                    "tick": 16260,
+                    "midiPitch": 79
+                  },
+                  {
+                    "tick": 16320,
+                    "midiPitch": 78
+                  },
+                  {
+                    "tick": 16380,
+                    "midiPitch": 79
+                  },
+                  {
+                    "tick": 16440,
+                    "midiPitch": 78
+                  },
+                  {
+                    "tick": 16500,
+                    "midiPitch": 79
+                  },
+                  {
+                    "tick": 16560,
+                    "midiPitch": 78
+                  },
+                  {
+                    "tick": 16620,
+                    "midiPitch": 79
+                  }
+                ]
+              },
+              {
+                "anchorTick": 21840,
+                "anchorPitch": 67,
+                "attacks": [
+                  {
+                    "tick": 21900,
+                    "midiPitch": 69
+                  },
+                  {
+                    "tick": 21960,
+                    "midiPitch": 67
+                  },
+                  {
+                    "tick": 22020,
+                    "midiPitch": 69
+                  }
+                ]
+              },
+              {
+                "anchorTick": 68880,
+                "anchorPitch": 78,
+                "attacks": [
+                  {
+                    "tick": 68940,
+                    "midiPitch": 79
+                  },
+                  {
+                    "tick": 69000,
+                    "midiPitch": 78
+                  },
+                  {
+                    "tick": 69060,
+                    "midiPitch": 79
+                  },
+                  {
+                    "tick": 69120,
+                    "midiPitch": 78
+                  },
+                  {
+                    "tick": 69180,
+                    "midiPitch": 79
+                  },
+                  {
+                    "tick": 69240,
+                    "midiPitch": 78
+                  },
+                  {
+                    "tick": 69300,
+                    "midiPitch": 79
+                  },
+                  {
+                    "tick": 69360,
+                    "midiPitch": 78
+                  },
+                  {
+                    "tick": 69420,
+                    "midiPitch": 79
+                  },
+                  {
+                    "tick": 69480,
+                    "midiPitch": 78
+                  },
+                  {
+                    "tick": 69540,
+                    "midiPitch": 79
+                  },
+                  {
+                    "tick": 69600,
+                    "midiPitch": 78
+                  },
+                  {
+                    "tick": 69660,
+                    "midiPitch": 79
+                  },
+                  {
+                    "tick": 69720,
+                    "midiPitch": 78
+                  },
+                  {
+                    "tick": 69780,
+                    "midiPitch": 79
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "partId": "P3",
+            "track": 2,
+            "attacks": 561,
+            "ornaments": [
+              {
+                "anchorTick": 16080,
+                "anchorPitch": 75,
+                "attacks": [
+                  {
+                    "tick": 16140,
+                    "midiPitch": 76
+                  },
+                  {
+                    "tick": 16200,
+                    "midiPitch": 75
+                  },
+                  {
+                    "tick": 16260,
+                    "midiPitch": 76
+                  },
+                  {
+                    "tick": 16320,
+                    "midiPitch": 75
+                  },
+                  {
+                    "tick": 16380,
+                    "midiPitch": 76
+                  },
+                  {
+                    "tick": 16440,
+                    "midiPitch": 75
+                  },
+                  {
+                    "tick": 16500,
+                    "midiPitch": 76
+                  },
+                  {
+                    "tick": 16560,
+                    "midiPitch": 75
+                  },
+                  {
+                    "tick": 16620,
+                    "midiPitch": 76
+                  },
+                  {
+                    "tick": 16680,
+                    "midiPitch": 75
+                  },
+                  {
+                    "tick": 16740,
+                    "midiPitch": 76
+                  },
+                  {
+                    "tick": 16800,
+                    "midiPitch": 75
+                  },
+                  {
+                    "tick": 16860,
+                    "midiPitch": 76
+                  },
+                  {
+                    "tick": 16920,
+                    "midiPitch": 75
+                  },
+                  {
+                    "tick": 16980,
+                    "midiPitch": 76
+                  }
+                ]
+              },
+              {
+                "anchorTick": 68880,
+                "anchorPitch": 75,
+                "attacks": [
+                  {
+                    "tick": 68940,
+                    "midiPitch": 76
+                  },
+                  {
+                    "tick": 69000,
+                    "midiPitch": 75
+                  },
+                  {
+                    "tick": 69060,
+                    "midiPitch": 76
+                  },
+                  {
+                    "tick": 69120,
+                    "midiPitch": 75
+                  },
+                  {
+                    "tick": 69180,
+                    "midiPitch": 76
+                  },
+                  {
+                    "tick": 69240,
+                    "midiPitch": 75
+                  },
+                  {
+                    "tick": 69300,
+                    "midiPitch": 76
+                  },
+                  {
+                    "tick": 69360,
+                    "midiPitch": 75
+                  },
+                  {
+                    "tick": 69420,
+                    "midiPitch": 76
+                  },
+                  {
+                    "tick": 69480,
+                    "midiPitch": 75
+                  },
+                  {
+                    "tick": 69540,
+                    "midiPitch": 76
+                  },
+                  {
+                    "tick": 69600,
+                    "midiPitch": 75
+                  },
+                  {
+                    "tick": 69660,
+                    "midiPitch": 76
+                  },
+                  {
+                    "tick": 69720,
+                    "midiPitch": 75
+                  },
+                  {
+                    "tick": 69780,
+                    "midiPitch": 76
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "partId": "P4",
+            "track": 3,
+            "attacks": 441
+          },
+          {
+            "partId": "P5",
+            "track": 4,
+            "attacks": 603
+          },
+          {
+            "partId": "P6",
+            "track": 5,
+            "attacks": 603
+          }
+        ],
+        "conversion": {
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom, fflate and midi-file",
+            "version": "22.23.5 / 0.9.12 / 0.8.3 / 1.2.4"
+          },
+          "sources": [
+            {
+              "file": "1650616-source.mid",
+              "url": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1",
+              "sha256": "22784abdbf5f27ed45488a06289fbcede9cd702044e485eecd104ed259a02530"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-allegro.mjs",
+            "sha256": "86caf84daa1ee3bbebb4ac15743c2fd0709f78e8c8428e70be34dd3db5a5edba"
+          },
+          "steps": [
+            "Preserve note attacks, releases, tempo and MIDI port events from all six original tracks in the half-open window [0, 164400).",
+            "Assert that every retained note is paired with a later release before the boundary, label the tracks by role, and close each output track at tick 164400."
+          ]
+        }
+      },
+      "expected": {
+        "measures": 172,
+        "attacks": 3304
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv1041-andante",
+      "movementId": "andante",
+      "kind": "andante",
+      "title": "Andante",
+      "key": "C major",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Wilhelm Rust, Bach-Gesellschaft Vol. 21.1, 1874, pp. 9–12",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/b/b3/IMSLP02298-Bach_-_BGA_-_BWV_1041.pdf",
+          "sha256": "63a9349979539034461aab45461d826b2bd673fb8768c592d326d74491a3f376"
+        },
+        "pending": [
+          {
+            "kind": "pitch",
+            "measure": "45, solo violin",
+            "description": "Rust p. 12, second system, prints F5 on the twelfth note of the sixteenth-note triplet run. Mutopia #2051 also reads F5. PDMX #1650616 instead writes and plays D5 at absolute native tick 249,760 (movement tick 85,360 at 480 PPQ). Its internally aligned MusicXML/MIDI pair cannot independently establish the correct pitch. An eligible original-ensemble edition is needed."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1041-allegro-assai",
+      "movementId": "allegro-assai",
+      "kind": "allegro-assai",
+      "title": "Allegro assai",
+      "key": "A minor",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Wilhelm Rust, Bach-Gesellschaft Vol. 21.1, 1874, pp. 12–18",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/b/b3/IMSLP02298-Bach_-_BGA_-_BWV_1041.pdf",
+          "sha256": "63a9349979539034461aab45461d826b2bd673fb8768c592d326d74491a3f376"
+        },
+        "pending": [
+          {
+            "kind": "MIDI release",
+            "measure": "72 and 115, viola",
+            "description": "PDMX #1650616 physical track 3 (zero-based) produces same-tick zero-length E4 and F4 events and redundant or unmatched releases at native ticks 408,960 and 502,320. A clean native reference is needed for both tutti entries."
+          },
+          {
+            "kind": "ornament",
+            "measure": "53, solo violin",
+            "description": "An on-beat C-sharp5 grace replaces the written B4 attack at absolute tick 367,200 and delays B4 to 367,680, within the written principal. Retain this distinction when reviewing any replacement reference. Rust p. 12 starts the movement with the one-eighth pickup in 9/8; compare the movement boundaries in cross-score exports."
+          }
+        ]
+      }
+    }
+  ]
+}

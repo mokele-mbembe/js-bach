@@ -247,7 +247,7 @@ function midiSource(value: unknown, id: string): ReferenceMidiSource {
   const label = `${id} MIDI track baseline`;
   const partTracks = midi.partTracks === undefined ? undefined : array(midi.partTracks, label).map((value) => {
     const row = object(value, label);
-    assert.ok(Object.keys(row).every((key) => ["partId", "track", "attacks", "ornaments", "graceAttacks"].includes(key)),
+    assert.ok(Object.keys(row).every((key) => ["partId", "track", "attacks", "ornaments", "graceAttacks", "earlyGraceAttacks"].includes(key)),
       `Unknown field in ${label}`);
     return {
       partId: text(row.partId, `${label} part ID`),
@@ -269,6 +269,15 @@ function midiSource(value: unknown, id: string): ReferenceMidiSource {
         const principalMidiTick = count(grace.principalMidiTick, `${label} delayed principal tick`);
         assert.ok(principalMidiTick > anchorTick, `Grace must delay its principal in ${label}`);
         return { anchorTick, anchorPitch: pitch(grace.anchorPitch, label), principalMidiTick, gracePitch: pitch(grace.gracePitch, label) };
+      }) }),
+      ...(row.earlyGraceAttacks !== undefined && { earlyGraceAttacks: array(row.earlyGraceAttacks, `${label} early grace attacks`).map((value) => {
+        const grace = object(value, `${label} early grace attack`);
+        assert.ok(Object.keys(grace).every((key) => ["anchorTick", "anchorPitch", "midiTick", "gracePitch"].includes(key)),
+          `Unknown early grace attack field in ${label}`);
+        const anchorTick = count(grace.anchorTick, `${label} grace anchor tick`);
+        const midiTick = count(grace.midiTick, `${label} early grace tick`);
+        assert.ok(midiTick < anchorTick, `Early grace must precede its principal in ${label}`);
+        return { anchorTick, anchorPitch: pitch(grace.anchorPitch, label), midiTick, gracePitch: pitch(grace.gracePitch, label) };
       }) }),
     };
   });
@@ -440,6 +449,7 @@ function normalizeVerification(value: unknown, movement: SourceMovement): Moveme
         `Track baselines require exact principal attacks and releases for ${id}`);
       }
       const trackGraces = referenceMidi.partTracks?.reduce((total, { graceAttacks }) => total + (graceAttacks?.length ?? 0), 0);
+      const earlyTrackGraces = referenceMidi.partTracks?.reduce((total, { earlyGraceAttacks }) => total + (earlyGraceAttacks?.length ?? 0), 0);
       return {
         tier: 1, edition, errata,
         reference: { edition: referenceMidi.edition, source: referenceMidi.source, sha256: referenceMidi.sha256 },
@@ -448,7 +458,7 @@ function normalizeVerification(value: unknown, movement: SourceMovement): Moveme
           scoreOnlyAttacks: expected.scoreOnlyAttacks?.length ?? 0,
           unplayedScoreAttacks: expected.unplayedScoreAttacks?.length ?? 0,
           overlappingScoreAttacks: expected.overlappingScoreAttacks ?? 0,
-          midiOnlyAttacks: trackGraces ?? expected.midiOnlyAttacks?.length ?? 0,
+          midiOnlyAttacks: (trackGraces ?? expected.midiOnlyAttacks?.length ?? 0) + (earlyTrackGraces ?? 0),
           shiftedMidiAttacks: trackGraces ?? expected.shiftedMidiAttacks?.length ?? 0,
           ...(expected.collapsedMidiUnisons?.length && { collapsedMidiUnisons: expected.collapsedMidiUnisons.length }),
           graceNotes: expected.graceNotes ?? 0,

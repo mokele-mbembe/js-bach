@@ -98,6 +98,10 @@ const recoveryWorkSpecs = recoveryWorks.map(({ workId }) => `${packageName}/work
 const concertoOpening = [62, 62, 65, 50];
 const largoOpening = [77, 69, 65, 60, 53];
 const allegroOpening = [74, 74, 69, 65];
+const aMinorConcerto = `${packageName}/works/bwv1041`;
+const eMajorConcerto = `${packageName}/works/bwv1042`;
+const aMinorConcertoMovements = scoredMovements.filter(({ workId }) => workId === "bwv1041");
+const eMajorConcertoMovements = scoredMovements.filter(({ workId }) => workId === "bwv1042");
 const mass = works.find(({ workId }) => workId === "bwv232") ?? assert.fail("BWV 232 is missing from the source catalogue");
 assert.equal(mass.defaultMovementId, "kyrie-eleison-ii");
 const massWork = `${packageName}/works/${mass.workId}`;
@@ -173,6 +177,16 @@ const scenarios = {
   "concerto-allegro": { movements: [allegroTarget], pitches: [allegroOpening] },
   "concerto-all": { movements: [concertoTarget, largoTarget, allegroTarget],
     pitches: [concertoOpening, largoOpening, allegroOpening], all: `${concertoWork}/all` },
+  "violin-concerto-a-minor": { movements: [`${aMinorConcerto}/allegro`], pitches: [[76, 76, 72, 69]] },
+  "violin-concerto-a-minor-all": {
+    movements: aMinorConcertoMovements.map(({ movementId }) => `${aMinorConcerto}/${movementId}`),
+    pitches: aMinorConcertoMovements.map((movement) => [firstPitch(movement)]), all: `${aMinorConcerto}/all`,
+  },
+  "violin-concerto-e-major-adagio": { movements: [`${eMajorConcerto}/adagio`], pitches: [[68, 64, 61, 61]] },
+  "violin-concerto-e-major-all": {
+    movements: eMajorConcertoMovements.map(({ movementId }) => `${eMajorConcerto}/${movementId}`),
+    pitches: eMajorConcertoMovements.map((movement) => [firstPitch(movement)]), all: `${eMajorConcerto}/all`,
+  },
   "brandenburg-adagio": { movements: [`${packageName}/works/bwv1048/adagio`], pitches: [[firstPitch(cadence)]] },
   "brandenburg-all": {
     movements: brandenburgMovements.map(({ movementId }) => `${brandenburgWork}/${movementId}`),

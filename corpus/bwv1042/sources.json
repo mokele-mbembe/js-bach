@@ -1,0 +1,310 @@
+{
+  "workId": "bwv1042",
+  "catalogue": {
+    "number": "1042",
+    "label": "BWV 1042",
+    "sortKey": 1042
+  },
+  "title": "Violin Concerto in E major",
+  "key": "E major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Violin Concertos",
+  "genre": "concerto",
+  "instrumentation": [
+    "solo violin",
+    "strings",
+    "continuo"
+  ],
+  "aliases": [
+    "BWV 1042",
+    "Violin Concerto No. 2"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "allegro",
+  "movements": [
+    {
+      "id": "bwv1042-allegro",
+      "movementId": "allegro",
+      "kind": "allegro",
+      "title": "Allegro",
+      "key": "E major",
+      "availability": "playable",
+      "score": {
+        "file": "allegro.mxl",
+        "edition": "Bach-Gesellschaft, Leipzig, 1874 (Mutopia #29)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "David Chan / Mutopia (Mutopia-2013/01/06-29)",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=29",
+        "upstream": "https://www.mutopiaproject.org/ftp/BachJS/BWV1042/concerto-in-e-major/concerto-in-e-major-lys.zip",
+        "sha256": "dd0c111990ed08eb22049816eb831accbc8b54e5a6cb0a563da69cfac743809a",
+        "editionNotes": "Rust 1874 pp. 21–31 prints the cut-time opening, the bass pickup into the middle section, the two Adagio bars and the fully written return. The digital source gives an explicit da capo and different continuo endings of m. 52, encoded as m. 52 and m. 52b and verified across 174 performed bars.",
+        "conversion": {
+          "tool": {
+            "name": "python-ly",
+            "version": "0.9.10"
+          },
+          "sources": [
+            {
+              "file": "mutopia-lys.zip",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1042/concerto-in-e-major/concerto-in-e-major-lys.zip",
+              "sha256": "5b66684bd52eb545b98e0a0714886ac6a82cc68b6c2483d21d89c3944de361ec",
+              "archiveMember": {
+                "file": "concerto-in-e-major-lys/score.ly",
+                "sha256": "17a122795ef2d84cdab1383c9ce39289fe59082e588e8e4d1301d2e865d1de2e"
+              }
+            }
+          ],
+          "recipe": {
+            "file": "convert-outer.py",
+            "sha256": "f5ce377f594f01d00b5bb38d43780100f4f6f2708849b88125645cc6ef5a5b23"
+          },
+          "steps": [
+            "Extract the five named source staves and convert their independently declared lines with python-ly 0.9.10.",
+            "Reassemble the two independent solo and continuo voices on their original staves. Encode the source da capo by representing the first-pass continuo pickup and the final ending as two versions of measure 52.",
+            "Check and remove the converter cursor resets, normalize the written bars without changing pitched intervals, and retain source dynamics, quoted directions, trill marks, and the native quarter-note tempo of 110.",
+            "Write fixed-order, fixed-timestamp MusicXML ZIP entries in stored mode for reproducibility without a zlib version dependency."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "allegro.mid",
+        "edition": "Bach-Gesellschaft, Leipzig, 1874 (Mutopia #29)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "David Chan / Mutopia (Mutopia-2013/01/06-29)",
+        "source": "https://www.mutopiaproject.org/ftp/BachJS/BWV1042/concerto-in-e-major/concerto-in-e-major-mids.zip",
+        "typesetter": "David Chan",
+        "archiveMember": "score.mid",
+        "sha256": "dfeee5263c46ef3cf11cd3b80708f578f940e64e4d759f3cbeb669a0b58207eb",
+        "partTracks": [
+          {
+            "partId": "P1",
+            "track": 1,
+            "attacks": 2455
+          },
+          {
+            "partId": "P2",
+            "track": 2,
+            "attacks": 1269
+          },
+          {
+            "partId": "P3",
+            "track": 3,
+            "attacks": 929
+          },
+          {
+            "partId": "P4",
+            "track": 4,
+            "attacks": 970
+          },
+          {
+            "partId": "P5",
+            "track": 5,
+            "attacks": 1260
+          }
+        ]
+      },
+      "expected": {
+        "measures": 123,
+        "attacks": 5719
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv1042-adagio",
+      "movementId": "adagio",
+      "kind": "adagio",
+      "title": "Adagio",
+      "key": "C-sharp minor",
+      "availability": "playable",
+      "score": {
+        "file": "adagio.mxl",
+        "edition": "Bach-Gesellschaft, Leipzig, 1874 (Mutopia #29)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "David Chan / Mutopia (Mutopia-2013/01/06-29)",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=29",
+        "upstream": "https://www.mutopiaproject.org/ftp/BachJS/BWV1042/concerto-in-e-major/concerto-in-e-major-lys.zip",
+        "sha256": "5dde6be995ce9c93b76e14547449055527a37a0c88a84b8200ac59106d958f7b",
+        "editionNotes": "Rust's Bach-Gesellschaft Vol. 21.1 (1874), pp. 31–34, independently confirms the 57-bar C-sharp minor Adagio, the opening continuo figure and delayed solo entry, the two simultaneous solo-violin lines in mm. 18 and 20, the five fermatas in m. 22, and the viola's C-sharp appoggiatura to B in m. 27. The Mutopia engraving includes the written continuo pitches and omits the print's figured-bass numbers. The original LilyPond and native MIDI are locked.",
+        "conversion": {
+          "tool": {
+            "name": "python-ly",
+            "version": "0.9.10"
+          },
+          "sources": [
+            {
+              "file": "mutopia-lys.zip",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1042/concerto-in-e-major/concerto-in-e-major-lys.zip",
+              "sha256": "5b66684bd52eb545b98e0a0714886ac6a82cc68b6c2483d21d89c3944de361ec",
+              "archiveMember": {
+                "file": "concerto-in-e-major-lys/score.ly",
+                "sha256": "17a122795ef2d84cdab1383c9ce39289fe59082e588e8e4d1301d2e865d1de2e"
+              }
+            }
+          ],
+          "recipe": {
+            "file": "convert-adagio.py",
+            "sha256": "39347895205c9155ab5205053e40feb1ad63e11fc521a98b8fbee26fec040bbf"
+          },
+          "steps": [
+            "Extract the five Adagio staves with the source C-sharp minor key, 3/4 meter and clefs. Expand the two six-bar solo rests into explicit rests and convert the lower and upper violin lines separately with python-ly 0.9.10.",
+            "Restore the independent upper solo voice in the two sounding bars of the four-bar phrase. Check every cursor reset and place both lines in the same physical score part.",
+            "Restore four sempre piano words, the original closing bar styles and quarter-note tempo 60. Normalize source metadata and write deterministic MXL. The converter recipe leaves the named pitches and note lengths intact."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "adagio.mid",
+        "edition": "Bach-Gesellschaft, Leipzig, 1874 (Mutopia #29)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "David Chan / Mutopia (Mutopia-2013/01/06-29)",
+        "source": "https://www.mutopiaproject.org/ftp/BachJS/BWV1042/concerto-in-e-major/concerto-in-e-major-mids.zip",
+        "typesetter": "David Chan",
+        "archiveMember": "score-1.mid",
+        "sha256": "e5b1ae974cb9c3fdb798982881b010a991d89f60bb4f09bd7556932d957d25ff",
+        "engraving": "Unmodified six-track export at 384 PPQ with one control track. Track indices are zero-based. The viola appoggiatura at the m. 27 barline starts 44 native ticks before the printed principal.",
+        "partTracks": [
+          {
+            "partId": "P1",
+            "track": 1,
+            "attacks": 478
+          },
+          {
+            "partId": "P2",
+            "track": 2,
+            "attacks": 247
+          },
+          {
+            "partId": "P3",
+            "track": 3,
+            "attacks": 256
+          },
+          {
+            "partId": "P4",
+            "track": 4,
+            "attacks": 232,
+            "earlyGraceAttacks": [
+              {
+                "anchorTick": 29952,
+                "anchorPitch": 59,
+                "midiTick": 29908,
+                "gracePitch": 61
+              }
+            ]
+          },
+          {
+            "partId": "P5",
+            "track": 5,
+            "attacks": 379
+          }
+        ]
+      },
+      "expected": {
+        "measures": 57,
+        "attacks": 1442,
+        "graceNotes": 1
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv1042-allegro-assai",
+      "movementId": "allegro-assai",
+      "kind": "allegro-assai",
+      "title": "Allegro assai",
+      "key": "E major",
+      "availability": "playable",
+      "score": {
+        "file": "allegro-assai.mxl",
+        "edition": "Bach-Gesellschaft, Leipzig, 1874 (Mutopia #29)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "David Chan / Mutopia (Mutopia-2013/01/06-29)",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=29",
+        "upstream": "https://www.mutopiaproject.org/ftp/BachJS/BWV1042/concerto-in-e-major/concerto-in-e-major-lys.zip",
+        "sha256": "8641e6c4c6a1a6a09d14f8da65bf6bdb4426e4b1230a3e9b166bc4f302ee4120",
+        "editionNotes": "Rust 1874 pp. 34–38 confirms the five written rondo statements, the independent double-stop lines in the solo part and the closing dotted-quarter E-major chord. The 160 source bars preserve the written-out return structure.",
+        "conversion": {
+          "tool": {
+            "name": "python-ly",
+            "version": "0.9.10"
+          },
+          "sources": [
+            {
+              "file": "mutopia-lys.zip",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1042/concerto-in-e-major/concerto-in-e-major-lys.zip",
+              "sha256": "5b66684bd52eb545b98e0a0714886ac6a82cc68b6c2483d21d89c3944de361ec",
+              "archiveMember": {
+                "file": "concerto-in-e-major-lys/score.ly",
+                "sha256": "17a122795ef2d84cdab1383c9ce39289fe59082e588e8e4d1301d2e865d1de2e"
+              }
+            }
+          ],
+          "recipe": {
+            "file": "convert-outer.py",
+            "sha256": "f5ce377f594f01d00b5bb38d43780100f4f6f2708849b88125645cc6ef5a5b23"
+          },
+          "steps": [
+            "Extract the five named source staves and convert their independently declared lines with python-ly 0.9.10.",
+            "Inline the original shared refrain tokens within their relative-pitch scope and reconstruct the double-stop passage as two voices of the original solo staff.",
+            "Check and remove the converter cursor resets, normalize the written bars without changing pitched intervals, and retain source dynamics, quoted directions, trill marks, and the native quarter-note tempo of 110.",
+            "Write fixed-order, fixed-timestamp MusicXML ZIP entries in stored mode for reproducibility without a zlib version dependency."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "allegro-assai.mid",
+        "edition": "Bach-Gesellschaft, Leipzig, 1874 (Mutopia #29)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "David Chan / Mutopia (Mutopia-2013/01/06-29)",
+        "source": "https://www.mutopiaproject.org/ftp/BachJS/BWV1042/concerto-in-e-major/concerto-in-e-major-mids.zip",
+        "typesetter": "David Chan",
+        "archiveMember": "score-2.mid",
+        "sha256": "0d616e14d0d40a97d186816d21617e1cf5b2c64257c1714473d3ac2740386e66",
+        "partTracks": [
+          {
+            "partId": "P1",
+            "track": 1,
+            "attacks": 906
+          },
+          {
+            "partId": "P2",
+            "track": 2,
+            "attacks": 502
+          },
+          {
+            "partId": "P3",
+            "track": 3,
+            "attacks": 334
+          },
+          {
+            "partId": "P4",
+            "track": 4,
+            "attacks": 320
+          },
+          {
+            "partId": "P5",
+            "track": 5,
+            "attacks": 352
+          }
+        ]
+      },
+      "expected": {
+        "measures": 160,
+        "attacks": 1937
+      },
+      "verification": {
+        "tier": 1
+      }
+    }
+  ]
+}
