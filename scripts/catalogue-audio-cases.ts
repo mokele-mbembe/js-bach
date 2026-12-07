@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { movements, performanceForMovement, readMovementScore, works } from "./corpus.js";
 import type { OrchestralScore } from "./orchestral-audio-check.js";
 
-// First written pitches read in Rust, paired with the source's sounding interval.
-const transposed: Record<string, Record<string, { written: number; transpose: number }>> = {
+// First written pitches checked against the printed editions, with the source's sounding interval.
+const openingPitches: Record<string, Record<string, { written: number; transpose: number }>> = {
   "bwv1046-allegro": { P1: { written: 67, transpose: -7 }, P2: { written: 60, transpose: -7 },
     P7: { written: 62, transpose: 3 } },
   "bwv1046-adagio": { P7: { written: 70, transpose: 3 } },
@@ -11,6 +11,8 @@ const transposed: Record<string, Record<string, { written: number; transpose: nu
   "bwv1066-ouverture": { P1: { written: 76, transpose: 0 }, P3: { written: 36, transpose: 0 },
     P7: { written: 36, transpose: 0 } },
   "bwv1066-gavotte": { P1: { written: 76, transpose: 0 } },
+  "bwv1068-air": { P1: { written: 78, transpose: 0 }, P2: { written: 74, transpose: 0 },
+    P3: { written: 69, transpose: 0 }, P4: { written: 50, transpose: 0 } },
 };
 
 export function catalogueAudioCases(): OrchestralScore[] {
@@ -29,8 +31,9 @@ export function catalogueAudioCases(): OrchestralScore[] {
       workId: movement.workId, movementId: movement.movementId,
       label: `${movement.catalogue.label} ${movement.title}${movement.movementId === "allegro-finale" ? " (finale)" : ""}`,
       durationSeconds: performance.durationSeconds,
+      ...(movement.id === "bwv1068-air" && { usesCompressor: false }),
       parts: performance.voices.map(({ id, name, partId }) => ({ id, name, partId, notes: counts.get(id) ?? 0,
-        ...(transposed[movement.id]?.[id] && { firstPitch: transposed[movement.id][id] }),
+        ...(openingPitches[movement.id]?.[id] && { firstPitch: openingPitches[movement.id][id] }),
       })),
     };
   });
