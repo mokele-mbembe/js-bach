@@ -147,8 +147,11 @@ export async function checkOrchestralAudio(page: Page, libraryEntry: string, sco
     try {
       pump?.();
       const steps: Promise<void>[] = [];
-      for (let time = 0.1; time < duration; time += 0.1) {
-        steps.push(context.suspend(time).then(async () => {
+      const pumpFrames = sampleRate / 10;
+      const renderQuantumFrames = 128;
+      // Integer frame steps avoid drift to the exact end, where Chromium rejects suspend().
+      for (let frame = pumpFrames; frame + renderQuantumFrames < context.length; frame += pumpFrames) {
+        steps.push(context.suspend(frame / sampleRate).then(async () => {
           pump?.();
           await context.resume();
         }));
