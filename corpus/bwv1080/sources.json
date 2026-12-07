@@ -1,0 +1,1307 @@
+{
+  "workId": "bwv1080",
+  "catalogue": {
+    "number": "1080",
+    "label": "BWV 1080",
+    "sortKey": 1080
+  },
+  "title": "The Art of Fugue",
+  "key": "D minor",
+  "composer": "Johann Sebastian Bach",
+  "collection": "The Art of Fugue",
+  "genre": "counterpoint",
+  "instrumentation": [
+    "open score"
+  ],
+  "aliases": [
+    "BWV 1080",
+    "Die Kunst der Fuge",
+    "The Art of Fugue"
+  ],
+  "attribution": "authentic",
+  "survival": "fragmentary",
+  "availability": "playable",
+  "defaultMovementId": "contrapunctus-1",
+  "movements": [
+    {
+      "id": "bwv1080-contrapunctus-1",
+      "movementId": "contrapunctus-1",
+      "kind": "fugue",
+      "title": "Contrapunctus 1",
+      "availability": "playable",
+      "score": {
+        "file": "contrapunctus-1.mxl",
+        "sha256": "dab0b69f70c8e0fd6d23a91e67cf50db375485bf42984f5ea286d47420513676",
+        "edition": "Breitkopf & Härtel, 1885 (Mutopia #693)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Pierre-Luc Gauthier / Mutopia (Mutopia-2016/07/21-693)",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=693",
+        "upstream": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusI/contrapunctusI-lys.zip",
+        "conversion": {
+          "tool": {
+            "name": "python-ly",
+            "version": "0.9.10"
+          },
+          "sources": [
+            {
+              "file": "contrapunctusI-lys.zip",
+              "sha256": "2b5b18b380edb78f630c83370808545845dd013190390e542fcdafd2ee7df5d9",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusI/contrapunctusI-lys.zip"
+            }
+          ],
+          "recipe": {
+            "file": "convert-mutopia.py",
+            "sha256": "711c0f2c7940b60b08c309a32180323c181292cd80f05834a2a7951613576cf0"
+          },
+          "steps": [
+            "Keep the original spelling, note timing and source clefs in one part per printed voice.",
+            "Expand multimeasure rests and drop only converter-emitted redundant cursor resets or empty closing bars.",
+            "Write MusicXML 4.0 with the source tempo into a deterministic container."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "contrapunctus-1.reference.mid",
+        "sha256": "c66deed88874e279a57531fc556089ff6827d2859f79297cab2b4f1ad42c4ed3",
+        "edition": "Breitkopf & Härtel, 1885 (Mutopia #693)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Pierre-Luc Gauthier / Mutopia (Mutopia-2016/07/21-693)",
+        "source": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusI/contrapunctusI.mid",
+        "typesetter": "Pierre-Luc Gauthier",
+        "engraving": "Original Mutopia MIDI at 384 PPQ. Track zero carries global events.",
+        "repeatMode": "written",
+        "partTracks": [
+          {
+            "partId": "P1",
+            "track": 1,
+            "attacks": 244
+          },
+          {
+            "partId": "P2",
+            "track": 2,
+            "attacks": 253
+          },
+          {
+            "partId": "P3",
+            "track": 3,
+            "attacks": 214
+          },
+          {
+            "partId": "P4",
+            "track": 4,
+            "attacks": 187
+          }
+        ]
+      },
+      "expected": {
+        "measures": 78,
+        "attacks": 896
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv1080-contrapunctus-2",
+      "movementId": "contrapunctus-2",
+      "kind": "fugue",
+      "title": "Contrapunctus 2",
+      "availability": "playable",
+      "score": {
+        "file": "contrapunctus-2.mxl",
+        "sha256": "f8db2e2180fec22e1e5427854bb40eca0c0c7e538c4fb99778c82410606fe32b",
+        "edition": "Breitkopf & Härtel, 1885 (Mutopia #719)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Arnaud Gossart / Mutopia (Mutopia-2006/04/02-719)",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=719",
+        "upstream": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusII/contrapunctusII.ly",
+        "conversion": {
+          "tool": {
+            "name": "python-ly",
+            "version": "0.9.10"
+          },
+          "sources": [
+            {
+              "file": "contrapunctusII.ly",
+              "sha256": "f78377db57f1d986e62cc77f374765ab92bea4de67ca9fffe228306ae8b49c64",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusII/contrapunctusII.ly"
+            }
+          ],
+          "recipe": {
+            "file": "convert-mutopia.py",
+            "sha256": "711c0f2c7940b60b08c309a32180323c181292cd80f05834a2a7951613576cf0"
+          },
+          "steps": [
+            "Keep the original spelling, note timing and source clefs in one part per printed voice.",
+            "Expand multimeasure rests and drop only converter-emitted redundant cursor resets or empty closing bars.",
+            "Write MusicXML 4.0 with the source tempo into a deterministic container."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "contrapunctus-2.reference.mid",
+        "sha256": "ed8dc93872801ecb5b11690871c559d2c285c84d281e74f0e31a1c6ccabc01fc",
+        "edition": "Breitkopf & Härtel, 1885 (Mutopia #719)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Arnaud Gossart / Mutopia (Mutopia-2006/04/02-719)",
+        "source": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusII/contrapunctusII.mid",
+        "typesetter": "Arnaud Gossart",
+        "engraving": "Original Mutopia MIDI at 384 PPQ. Track zero carries global events.",
+        "repeatMode": "written",
+        "partTracks": [
+          {
+            "partId": "P1",
+            "track": 1,
+            "attacks": 247
+          },
+          {
+            "partId": "P2",
+            "track": 2,
+            "attacks": 288
+          },
+          {
+            "partId": "P3",
+            "track": 3,
+            "attacks": 278
+          },
+          {
+            "partId": "P4",
+            "track": 4,
+            "attacks": 265
+          }
+        ]
+      },
+      "expected": {
+        "measures": 84,
+        "attacks": 1071
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv1080-contrapunctus-3",
+      "movementId": "contrapunctus-3",
+      "kind": "fugue",
+      "title": "Contrapunctus 3",
+      "availability": "playable",
+      "score": {
+        "file": "contrapunctus-3.mxl",
+        "sha256": "63264dfc7bf94e397ecdd8320cc5d02daf8f544b75d4d010839c3c8de2c54a14",
+        "edition": "Breitkopf & Härtel, 1885 (Mutopia #720)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Arnaud Gossart / Mutopia (Mutopia-2006/04/07-720)",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=720",
+        "upstream": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusIII/contrapunctusIII.ly",
+        "conversion": {
+          "tool": {
+            "name": "python-ly",
+            "version": "0.9.10"
+          },
+          "sources": [
+            {
+              "file": "contrapunctusIII.ly",
+              "sha256": "7c878becc6574dd4749e3e747268b6648f6568e8cec7b1fc440c87cb0c03287c",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusIII/contrapunctusIII.ly"
+            }
+          ],
+          "recipe": {
+            "file": "convert-mutopia.py",
+            "sha256": "711c0f2c7940b60b08c309a32180323c181292cd80f05834a2a7951613576cf0"
+          },
+          "steps": [
+            "Keep the original spelling, note timing and source clefs in one part per printed voice.",
+            "Expand multimeasure rests and drop only converter-emitted redundant cursor resets or empty closing bars.",
+            "Write MusicXML 4.0 with the source tempo into a deterministic container."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "contrapunctus-3.reference.mid",
+        "sha256": "d6c52e485b3be200a491fa99f52a5cb83b2be3bacb41eccdcd3c992a139d0200",
+        "edition": "Breitkopf & Härtel, 1885 (Mutopia #720)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Arnaud Gossart / Mutopia (Mutopia-2006/04/07-720)",
+        "source": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusIII/contrapunctusIII.mid",
+        "typesetter": "Arnaud Gossart",
+        "engraving": "Original Mutopia MIDI at 384 PPQ. Track zero carries global events.",
+        "repeatMode": "written",
+        "partTracks": [
+          {
+            "partId": "P1",
+            "track": 1,
+            "attacks": 205
+          },
+          {
+            "partId": "P2",
+            "track": 2,
+            "attacks": 328
+          },
+          {
+            "partId": "P3",
+            "track": 3,
+            "attacks": 258
+          },
+          {
+            "partId": "P4",
+            "track": 4,
+            "attacks": 262
+          }
+        ]
+      },
+      "expected": {
+        "measures": 72,
+        "attacks": 1047
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv1080-contrapunctus-4",
+      "movementId": "contrapunctus-4",
+      "kind": "fugue",
+      "title": "Contrapunctus 4",
+      "availability": "playable",
+      "score": {
+        "file": "contrapunctus-4.mxl",
+        "sha256": "a4e9fc4330ec1d5e1b568234c7824cc449009badaa2d3fefc77e1534205b9ff2",
+        "edition": "Breitkopf & Härtel, 1885 (Mutopia #721)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Arnaud Gossart / Mutopia (Mutopia-2006/04/07-721)",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=721",
+        "upstream": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusIV/contrapunctusIV.ly",
+        "conversion": {
+          "tool": {
+            "name": "python-ly",
+            "version": "0.9.10"
+          },
+          "sources": [
+            {
+              "file": "contrapunctusIV.ly",
+              "sha256": "0a276a62670c2679e3a7d4bd4a7b411ed4c2fcf7ad1457c594cf638df99a621e",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusIV/contrapunctusIV.ly"
+            }
+          ],
+          "recipe": {
+            "file": "convert-mutopia.py",
+            "sha256": "711c0f2c7940b60b08c309a32180323c181292cd80f05834a2a7951613576cf0"
+          },
+          "steps": [
+            "Keep the original spelling, note timing and source clefs in one part per printed voice.",
+            "Expand multimeasure rests and drop only converter-emitted redundant cursor resets or empty closing bars.",
+            "Write MusicXML 4.0 with the source tempo into a deterministic container."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "contrapunctus-4.reference.mid",
+        "sha256": "225a8bfbefe1f93e977b55e5d583a4bf1834eb0c885975a6b2e8eaff1ede682e",
+        "edition": "Breitkopf & Härtel, 1885 (Mutopia #721)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Arnaud Gossart / Mutopia (Mutopia-2006/04/07-721)",
+        "source": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusIV/contrapunctusIV.mid",
+        "typesetter": "Arnaud Gossart",
+        "engraving": "Original Mutopia MIDI at 384 PPQ. Track zero carries global events.",
+        "repeatMode": "written",
+        "partTracks": [
+          {
+            "partId": "P1",
+            "track": 1,
+            "attacks": 422
+          },
+          {
+            "partId": "P2",
+            "track": 2,
+            "attacks": 495
+          },
+          {
+            "partId": "P3",
+            "track": 3,
+            "attacks": 460
+          },
+          {
+            "partId": "P4",
+            "track": 4,
+            "attacks": 426
+          }
+        ]
+      },
+      "expected": {
+        "measures": 138,
+        "attacks": 1795
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv1080-contrapunctus-5",
+      "movementId": "contrapunctus-5",
+      "kind": "fugue",
+      "title": "Contrapunctus 5",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Wilhelm Rust, Bach-Gesellschaft Vol. 25.1, 1878, pp. 18–21",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/8/88/IMSLP504269-PMLP05843-BGA-25.1.pdf#page=18",
+          "sha256": "0b76b8a4836f154bbc0194863416b53dd074a184065a730b4c47711db3a6b911"
+        },
+        "pending": [
+          {
+            "kind": "source",
+            "measure": "86, 88–89",
+            "description": "The closing voices divide on p. 21. Mutopia #722 MIDI collapses two written soprano A4 attacks in m. 88 and two B-flat4 attacks in m. 89. PDMX #5532781 has an unmatched MIDI note-off."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1080-contrapunctus-6",
+      "movementId": "contrapunctus-6",
+      "kind": "fugue",
+      "title": "Contrapunctus 6 in Stylo Francese",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Wilhelm Rust, Bach-Gesellschaft Vol. 25.1, 1878, pp. 22–26",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/8/88/IMSLP504269-PMLP05843-BGA-25.1.pdf#page=22",
+          "sha256": "0b76b8a4836f154bbc0194863416b53dd074a184065a730b4c47711db3a6b911"
+        },
+        "pending": [
+          {
+            "kind": "source",
+            "measure": "76–79",
+            "description": "The split soprano and independent tenor stem at the cadence on p. 26 yield an extra chord-only measure in the Mutopia #734 conversion."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1080-contrapunctus-7",
+      "movementId": "contrapunctus-7",
+      "kind": "fugue",
+      "title": "Contrapunctus 7 per Augmentationem et Diminutionem",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Wilhelm Rust, Bach-Gesellschaft Vol. 25.1, 1878, pp. 27–30",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/8/88/IMSLP504269-PMLP05843-BGA-25.1.pdf#page=27",
+          "sha256": "0b76b8a4836f154bbc0194863416b53dd074a184065a730b4c47711db3a6b911"
+        },
+        "pending": [
+          {
+            "kind": "source",
+            "measure": "58",
+            "description": "The soprano divides on p. 30. Mutopia #736 MIDI merges both D5 attacks at tick 87,552 into one note ending at tick 88,416. One written voice releases at tick 87,648."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1080-contrapunctus-8",
+      "movementId": "contrapunctus-8",
+      "kind": "fugue",
+      "title": "Contrapunctus 8 a 3",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Wilhelm Rust, Bach-Gesellschaft Vol. 25.1, 1878, pp. 31–37",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/8/88/IMSLP504269-PMLP05843-BGA-25.1.pdf#page=31",
+          "sha256": "0b76b8a4836f154bbc0194863416b53dd074a184065a730b4c47711db3a6b911"
+        },
+        "pending": [
+          {
+            "kind": "source",
+            "measure": "38–39",
+            "description": "The Mutopia MIDI holds the upper two notes 142 native ticks beyond the written barline on p. 32, into the same-pitch appoggiaturas in m. 39."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1080-contrapunctus-9",
+      "movementId": "contrapunctus-9",
+      "kind": "fugue",
+      "title": "Contrapunctus 9 a 4 alla Duodecima",
+      "availability": "playable",
+      "score": {
+        "file": "contrapunctus-9.mxl",
+        "sha256": "b2539977ef645a23db09171632c45a332af9fb6efd24d94c1c1fea5634a6e63f",
+        "edition": "Breitkopf & Härtel, 1885 (Mutopia #740)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Arnaud Gossart / Mutopia (Mutopia-2006/04/18-740)",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=740",
+        "upstream": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusIX/contrapunctusIX.ly",
+        "conversion": {
+          "tool": {
+            "name": "python-ly",
+            "version": "0.9.10"
+          },
+          "sources": [
+            {
+              "file": "contrapunctusIX.ly",
+              "sha256": "6de908c70ccbac2569ad12274aabb6b64ff0161e5a26062851a761d2552624b6",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusIX/contrapunctusIX.ly"
+            }
+          ],
+          "recipe": {
+            "file": "convert-mutopia.py",
+            "sha256": "711c0f2c7940b60b08c309a32180323c181292cd80f05834a2a7951613576cf0"
+          },
+          "steps": [
+            "Keep the original spelling, note timing and source clefs in one part per printed voice.",
+            "Expand multimeasure rests and drop only converter-emitted redundant cursor resets or empty closing bars.",
+            "Write MusicXML 4.0 with the source tempo into a deterministic container."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "contrapunctus-9.reference.mid",
+        "sha256": "e99e6229c7161aaac6819508afe4cd9a6bd27513842b25a501847021e54d9caa",
+        "edition": "Breitkopf & Härtel, 1885 (Mutopia #740)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Arnaud Gossart / Mutopia (Mutopia-2006/04/18-740)",
+        "source": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusIX/contrapunctusIX.mid",
+        "typesetter": "Arnaud Gossart",
+        "engraving": "Original Mutopia MIDI at 384 PPQ. Track zero carries global events.",
+        "repeatMode": "written",
+        "partTracks": [
+          {
+            "partId": "P1",
+            "track": 1,
+            "attacks": 504
+          },
+          {
+            "partId": "P2",
+            "track": 2,
+            "attacks": 490
+          },
+          {
+            "partId": "P3",
+            "track": 3,
+            "attacks": 361
+          },
+          {
+            "partId": "P4",
+            "track": 4,
+            "attacks": 336
+          }
+        ]
+      },
+      "expected": {
+        "measures": 130,
+        "attacks": 1680
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv1080-contrapunctus-10",
+      "movementId": "contrapunctus-10",
+      "kind": "fugue",
+      "title": "Contrapunctus 10 a 4 alla Decima",
+      "availability": "playable",
+      "score": {
+        "file": "contrapunctus-10.mxl",
+        "sha256": "dc58db940840934c6463fc6dc6c1f613af2edab7be120ce18d083238f725ba83",
+        "edition": "Breitkopf & Härtel, 1885 (Mutopia #744)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Arnaud Gossart / Mutopia (Mutopia-2006/04/23-744)",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=744",
+        "upstream": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusX/contrapunctusX.ly",
+        "conversion": {
+          "tool": {
+            "name": "python-ly",
+            "version": "0.9.10"
+          },
+          "sources": [
+            {
+              "file": "contrapunctusX.ly",
+              "sha256": "da048f37c4075981a0ef158dfb7fd15b9008d4b582b3b21ba6a7444a320989b6",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusX/contrapunctusX.ly"
+            }
+          ],
+          "recipe": {
+            "file": "convert-mutopia.py",
+            "sha256": "711c0f2c7940b60b08c309a32180323c181292cd80f05834a2a7951613576cf0"
+          },
+          "steps": [
+            "Keep the original spelling, note timing and source clefs in one part per printed voice.",
+            "Expand multimeasure rests and drop only converter-emitted redundant cursor resets or empty closing bars.",
+            "Write MusicXML 4.0 with the source tempo into a deterministic container."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "contrapunctus-10.reference.mid",
+        "sha256": "7bedd52c5167b59334ae498468be5d2b2ceab120374141e9bfcb5777e313de6a",
+        "edition": "Breitkopf & Härtel, 1885 (Mutopia #744)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Arnaud Gossart / Mutopia (Mutopia-2006/04/23-744)",
+        "source": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusX/contrapunctusX.mid",
+        "typesetter": "Arnaud Gossart",
+        "engraving": "Original Mutopia MIDI at 384 PPQ. Track zero carries global events.",
+        "repeatMode": "written",
+        "partTracks": [
+          {
+            "partId": "P1",
+            "track": 1,
+            "attacks": 459
+          },
+          {
+            "partId": "P2",
+            "track": 2,
+            "attacks": 439
+          },
+          {
+            "partId": "P3",
+            "track": 3,
+            "attacks": 459
+          },
+          {
+            "partId": "P4",
+            "track": 4,
+            "attacks": 371
+          }
+        ]
+      },
+      "expected": {
+        "measures": 120,
+        "attacks": 1708
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv1080-contrapunctus-11",
+      "movementId": "contrapunctus-11",
+      "kind": "fugue",
+      "title": "Contrapunctus 11 a 4",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Wilhelm Rust, Bach-Gesellschaft Vol. 25.1, 1878, pp. 48–54",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/8/88/IMSLP504269-PMLP05843-BGA-25.1.pdf#page=48",
+          "sha256": "0b76b8a4836f154bbc0194863416b53dd074a184065a730b4c47711db3a6b911"
+        },
+        "pending": [
+          {
+            "kind": "source",
+            "measure": "7–8, 57, 183–184",
+            "description": "The Mutopia #745 conversion shortens the soprano bars around the early appoggiaturas on p. 48 and leaves split voices unresolved at the close on p. 54."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1080-contrapunctus-12-rectus",
+      "movementId": "contrapunctus-12-rectus",
+      "kind": "mirror-fugue",
+      "title": "Contrapunctus 12 rectus",
+      "availability": "playable",
+      "score": {
+        "file": "contrapunctus-12-rectus.mxl",
+        "sha256": "436655dba15cff5308f74a45d3700187f6934d5abe426492572bbaea868c9d57",
+        "edition": "Breitkopf & Härtel, 1885 (Mutopia #764)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Arnaud Gossart / Mutopia (Mutopia-2006/05/08-764)",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=764",
+        "upstream": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusXVIII/contrapunctusXVIII-lys.zip",
+        "conversion": {
+          "tool": {
+            "name": "python-ly",
+            "version": "0.9.10"
+          },
+          "sources": [
+            {
+              "file": "contrapunctusXVIII-lys.zip",
+              "sha256": "89d5261c34e8798e21ebfee08c1093d9b747882c817b1ea10b430e0be1585057",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusXVIII/contrapunctusXVIII-lys.zip"
+            }
+          ],
+          "recipe": {
+            "file": "convert-mutopia.py",
+            "sha256": "711c0f2c7940b60b08c309a32180323c181292cd80f05834a2a7951613576cf0"
+          },
+          "steps": [
+            "Keep the original spelling, note timing and source clefs in one part per printed voice.",
+            "Expand multimeasure rests and drop only converter-emitted redundant cursor resets or empty closing bars.",
+            "Write MusicXML 4.0 with the source tempo into a deterministic container."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "contrapunctus-12-rectus.reference.mid",
+        "sha256": "ad7be0c5ea28e2916333fd994bceda0a5c75da52d24c6d36ff98dcf1ca626289",
+        "edition": "Breitkopf & Härtel, 1885 (Mutopia #764)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Arnaud Gossart / Mutopia (Mutopia-2006/05/08-764)",
+        "source": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusXVIII/contrapunctusXVIII-mids.zip",
+        "typesetter": "Arnaud Gossart",
+        "engraving": "Original Mutopia MIDI at 384 PPQ. Track zero carries global events.",
+        "repeatMode": "written",
+        "partTracks": [
+          {
+            "partId": "P1",
+            "track": 1,
+            "attacks": 227
+          },
+          {
+            "partId": "P2",
+            "track": 2,
+            "attacks": 249
+          },
+          {
+            "partId": "P3",
+            "track": 3,
+            "attacks": 278
+          },
+          {
+            "partId": "P4",
+            "track": 4,
+            "attacks": 266
+          }
+        ],
+        "archiveMember": "rectus.mid",
+        "conversion": {
+          "tool": {
+            "name": "Python zipfile",
+            "version": "3"
+          },
+          "sources": [
+            {
+              "file": "contrapunctusXVIII-mids.zip",
+              "sha256": "636179891a3d6312a8277037b433049f6c9acca6c9d1e8195deb2d0031636e1f",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusXVIII/contrapunctusXVIII-mids.zip",
+              "archiveMember": {
+                "file": "rectus.mid",
+                "sha256": "ad7be0c5ea28e2916333fd994bceda0a5c75da52d24c6d36ff98dcf1ca626289"
+              }
+            }
+          ],
+          "recipe": {
+            "file": "convert-mutopia.py",
+            "sha256": "711c0f2c7940b60b08c309a32180323c181292cd80f05834a2a7951613576cf0"
+          },
+          "steps": [
+            "Extract the corresponding rectus or inversus MIDI by its original member name."
+          ]
+        }
+      },
+      "expected": {
+        "measures": 56,
+        "attacks": 1009
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv1080-contrapunctus-12-inversus",
+      "movementId": "contrapunctus-12-inversus",
+      "kind": "mirror-fugue",
+      "title": "Contrapunctus 12 inversus",
+      "availability": "playable",
+      "score": {
+        "file": "contrapunctus-12-inversus.mxl",
+        "sha256": "a24ec78fbe5be833abd9d9f8d158e6f028b429513ca5a23ff0fb1eccbdad191c",
+        "edition": "Breitkopf & Härtel, 1885 (Mutopia #764)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Arnaud Gossart / Mutopia (Mutopia-2006/05/08-764)",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=764",
+        "upstream": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusXVIII/contrapunctusXVIII-lys.zip",
+        "conversion": {
+          "tool": {
+            "name": "python-ly",
+            "version": "0.9.10"
+          },
+          "sources": [
+            {
+              "file": "contrapunctusXVIII-lys.zip",
+              "sha256": "89d5261c34e8798e21ebfee08c1093d9b747882c817b1ea10b430e0be1585057",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusXVIII/contrapunctusXVIII-lys.zip"
+            }
+          ],
+          "recipe": {
+            "file": "convert-mutopia.py",
+            "sha256": "711c0f2c7940b60b08c309a32180323c181292cd80f05834a2a7951613576cf0"
+          },
+          "steps": [
+            "Keep the original spelling, note timing and source clefs in one part per printed voice.",
+            "Expand multimeasure rests and drop only converter-emitted redundant cursor resets or empty closing bars.",
+            "Write MusicXML 4.0 with the source tempo into a deterministic container."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "contrapunctus-12-inversus.reference.mid",
+        "sha256": "ad29826dcd62424015235d835c72c989c00de9929c035e4324315aedddee2d6e",
+        "edition": "Breitkopf & Härtel, 1885 (Mutopia #764)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Arnaud Gossart / Mutopia (Mutopia-2006/05/08-764)",
+        "source": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusXVIII/contrapunctusXVIII-mids.zip",
+        "typesetter": "Arnaud Gossart",
+        "engraving": "Original Mutopia MIDI at 384 PPQ. Track zero carries global events.",
+        "repeatMode": "written",
+        "partTracks": [
+          {
+            "partId": "P1",
+            "track": 1,
+            "attacks": 266
+          },
+          {
+            "partId": "P2",
+            "track": 2,
+            "attacks": 278
+          },
+          {
+            "partId": "P3",
+            "track": 3,
+            "attacks": 249
+          },
+          {
+            "partId": "P4",
+            "track": 4,
+            "attacks": 227
+          }
+        ],
+        "archiveMember": "inversus.mid",
+        "conversion": {
+          "tool": {
+            "name": "Python zipfile",
+            "version": "3"
+          },
+          "sources": [
+            {
+              "file": "contrapunctusXVIII-mids.zip",
+              "sha256": "636179891a3d6312a8277037b433049f6c9acca6c9d1e8195deb2d0031636e1f",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusXVIII/contrapunctusXVIII-mids.zip",
+              "archiveMember": {
+                "file": "inversus.mid",
+                "sha256": "ad29826dcd62424015235d835c72c989c00de9929c035e4324315aedddee2d6e"
+              }
+            }
+          ],
+          "recipe": {
+            "file": "convert-mutopia.py",
+            "sha256": "711c0f2c7940b60b08c309a32180323c181292cd80f05834a2a7951613576cf0"
+          },
+          "steps": [
+            "Extract the corresponding rectus or inversus MIDI by its original member name."
+          ]
+        }
+      },
+      "expected": {
+        "measures": 56,
+        "attacks": 1009
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv1080-contrapunctus-13-rectus",
+      "movementId": "contrapunctus-13-rectus",
+      "kind": "mirror-fugue",
+      "title": "Contrapunctus 13 rectus",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Wilhelm Rust, Bach-Gesellschaft Vol. 25.1, 1878, pp. 61–66",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/8/88/IMSLP504269-PMLP05843-BGA-25.1.pdf#page=61",
+          "sha256": "0b76b8a4836f154bbc0194863416b53dd074a184065a730b4c47711db3a6b911"
+        },
+        "pending": [
+          {
+            "kind": "source",
+            "measure": "17",
+            "description": "Rust p. 62 has a dotted quarter and eighth in the rectus soprano. The Mutopia #751 rectus MIDI uses five thirds and one third of a quarter, an asymmetric reading compared with the printed inverse."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1080-contrapunctus-13-inversus",
+      "movementId": "contrapunctus-13-inversus",
+      "kind": "mirror-fugue",
+      "title": "Contrapunctus 13 inversus",
+      "availability": "playable",
+      "score": {
+        "file": "contrapunctus-13-inversus.mxl",
+        "sha256": "51a8374f5098e57b0283b488a86abf8ce7aa900f70daf0442c570554ef4aeb98",
+        "edition": "Breitkopf & Härtel, 1885 (Mutopia #751)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Arnaud Gossart / Mutopia (Mutopia-2006/05/03-751)",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=751",
+        "upstream": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusXVI/contrapunctusXVI-lys.zip",
+        "conversion": {
+          "tool": {
+            "name": "LilyPond and Python",
+            "version": "2.26.0"
+          },
+          "sources": [
+            {
+              "file": "contrapunctusXVI-lys.zip",
+              "sha256": "98092a1d47b32112e9c6a1320e963abe6266ac499e7b9cefcb3912fee728f453",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusXVI/contrapunctusXVI-lys.zip"
+            },
+            {
+              "file": "contrapunctus-13-inversus.lilypond-events.txt",
+              "sha256": "015d27dac4fdccffacd5b7198bae81c4cb47b6f64bcf38d3f402d6a03e98793f",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusXVI/contrapunctusXVI-lys.zip"
+            }
+          ],
+          "recipe": {
+            "file": "convert-lilypond.py",
+            "sha256": "45cf7b46b3c6b8cc5b6c9436e756d832010bf61c7c361886a45cc25cdaf95149"
+          },
+          "steps": [
+            "Resolve the original LilyPond variables with LilyPond 2.26.0, preserving physical voices, absolute pitch and exact rational note lengths.",
+            "Record the deterministic event dump. Group the events at the original barlines and preserve original ties and any written repeat.",
+            "Write MusicXML 4.0 with the source tempo into a deterministic container."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "contrapunctus-13-inversus.reference.mid",
+        "sha256": "e73ad508ac972d8a1a44030dff0e630768f49913792a78d27a93a211b7368493",
+        "edition": "Breitkopf & Härtel, 1885 (Mutopia #751)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Arnaud Gossart / Mutopia (Mutopia-2006/05/03-751)",
+        "source": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusXVI/contrapunctusXVI-mids.zip",
+        "typesetter": "Arnaud Gossart",
+        "engraving": "Original Mutopia MIDI at 384 PPQ. Track zero carries global events.",
+        "repeatMode": "written",
+        "partTracks": [
+          {
+            "partId": "P1",
+            "track": 1,
+            "attacks": 427
+          },
+          {
+            "partId": "P2",
+            "track": 2,
+            "attacks": 340
+          },
+          {
+            "partId": "P3",
+            "track": 3,
+            "attacks": 391
+          }
+        ],
+        "archiveMember": "inversus.mid",
+        "conversion": {
+          "tool": {
+            "name": "Python zipfile",
+            "version": "3"
+          },
+          "sources": [
+            {
+              "file": "contrapunctusXVI-mids.zip",
+              "sha256": "2a6ec972004e7ae893a56ec40ef0a1cb79b1e725ceb48cad3f9877693b597d4d",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusXVI/contrapunctusXVI-mids.zip",
+              "archiveMember": {
+                "file": "inversus.mid",
+                "sha256": "e73ad508ac972d8a1a44030dff0e630768f49913792a78d27a93a211b7368493"
+              }
+            }
+          ],
+          "recipe": {
+            "file": "convert-lilypond.py",
+            "sha256": "45cf7b46b3c6b8cc5b6c9436e756d832010bf61c7c361886a45cc25cdaf95149"
+          },
+          "steps": [
+            "Extract the corresponding rectus or inversus MIDI by its original member name."
+          ]
+        }
+      },
+      "expected": {
+        "measures": 72,
+        "attacks": 1149
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv1080-canon-per-augmentationem-in-contrario-motu",
+      "movementId": "canon-per-augmentationem-in-contrario-motu",
+      "kind": "canon",
+      "title": "Canon per Augmentationem in Contrario Motu",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Wilhelm Rust, Bach-Gesellschaft Vol. 25.1, 1878, pp. 71–74",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/8/88/IMSLP504269-PMLP05843-BGA-25.1.pdf#page=71",
+          "sha256": "0b76b8a4836f154bbc0194863416b53dd074a184065a730b4c47711db3a6b911"
+        },
+        "pending": [
+          {
+            "kind": "source",
+            "measure": "23",
+            "description": "In Mutopia #750 MIDI the upper E4 appoggiatura on p. 71 releases at tick 33,934, 142 ticks after the D4 principal attack starts in m. 23 (384 PPQ)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1080-canon-alla-ottava",
+      "movementId": "canon-alla-ottava",
+      "kind": "canon",
+      "title": "Canon alla Ottava",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Wilhelm Rust, Bach-Gesellschaft Vol. 25.1, 1878, pp. 75–78",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/8/88/IMSLP504269-PMLP05843-BGA-25.1.pdf#page=75",
+          "sha256": "0b76b8a4836f154bbc0194863416b53dd074a184065a730b4c47711db3a6b911"
+        },
+        "pending": [
+          {
+            "kind": "source",
+            "measure": "4",
+            "description": "In Mutopia #746 MIDI the upper G4 appoggiatura on p. 75 releases at tick 2,734, 142 ticks after the F4 principal attack in m. 4 (384 PPQ)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1080-canon-alla-decima",
+      "movementId": "canon-alla-decima",
+      "kind": "canon",
+      "title": "Canon alla Decima",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Wilhelm Rust, Bach-Gesellschaft Vol. 25.1, 1878, pp. 79–82",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/8/88/IMSLP504269-PMLP05843-BGA-25.1.pdf#page=79",
+          "sha256": "0b76b8a4836f154bbc0194863416b53dd074a184065a730b4c47711db3a6b911"
+        },
+        "pending": [
+          {
+            "kind": "source",
+            "measure": "37, 76",
+            "description": "Mutopia #749 MIDI has appoggiatura releases extending 71 ticks past the principal attacks (384 PPQ), including the upper B-flat5 against A5 in m. 76 on p. 82."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1080-canon-alla-duodecima",
+      "movementId": "canon-alla-duodecima",
+      "kind": "canon",
+      "title": "Canon alla Duodecima",
+      "availability": "playable",
+      "score": {
+        "file": "canon-alla-duodecima.mxl",
+        "sha256": "c18223503a1012b0f98fe6ecaaed5dfd3552ad42b7c24912817e553d816539bf",
+        "edition": "Breitkopf & Härtel, 1885 (Mutopia #748)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Arnaud Gossart / Mutopia (Mutopia-2006/04/28-748)",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=748",
+        "upstream": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusXIII/contrapunctusXIII.ly",
+        "conversion": {
+          "tool": {
+            "name": "LilyPond and Python",
+            "version": "2.26.0"
+          },
+          "sources": [
+            {
+              "file": "contrapunctusXIII.ly",
+              "sha256": "b01daa643a65431fe6be70a9c5adac7e5b7d94c2c77afb67e9b526de57d63e6e",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusXIII/contrapunctusXIII.ly"
+            },
+            {
+              "file": "canon-alla-duodecima.lilypond-events.txt",
+              "sha256": "fbcc73b442719db840a34b3997f8ef8abf0b1010581e6f1bdc2697851d28d331",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusXIII/contrapunctusXIII.ly"
+            }
+          ],
+          "recipe": {
+            "file": "convert-lilypond.py",
+            "sha256": "45cf7b46b3c6b8cc5b6c9436e756d832010bf61c7c361886a45cc25cdaf95149"
+          },
+          "steps": [
+            "Resolve the original LilyPond variables with LilyPond 2.26.0, preserving physical voices, absolute pitch and exact rational note lengths.",
+            "Record the deterministic event dump. Group the events at the original barlines and preserve original ties and any written repeat.",
+            "Write MusicXML 4.0 with the source tempo into a deterministic container."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "canon-alla-duodecima.reference.mid",
+        "sha256": "a879fe23e0b0622415b6b9be0c5476e6de826d1038ee9d1bc99f067ccc43f425",
+        "edition": "Breitkopf & Härtel, 1885 (Mutopia #748)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Arnaud Gossart / Mutopia (Mutopia-2006/04/28-748)",
+        "source": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusXIII/contrapunctusXIII.mid",
+        "typesetter": "Arnaud Gossart",
+        "engraving": "Original Mutopia MIDI at 384 PPQ. Track zero carries global events.",
+        "repeatMode": "performed",
+        "partTracks": [
+          {
+            "partId": "P1",
+            "track": 1,
+            "attacks": 923
+          },
+          {
+            "partId": "P2",
+            "track": 2,
+            "attacks": 974
+          }
+        ]
+      },
+      "expected": {
+        "measures": 78,
+        "attacks": 1897
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv1080-fuga-a-2-clav-rectus",
+      "movementId": "fuga-a-2-clav-rectus",
+      "kind": "mirror-fugue",
+      "title": "Fuga a 2 Clav. rectus",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Wilhelm Rust, Bach-Gesellschaft Vol. 25.1, 1878, pp. 85–88",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/8/88/IMSLP504269-PMLP05843-BGA-25.1.pdf#page=85",
+          "sha256": "0b76b8a4836f154bbc0194863416b53dd074a184065a730b4c47711db3a6b911"
+        },
+        "pending": [
+          {
+            "kind": "source",
+            "measure": "13, 15, 45–46",
+            "description": "Mutopia #752 rectus collapses both A2 onsets in m. 13 and both G2 onsets in m. 15 on the second keyboard’s lower staff. Its upper-staff B-flat4 releases 71 ticks into the m. 46 appoggiatura."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1080-fuga-a-2-clav-inversus",
+      "movementId": "fuga-a-2-clav-inversus",
+      "kind": "mirror-fugue",
+      "title": "Fuga a 2 Clav. inversus",
+      "availability": "playable",
+      "score": {
+        "file": "fuga-a-2-clav-inversus.mxl",
+        "sha256": "ed4c009b3cee0d9fadc8bde25d9baa4fdfb0991681beada3636ad514818c4d4b",
+        "edition": "Breitkopf & Härtel, 1885 (Mutopia #752)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Arnaud Gossart / Mutopia (Mutopia-2006/05/07-752)",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=752",
+        "upstream": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusXVII/contrapunctusXVII-lys.zip",
+        "conversion": {
+          "tool": {
+            "name": "LilyPond and Python",
+            "version": "2.26.0"
+          },
+          "sources": [
+            {
+              "file": "contrapunctusXVII-lys.zip",
+              "sha256": "0c5a57a0ba2ca3abe4818cde348ed64550bfebfae4c230231f92f0a6f59d6172",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusXVII/contrapunctusXVII-lys.zip"
+            },
+            {
+              "file": "fuga-a-2-clav-inversus.lilypond-events.txt",
+              "sha256": "a617c9aad2c0090c82d843f4cd69c86aa1017cb763bf72d153f2dc34046859c6",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusXVII/contrapunctusXVII-lys.zip"
+            }
+          ],
+          "recipe": {
+            "file": "convert-lilypond.py",
+            "sha256": "45cf7b46b3c6b8cc5b6c9436e756d832010bf61c7c361886a45cc25cdaf95149"
+          },
+          "steps": [
+            "Resolve the original LilyPond variables with LilyPond 2.26.0, preserving physical voices, absolute pitch and exact rational note lengths.",
+            "Record the deterministic event dump. Group the events at the original barlines and preserve original ties and any written repeat.",
+            "Write MusicXML 4.0 with the source tempo into a deterministic container."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "fuga-a-2-clav-inversus.reference.mid",
+        "sha256": "2451ba54fff06e30ece7862a9816db29e25edbfabf976569d094b37357ccfd5c",
+        "edition": "Breitkopf & Härtel, 1885 (Mutopia #752)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Arnaud Gossart / Mutopia (Mutopia-2006/05/07-752)",
+        "source": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusXVII/contrapunctusXVII-mids.zip",
+        "typesetter": "Arnaud Gossart",
+        "engraving": "Original Mutopia MIDI at 384 PPQ. Track zero carries global events.",
+        "repeatMode": "written",
+        "partTracks": [
+          {
+            "partId": "P1",
+            "track": 1,
+            "attacks": 426
+          },
+          {
+            "partId": "P2",
+            "track": 2,
+            "attacks": 499
+          },
+          {
+            "partId": "P3",
+            "track": 3,
+            "attacks": 340
+          },
+          {
+            "partId": "P4",
+            "track": 4,
+            "attacks": 417
+          }
+        ],
+        "archiveMember": "inversus.mid",
+        "conversion": {
+          "tool": {
+            "name": "Python zipfile",
+            "version": "3"
+          },
+          "sources": [
+            {
+              "file": "contrapunctusXVII-mids.zip",
+              "sha256": "87e7e9fc1dc1def4b9570485cb979068005a215d094ae25552a996d6784a722d",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusXVII/contrapunctusXVII-mids.zip",
+              "archiveMember": {
+                "file": "inversus.mid",
+                "sha256": "2451ba54fff06e30ece7862a9816db29e25edbfabf976569d094b37357ccfd5c"
+              }
+            }
+          ],
+          "recipe": {
+            "file": "convert-lilypond.py",
+            "sha256": "45cf7b46b3c6b8cc5b6c9436e756d832010bf61c7c361886a45cc25cdaf95149"
+          },
+          "steps": [
+            "Extract the corresponding rectus or inversus MIDI by its original member name."
+          ]
+        }
+      },
+      "expected": {
+        "measures": 72,
+        "attacks": 1648
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv1080-contrapunctus-14",
+      "movementId": "contrapunctus-14",
+      "kind": "unfinished-fugue",
+      "title": "Contrapunctus 14 / Fuga a 3 Soggetti",
+      "availability": "playable",
+      "score": {
+        "file": "contrapunctus-14.mxl",
+        "sha256": "c342302d2d92f054de4b0af238ce72f7ce7acd0d63c915e5cb0b981c13612411",
+        "edition": "Breitkopf & Härtel, 1885 (Mutopia #766)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Arnaud Gossart / Mutopia (Mutopia-2006/05/10-766)",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=766",
+        "upstream": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusXIX/contrapunctusXIX.ly",
+        "conversion": {
+          "tool": {
+            "name": "python-ly",
+            "version": "0.9.10"
+          },
+          "sources": [
+            {
+              "file": "contrapunctusXIX.ly",
+              "sha256": "424cf61b68f673575b16e28ed4301f5cae54637dccbce695083b22a0f01a122c",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusXIX/contrapunctusXIX.ly"
+            }
+          ],
+          "recipe": {
+            "file": "convert-mutopia.py",
+            "sha256": "711c0f2c7940b60b08c309a32180323c181292cd80f05834a2a7951613576cf0"
+          },
+          "steps": [
+            "Keep the original spelling, note timing and source clefs in one part per printed voice.",
+            "Expand multimeasure rests and drop only converter-emitted redundant cursor resets or empty closing bars.",
+            "Write MusicXML 4.0 with the source tempo into a deterministic container."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "contrapunctus-14.reference.mid",
+        "sha256": "ea94877138a7e65b688c7cebceb55ef2de9f10319864dbd09344914816ebee0c",
+        "edition": "Breitkopf & Härtel, 1885 (Mutopia #766)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Arnaud Gossart / Mutopia (Mutopia-2006/05/10-766)",
+        "source": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusXIX/contrapunctusXIX.mid",
+        "typesetter": "Arnaud Gossart",
+        "engraving": "Original Mutopia MIDI at 384 PPQ. Track zero carries global events.",
+        "repeatMode": "written",
+        "partTracks": [
+          {
+            "partId": "P1",
+            "track": 1,
+            "attacks": 613
+          },
+          {
+            "partId": "P2",
+            "track": 2,
+            "attacks": 721
+          },
+          {
+            "partId": "P3",
+            "track": 3,
+            "attacks": 649
+          },
+          {
+            "partId": "P4",
+            "track": 4,
+            "attacks": 637
+          }
+        ]
+      },
+      "expected": {
+        "measures": 239,
+        "attacks": 2602
+      },
+      "verification": {
+        "tier": 1
+      }
+    }
+  ]
+}

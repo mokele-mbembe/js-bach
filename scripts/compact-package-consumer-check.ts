@@ -72,6 +72,12 @@ const orchestralGavotte = orchestralSuiteMovements.find(({ movementId }) => move
   assert.fail("BWV 1066 Gavotte is missing from the source catalogue");
 const thirdOrchestralSuite = `${packageName}/works/bwv1068`;
 const airOpening = [78, 74, 69, 50];
+const artOfFugue = works.find(({ workId }) => workId === "bwv1080") ??
+  assert.fail("BWV 1080 is missing from the source catalogue");
+const artOfFugueWork = `${packageName}/works/${artOfFugue.workId}`;
+const artOfFugueMovements = scoredMovements.filter(({ workId }) => workId === artOfFugue.workId);
+const artOfFugueDefault = artOfFugueMovements.find(({ movementId }) => movementId === artOfFugue.defaultMovementId) ??
+  assert.fail("BWV 1080 must have a playable default");
 const goldberg = works.find(({ workId }) => workId === "bwv988") ?? assert.fail("BWV 988 is missing from the source catalogue");
 const goldbergWork = `${packageName}/works/${goldberg.workId}`;
 const goldbergMovements = scoredMovements.filter(({ workId }) => workId === goldberg.workId);
@@ -91,7 +97,7 @@ const concertoWork = `${packageName}/works/${concerto.workId}`;
 const concertoTarget = `${concertoWork}/${concerto.defaultMovementId}`;
 const largoTarget = `${concertoWork}/largo-ma-non-tanto`;
 const allegroTarget = `${concertoWork}/allegro`;
-const recoveryWorks = ["bwv776", "bwv1043", "bwv1008"].map((id) =>
+const recoveryWorks = ["bwv776", "bwv1043", "bwv1008", artOfFugue.workId].map((id) =>
   works.find(({ workId }) => workId === id) ?? assert.fail(`Missing source recovery work ${id}`));
 const recoveryWorkSpecs = recoveryWorks.map(({ workId }) => `${packageName}/works/${workId}`);
 // The four opening pitches come from the Mutopia MIDI's four parts that enter together.
@@ -204,6 +210,13 @@ const scenarios = {
   },
   "orchestral-suite-air": { movements: [`${thirdOrchestralSuite}/air`], pitches: [airOpening] },
   "orchestral-suite-third-all": { movements: [`${thirdOrchestralSuite}/air`], pitches: [airOpening], all: `${thirdOrchestralSuite}/all` },
+  "art-of-fugue-movement": {
+    movements: [`${artOfFugueWork}/${artOfFugueDefault.movementId}`], pitches: [[firstPitch(artOfFugueDefault)]],
+  },
+  "art-of-fugue-all": {
+    movements: artOfFugueMovements.map(({ movementId }) => `${artOfFugueWork}/${movementId}`),
+    pitches: artOfFugueMovements.map((movement) => [firstPitch(movement)]), all: `${artOfFugueWork}/all`,
+  },
   "mass-movement": { movements: [kyrieTarget], pitches: [kyrieOpening] },
   "mass-all": { movements: [kyrieTarget], pitches: [kyrieOpening], all: `${massWork}/all` },
   "organ-movement": { movements: [organTarget], pitches: [organOpening] },
@@ -405,6 +418,11 @@ function checkGraph(label: string, scenario: Scenario, { modules }: Bundle, inst
   assert.ok(installedModules.length > 0, `${label} expected contributing modules from the installed archive`);
   const loaded = installedModules.flatMap((path) => exports.movements.get(path) ?? []).sort();
   assert.deepEqual(loaded, [...scenarios[scenario].movements].sort(), `${label} unexpected movement modules in emitted JavaScript`);
+  if (scenario === "art-of-fugue-movement" || scenario === "art-of-fugue-all") {
+    const allowed = scenario === "art-of-fugue-all" ? exports.locations.get(`${artOfFugueWork}/all`) : undefined;
+    assert.deepEqual(installedModules.filter((path) => exports.aggregate.has(path) && path !== allowed), [],
+      `${label} must isolate its score modules from the catalogue and other work metadata`);
+  }
   if (scenario === "signature" || scenario === "catalog" || scenario === "source-recovery-metadata") {
     const allowed = new Set(scenario === "catalog"
       ? [catalogSpecifier, openingWork, celloWork, concertoWork, massWork, organWork].map((name) => exports.locations.get(name)!)

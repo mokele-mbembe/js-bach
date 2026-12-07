@@ -1,7 +1,7 @@
 {
   "name": "js-bach",
   "version": "0.7.0",
-  "description": "Offline browser player and compact J.S. Bach catalogue covering six repertoire groups, 88 works, 164 playable movements (163 Tier 1) and 35 pending movements",
+  "description": "Offline browser player and compact J.S. Bach catalogue with 107 works, 200 playable movements (199 Tier 1) and 101 pending movements",
   "keywords": [
     "bach",
     "classical-music",
