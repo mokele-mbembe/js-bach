@@ -10,15 +10,15 @@ import { decodeScoreIR, encodeScoreIR } from "../src/compact-score.js";
 import { soundingNotes } from "../src/score-ir.js";
 import { expandWrittenRepeats } from "../src/score-repeats.js";
 
-const suites = works.filter(({ collection }) => collection === "Orchestral Suites");
+const suites = works.filter(({ workId }) => workId === "bwv1066" || workId === "bwv1067");
 
 test("the first two orchestral suites retain all fourteen dance positions and the earliest verified default", () => {
-  assert.deepEqual(suites.filter(({ workId }) => workId === "bwv1066" || workId === "bwv1067")
-    .map(({ workId, genre, movements }) => [workId, genre, movements.map(({ movementId }) => movementId)]), [
+  assert.deepEqual(suites.map(({ workId, genre, movements }) => [workId, genre, movements.map(({ movementId }) => movementId)]), [
     ["bwv1066", "suite", ["ouverture", "courante", "gavotte", "forlane", "menuet", "bourree", "passepied"]],
     ["bwv1067", "suite", ["ouverture", "rondeau", "sarabande", "bourree", "polonaise", "menuet", "badinerie"]],
   ]);
   for (const work of suites) {
+    assert.equal(work.collection, "Orchestral Suites");
     assert.equal(work.defaultMovementId, work.movements.find(({ availability }) => availability === "playable")?.movementId);
     for (const movement of work.movements) {
       if (movement.availability === "playable") {
