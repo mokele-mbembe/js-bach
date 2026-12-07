@@ -8,11 +8,15 @@ const transposed: Record<string, Record<string, { written: number; transpose: nu
     P7: { written: 62, transpose: 3 } },
   "bwv1046-adagio": { P7: { written: 70, transpose: 3 } },
   "bwv1048-adagio": { P10: { written: 48, transpose: -12 } },
+  "bwv1066-ouverture": { P1: { written: 76, transpose: 0 }, P3: { written: 36, transpose: 0 },
+    P7: { written: 36, transpose: 0 } },
+  "bwv1066-gavotte": { P1: { written: 76, transpose: 0 } },
 };
 
-export function brandenburgAudioCases(): OrchestralScore[] {
-  const concertos = new Set(works.filter(({ collection }) => collection === "Brandenburg Concertos").map(({ workId }) => workId));
-  return movements.filter(({ workId }) => concertos.has(workId)).map((movement) => {
+export function catalogueAudioCases(): OrchestralScore[] {
+  const collections = new Set(["Brandenburg Concertos", "Orchestral Suites"]);
+  const orchestralWorks = new Set(works.filter(({ collection }) => collections.has(collection)).map(({ workId }) => workId));
+  return movements.filter(({ workId }) => orchestralWorks.has(workId)).map((movement) => {
     const score = readMovementScore(movement);
     const performance = performanceForMovement(score, movement);
     assert.ok(score.parts && performance.voices, movement.id);

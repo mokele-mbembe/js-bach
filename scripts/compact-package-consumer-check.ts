@@ -66,6 +66,10 @@ const sixthConcerto = `${packageName}/works/bwv1051`;
 const sixthConcertoMovements = scoredMovements.filter(({ workId }) => workId === "bwv1051");
 const sixthConcertoFinale = sixthConcertoMovements.find(({ movementId }) => movementId === "allegro-finale") ??
   assert.fail("BWV 1051 finale is missing from the source catalogue");
+const orchestralSuite = `${packageName}/works/bwv1066`;
+const orchestralSuiteMovements = scoredMovements.filter(({ workId }) => workId === "bwv1066");
+const orchestralGavotte = orchestralSuiteMovements.find(({ movementId }) => movementId === "gavotte") ??
+  assert.fail("BWV 1066 Gavotte is missing from the source catalogue");
 const goldberg = works.find(({ workId }) => workId === "bwv988") ?? assert.fail("BWV 988 is missing from the source catalogue");
 const goldbergWork = `${packageName}/works/${goldberg.workId}`;
 const goldbergMovements = scoredMovements.filter(({ workId }) => workId === goldberg.workId);
@@ -176,6 +180,11 @@ const scenarios = {
   "brandenburg-sixth-all": {
     movements: sixthConcertoMovements.map(({ movementId }) => `${sixthConcerto}/${movementId}`),
     pitches: sixthConcertoMovements.map((movement) => [firstPitch(movement)]), all: `${sixthConcerto}/all`,
+  },
+  "orchestral-suite-gavotte": { movements: [`${orchestralSuite}/gavotte`], pitches: [[firstPitch(orchestralGavotte)]] },
+  "orchestral-suite-all": {
+    movements: orchestralSuiteMovements.map(({ movementId }) => `${orchestralSuite}/${movementId}`),
+    pitches: orchestralSuiteMovements.map((movement) => [firstPitch(movement)]), all: `${orchestralSuite}/all`,
   },
   "mass-movement": { movements: [kyrieTarget], pitches: [kyrieOpening] },
   "mass-all": { movements: [kyrieTarget], pitches: [kyrieOpening], all: `${massWork}/all` },

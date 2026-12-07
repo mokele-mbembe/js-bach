@@ -1,0 +1,324 @@
+{
+  "workId": "bwv1066",
+  "catalogue": {
+    "number": "1066",
+    "label": "BWV 1066",
+    "sortKey": 1066
+  },
+  "title": "Orchestral Suite No. 1 in C major",
+  "key": "C major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Orchestral Suites",
+  "genre": "suite",
+  "instrumentation": [
+    "two oboes",
+    "bassoon",
+    "strings",
+    "continuo"
+  ],
+  "aliases": [
+    "BWV 1066",
+    "Orchestral Suite No. 1",
+    "Ouverture No. 1"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "ouverture",
+  "movements": [
+    {
+      "id": "bwv1066-ouverture",
+      "movementId": "ouverture",
+      "kind": "ouverture",
+      "title": "Ouverture",
+      "key": "C major",
+      "availability": "playable",
+      "verification": {
+        "tier": 1
+      },
+      "score": {
+        "file": "pdmx-1872856.mxl",
+        "sha256": "136bba1f924963b873f69b71ff0c7f0d1ccd9dbed2c6371bf603a689cad25a37",
+        "edition": "PDMX v9, MuseScore #1872856",
+        "license": "Public Domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "attribution": "Johann Sebastian Bach. Engraving by albang",
+        "source": "https://zenodo.org/records/15571083",
+        "upstream": "https://musescore.com/user/23948/scores/1872856",
+        "licenseNotes": "PDMX v9 and the archived MuseScore metadata mark the original engraving and native MIDI as Public Domain. The MusicXML identification has no independent rights statement. The archived original is unchanged.",
+        "editionNotes": "Dörffel pp. 3–12 independently confirm the seven staves, both oboes and first violin beginning on E5, bassoon and continuo on C2, the G cadence into the cut-time reprise, the common-time return, and the terminal C-major chord. The first reprise repeats the opening bar from the start in this edition. Dörffel writes the opening material into the first ending before returning to the second bar. This edition uses an explicit backward repeat instead of the printed segno for the long second reprise. The PDMX engraving omits printed continuo figures, the closing fermatas and some editorial ornament signs. It preserves the written bass and the native pair’s own ornament realization without synthesizing any extra continuo notes."
+      },
+      "referenceMidi": {
+        "file": "pdmx-1872856.mid",
+        "sha256": "7f6519aff6ed2bbcc4ba6dd8331ea3180e1803d005a6bc7b020588dba332b8ae",
+        "edition": "PDMX v9, MuseScore #1872856",
+        "license": "Public Domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "attribution": "Johann Sebastian Bach / albang",
+        "source": "https://zenodo.org/records/15571083",
+        "typesetter": "albang",
+        "engraving": "Unmodified native seven-track MuseScore export at 480 PPQ. Physical track indices are zero-based. Both written reprises and their alternate endings are expanded for onset comparison in ticks. At the second fast reprise, the MIDI exporter restores 45 quarter-note BPM just before its return to the cut-time section. Playback follows the written tempo of 90 quarter-note BPM until the common-time return.",
+        "partTracks": [
+          {
+            "partId": "P1",
+            "track": 0,
+            "attacks": 2256
+          },
+          {
+            "partId": "P2",
+            "track": 1,
+            "attacks": 2194
+          },
+          {
+            "partId": "P3",
+            "track": 2,
+            "attacks": 1965
+          },
+          {
+            "partId": "P4",
+            "track": 3,
+            "attacks": 2130
+          },
+          {
+            "partId": "P5",
+            "track": 4,
+            "attacks": 1730
+          },
+          {
+            "partId": "P6",
+            "track": 5,
+            "attacks": 1524
+          },
+          {
+            "partId": "P7",
+            "track": 6,
+            "attacks": 1431
+          }
+        ]
+      },
+      "expected": {
+        "measures": 116,
+        "attacks": 7599
+      }
+    },
+    {
+      "id": "bwv1066-courante",
+      "movementId": "courante",
+      "kind": "courante",
+      "title": "Courante",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Alfred Dörffel, Bach-Gesellschaft Vol. 31.1 (1885), pp. 12–14",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/e/e1/IMSLP01466-BWV1066.pdf",
+          "sha256": "52b2f1e6e34ac5eaa207c47b680f60080aafc6cbdf8b31e941282d6e18e7c899"
+        },
+        "pending": [
+          {
+            "kind": "source",
+            "measure": "1 and the two reprise boundaries",
+            "description": "The Dörffel Courante opens in 3/2 and has two written reprises. No eligible digital original-forces MusicXML with a native matching MIDI was located for either reprise. Obtain the complete seven-part movement and check the pickup and both endings."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1066-gavotte",
+      "movementId": "gavotte",
+      "kind": "gavotte",
+      "title": "Gavotte I & II",
+      "key": "C major",
+      "availability": "playable",
+      "verification": {
+        "tier": 1
+      },
+      "score": {
+        "file": "gavotte.mxl",
+        "sha256": "0093f7083c1edc19c5fc11354d999f7656ee55cf78bc4bb64c1ed480e7b86175",
+        "edition": "PDMX v9, MuseScore #1872791",
+        "license": "Public Domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "attribution": "Johann Sebastian Bach. Engraving by albang",
+        "source": "https://zenodo.org/records/15571083",
+        "upstream": "https://musescore.com/user/23948/scores/1872791",
+        "licenseNotes": "PDMX v9 and the archived MuseScore metadata mark the original engraving and native MIDI as Public Domain. The MusicXML identification contains no separate rights statement. The prepared score preserves the source attribution.",
+        "editionNotes": "Dörffel pp. 14–16 confirm cut time, the opening E5–F5 pickup, the G4–A4–B4 wind entrance to Gavotte II without upper strings, both reprises of each dance and the return to Gavotte I. The native score writes out all four pairs of repeats and the da capo. The preparation restores the written pickups and navigation without changing the played pitches or rhythmic grid. The paired source omits the printed continuo figures and some ornament signs.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "albang-1872791.mxl",
+              "sha256": "eef1a9a6ede553fcf05b006925c390e0b962ca72dbe2c131baa6dc705f9ebca6",
+              "url": "https://zenodo.org/records/15571083"
+            },
+            {
+              "file": "albang-1872791.mid",
+              "sha256": "bff8ffcf37bad7c7bb0c9bb26a9f21d5c95e2672cfd552976de8d186aa0cd272",
+              "url": "https://zenodo.org/records/15571083"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-gavotte.mjs",
+            "sha256": "995af6d770f3fc024335528b8ad8c9b9ae28281927422cab95d625bfec1bd2b1"
+          },
+          "steps": [
+            "Read the locked PDMX engraving and keep one MusicXML occurrence of each printed reprise.",
+            "Split only the four pickup/ending pairs at their verified half-bar boundaries, preserving the pitched events and shortening full-measure rests where needed.",
+            "Restore the four backward repeats and the return from Gavotte II to Gavotte I. Stop at Fine on the single return through Gavotte I.",
+            "Compare the original native MIDI without its simultaneous opening padding, starting at tick 960 at 480 PPQ."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "albang-1872791.mid",
+        "sha256": "bff8ffcf37bad7c7bb0c9bb26a9f21d5c95e2672cfd552976de8d186aa0cd272",
+        "edition": "PDMX v9, MuseScore #1872791",
+        "license": "Public Domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "attribution": "Johann Sebastian Bach. Engraving by albang",
+        "source": "https://zenodo.org/records/15571083",
+        "upstream": "https://musescore.com/user/23948/scores/1872791",
+        "typesetter": "albang",
+        "engraving": "Unmodified native MuseScore seven-track MIDI export at 480 PPQ, with zero-based physical track indices. The reference window starts after the two-quarter initial silence and includes the final chord of the return to Gavotte I.",
+        "tickRange": [
+          960,
+          231360
+        ],
+        "partTracks": [
+          {
+            "partId": "P1",
+            "track": 0,
+            "attacks": 699
+          },
+          {
+            "partId": "P2",
+            "track": 1,
+            "attacks": 659
+          },
+          {
+            "partId": "P3",
+            "track": 2,
+            "attacks": 456
+          },
+          {
+            "partId": "P4",
+            "track": 3,
+            "attacks": 503
+          },
+          {
+            "partId": "P5",
+            "track": 4,
+            "attacks": 371
+          },
+          {
+            "partId": "P6",
+            "track": 5,
+            "attacks": 371
+          },
+          {
+            "partId": "P7",
+            "track": 6,
+            "attacks": 456
+          }
+        ]
+      },
+      "expected": {
+        "measures": 52,
+        "attacks": 2007
+      }
+    },
+    {
+      "id": "bwv1066-forlane",
+      "movementId": "forlane",
+      "kind": "forlane",
+      "title": "Forlane",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Alfred Dörffel, Bach-Gesellschaft Vol. 31.1 (1885), pp. 16–18",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/e/e1/IMSLP01466-BWV1066.pdf",
+          "sha256": "52b2f1e6e34ac5eaa207c47b680f60080aafc6cbdf8b31e941282d6e18e7c899"
+        },
+        "pending": [
+          {
+            "kind": "source",
+            "measure": "1 and the two reprise boundaries",
+            "description": "The Dörffel Forlane opens in 6/4 and has two written reprises. No eligible score and native MIDI were found for the original oboe/bassoon/string parts. Obtain a matching digital pair and verify the inner parts and both repeat boundaries."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1066-menuet",
+      "movementId": "menuet",
+      "kind": "menuet",
+      "title": "Menuet I & II",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Alfred Dörffel, Bach-Gesellschaft Vol. 31.1 (1885), pp. 18–19",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/e/e1/IMSLP01466-BWV1066.pdf",
+          "sha256": "52b2f1e6e34ac5eaa207c47b680f60080aafc6cbdf8b31e941282d6e18e7c899"
+        },
+        "pending": [
+          {
+            "kind": "comparison",
+            "measure": "I mm. 1–2, first reprise",
+            "description": "Dörffel p. 18 starts the repeat before m. 2, where the continuo starts on F3. The public-domain PDMX #1872801 and its native MIDI instead replay the opening melody at performed measure 9, where the continuo starts on E3. The pair has exact native track attacks on that altered timeline, but an original-forces pair with the printed repeat and an independently checked da capo remains pending."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1066-bourree",
+      "movementId": "bourree",
+      "kind": "bourree",
+      "title": "Bourrée I & II",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Alfred Dörffel, Bach-Gesellschaft Vol. 31.1 (1885), pp. 19–21",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/e/e1/IMSLP01466-BWV1066.pdf",
+          "sha256": "52b2f1e6e34ac5eaa207c47b680f60080aafc6cbdf8b31e941282d6e18e7c899"
+        },
+        "pending": [
+          {
+            "kind": "source",
+            "measure": "I pickup, II entry, and return to I",
+            "description": "Dörffel prints both dances and a return from II to I. No eligible same-edition orchestral score and native MIDI were located for the complete paired dances. Check both pickups and reconcile the return before admission."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1066-passepied",
+      "movementId": "passepied",
+      "kind": "passepied",
+      "title": "Passepied I & II",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Alfred Dörffel, Bach-Gesellschaft Vol. 31.1 (1885), pp. 21–23",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/e/e1/IMSLP01466-BWV1066.pdf",
+          "sha256": "52b2f1e6e34ac5eaa207c47b680f60080aafc6cbdf8b31e941282d6e18e7c899"
+        },
+        "pending": [
+          {
+            "kind": "source",
+            "measure": "I pickup, II entry, and return to I",
+            "description": "Dörffel prints both dances in 3/8 and a return from II to I. No eligible same-edition orchestral MusicXML and native MIDI were located. Obtain both dances and verify their wind-and-string texture, pickups and return in a matching pair."
+          }
+        ]
+      }
+    }
+  ]
+}
