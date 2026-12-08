@@ -3,7 +3,7 @@ A verified, music-aware compiler and JavaScript runtime for the works of J.S. Ba
 
 [Listen online](https://mokele-mbembe.github.io/js-bach/)
 
-This `0.7.0` source tree catalogues **108 works** with **202 playable movements**, including **201 Tier 1** and one playable Tier 3 preview. Another **115 movements** are pending verification. Compact scores use the frozen Schema v1. [Schema v1 specification](docs/compact-score-ir.md) · [Stage 1 benchmark](docs/schema-v1-baseline.md)
+The `0.8.0` preview of `@mokele-mbembe/js-bach` catalogues **108 works** with **202 playable movements**, including **201 Tier 1** and one playable Tier 3 preview. Another **115 movements** are pending verification. Compact scores use the frozen Schema v1. [Schema v1 specification](docs/compact-score-ir.md) · [Stage 1 benchmark](docs/schema-v1-baseline.md)
 
 With `@mokele-mbembe/js-bach@preview` installed in your browser app, attach the B–A–C–H motif to a button.
 
@@ -28,23 +28,27 @@ npm ci
 npm run demo
 ```
 
-Search by BWV number, title, alias or key. Filter by collection, genre, instrumentation, playback availability or verification tier, then choose a work and movement. Every playable movement has timeline seeking, an A–B loop, tempo, transposition, historical temperament and A4 controls. The A4 control offers 415 Hz, 440 Hz and custom values from 380 to 500 Hz. [Local player](http://127.0.0.1:4173/)
+Search by BWV number, title, alias or key. The four dropdowns offer 14 collections, 11 genres, 45 instrumentation choices and five playback and verification status options. The Tier 2 option has no matches in this release. Choose a work and movement from the results. Every playable movement has timeline seeking, an A–B loop, tempo, transposition, historical temperament and A4 controls. The A4 control offers 415 Hz, 440 Hz and custom values from 380 to 500 Hz. [Local player](http://127.0.0.1:4173/)
 
 Append a query to the player address to open a playable movement directly.
 
-| Collection | Playable / listed movements | Offline entry |
-| --- | ---: | --- |
-| The Well-Tempered Clavier I · BWV 846–869 | 48 / 48 | `?work=bwv846&movement=prelude` |
-| The Well-Tempered Clavier II · BWV 870–893 | 48 / 48 | `?work=bwv870&movement=prelude` |
-| [Two-Part Inventions](docs/bwv772-786-sources.md) · BWV 772–786 | 14 / 15 | `?work=bwv772&movement=invention` |
-| [Three-Part Sinfonias](docs/bwv787-801-sources.md) · BWV 787–801 | 10 / 15 | `?work=bwv787&movement=sinfonia` |
-| [Goldberg Variations](docs/bwv988-sources.md) · BWV 988 | 18 / 32 | `?work=bwv988` opens Variation 1 |
-| [Cello Suites](docs/bwv1008-1010-sources.md) · BWV 1007–1012 | 21 / 36 | `?work=bwv1008&movement=courante` |
-| [Violin Concertos](docs/bwv1043-sources.md) · BWV 1043 | 3 / 3 | `?work=bwv1043&movement=largo-ma-non-tanto` |
-| [Masses](docs/bwv232-sources.md) · BWV 232 excerpt | 1 / 1 (Tier 3) | `?work=bwv232&movement=kyrie-eleison-ii` |
-| [Orgelbüchlein](docs/bwv639-sources.md) · BWV 639 excerpt | 1 / 1 | `?work=bwv639&movement=chorale` |
-| [The Musical Offering](docs/bwv1079-sources.md) · BWV 1079 | 2 / 16 | `?work=bwv1079&movement=ricercar-a-6` |
-| [The Art of Fugue](docs/bwv1080-sources.md) · BWV 1080 | 12 / 22 | `?work=bwv1080&movement=contrapunctus-1` |
+| Collection | Works | Playable / listed movements | Offline entry | Source audits |
+| --- | ---: | ---: | --- | --- |
+| The Well-Tempered Clavier, Book I · BWV 846–869 | 24 | 48 / 48 | `?work=bwv846&movement=prelude` | — |
+| The Well-Tempered Clavier, Book II · BWV 870–893 | 24 | 48 / 48 | `?work=bwv870&movement=prelude` | — |
+| Two-Part Inventions · BWV 772–786 | 15 | 14 / 15 | `?work=bwv772&movement=invention` | [772–786](docs/bwv772-786-sources.md) |
+| Three-Part Sinfonias · BWV 787–801 | 15 | 10 / 15 | `?work=bwv787&movement=sinfonia` | [787–801](docs/bwv787-801-sources.md) |
+| Goldberg Variations · BWV 988 | 1 | 18 / 32 | `?work=bwv988` opens Variation 1 | [988](docs/bwv988-sources.md) |
+| Sonatas and Partitas for Solo Violin · BWV 1001–1006 | 6 | 12 / 31 | `?work=bwv1001&movement=siciliana` | [1001–1003](docs/bwv1001-1003-sources.md) · [1004–1006](docs/bwv1004-1006-sources.md) |
+| Cello Suites · BWV 1007–1012 | 6 | 21 / 36 | `?work=bwv1008&movement=courante` | [1007](docs/bwv1007-sources.md) · [1008–1010](docs/bwv1008-1010-sources.md) · [1011](docs/bwv1011-sources.md) · [1012](docs/bwv1012-sources.md) |
+| Violin Concertos · BWV 1041–1043 | 3 | 7 / 9 | `?work=bwv1041&movement=allegro` | [1041–1042](docs/bwv1041-1042-sources.md) · [1043](docs/bwv1043-sources.md) |
+| Brandenburg Concertos · BWV 1046–1051 | 6 | 5 / 19 | `?work=bwv1046&movement=allegro` | [1046–1048](docs/bwv1046-1048-sources.md) · [1049–1051](docs/bwv1049-1051-sources.md) |
+| Orchestral Suites · BWV 1066–1069 | 4 | 3 / 24 | `?work=bwv1066&movement=ouverture` | [1066–1067](docs/bwv1066-1067-sources.md) · [1068–1069](docs/bwv1068-1069-sources.md) |
+| Masses · BWV 232 excerpt | 1 | 1 / 1 (Tier 3) | `?work=bwv232&movement=kyrie-eleison-ii` | [232](docs/bwv232-sources.md) |
+| Orgelbüchlein · BWV 639 excerpt | 1 | 1 / 1 | `?work=bwv639&movement=chorale` | [639](docs/bwv639-sources.md) |
+| The Musical Offering · BWV 1079 | 1 | 2 / 16 | `?work=bwv1079&movement=ricercar-a-6` | [1079](docs/bwv1079-sources.md) |
+| The Art of Fugue · BWV 1080 | 1 | 12 / 22 | `?work=bwv1080&movement=contrapunctus-1` | [1080](docs/bwv1080-sources.md) |
+| **Total (14 collections)** | **108** | **202 / 317** | | |
 
 In BWV 846–849 and BWV 855, choose **Fugue → All voices** to see the parts together or choose a solo. Notes brighten while they sound. The mixer groups large ensembles into collapsible sections and **Reset mixer** unmutes and centres all channels. In BWV 846–848, the dashed markers identify the opening subject and answer entrances. [Ebenezer Prout's analysis, Fugues 1–3](https://waltercosand.com/CosandScores/Composers%20L-P/Composers_P/Prout%2C%20Ebenezer/Prout-Analysis_of_Bach%27s_48_Fugues.pdf)
 
@@ -112,7 +116,7 @@ Choose **Harpsichord** in the demo or pass `instrument: "harpsichord"` to `play(
 
 Run `npm run pack:preview` to build the tarball in `dist/npm/`. It includes the compact corpus, player, and per-movement licensing. Run `npm run pack:source:built` to create the corresponding source and original score archive in `dist/source/`, then run `npm run verify:source:built` to reproduce the package from that archive. After installation, run `npm exec --offline -- js-bach`. [Installed preview guide](docs/npm-preview.md)
 
-The `0.7.0` package's `CORRESPONDING-SOURCE.md` points to the archive on the immutable `v0.7.0` GitHub Release. Publish the verified archive from the exact `main` commit and confirm its public download before publishing to npm. [js-bach-0.7.0-source.tar.gz](https://github.com/mokele-mbembe/js-bach/releases/download/v0.7.0/js-bach-0.7.0-source.tar.gz)
+The `0.8.0` package's `CORRESPONDING-SOURCE.md` points to the archive on the immutable `v0.8.0` GitHub Release. Publish the verified archive from the exact `main` commit and confirm its public download before publishing to npm. [js-bach-0.8.0-source.tar.gz](https://github.com/mokele-mbembe/js-bach/releases/download/v0.8.0/js-bach-0.8.0-source.tar.gz)
 
 ### Release a preview on npm
 
