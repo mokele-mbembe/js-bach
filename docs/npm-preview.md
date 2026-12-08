@@ -1,6 +1,6 @@
 # js-bach npm preview
 
-This build catalogues **107 works** and **200 playable movements**, including **199 Tier 1** and one playable Tier 3 preview. Another **101 movements** are pending verification. The package uses frozen Compact Score IR Schema v1. [Schema v1 specification](https://github.com/mokele-mbembe/js-bach/blob/main/docs/compact-score-ir.md)
+This build catalogues **108 works** and **202 playable movements**, including **201 Tier 1** and one playable Tier 3 preview. Another **115 movements** are pending verification. The package uses frozen Compact Score IR Schema v1. [Schema v1 specification](https://github.com/mokele-mbembe/js-bach/blob/main/docs/compact-score-ir.md)
 
 The offline player requires Node.js 22 or later and a browser with Web Audio. Install the npm preview and run the player from the same directory.
 
@@ -24,6 +24,7 @@ Append one of these queries to the player address to jump to a playable movement
 | [Violin Concertos](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1043-sources.md) · BWV 1043 | 3 / 3 | `?work=bwv1043&movement=largo-ma-non-tanto` |
 | [Masses](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv232-sources.md) · BWV 232 excerpt | 1 / 1 (Tier 3) | `?work=bwv232&movement=kyrie-eleison-ii` |
 | [Orgelbüchlein](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv639-sources.md) · BWV 639 excerpt | 1 / 1 | `?work=bwv639&movement=chorale` |
+| [The Musical Offering](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1079-sources.md) · BWV 1079 | 2 / 16 | `?work=bwv1079&movement=ricercar-a-6` |
 | [The Art of Fugue](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1080-sources.md) · BWV 1080 | 12 / 22 | `?work=bwv1080&movement=contrapunctus-1` |
 
 Cello Suite coverage in BWV order is 6/6, 5/6, 6/6, 2/6, 2/6, and 0/6. The Goldberg Aria and Aria da capo remain pending. The `@mokele-mbembe/js-bach/works/bwv988/all` export contains the 18 verified variations in catalogue order. [Suite 5 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1011-sources.md) · [Suite 6 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1012-sources.md)

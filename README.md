@@ -3,7 +3,7 @@ A verified, music-aware compiler and JavaScript runtime for the works of J.S. Ba
 
 [Listen online](https://mokele-mbembe.github.io/js-bach/)
 
-This `0.7.0` source tree catalogues **107 works** with **200 playable movements**, including **199 Tier 1** and one playable Tier 3 preview. Another **101 movements** are pending verification. Compact scores use the frozen Schema v1. [Schema v1 specification](docs/compact-score-ir.md) · [Stage 1 benchmark](docs/schema-v1-baseline.md)
+This `0.7.0` source tree catalogues **108 works** with **202 playable movements**, including **201 Tier 1** and one playable Tier 3 preview. Another **115 movements** are pending verification. Compact scores use the frozen Schema v1. [Schema v1 specification](docs/compact-score-ir.md) · [Stage 1 benchmark](docs/schema-v1-baseline.md)
 
 With `@mokele-mbembe/js-bach@preview` installed in your browser app, attach the B–A–C–H motif to a button.
 
@@ -43,6 +43,7 @@ Append a query to the player address to open a playable movement directly.
 | [Violin Concertos](docs/bwv1043-sources.md) · BWV 1043 | 3 / 3 | `?work=bwv1043&movement=largo-ma-non-tanto` |
 | [Masses](docs/bwv232-sources.md) · BWV 232 excerpt | 1 / 1 (Tier 3) | `?work=bwv232&movement=kyrie-eleison-ii` |
 | [Orgelbüchlein](docs/bwv639-sources.md) · BWV 639 excerpt | 1 / 1 | `?work=bwv639&movement=chorale` |
+| [The Musical Offering](docs/bwv1079-sources.md) · BWV 1079 | 2 / 16 | `?work=bwv1079&movement=ricercar-a-6` |
 | [The Art of Fugue](docs/bwv1080-sources.md) · BWV 1080 | 12 / 22 | `?work=bwv1080&movement=contrapunctus-1` |
 
 In BWV 846–849 and BWV 855, choose **Fugue → All voices** to see the parts together or choose a solo. Notes brighten while they sound. The mixer groups large ensembles into collapsible sections and **Reset mixer** unmutes and centres all channels. In BWV 846–848, the dashed markers identify the opening subject and answer entrances. [Ebenezer Prout's analysis, Fugues 1–3](https://waltercosand.com/CosandScores/Composers%20L-P/Composers_P/Prout%2C%20Ebenezer/Prout-Analysis_of_Bach%27s_48_Fugues.pdf)

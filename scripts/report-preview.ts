@@ -212,22 +212,23 @@ async function checkSoloViolinSelection(page: Page, address: string, requests: R
   assert.deepEqual(corpusPaths(), expected, "Returning to the solo violin movement should reuse its score");
 }
 
-async function checkArtOfFugueFilters(page: Page, address: string): Promise<void> {
+async function checkCounterpointFilters(page: Page, address: string, work: CorpusWork, alias: string): Promise<void> {
   await page.goto(address);
   const genre = page.locator("#filter-genre");
   assert.equal(await genre.locator('option[value="counterpoint"]').textContent(), "counterpoint");
   await genre.selectOption("counterpoint");
   const collection = page.locator("#filter-collection");
-  assert.equal(await collection.locator('option[value="The Art of Fugue"]').textContent(), "The Art of Fugue");
-  await collection.selectOption("The Art of Fugue");
+  assert.equal(await collection.locator(`option[value="${work.collection}"]`).textContent(), work.collection);
+  await collection.selectOption(work.collection);
   const instrumentation = page.locator("#filter-instrumentation");
   assert.equal(await instrumentation.locator('option[value="open score"]').textContent(), "open score");
   await instrumentation.selectOption("open score");
-  const work = page.locator("#works label");
-  assert.equal(await work.count(), 1);
-  assert.match(await work.innerText(), /BWV 1080 · The Art of Fugue/);
-  await page.locator("#work-search").fill("Die Kunst der Fuge");
-  assert.equal(await work.count(), 1, "The German alias must match the filtered work");
+  const choices = page.locator("#works label");
+  assert.equal(await choices.count(), 1);
+  assert.equal(await choices.innerText(), `${work.catalogue.label} · ${work.title}`);
+  await page.locator("#work-search").fill(alias);
+  assert.equal(await choices.count(), 1, "The German alias must match the filtered work");
+  assert.equal(await choices.locator("input").inputValue(), work.workId);
 }
 
 async function checkOrchestralDemo(page: Page, address: string, requests: Request[], score: OrchestralScore): Promise<void> {
@@ -482,8 +483,13 @@ async function checkDemo(address: string, packageRoot: string) {
       await checkCollectionDeepLinks(page, address, requests, "Orchestral Suites"),
       await checkCollectionDeepLinks(page, address, requests, soloViolinCollection),
       await checkCollectionDeepLinks(page, address, requests, "The Art of Fugue"),
+      await checkCollectionDeepLinks(page, address, requests, "The Musical Offering"),
     ];
-    await checkArtOfFugueFilters(page, address);
+    for (const [workId, alias] of [["bwv1080", "Die Kunst der Fuge"], ["bwv1079", "Musikalisches Opfer"]]) {
+      const work = works.find((entry) => entry.workId === workId);
+      assert.ok(work);
+      await checkCounterpointFilters(page, address, work, alias);
+    }
     const mixedViolinWorks = works.filter(({ collection, availability, movements }) => collection === soloViolinCollection &&
       availability === "playable" && movements.some((movement) => movement.availability === "unavailable"));
     for (const work of mixedViolinWorks) await checkSoloViolinSelection(page, address, requests, work);
@@ -584,7 +590,7 @@ try {
       "Work-only links selected and played Prelude for BWV 1009 and Allemande for BWV 1010. Switching from the WTC to BWV 1009 loaded only the suite's Prelude.", "",
       ...collectionChecks.map(({ collection, played, unavailable }) =>
         `Chromium played and stopped ${played} available movements in ${collection} from offline CLI deep links. Each requested only the local catalogue and its own score. The ${unavailable} unavailable movements loaded only the catalogue and their work metadata, displaying the edition and pending evidence.`), "",
-      "The installed CLI displayed the counterpoint, The Art of Fugue and open score filters and found BWV 1080 by its German alias.", "",
+      "The installed CLI combined the counterpoint, collection and open score filters and found BWV 1079 and BWV 1080 by their German aliases.", "",
       "Rapid switches between unavailable movements shared the pending request for the same work, canceled it when leaving the work, and reused cached evidence. A failed metadata request kept playback disabled and retried without fetching a score.", "",
       "The installed CLI opened all three BWV 1043 movements and mixed six independent part buses offline. The packaged browser API isolated each part in solo and checked every full-movement note callback against the published timeline.", "",
       "The installed CLI opened the BWV 232 Kyrie eleison II deep link offline, marked it Tier 3, and independently muted and panned all thirteen parts. The browser API isolated every solo and confirmed both oboes d’amore sounded three semitones below their first written pitches.", "",

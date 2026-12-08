@@ -22,6 +22,9 @@ const openingPitches: Record<string, Record<string, { written: number; transpose
   "bwv1066-gavotte": { P1: { written: 76, transpose: 0 } },
   "bwv1068-air": { P1: { written: 78, transpose: 0 }, P2: { written: 74, transpose: 0 },
     P3: { written: 69, transpose: 0 }, P4: { written: 50, transpose: 0 } },
+  "bwv1079-ricercar-a-6": { P1: { written: 43, transpose: 0 }, P2: { written: 48, transpose: 0 },
+    P3: { written: 55, transpose: 0 }, P4: { written: 60, transpose: 0 }, P5: { written: 67, transpose: 0 },
+    P6: { written: 72, transpose: 0 } },
   "bwv1080-contrapunctus-1": { P1: { written: 69, transpose: 0 }, P2: { written: 62, transpose: 0 },
     P3: { written: 57, transpose: 0 }, P4: { written: 50, transpose: 0 } },
   "bwv1080-contrapunctus-12-inversus": { P1: { written: 69, transpose: 0 } },
@@ -41,6 +44,7 @@ export function catalogueAudioCases(): OrchestralScore[] {
   const orchestralWorks = new Set(works.filter(({ workId, collection }) =>
     workId !== "bwv1043" && collections.has(collection)).map(({ workId }) => workId));
   return movements.filter(({ workId, movementId }) => orchestralWorks.has(workId) ||
+    workId === "bwv1079" ||
     (workId === "bwv1080" && artOfFugueAudioCases.has(movementId))).map((movement) => {
     const score = readMovementScore(movement);
     const performance = performanceForMovement(score, movement);
@@ -54,7 +58,8 @@ export function catalogueAudioCases(): OrchestralScore[] {
       workId: movement.workId, movementId: movement.movementId,
       label: `${movement.catalogue.label} ${movement.title}${movement.movementId === "allegro-finale" ? " (finale)" : ""}`,
       durationSeconds: performance.durationSeconds,
-      ...((movement.id === "bwv1068-air" || movement.workId === "bwv1042" || movement.workId === "bwv1080") &&
+      ...((movement.id === "bwv1068-air" || movement.workId === "bwv1042" || movement.workId === "bwv1080" ||
+        movement.id === "bwv1079-canon-per-tonos") &&
         { usesCompressor: false }),
       parts: performance.voices.map(({ id, name, partId }) => ({ id, name, partId, notes: counts.get(id) ?? 0,
         ...(openingPitches[movement.id]?.[id] && { firstPitch: openingPitches[movement.id][id] }),
