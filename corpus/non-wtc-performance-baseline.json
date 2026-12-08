@@ -90,5 +90,17 @@
   "bwv1041-allegro": "89d2ebc6e3741467ad7fd36cfbf3fe343e34d78582fe816d5e499d724299ec94",
   "bwv1042-allegro": "9d472806fb8017df095fc386b7ce82c0b1fa1988531f6389a34a871f87c6cf7f",
   "bwv1042-adagio": "4213cc78dc23b3161ae8608c562fa5884f69d2ac7ffef0cee7b22b7f05d843ea",
-  "bwv1042-allegro-assai": "64e5a112ae0e810b84579e163143875d9f097a2bd7f714a226bf6dfb204c7783"
+  "bwv1042-allegro-assai": "64e5a112ae0e810b84579e163143875d9f097a2bd7f714a226bf6dfb204c7783",
+  "bwv1080-contrapunctus-1": "9e94a9a01bcdca2fe416b0449ad00fda9e0563fc4169cca2f34588728fddb1df",
+  "bwv1080-contrapunctus-2": "515c91038dda265262c488a91a6fff329266ba8dc6a7a2e83448dd8b88df6132",
+  "bwv1080-contrapunctus-3": "d7ea93a08d1065c572c84e44a1fb60fb7c947229e8ff7ca28e70460ef5bec37c",
+  "bwv1080-contrapunctus-4": "b63a87a1e00fa8ec6293c1d847f8e8e819d65a4d042051156435fd741ea62dcb",
+  "bwv1080-contrapunctus-9": "36a4dd8b6ed9020d4c5b545da8f9317ad82789d7f70d93178269ba6293e1c5ae",
+  "bwv1080-contrapunctus-10": "3ab663d75468db0d5e550da6d6bd7a0fe78aced9c1da54927bd1f3da73235165",
+  "bwv1080-contrapunctus-12-rectus": "6f99bfb09a59a9cd64db49a8a2bb81eb3cc2d0abab951a8353a20a935e806e72",
+  "bwv1080-contrapunctus-12-inversus": "fb556857027febb56f89d27c54946d6e32cfdf43ec54c32470ff6f63b51d2d2f",
+  "bwv1080-contrapunctus-14": "7793854bd73df74f08283484480fc1c03b4a1762246db11ddf34ee8d30907f91",
+  "bwv1080-canon-alla-duodecima": "9b706ed1d95e12cf957524fbeeeecae2de6107693f44411ea6516d9547b3ec10",
+  "bwv1080-contrapunctus-13-inversus": "e1c4b62006e6d77001dfbded3d6a0f8f28bd5e679a0e22f7b68518f0ccf00d5f",
+  "bwv1080-fuga-a-2-clav-inversus": "15fd1a655cdf8260998cb5f382aa6a8350ec575ec7a42d269dd1cba146b4c8f7"
 }

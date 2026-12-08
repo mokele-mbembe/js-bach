@@ -32,7 +32,23 @@ jobs:
           cache: ${{ github.event_name != 'workflow_dispatch' && 'npm' || '' }}
           package-manager-cache: false
       - run: npm ci
+      - name: Install the pinned score conversion tools
+        run: |
+          python3 -m pip install --disable-pip-version-check --require-hashes --no-deps \
+            --target "$RUNNER_TEMP/js-bach-python" -r /dev/stdin <<'REQUIREMENTS'
+          python-ly==0.9.10 --hash=sha256:2164e705e42ebf5af511c4fd45fcc1158737bd702fd5f238420a48acd22c00f5
+          REQUIREMENTS
+          lilypond_archive="$RUNNER_TEMP/lilypond-2.26.0-linux-x86_64.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 --max-time 120 \
+            https://gitlab.com/lilypond/lilypond/-/releases/v2.26.0/downloads/lilypond-2.26.0-linux-x86_64.tar.gz \
+            --output "$lilypond_archive"
+          printf 'cd8a097a9f52cb2b9f4e7914774786f203f4fc61fcd299afcbb63c23fa5c6b24  %s\n' "$lilypond_archive" | sha256sum --check
+          tar -xzf "$lilypond_archive" -C "$RUNNER_TEMP"
       - name: Verify corpus and compile compact assets
+        env:
+          JS_BACH_SOURCE_PYTHON: python3
+          JS_BACH_SOURCE_LILYPOND: ${{ runner.temp }}/lilypond-2.26.0/bin/lilypond
+          PYTHONPATH: ${{ runner.temp }}/js-bach-python
         run: npm run verify
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:

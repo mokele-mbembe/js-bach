@@ -22,14 +22,26 @@ const openingPitches: Record<string, Record<string, { written: number; transpose
   "bwv1066-gavotte": { P1: { written: 76, transpose: 0 } },
   "bwv1068-air": { P1: { written: 78, transpose: 0 }, P2: { written: 74, transpose: 0 },
     P3: { written: 69, transpose: 0 }, P4: { written: 50, transpose: 0 } },
+  "bwv1080-contrapunctus-1": { P1: { written: 69, transpose: 0 }, P2: { written: 62, transpose: 0 },
+    P3: { written: 57, transpose: 0 }, P4: { written: 50, transpose: 0 } },
+  "bwv1080-contrapunctus-12-inversus": { P1: { written: 69, transpose: 0 } },
+  "bwv1080-canon-alla-duodecima": { P1: { written: 69, transpose: 0 }, P2: { written: 50, transpose: 0 } },
+  "bwv1080-fuga-a-2-clav-inversus": { P1: { written: 74, transpose: 0 }, P2: { written: 50, transpose: 0 },
+    P3: { written: 69, transpose: 0 }, P4: { written: 57, transpose: 0 } },
 };
+
+const artOfFugueAudioCases = new Set([
+  "contrapunctus-1", "contrapunctus-12-inversus", "canon-alla-duodecima", "contrapunctus-14",
+  "fuga-a-2-clav-rectus", "fuga-a-2-clav-inversus",
+]);
 
 export function catalogueAudioCases(): OrchestralScore[] {
   const collections = new Set(["Brandenburg Concertos", "Orchestral Suites", "Violin Concertos"]);
   // BWV 1043 has separate hard-coded PCM and mix checks for all three movements.
   const orchestralWorks = new Set(works.filter(({ workId, collection }) =>
     workId !== "bwv1043" && collections.has(collection)).map(({ workId }) => workId));
-  return movements.filter(({ workId }) => orchestralWorks.has(workId)).map((movement) => {
+  return movements.filter(({ workId, movementId }) => orchestralWorks.has(workId) ||
+    (workId === "bwv1080" && artOfFugueAudioCases.has(movementId))).map((movement) => {
     const score = readMovementScore(movement);
     const performance = performanceForMovement(score, movement);
     assert.ok(score.parts && performance.voices, movement.id);
@@ -42,7 +54,8 @@ export function catalogueAudioCases(): OrchestralScore[] {
       workId: movement.workId, movementId: movement.movementId,
       label: `${movement.catalogue.label} ${movement.title}${movement.movementId === "allegro-finale" ? " (finale)" : ""}`,
       durationSeconds: performance.durationSeconds,
-      ...((movement.id === "bwv1068-air" || movement.workId === "bwv1042") && { usesCompressor: false }),
+      ...((movement.id === "bwv1068-air" || movement.workId === "bwv1042" || movement.workId === "bwv1080") &&
+        { usesCompressor: false }),
       parts: performance.voices.map(({ id, name, partId }) => ({ id, name, partId, notes: counts.get(id) ?? 0,
         ...(openingPitches[movement.id]?.[id] && { firstPitch: openingPitches[movement.id][id] }),
       })),
