@@ -1,0 +1,491 @@
+{
+  "workId": "bwv1079",
+  "catalogue": {
+    "number": "1079",
+    "label": "BWV 1079",
+    "sortKey": 1079
+  },
+  "title": "The Musical Offering",
+  "key": "C minor",
+  "composer": "Johann Sebastian Bach",
+  "collection": "The Musical Offering",
+  "genre": "counterpoint",
+  "instrumentation": [
+    "keyboard",
+    "open score",
+    "flute",
+    "violin",
+    "continuo"
+  ],
+  "aliases": [
+    "BWV 1079",
+    "Musikalisches Opfer",
+    "The Musical Offering"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "ricercar-a-6",
+  "movements": [
+    {
+      "id": "bwv1079-ricercar-a-3",
+      "movementId": "ricercar-a-3",
+      "kind": "ricercar",
+      "title": "Ricercar a 3",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Alfred Dörffel, Bach-Gesellschaft Vol. 31.2, 1885, pp. 3–7",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/5/55/IMSLP10042-BWV1079-b.pdf#page=4",
+          "sha256": "c03598978dd2aa9420b56c579143dd82549569c257ac82b610a559919635664a"
+        },
+        "pending": [
+          {
+            "kind": "midi",
+            "measure": "49, 51, 76, 78, 137, 139, 185",
+            "description": "Mutopia #690 drops reattacks on pp. 4–5, merges simultaneous pitches on pp. 4 and 6, and holds B4 and F4 across the barline at m. 185 on p. 7. PDMX #130230 has zero-length releases at mm. 76, 137 and 139 and two swapped C5 durations in m. 78."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1079-ricercar-a-6",
+      "movementId": "ricercar-a-6",
+      "kind": "ricercar",
+      "title": "Ricercar a 6",
+      "availability": "playable",
+      "score": {
+        "file": "ricercar-a-6.mxl",
+        "sha256": "f1566e656fa930fcf28007d832da7a0c4168ff70a8213357cef960487edcdc2f",
+        "edition": "Breitkopf & Härtel, 1885 (Mutopia #702)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Arnaud Gossart / Mutopia (Mutopia-2006/03/23-702)",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=702",
+        "upstream": "https://www.mutopiaproject.org/ftp/BachJS/BWV1079/ricercare6/ricercare6.ly",
+        "conversion": {
+          "tool": {
+            "name": "LilyPond and Python",
+            "version": "2.26.0"
+          },
+          "sources": [
+            {
+              "file": "ricercare6.ly",
+              "sha256": "5ad440e18a8ad9a0f368391e3d7d2c1f68e98dae0f7d977c7e86b28210fea528",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1079/ricercare6/ricercare6.ly"
+            },
+            {
+              "file": "ricercar-a-6.lilypond-events.txt",
+              "sha256": "048e8a829a742386112d940a20c5ca3650e1d99d62a72af1d28b0be34855c9d1",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1079/ricercare6/ricercare6.ly"
+            }
+          ],
+          "recipe": {
+            "file": "convert-ricercar.py",
+            "sha256": "c25903d16cf413f6078c45a6d609ba8cdd168e06ed525590a0cf4dc2c145f5a8"
+          },
+          "steps": [
+            "Resolve relative pitches and inherited durations in the six native LilyPond voices with LilyPond 2.26.0.",
+            "Preserve the original notes, ties, slurs and clefs. Place the six physical parts in bass-to-treble order.",
+            "Group the exact note events at written measure boundaries and write MusicXML at the source tempo of 120 BPM."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "ricercar-a-6.reference.mid",
+        "sha256": "2bbcd837fa32686b772d115a8473b22a35a804fd847e927ffcaf846dbee41908",
+        "edition": "Breitkopf & Härtel, 1885 (Mutopia #702)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Arnaud Gossart / Mutopia (Mutopia-2006/03/23-702)",
+        "source": "https://www.mutopiaproject.org/ftp/BachJS/BWV1079/ricercare6/ricercare6.mid",
+        "typesetter": "Arnaud Gossart",
+        "engraving": "Unmodified Mutopia MIDI, 384 PPQ. The six upper-to-lower physical tracks map in reverse order to the bass-first score.",
+        "repeatMode": "written",
+        "partTracks": [
+          {
+            "partId": "P1",
+            "track": 6,
+            "attacks": 336
+          },
+          {
+            "partId": "P2",
+            "track": 5,
+            "attacks": 456
+          },
+          {
+            "partId": "P3",
+            "track": 4,
+            "attacks": 429
+          },
+          {
+            "partId": "P4",
+            "track": 3,
+            "attacks": 493
+          },
+          {
+            "partId": "P5",
+            "track": 2,
+            "attacks": 553
+          },
+          {
+            "partId": "P6",
+            "track": 1,
+            "attacks": 426
+          }
+        ]
+      },
+      "expected": {
+        "measures": 206,
+        "attacks": 2637
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv1079-canon-cancrizans",
+      "movementId": "canon-cancrizans",
+      "kind": "puzzle-canon",
+      "title": "Canon a 2 cancrizans",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Alfred Dörffel, Bach-Gesellschaft Vol. 31.2, 1885, pp. 8 and 41",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/5/55/IMSLP10042-BWV1079-b.pdf#page=41",
+          "sha256": "c03598978dd2aa9420b56c579143dd82549569c257ac82b610a559919635664a"
+        },
+        "pending": [
+          {
+            "kind": "midi",
+            "measure": "12",
+            "description": "The first-print riddle on p. 8 yields an 18-bar retrograde in Dörffel’s p. 41 realization. PDMX #143009 has a zero-duration G3 in m. 12 at native tick 22,080. #6227174 uses a G-minor recorder arrangement."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1079-canon-violini-in-unisono",
+      "movementId": "canon-violini-in-unisono",
+      "kind": "puzzle-canon",
+      "title": "Canon a 2 violini in unisono",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Alfred Dörffel, Bach-Gesellschaft Vol. 31.2, 1885, pp. 8 and 41",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/5/55/IMSLP10042-BWV1079-b.pdf#page=41",
+          "sha256": "c03598978dd2aa9420b56c579143dd82549569c257ac82b610a559919635664a"
+        },
+        "pending": [
+          {
+            "kind": "scoring",
+            "measure": "2–3, 10",
+            "description": "Dörffel’s realization has the second violin enter in unison in m. 2, then repeats mm. 3–10. PDMX #234011 transposes the realization and assigns the violin and bass lines to harps."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1079-canon-per-motum-contrarium",
+      "movementId": "canon-per-motum-contrarium",
+      "kind": "puzzle-canon",
+      "title": "Canon a 2 per motum contrarium",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Alfred Dörffel, Bach-Gesellschaft Vol. 31.2, 1885, pp. 9 and 42",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/5/55/IMSLP10042-BWV1079-b.pdf#page=42",
+          "sha256": "c03598978dd2aa9420b56c579143dd82549569c257ac82b610a559919635664a"
+        },
+        "pending": [
+          {
+            "kind": "source",
+            "measure": "2–5",
+            "description": "Dörffel’s five written bars return to m. 2. PDMX #234061 uses a transposed harp realization. The original-pitch contrary-motion answer and repeat need a same-edition source and MIDI pair."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1079-canon-per-augmentationem",
+      "movementId": "canon-per-augmentationem",
+      "kind": "puzzle-canon",
+      "title": "Canon a 2 per augmentationem, contrario motu",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Alfred Dörffel, Bach-Gesellschaft Vol. 31.2, 1885, pp. 9 and 42",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/5/55/IMSLP10042-BWV1079-b.pdf#page=42",
+          "sha256": "c03598978dd2aa9420b56c579143dd82549569c257ac82b610a559919635664a"
+        },
+        "pending": [
+          {
+            "kind": "source",
+            "measure": "1–3, 18",
+            "description": "Dörffel realizes the augmented inverted line in the upper staff and starts the reprise at m. 3. PDMX #235391 uses transposed harp staves. The realized rhythm, entry and ending need original-pitch verification."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1079-canon-per-tonos",
+      "movementId": "canon-per-tonos",
+      "kind": "puzzle-canon",
+      "title": "Canon a 2 per tonos",
+      "key": "C minor",
+      "availability": "playable",
+      "score": {
+        "file": "pdmx-62539.mxl",
+        "sha256": "5c1ced513341bbd2724b21dca4527d0aa5bef5c06a8c0ec0f061e92e8f84a0ba",
+        "edition": "PDMX v9, MuseScore #62539, revision 85336",
+        "source": "https://zenodo.org/records/15571083",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Johann Sebastian Bach. Engraving by __papageno__.",
+        "upstream": "https://musescore.com/user/44039/scores/62539",
+        "licenseNotes": "The PDMX v9 index and archived upload metadata mark the score and its native MIDI as CC0 1.0 with no license conflict. The archived MusicXML has no embedded rights statement. The archive members are preserved byte for byte.",
+        "editionNotes": "Dörffel pp. 9 and 43 establish the C-minor Royal Theme and the historical three-line resolution. The canon starts C3 in the bottom line and the G3 follower enters one bar later. All 413 corresponding intervals match a one-bar delay at the fifth. This source writes six eight-bar cycles beginning in C, D, E, F-sharp, G-sharp and B-flat minor, followed by the silent export bar 49. It gives the three open lines to violin, viola and cello. The six-cycle playback stops at the end of m. 48 while the printed modulating canon can continue."
+      },
+      "referenceMidi": {
+        "file": "pdmx-62539.mid",
+        "sha256": "e0475315c3181021747970f4ae13a0508b912f4dc161c0415172b79df352a163",
+        "edition": "PDMX v9, MuseScore #62539, revision 85336",
+        "source": "https://zenodo.org/records/15571083",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Johann Sebastian Bach. Engraving by __papageno__.",
+        "typesetter": "__papageno__",
+        "engraving": "Original three-track MuseScore MIDI at 480 PPQ. Each part has independent note timing. Every one of 988 releases is exactly one tick before its tie-merged nominal endpoint, the same exporter convention across all three tracks. All pitched events release by the m. 48 boundary.",
+        "repeatMode": "written",
+        "partTracks": [
+          {
+            "partId": "P1",
+            "track": 0,
+            "attacks": 150
+          },
+          {
+            "partId": "P2",
+            "track": 1,
+            "attacks": 413
+          },
+          {
+            "partId": "P3",
+            "track": 2,
+            "attacks": 425
+          }
+        ]
+      },
+      "expected": {
+        "measures": 49,
+        "attacks": 965
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv1079-fuga-canonica-in-epidiapente",
+      "movementId": "fuga-canonica-in-epidiapente",
+      "kind": "puzzle-canon",
+      "title": "Fuga canonica in Epidiapente",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Alfred Dörffel, Bach-Gesellschaft Vol. 31.2, 1885, pp. 10–11 and 43–44",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/5/55/IMSLP10042-BWV1079-b.pdf#page=43",
+          "sha256": "c03598978dd2aa9420b56c579143dd82549569c257ac82b610a559919635664a"
+        },
+        "pending": [
+          {
+            "kind": "source",
+            "measure": "11",
+            "description": "Dörffel’s fifth-answer line for flute or violin enters in m. 11. PDMX #237496 is a transposed harp realization. The printed line and the answer need a conforming source pair and physical tracks."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1079-canon-perpetuus-super-thema-regium",
+      "movementId": "canon-perpetuus-super-thema-regium",
+      "kind": "puzzle-canon",
+      "title": "Canon perpetuus super Thema Regium",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Alfred Dörffel, Bach-Gesellschaft Vol. 31.2, 1885, pp. 8 and 41",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/5/55/IMSLP10042-BWV1079-b.pdf#page=41",
+          "sha256": "c03598978dd2aa9420b56c579143dd82549569c257ac82b610a559919635664a"
+        },
+        "pending": [
+          {
+            "kind": "source",
+            "measure": "1, 3–7",
+            "description": "The Royal Theme occupies the middle line in Dörffel’s seven-bar realization, with reprise mm. 3–7. PDMX #237336 uses transposed harps and a written cadence. Its realization and ending need original-pitch verification."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1079-canon-perpetuus-per-giusti-intervalli",
+      "movementId": "canon-perpetuus-per-giusti-intervalli",
+      "kind": "written-canon",
+      "title": "Canon perpetuus per giusti intervalli",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Alfred Dörffel, Bach-Gesellschaft Vol. 31.2, 1885, pp. 36–37",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/5/55/IMSLP10042-BWV1079-b.pdf#page=36",
+          "sha256": "c03598978dd2aa9420b56c579143dd82549569c257ac82b610a559919635664a"
+        },
+        "pending": [
+          {
+            "kind": "scoring",
+            "measure": "3–32",
+            "description": "Bach wrote out the flute, violin and continuo lines in the first-print parts. The violin enters in m. 3 and the reprise returns there from m. 32. PDMX #238486 substitutes transposed harp staves."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1079-canon-a-2-quaerendo-invenietis",
+      "movementId": "canon-a-2-quaerendo-invenietis",
+      "kind": "puzzle-canon",
+      "title": "Canon a 2, Quaerendo invenietis",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Alfred Dörffel, Bach-Gesellschaft Vol. 31.2, 1885, pp. 20 and 49–50",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/5/55/IMSLP10042-BWV1079-b.pdf#page=49",
+          "sha256": "c03598978dd2aa9420b56c579143dd82549569c257ac82b610a559919635664a"
+        },
+        "pending": [
+          {
+            "kind": "realization",
+            "measure": "4, 14",
+            "description": "Dörffel prints four solutions. The answers enter in m. 4 in solutions A and B, or m. 14 in C and D. PDMX #238516 is transposed and enters in m. 4. Its choice of solution and ending remain unresolved."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1079-canon-a-4-quaerendo-invenietis",
+      "movementId": "canon-a-4-quaerendo-invenietis",
+      "kind": "puzzle-canon",
+      "title": "Canon a 4",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Alfred Dörffel, Bach-Gesellschaft Vol. 31.2, 1885, pp. 20 and 50–51",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/5/55/IMSLP10042-BWV1079-b.pdf#page=50",
+          "sha256": "c03598978dd2aa9420b56c579143dd82549569c257ac82b610a559919635664a"
+        },
+        "pending": [
+          {
+            "kind": "realization",
+            "measure": "1, 8, 15, 22",
+            "description": "Dörffel’s realization gives the four entries different registers. PDMX #238991 is a transposed harp arrangement with the same written pitch for all four entries. The entry intervals and close need independent verification."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1079-sonata-largo",
+      "movementId": "sonata-largo",
+      "kind": "largo",
+      "title": "Largo",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Alfred Dörffel, Bach-Gesellschaft Vol. 31.2, 1885, pp. 20–23",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/5/55/IMSLP10042-BWV1079-b.pdf#page=20",
+          "sha256": "c03598978dd2aa9420b56c579143dd82549569c257ac82b610a559919635664a"
+        },
+        "pending": [
+          {
+            "kind": "scoring",
+            "measure": "1, 48",
+            "description": "Dörffel gives traversa, violin and figured-bass continuo with 48 written bars and two reprises. PDMX #230326 is a transposed two-harp arrangement, realizes the opening trill and adds chord attacks to the continuo in m. 1."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1079-sonata-allegro",
+      "movementId": "sonata-allegro",
+      "kind": "allegro",
+      "title": "Allegro",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Alfred Dörffel, Bach-Gesellschaft Vol. 31.2, 1885, pp. 23–29",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/5/55/IMSLP10042-BWV1079-b.pdf#page=23",
+          "sha256": "c03598978dd2aa9420b56c579143dd82549569c257ac82b610a559919635664a"
+        },
+        "pending": [
+          {
+            "kind": "scoring",
+            "measure": "pickup, 77, 172",
+            "description": "The first Allegro has a pickup, 172 numbered bars and a 77-bar dal segno return. PDMX #232966 is a transposed two-harp arrangement with realized chords. The original traversa, violin and continuo parts need an eligible native pair."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1079-sonata-andante",
+      "movementId": "sonata-andante",
+      "kind": "andante",
+      "title": "Andante",
+      "key": "E-flat major",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Alfred Dörffel, Bach-Gesellschaft Vol. 31.2, 1885, pp. 30–31",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/5/55/IMSLP10042-BWV1079-b.pdf#page=30",
+          "sha256": "c03598978dd2aa9420b56c579143dd82549569c257ac82b610a559919635664a"
+        },
+        "pending": [
+          {
+            "kind": "scoring",
+            "measure": "1, 30",
+            "description": "Dörffel prints a 30-bar Andante in E-flat major within the C-minor sonata. PDMX #233106 is a transposed two-harp arrangement and adds continuo chord attacks in m. 1."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bwv1079-sonata-allegro-finale",
+      "movementId": "sonata-allegro-finale",
+      "kind": "allegro",
+      "title": "Allegro",
+      "availability": "unavailable",
+      "verification": {
+        "tier": 3,
+        "edition": {
+          "name": "Alfred Dörffel, Bach-Gesellschaft Vol. 31.2, 1885, pp. 32–36",
+          "source": "https://s9.imslp.org/files/imglnks/usimg/5/55/IMSLP10042-BWV1079-b.pdf#page=32",
+          "sha256": "c03598978dd2aa9420b56c579143dd82549569c257ac82b610a559919635664a"
+        },
+        "pending": [
+          {
+            "kind": "scoring",
+            "measure": "1, 113",
+            "description": "The closing Allegro is in 6/8 with 113 written bars. PDMX #233216 replaces the original traversa, violin and figured bass with transposed harps and adds chord attacks in m. 1."
+          }
+        ]
+      }
+    }
+  ]
+}
