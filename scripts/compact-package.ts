@@ -128,9 +128,11 @@ function toMetadata({ title, key, score, referenceMidi, noteErrata, verification
     ...(referenceMidi && { referenceMidi: {
       typesetter: referenceMidi.typesetter, edition: referenceMidi.edition, source: referenceMidi.source,
       sha256: referenceMidi.sha256, license: referenceMidi.license, licenseUrl: referenceMidi.licenseUrl,
-      attribution: referenceMidi.attribution, changes: referenceMidi.conversion
-        ? "Extracted the documented movement from the original MIDI for onset verification. The original and recipe are in the corresponding source archive."
-        : "Used as an unmodified reference for onset verification.",
+      attribution: referenceMidi.attribution, changes: referenceMidi.dancePair
+        ? `Compared both dances against their separate unmodified MIDI references. The second reference SHA-256 is ${referenceMidi.dancePair.second.sha256}. Both references are in the corresponding source archive.`
+        : referenceMidi.conversion
+          ? "Extracted the documented movement from the original MIDI for onset verification. The original and recipe are in the corresponding source archive."
+          : "Used as an unmodified reference for onset verification.",
     } }),
   };
 }
@@ -253,6 +255,8 @@ export function verifyOriginalScores() {
 
   for (const { manifestFile, movements } of works) {
     for (const { score, referenceMidi } of movements) {
+      const secondDance = referenceMidi?.dancePair?.second;
+      if (secondDance) verify(new URL(secondDance.file, manifestFile), secondDance.sha256);
       for (const file of [score, referenceMidi]) {
         if (!file) continue;
         verify(new URL(file.file, manifestFile), file.sha256);

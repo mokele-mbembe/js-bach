@@ -51,6 +51,15 @@ const couranteTarget = `${packageName}/works/bwv1009/courante`;
 const gigueTarget = `${packageName}/works/bwv1010/gigue`;
 const scordaturaTarget = `${packageName}/works/bwv1011/sarabande`;
 const fourthSuiteAllemande = `${packageName}/works/bwv1010/allemande`;
+const batchACelloSuites = ["bwv1010", "bwv1011"].map((workId) => {
+  const work = `${packageName}/works/${workId}`;
+  const scores = scoredMovements.filter((movement) => movement.workId === workId);
+  return {
+    work,
+    movements: scores.map(({ movementId }) => `${work}/${movementId}`),
+    pitches: scores.map((movement) => [firstPitch(movement)]),
+  };
+});
 const siciliana = scoredMovements.find(({ id }) => id === "bwv1001-siciliana") ??
   assert.fail("BWV 1001 Siciliana is missing from the source catalogue");
 const sicilianaTarget = `${packageName}/works/bwv1001/siciliana`;
@@ -164,6 +173,10 @@ const scenarios = {
   "cello-gigue": { movements: [gigueTarget], pitches: [[51]] },
   "cello-scordatura": { movements: [scordaturaTarget], pitches: [[55, 51, 47]] },
   "cello-allemande": { movements: [fourthSuiteAllemande], pitches: [[58, 63, 62, 60]] },
+  "cello-fourth-suite-courante": { movements: [`${batchACelloSuites[0].work}/courante`], pitches: [[51]] },
+  "cello-fourth-suite-all": { ...batchACelloSuites[0], all: `${batchACelloSuites[0].work}/all` },
+  "cello-fifth-suite-prelude": { movements: [`${batchACelloSuites[1].work}/prelude`], pitches: [[48, 36]] },
+  "cello-fifth-suite-all": { ...batchACelloSuites[1], all: `${batchACelloSuites[1].work}/all` },
   "solo-violin-movement": { movements: [sicilianaTarget], pitches: [[firstPitch(siciliana)]] },
   "solo-violin-all": {
     movements: violinPartitaMovements.map(({ movementId }) => `${violinPartita}/${movementId}`),

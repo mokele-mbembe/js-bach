@@ -1,6 +1,6 @@
 # js-bach 0.8.0 npm preview
 
-The `0.8.0` preview of `@mokele-mbembe/js-bach` catalogues **108 works** with **202 playable movements**, including **201 Tier 1** and one playable Tier 3 preview. Another **115 movements** are pending verification. Compact scores use the frozen Schema v1. [Schema v1 specification](https://github.com/mokele-mbembe/js-bach/blob/main/docs/compact-score-ir.md)
+This build of `@mokele-mbembe/js-bach` catalogues **108 works** with **205 playable movements**, including **204 Tier 1** and one playable Tier 3 preview. Another **112 movements** are pending verification. Compact scores use the frozen Schema v1. [Schema v1 specification](https://github.com/mokele-mbembe/js-bach/blob/main/docs/compact-score-ir.md)
 
 The offline player requires Node.js 22 or later and a browser with Web Audio. Install the npm preview and run the player from the same directory.
 
@@ -21,7 +21,7 @@ Append one of these queries to the player address to jump to a playable movement
 | Three-Part Sinfonias · BWV 787–801 | 15 | 10 / 15 | `?work=bwv787&movement=sinfonia` | [787–801](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv787-801-sources.md) |
 | Goldberg Variations · BWV 988 | 1 | 18 / 32 | `?work=bwv988` opens Variation 1 | [988](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv988-sources.md) |
 | Sonatas and Partitas for Solo Violin · BWV 1001–1006 | 6 | 12 / 31 | `?work=bwv1001&movement=siciliana` | [1001–1003](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1001-1003-sources.md) · [1004–1006](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1004-1006-sources.md) |
-| Cello Suites · BWV 1007–1012 | 6 | 21 / 36 | `?work=bwv1008&movement=courante` | [1007](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1007-sources.md) · [1008–1010](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1008-1010-sources.md) · [1011](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1011-sources.md) · [1012](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1012-sources.md) |
+| Cello Suites · BWV 1007–1012 | 6 | 24 / 36 | `?work=bwv1008&movement=courante` | [1007](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1007-sources.md) · [1008–1010](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1008-1010-sources.md) · [1011](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1011-sources.md) · [1012](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1012-sources.md) |
 | Violin Concertos · BWV 1041–1043 | 3 | 7 / 9 | `?work=bwv1041&movement=allegro` | [1041–1042](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1041-1042-sources.md) · [1043](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1043-sources.md) |
 | Brandenburg Concertos · BWV 1046–1051 | 6 | 5 / 19 | `?work=bwv1046&movement=allegro` | [1046–1048](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1046-1048-sources.md) · [1049–1051](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1049-1051-sources.md) |
 | Orchestral Suites · BWV 1066–1069 | 4 | 3 / 24 | `?work=bwv1066&movement=ouverture` | [1066–1067](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1066-1067-sources.md) · [1068–1069](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1068-1069-sources.md) |
@@ -29,9 +29,9 @@ Append one of these queries to the player address to jump to a playable movement
 | Orgelbüchlein · BWV 639 excerpt | 1 | 1 / 1 | `?work=bwv639&movement=chorale` | [639](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv639-sources.md) |
 | The Musical Offering · BWV 1079 | 1 | 2 / 16 | `?work=bwv1079&movement=ricercar-a-6` | [1079](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1079-sources.md) |
 | The Art of Fugue · BWV 1080 | 1 | 12 / 22 | `?work=bwv1080&movement=contrapunctus-1` | [1080](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1080-sources.md) |
-| **Total (14 collections)** | **108** | **202 / 317** | | |
+| **Total (14 collections)** | **108** | **205 / 317** | | |
 
-Cello Suite coverage in BWV order is 6/6, 5/6, 6/6, 2/6, 2/6, and 0/6. The Goldberg Aria and Aria da capo remain pending. The `@mokele-mbembe/js-bach/works/bwv988/all` export contains the 18 verified variations in catalogue order. [Suite 5 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1011-sources.md) · [Suite 6 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1012-sources.md)
+Cello Suite coverage in BWV order is 6/6, 5/6, 6/6, 4/6, 3/6, and 0/6. A work-only link for BWV 1010 opens Allemande. BWV 1011 now opens Prelude. The Goldberg Aria and Aria da capo remain pending. The `@mokele-mbembe/js-bach/works/bwv988/all` export contains the 18 verified variations in catalogue order. [Suite 5 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1011-sources.md) · [Suite 6 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1012-sources.md)
 
 The player searches titles, BWV numbers, aliases and keys. The four dropdowns offer 14 collections, 11 genres, 45 instrumentation choices and five playback and verification status options. The Tier 2 option has no matches in this release. Timeline seeking, A–B loops, historical temperaments, concert pitch, speed and transposition are available for each playable movement. For custom concert pitch, choose **Custom…** and enter an A4 frequency from 380 to 500 Hz. Large mixers group channels and provide a **Reset mixer** button.
 

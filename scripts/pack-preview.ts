@@ -81,9 +81,11 @@ try {
       if (score.license === "CC BY-SA 4.0") assert.ok(score.attribution, `Missing ShareAlike attribution for ${id}`);
       const credit = score.attribution ?? score.edition;
       const midiCredit = referenceMidi && (referenceMidi.attribution ?? `${referenceMidi.typesetter} / ${referenceMidi.edition}`);
+      const secondDance = referenceMidi?.dancePair?.second;
       const midiNotice = referenceMidi
         ? `${midiCredit} · ${scoreLicense(referenceMidi, id)} · [MIDI source](${referenceMidi.source})${referenceMidi.conversion
-          ? " · Movement excerpt and recipe in the corresponding source archive" : ""}`
+          ? " · Movement excerpt and recipe in the corresponding source archive" : ""}${secondDance
+          ? ` · [Dance II MIDI source](${secondDance.source}) · ${secondDance.attribution ?? secondDance.edition} · ${scoreLicense(secondDance, id)}` : ""}`
         : "—";
       const scoreNotice = score.conversion
         ? `[${score.conversion.inputFormat === "musicxml" ? "MusicXML" : "LilyPond"} source](${score.source}) · MusicXML preparation with ${score.conversion.tool.name} ${score.conversion.tool.version} · Recipe in the corresponding source archive`

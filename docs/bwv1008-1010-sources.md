@@ -1,6 +1,6 @@
 # Cello Suites Nos. 2–4 · Wave 1 Batch 3 source review
 
-This report records the Batch 3 audit. Batch 4b adds verified Mutopia conversions for BWV 1009 and BWV 1010. [Later source audit](bwv1009-1010-mutopia.md)
+The Batch 3 findings below record the original candidate decisions. Batch 4b adds verified Mutopia conversions for BWV 1009 and BWV 1010. Wave 3 Batch 1A reassesses four BWV 1010 movements. [Batch 4b source audit](bwv1009-1010-mutopia.md) · [Wave 3 Batch 1A](#wave-3-batch-1a--bwv-1010-native-cello-audit)
 
 The catalogue lists six logical movements for each suite. The paired menuets or bourrées count as one movement. Batch 3 admitted three movements, and Wave 1 Batch 6A adds five movements of BWV 1008. The Sarabande retains Tier 3 pending evidence. Independent checks used Alfred Dörffel’s 1879 Bach-Gesellschaft print, pp. 64–67, 68–73 and 74–80 respectively. [BWV 1008 BGA print](https://s9.imslp.org/files/imglnks/usimg/e/ef/IMSLP01299-BWV1008.pdf) · [BWV 1009 BGA print](https://s9.imslp.org/files/imglnks/usimg/5/5a/IMSLP01300-BWV1009.pdf) · [BWV 1010 BGA print](https://s9.imslp.org/files/imglnks/usimg/d/db/IMSLP01301-BWV1010.pdf)
 
@@ -77,4 +77,37 @@ The locked LilyPond ZIP holds the exact movement file and its cello wrapper. The
 python3 -m pip install python-ly==0.9.10
 python3 corpus/bwv1010/convert-gigue.py /tmp/bwv1010-gigue.mxl
 cmp corpus/bwv1010/gigue.mxl /tmp/bwv1010-gigue.mxl
+```
+
+## Wave 3 Batch 1A · BWV 1010 native cello audit
+
+Dörffel’s 1879 Bach-Gesellschaft score provides the independent comparison. The seven-page PDF covering printed pp. 74–80 has SHA-256 `72aed5f51c7ae97492703d763b10c176635fa63a2b66edb34f9591e156d7cf28`. The candidate is Andreas Scherer’s public-domain Mutopia #518 cello setting of the Schirmer-based edition. The cello wrapper lowers the source definitions by an octave. Mutopia’s standalone MIDI exports carry one note-bearing physical track at 384 ticks per quarter and run each written reprise once. [Dörffel/BGA score](https://s9.imslp.org/files/imglnks/usimg/d/db/IMSLP01301-BWV1010.pdf) · [Mutopia #518 score and license](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=518) · [Native MIDI archive](https://www.mutopiaproject.org/ftp/BachJS/BWV1010/bwv1010/bwv1010-mids.zip)
+
+| Movement | Decision | Independent evidence and native comparison |
+| --- | --- | --- |
+| Prelude | Tier 3 pending | BGA pp. 74–75 corroborate the low E♭2 opening and the final E♭-major quarter-note chord. At m. 49 BGA prints a C♯2 quarter with fermata, then a quarter rest and eighth rest. Schirmer uses a dotted quarter with fermata and two eighth rests. Four historical witness transcriptions show the quarter-note fermata and a single visible eighth rest in this irregular bar. BGA and Schirmer both place the next sounded note 2½ quarters after the initial attack. At m. 59 beat 1 the lower chord tone is A♮2 in BGA and Kellner, and C3 in the other three manuscript transcriptions. Mutopia uses A♭2, MIDI 44, held from tick 89088 to 89280. The native conversion matched all 826 attacks and holds in its own edition. The conflicting lower pitch prevents admission. |
+| Courante | Tier 1 | BGA p. 77 confirms the E♭3 eighth-note pickup, two reprises, timed lower chord tones below the upper triplets at mm. 18–21 and 56–59, and the final E♭-major half-note chord plus eighth rest. There are 66 written records including both pickups and both shortened closures. The two repeated sections produce 132 visits and 930 played principal notes. The native written-order comparison matches all 465 principal attacks and their multiplicities. Three early graces account for all extra attacks and preceding release differences. |
+| Sarabande | Tier 3 pending | On BGA p. 78, the upper A♭3 quarter at the end of m. 5 ties into the dotted eighth at the beginning of m. 6. The same printed m. 6 has a dotted-eighth E♭2 in the bass. Mutopia plays A♭3 again at tick 5760 and ends the E♭2 eighth at tick 5952, 96 ticks before the printed duration. The separate native MIDI is well-formed and confirms the reattack and shorter bass hold in that edition. |
+| Bourrée I & II | Tier 1 | BGA pp. 78–79 confirm the E♭3–F3–G3–A♭3 pickup of I and G2/E♭3 pickup of II, each dance’s two reprises and the da capo. The final held chord of I is E♭2/B♭2/G3/E♭4 and II ends on E♭2/B♭2/E♭3, all dotted halves. The cut-time marking on Bourrée II replaces Schirmer’s same-length 4/4. The print’s fermata over Bourrée I’s last repeat barline is retained as a barline mark. The score returns once through I without repeating the reprises. There are 50 + 14 written records, 178 performed visits, and 1,350 performed attacks. The two originals each match every attack, multiplicity and held interval in their own written section, with 408 and 63 attacks respectively. |
+
+The independent modern comparison identifies the four manuscript witnesses on its first page and shows mm. 49 and 59 on page 3. For the Prelude, BGA’s engraved common time and the candidate’s cut time have the same four-quarter bar. The decision depends on the m. 59 pitch disagreement. For the Sarabande, the m. 5 A♭3 begins at tick 5376. The BGA tie would make one continuous hold to 6048. Mutopia’s corresponding pair is `[5376, 5760)` and `[5760, 6048)`. [Four manuscript transcriptions, Prelude p. 3](https://cellofun.eu/wp-content/uploads/2021/06/vcsuiteIV1preludeCOMP.pdf#page=3) · [BGA pp. 74–75](https://s9.imslp.org/files/imglnks/usimg/d/db/IMSLP01301-BWV1010.pdf#page=1) · [BGA p. 78](https://s9.imslp.org/files/imglnks/usimg/d/db/IMSLP01301-BWV1010.pdf#page=5)
+
+The Courante follows the Schirmer source for ornaments. Its m. 4 A♭3 trill is also marked in BGA. BGA additionally marks trills above D3 at m. 28, E♭3 at m. 30 and D3 at m. 56. The source’s three unmeasured acciaccaturas are absent from BGA. The native rendition starts each grace 44 ticks before the principal and ends one tick before it, shortening the preceding note to the grace onset. The principal attack and all other holds stay exact. The score retains each grace as printed notation. [BGA Courante p. 77](https://s9.imslp.org/files/imglnks/usimg/d/db/IMSLP01301-BWV1010.pdf#page=4)
+
+| Courante measure | Grace → principal | Preceding note onset | MIDI grace interval | Principal onset |
+| --- | --- | ---: | ---: | ---: |
+| 2 | D3 → E♭3 | 1152 | `[1300, 1343)` | 1344 |
+| 4 | A3 → B♭3 | 3456 | `[3604, 3647)` | 3648 |
+| 10 | B♭3 → A3 | 10368 | `[10516, 10559)` | 10560 |
+
+The recipe runs LilyPond 2.26.0 to resolve relative pitches, the cello octave, exact tuplet fractions and polyphonic cursors, and compares its event stream byte for byte with the locked snapshot. It restores the reprise seams and preserves scoped note ties and triplet ratios in a deterministic stored MusicXML container. Each reference is extracted byte for byte from Mutopia’s MIDI ZIP. The two Bourrée native streams are checked at the 50-record split with their own tempo and origin. [Source manifest and hashes](../corpus/bwv1010/sources.json) · [Conversion recipe](../corpus/bwv1010/convert-lilypond.py)
+
+```sh
+python3 corpus/bwv1010/convert-lilypond.py courante /tmp/bwv1010-courante.mxl \
+  --lilypond /path/to/lilypond-2.26.0/bin/lilypond \
+  --reference-midi /tmp/bwv1010-courante.mid
+python3 corpus/bwv1010/convert-lilypond.py bourree /tmp/bwv1010-bourree.mxl \
+  --lilypond /path/to/lilypond-2.26.0/bin/lilypond \
+  --reference-midi /tmp/bwv1010-bourree-i.mid \
+  --second-reference-midi /tmp/bwv1010-bourree-ii.mid
 ```

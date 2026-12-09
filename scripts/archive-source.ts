@@ -32,6 +32,8 @@ for (const { sourceDirectory, manifest, manifestFile, movements } of works) {
   const directory = `corpus/${sourceDirectory}`;
   files.set(`${directory}/sources.json`, manifest);
   for (const { score, referenceMidi } of movements) {
+    const secondDance = referenceMidi?.dancePair?.second;
+    if (secondDance) include(`${directory}/${secondDance.file}`, secondDance.sha256);
     for (const asset of [score, referenceMidi]) {
       if (!asset) continue;
       include(`${directory}/${asset.file}`, asset.sha256);

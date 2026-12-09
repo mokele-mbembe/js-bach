@@ -50,6 +50,7 @@ type ReferenceMidiSource = CorpusFile & MidiReferenceTiming & {
   engraving?: string;
   conversion?: SourceConversion;
   partTracks?: PartMidiBaseline[];
+  dancePair?: { splitMeasure: number; second: CorpusFile; attacks: [number, number] };
 };
 
 interface NoteErratum extends NoteLocation {
@@ -286,14 +287,29 @@ function midiSource(value: unknown, id: string): ReferenceMidiSource {
     assert.equal(new Set(partTracks.map(({ partId }) => partId)).size, partTracks.length, `Duplicate score part in ${label}`);
     assert.equal(new Set(partTracks.map(({ track }) => track)).size, partTracks.length, `Duplicate physical track in ${label}`);
   }
+  const dancePair = midi.dancePair === undefined ? undefined : object(midi.dancePair, `${label} dance pair`);
+  const danceAttacks = dancePair && array(dancePair.attacks, `${label} dance attacks`);
+  const secondDance = dancePair && fileSource(dancePair.second, `${label} second dance`);
+  const reference = fileSource(midi, `${id} reference MIDI`);
+  if (dancePair) {
+    assert.ok(!partTracks && midi.tickRange === undefined && midi.conversion === undefined,
+      `Dance pairs require separate unmodified reference MIDI files for ${id}`);
+    assert.equal(danceAttacks?.length, 2, `Expected two dance attack counts for ${id}`);
+    assert.notEqual(secondDance?.file.toLowerCase(), reference.file.toLowerCase(), `Expected distinct dance MIDI files for ${id}`);
+  }
   return {
-    ...fileSource(midi, `${id} reference MIDI`),
+    ...reference,
     typesetter: text(midi.typesetter, `${id} reference MIDI typesetter`),
     ...(midi.engraving !== undefined && { engraving: text(midi.engraving, `${id} reference MIDI engraving`) }),
     ...(midi.tickRange !== undefined && { tickRange: range(midi.tickRange, `${id} reference MIDI tick range`) }),
     ...(midi.repeatMode !== undefined && { repeatMode: oneOf(midi.repeatMode, ["performed", "written"] as const, `${id} repeat mode`) }),
     ...(midi.conversion !== undefined && { conversion: sourceConversion(midi.conversion, `${id} MIDI conversion`) }),
     ...(partTracks && { partTracks }),
+    ...(dancePair && secondDance && danceAttacks && { dancePair: {
+      splitMeasure: count(dancePair.splitMeasure, `${label} dance split measure`, 1),
+      second: secondDance,
+      attacks: [count(danceAttacks[0], `${label} first dance attacks`, 1), count(danceAttacks[1], `${label} second dance attacks`, 1)],
+    } }),
   };
 }
 
@@ -442,6 +458,13 @@ function normalizeVerification(value: unknown, movement: SourceMovement): Moveme
   switch (verification.tier) {
     case 1:
       assert.ok(score && referenceMidi && expected, `Tier 1 ${id} requires a score, reference MIDI, and an expected attack baseline`);
+      const pair = referenceMidi.dancePair;
+      if (pair) {
+        assert.ok(pair.splitMeasure < expected.measures, `Dance split must lie inside ${id}`);
+        assert.equal(pair.attacks[0] + pair.attacks[1], expected.attacks, `Dance attack baseline differs for ${id}`);
+        assert.ok(Object.keys(expected).every((field) => field === "measures" || field === "attacks"),
+          `Dance pairs require exact attacks and releases for ${id}`);
+      }
       if (referenceMidi.partTracks) {
         assert.ok(!expected.redundantMidiNoteOffs && !expected.overlappingScoreAttacks && !expected.scoreOnlyAttacks?.length &&
           !expected.unplayedScoreAttacks?.length && !expected.shiftedMidiAttacks?.length && !expected.collapsedMidiUnisons?.length &&

@@ -37,8 +37,8 @@
         "pending": [
           {
             "kind": "edition",
-            "measure": "59–61",
-            "description": "The standalone #5928060 is a viola edition. The #5855072 cello MIDI has an unmatched A3 note-off. After the Mutopia conversion is reduced to one timed part, an unclosed tie at m. 59 and malformed polyphonic timings in mm. 60–61 still prevent admission."
+            "measure": "m. 59 (BGA p. 75)",
+            "description": "The lower voice on beat 1 has A-natural2 in Dörffel. Mutopia #518 has A-flat2 (pitch 44) in both its LilyPond and physical MIDI track 1, held at ticks 89088–89280 (384 PPQ). The standalone #5928060 plays a viola register and the #5855072 cello MIDI has an unmatched release."
           }
         ]
       }
@@ -113,20 +113,94 @@
       "movementId": "courante",
       "kind": "courante",
       "title": "Courante",
-      "availability": "unavailable",
+      "availability": "playable",
       "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
-          "source": "https://s9.imslp.org/files/imglnks/usimg/d/db/IMSLP01301-BWV1010.pdf"
-        },
-        "pending": [
+        "tier": 1
+      },
+      "score": {
+        "file": "courante.mxl",
+        "sha256": "9701178ffc61ff0c4901fb086d24149dacdfeea8bda2c6198a851ef7e0fed91e",
+        "edition": "Schirmer, 1916, cello edition (Mutopia #518)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Andreas Scherer / Mutopia (Mutopia-2018/01/30-518)",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=518",
+        "upstream": "https://www.mutopiaproject.org/ftp/BachJS/BWV1010/bwv1010/bwv1010-lys.zip",
+        "editionNotes": "BGA p. 77 confirms the opening E-flat3 eighth, both reprises, the polyphonic triplet spans at mm. 18–21 and 56–59, and the final E-flat chord followed by an eighth rest. The Schirmer source adds three unmeasured acciaccaturas in mm. 2, 4 and 10. The native MIDI realizes them 44 ticks ahead of each anchor at 384 PPQ.",
+        "conversion": {
+          "tool": {
+            "name": "LilyPond and Python",
+            "version": "2.26.0"
+          },
+          "sources": [
+            {
+              "file": "mutopia-lys.zip",
+              "sha256": "a3352695090aa55e84037544c39a7dbef050771e16dbccbb2d40d136881a82cf",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1010/bwv1010/bwv1010-lys.zip",
+              "archiveMember": {
+                "file": "bwv1010-lys/bwv1010_courante.ly",
+                "sha256": "bb9fccd879827fe07eb9d081638c9f07000a93987547e0ad4461bab970e08d81"
+              }
+            },
+            {
+              "file": "lilypond-events.txt",
+              "sha256": "f552df2be43729cc5418e596fca0c409c6f9396e92f72e1c80619c0d6cb9b227",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1010/bwv1010/bwv1010-lys.zip"
+            },
+            {
+              "file": "mutopia-mids.zip",
+              "sha256": "fcdbf44cac6f4addb1afc795c7392a07503ebfe02f11895bd6d1686d34011c9c",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1010/bwv1010/bwv1010-mids.zip",
+              "archiveMember": {
+                "file": "bwv1010-2.mid",
+                "sha256": "ed89e952e5ce6b584a604e3bc3263749a4935544bc453729cf0e9c72b690c5f5"
+              }
+            }
+          ],
+          "recipe": {
+            "file": "convert-lilypond.py",
+            "sha256": "be045043a33cd163e0143f2a303bee9c508bbaaaa80d293deef9e6cc11f093e5"
+          },
+          "steps": [
+            "Resolve relative pitches, cello-octave transposition, inherited note values and polyphonic durations with LilyPond 2.26.0.",
+            "Use the pinned event list to preserve written pitches, ties, timed rests, cutoffs, and reprise boundaries on the exact 384-PPQ grid.",
+            "Keep the Schirmer acciaccaturas as unmeasured grace notes. Lock their native early realizations separately from the principal attacks.",
+            "Write a deterministic stored MusicXML container and extract the unchanged MIDI reference from the original Mutopia archive."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "courante.reference.mid",
+        "sha256": "ed89e952e5ce6b584a604e3bc3263749a4935544bc453729cf0e9c72b690c5f5",
+        "edition": "Schirmer, 1916, cello edition (Mutopia #518)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Andreas Scherer / Mutopia (Mutopia-2018/01/30-518)",
+        "source": "https://www.mutopiaproject.org/ftp/BachJS/BWV1010/bwv1010/bwv1010-mids.zip",
+        "archiveMember": "bwv1010-2.mid",
+        "typesetter": "Andreas Scherer",
+        "repeatMode": "written",
+        "engraving": "Unmodified Mutopia native MIDI. One cello note-bearing physical track, 384 ticks per quarter."
+      },
+      "expected": {
+        "measures": 66,
+        "attacks": 465,
+        "graceNotes": 3,
+        "midiOnlyAttacks": [
           {
-            "kind": "conversion",
-            "measure": "converter m. 21",
-            "description": "The Mutopia #518 conversion still underflows by 24 ticks at a polyphonic passage after the repeat and pickup adjustments. The printed acciaccatura at m. 2 and the remaining triplet durations also need independent checking."
+            "tick": 1300,
+            "midiPitch": 50
+          },
+          {
+            "tick": 3604,
+            "midiPitch": 57
+          },
+          {
+            "tick": 10516,
+            "midiPitch": 58
           }
-        ]
+        ],
+        "collapsedMidiUnisons": []
       }
     },
     {
@@ -143,9 +217,9 @@
         },
         "pending": [
           {
-            "kind": "conversion",
-            "measure": "converter m. 2",
-            "description": "The Mutopia #518 conversion underflows by two ticks at the first three-voice passage after normalising its reprises. The two native cello MIDI files both fail at absolute tick 115560 (A3)."
+            "kind": "edition",
+            "measure": "mm. 5–6 (BGA p. 78)",
+            "description": "Dörffel ties the upper A-flat3 quarter from m. 5 into the dotted eighth at m. 6 and gives low E-flat2 a dotted eighth. Mutopia #518 reattacks the upper pitch at native tick 5760 and releases its undotted low E-flat2 eighth at tick 5952 (384 PPQ)."
           }
         ]
       }
@@ -155,20 +229,95 @@
       "movementId": "bourree",
       "kind": "bourree",
       "title": "Bourrée I & II",
-      "availability": "unavailable",
+      "availability": "playable",
       "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
-          "source": "https://s9.imslp.org/files/imglnks/usimg/d/db/IMSLP01301-BWV1010.pdf"
-        },
-        "pending": [
-          {
-            "kind": "navigation",
-            "measure": "Bourrée I and II, opening repeats",
-            "description": "Mutopia #518 supplies separate MIDI files for the two dances. Both direct conversions misplace the opening repeat at converter m. 1. A joined written source needs both reprise checks and the da capo of Bourrée I."
-          }
-        ]
+        "tier": 1
+      },
+      "score": {
+        "file": "bourree.mxl",
+        "sha256": "c3dd217ef921ac60d9f6cdd40fa0e47e69445841f2b745367692097dae75eabe",
+        "edition": "Schirmer, 1916, cello edition (Mutopia #518)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Andreas Scherer / Mutopia (Mutopia-2018/01/30-518)",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=518",
+        "upstream": "https://www.mutopiaproject.org/ftp/BachJS/BWV1010/bwv1010/bwv1010-lys.zip",
+        "editionNotes": "BGA pp. 78–79 confirm both pickups and final voicings, four reprises, and the return to Bourrée I. Each dance independently matches the corresponding unmodified native MIDI. Both dances use the BGA cut-time meter on the four-quarter clock. The notation keeps the BGA closing barline fermata on Bourrée I. The return plays Bourrée I once without reprises.",
+        "conversion": {
+          "tool": {
+            "name": "LilyPond and Python",
+            "version": "2.26.0"
+          },
+          "sources": [
+            {
+              "file": "mutopia-lys.zip",
+              "sha256": "a3352695090aa55e84037544c39a7dbef050771e16dbccbb2d40d136881a82cf",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1010/bwv1010/bwv1010-lys.zip",
+              "archiveMember": {
+                "file": "bwv1010-lys/bwv1010_bourree_i.ly",
+                "sha256": "481615c34219a96778a2b1aa34b63e72a13f6dfba778c783349f3af6eaf48cf4"
+              }
+            },
+            {
+              "file": "lilypond-events.txt",
+              "sha256": "f552df2be43729cc5418e596fca0c409c6f9396e92f72e1c80619c0d6cb9b227",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1010/bwv1010/bwv1010-lys.zip"
+            },
+            {
+              "file": "mutopia-mids.zip",
+              "sha256": "fcdbf44cac6f4addb1afc795c7392a07503ebfe02f11895bd6d1686d34011c9c",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1010/bwv1010/bwv1010-mids.zip",
+              "archiveMember": {
+                "file": "bwv1010-4.mid",
+                "sha256": "83f52ead1360462077e1c94cc246b7aa584352d815f78330b541b86ae6fdfd90"
+              }
+            }
+          ],
+          "recipe": {
+            "file": "convert-lilypond.py",
+            "sha256": "be045043a33cd163e0143f2a303bee9c508bbaaaa80d293deef9e6cc11f093e5"
+          },
+          "steps": [
+            "Resolve relative pitches, cello-octave transposition, inherited note values and polyphonic durations with LilyPond 2.26.0.",
+            "Use the pinned event list to preserve written pitches, ties, timed rests, cutoffs, and reprise boundaries on the exact 384-PPQ grid.",
+            "Use the BGA cut-time glyph for both dances and retain the fermata at the first dance’s final barline. Join the four written reprises with a Fine at the end of Bourrée I and a da capo after the last pass of Bourrée II.",
+            "Write a deterministic stored MusicXML container and extract the unchanged MIDI reference from the original Mutopia archive."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "bourree-i.reference.mid",
+        "sha256": "83f52ead1360462077e1c94cc246b7aa584352d815f78330b541b86ae6fdfd90",
+        "edition": "Schirmer, 1916, cello edition (Mutopia #518)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Andreas Scherer / Mutopia (Mutopia-2018/01/30-518)",
+        "source": "https://www.mutopiaproject.org/ftp/BachJS/BWV1010/bwv1010/bwv1010-mids.zip",
+        "archiveMember": "bwv1010-4.mid",
+        "typesetter": "Andreas Scherer",
+        "repeatMode": "written",
+        "engraving": "Unmodified Mutopia native MIDI. One cello note-bearing physical track, 384 ticks per quarter.",
+        "dancePair": {
+          "splitMeasure": 50,
+          "second": {
+            "file": "bourree-ii.reference.mid",
+            "sha256": "c7fe4c937e698470b0614bfb9438ca157d186e4d1a3c8338324b243f7b90e66d",
+            "edition": "Schirmer, 1916, cello edition (Mutopia #518)",
+            "license": "Public Domain",
+            "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+            "attribution": "Andreas Scherer / Mutopia (Mutopia-2018/01/30-518)",
+            "source": "https://www.mutopiaproject.org/ftp/BachJS/BWV1010/bwv1010/bwv1010-mids.zip",
+            "archiveMember": "bwv1010-5.mid"
+          },
+          "attacks": [
+            408,
+            63
+          ]
+        }
+      },
+      "expected": {
+        "measures": 64,
+        "attacks": 471
       }
     },
     {
