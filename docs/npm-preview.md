@@ -1,6 +1,6 @@
 # js-bach 0.8.0 npm preview
 
-This build of `@mokele-mbembe/js-bach` catalogues **108 works** with **205 playable movements**, including **204 Tier 1** and one playable Tier 3 preview. Another **112 movements** are pending verification. Compact scores use the frozen Schema v1. [Schema v1 specification](https://github.com/mokele-mbembe/js-bach/blob/main/docs/compact-score-ir.md)
+This build of `@mokele-mbembe/js-bach` catalogues **108 works** with **210 playable movements**, including **209 Tier 1** and one playable Tier 3 preview. Another **107 movements** are pending verification. Compact scores use the frozen Schema v1. [Schema v1 specification](https://github.com/mokele-mbembe/js-bach/blob/main/docs/compact-score-ir.md)
 
 The offline player requires Node.js 22 or later and a browser with Web Audio. Install the npm preview and run the player from the same directory.
 
@@ -28,8 +28,8 @@ Append one of these queries to the player address to jump to a playable movement
 | Masses · BWV 232 excerpt | 1 | 1 / 1 (Tier 3) | `?work=bwv232&movement=kyrie-eleison-ii` | [232](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv232-sources.md) |
 | Orgelbüchlein · BWV 639 excerpt | 1 | 1 / 1 | `?work=bwv639&movement=chorale` | [639](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv639-sources.md) |
 | The Musical Offering · BWV 1079 | 1 | 2 / 16 | `?work=bwv1079&movement=ricercar-a-6` | [1079](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1079-sources.md) |
-| The Art of Fugue · BWV 1080 | 1 | 12 / 22 | `?work=bwv1080&movement=contrapunctus-1` | [1080](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1080-sources.md) |
-| **Total (14 collections)** | **108** | **205 / 317** | | |
+| The Art of Fugue · BWV 1080 | 1 | 17 / 22 | `?work=bwv1080&movement=contrapunctus-1` | [1080](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1080-sources.md) |
+| **Total (14 collections)** | **108** | **210 / 317** | | |
 
 Cello Suite coverage in BWV order is 6/6, 5/6, 6/6, 4/6, 3/6, and 0/6. A work-only link for BWV 1010 opens Allemande. BWV 1011 now opens Prelude. The Goldberg Aria and Aria da capo remain pending. The `@mokele-mbembe/js-bach/works/bwv988/all` export contains the 18 verified variations in catalogue order. [Suite 5 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1011-sources.md) · [Suite 6 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1012-sources.md)
 
