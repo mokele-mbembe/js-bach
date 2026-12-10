@@ -34,8 +34,9 @@ const openingPitches: Record<string, Record<string, { written: number; transpose
 };
 
 const artOfFugueAudioCases = new Set([
-  "contrapunctus-1", "contrapunctus-12-inversus", "canon-alla-duodecima", "contrapunctus-14",
-  "fuga-a-2-clav-rectus", "fuga-a-2-clav-inversus",
+  "contrapunctus-1", "contrapunctus-5", "contrapunctus-6", "contrapunctus-7", "contrapunctus-11",
+  "contrapunctus-12-inversus", "canon-per-augmentationem-in-contrario-motu", "canon-alla-duodecima",
+  "fuga-a-2-clav-inversus", "contrapunctus-14",
 ]);
 
 export function catalogueAudioCases(): OrchestralScore[] {

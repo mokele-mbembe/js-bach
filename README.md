@@ -3,7 +3,7 @@ A verified, music-aware compiler and JavaScript runtime for the works of J.S. Ba
 
 [Listen online](https://mokele-mbembe.github.io/js-bach/)
 
-This checkout catalogues **108 works** with **205 playable movements**, including **204 Tier 1** and one playable Tier 3 preview. Another **112 movements** are pending verification. Compact scores use the frozen Schema v1. [Schema v1 specification](docs/compact-score-ir.md) · [Stage 1 benchmark](docs/schema-v1-baseline.md)
+This checkout catalogues **108 works** with **210 playable movements**, including **209 Tier 1** and one playable Tier 3 preview. Another **107 movements** are pending verification. Compact scores use the frozen Schema v1. [Schema v1 specification](docs/compact-score-ir.md) · [Stage 1 benchmark](docs/schema-v1-baseline.md)
 
 With `@mokele-mbembe/js-bach@preview` installed in your browser app, attach the B–A–C–H motif to a button.
 
@@ -47,8 +47,8 @@ Append a query to the player address to open a playable movement directly.
 | Masses · BWV 232 excerpt | 1 | 1 / 1 (Tier 3) | `?work=bwv232&movement=kyrie-eleison-ii` | [232](docs/bwv232-sources.md) |
 | Orgelbüchlein · BWV 639 excerpt | 1 | 1 / 1 | `?work=bwv639&movement=chorale` | [639](docs/bwv639-sources.md) |
 | The Musical Offering · BWV 1079 | 1 | 2 / 16 | `?work=bwv1079&movement=ricercar-a-6` | [1079](docs/bwv1079-sources.md) |
-| The Art of Fugue · BWV 1080 | 1 | 12 / 22 | `?work=bwv1080&movement=contrapunctus-1` | [1080](docs/bwv1080-sources.md) |
-| **Total (14 collections)** | **108** | **205 / 317** | | |
+| The Art of Fugue · BWV 1080 | 1 | 17 / 22 | `?work=bwv1080&movement=contrapunctus-1` | [1080](docs/bwv1080-sources.md) |
+| **Total (14 collections)** | **108** | **210 / 317** | | |
 
 In BWV 846–849 and BWV 855, choose **Fugue → All voices** to see the parts together or choose a solo. Notes brighten while they sound. The mixer groups large ensembles into collapsible sections and **Reset mixer** unmutes and centres all channels. In BWV 846–848, the dashed markers identify the opening subject and answer entrances. [Ebenezer Prout's analysis, Fugues 1–3](https://waltercosand.com/CosandScores/Composers%20L-P/Composers_P/Prout%2C%20Ebenezer/Prout-Analysis_of_Bach%27s_48_Fugues.pdf)
 

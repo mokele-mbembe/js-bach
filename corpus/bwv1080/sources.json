@@ -348,21 +348,119 @@
       "movementId": "contrapunctus-5",
       "kind": "fugue",
       "title": "Contrapunctus 5",
-      "availability": "unavailable",
-      "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Wilhelm Rust, Bach-Gesellschaft Vol. 25.1, 1878, pp. 18–21",
-          "source": "https://s9.imslp.org/files/imglnks/usimg/8/88/IMSLP504269-PMLP05843-BGA-25.1.pdf#page=18",
-          "sha256": "0b76b8a4836f154bbc0194863416b53dd074a184065a730b4c47711db3a6b911"
-        },
-        "pending": [
+      "availability": "playable",
+      "score": {
+        "file": "contrapunctus-5.mxl",
+        "sha256": "5d19780f2b363546d7befbe1426829acbcf60260d1af71662a6cd21ee68e343c",
+        "edition": "Breitkopf & Härtel, 1885 (Mutopia #722)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Arnaud Gossart / Mutopia (Mutopia-2006/04/07-722)",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=722",
+        "upstream": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusV/contrapunctusV.ly",
+        "conversion": {
+          "tool": {
+            "name": "LilyPond and Python",
+            "version": "2.26.0"
+          },
+          "sources": [
+            {
+              "file": "contrapunctusV.ly",
+              "sha256": "28af011f77ab0f558a39ed060f0322725436f0f64d651b85405da9bb71c90047",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusV/contrapunctusV.ly"
+            },
+            {
+              "file": "contrapunctus-5.lilypond-events.txt",
+              "sha256": "23a051fddd6981e1f8ea67e3c37a073d648cac46f049ccefd4df0f771e9ed364",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusV/contrapunctusV.ly"
+            }
+          ],
+          "recipe": {
+            "file": "convert-lilypond.py",
+            "sha256": "45f6d31669f11bd459f7ca3b36d127d4812fda78e14a1361136dc31fc894c4be"
+          },
+          "steps": [
+            "Resolve the four physical staves with LilyPond 2.26.0 and archive the deterministic event dump.",
+            "Keep concurrent voices and tie continuations within each staff and use the four-quarter grid in Rust.",
+            "Write MusicXML 4.0 with the source tempo into a deterministic container."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "contrapunctus-5.reference.mid",
+        "sha256": "dbecb6bde4e2808cbbe550f4b3e05503ee806ad79393ccc15ffe74162a5b13e7",
+        "edition": "Breitkopf & Härtel, 1885 (Mutopia #722)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Arnaud Gossart / Mutopia (Mutopia-2006/04/07-722)",
+        "source": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusV/contrapunctusV.mid",
+        "typesetter": "Arnaud Gossart",
+        "engraving": "Original Mutopia MIDI at 384 PPQ. Track zero carries global events.",
+        "repeatMode": "written",
+        "partTracks": [
           {
-            "kind": "source",
-            "measure": "86, 88–89",
-            "description": "The closing voices divide on p. 21. Mutopia #722 MIDI collapses two written soprano A4 attacks in m. 88 and two B-flat4 attacks in m. 89. PDMX #5532781 has an unmatched MIDI note-off."
+            "partId": "P1",
+            "track": 1,
+            "attacks": 321,
+            "exactIntervals": {
+              "collapsedUnisons": [
+                {
+                  "tick": 134592,
+                  "midiPitch": 69,
+                  "voices": [
+                    {
+                      "voice": "1",
+                      "endTick": 134784
+                    },
+                    {
+                      "voice": "2",
+                      "endTick": 136128
+                    }
+                  ]
+                },
+                {
+                  "tick": 136128,
+                  "midiPitch": 70,
+                  "voices": [
+                    {
+                      "voice": "1",
+                      "endTick": 136320
+                    },
+                    {
+                      "voice": "2",
+                      "endTick": 136320
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "partId": "P2",
+            "track": 2,
+            "attacks": 318,
+            "exactIntervals": {}
+          },
+          {
+            "partId": "P3",
+            "track": 3,
+            "attacks": 283,
+            "exactIntervals": {}
+          },
+          {
+            "partId": "P4",
+            "track": 4,
+            "attacks": 326,
+            "exactIntervals": {}
           }
         ]
+      },
+      "expected": {
+        "measures": 91,
+        "attacks": 1230
+      },
+      "verification": {
+        "tier": 1
       }
     },
     {
@@ -370,21 +468,89 @@
       "movementId": "contrapunctus-6",
       "kind": "fugue",
       "title": "Contrapunctus 6 in Stylo Francese",
-      "availability": "unavailable",
-      "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Wilhelm Rust, Bach-Gesellschaft Vol. 25.1, 1878, pp. 22–26",
-          "source": "https://s9.imslp.org/files/imglnks/usimg/8/88/IMSLP504269-PMLP05843-BGA-25.1.pdf#page=22",
-          "sha256": "0b76b8a4836f154bbc0194863416b53dd074a184065a730b4c47711db3a6b911"
-        },
-        "pending": [
+      "availability": "playable",
+      "score": {
+        "file": "contrapunctus-6.mxl",
+        "sha256": "dfaac4548fc14d109f31a287a87a6884b5c9759265eca00623df059b55fa85a3",
+        "edition": "Breitkopf & Härtel, 1885 (Mutopia #734)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Arnaud Gossart / Mutopia (Mutopia-2006/04/09-734)",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=734",
+        "upstream": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusVI/contrapunctusVI.ly",
+        "editionNotes": "Rust pp. 22–26 confirm the D3–A3–G3 bass subject, the alto tie in m. 15, and the soprano and tenor divisi through the final cadence. The single orphan outgoing LilyPond tie on the second alto E5 in m. 15 has no native hold.",
+        "conversion": {
+          "tool": {
+            "name": "LilyPond and Python",
+            "version": "2.26.0"
+          },
+          "sources": [
+            {
+              "file": "contrapunctusVI.ly",
+              "sha256": "f766eba663a713c509175b5ff728825a1c81ed1c218a0336d322474f2cb4df1c",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusVI/contrapunctusVI.ly"
+            },
+            {
+              "file": "contrapunctus-6.lilypond-events.txt",
+              "sha256": "7193a31ec28601ff9dc0de39e3d896580aacf6aab19f2796e5780116d558116b",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusVI/contrapunctusVI.ly"
+            }
+          ],
+          "recipe": {
+            "file": "convert-lilypond.py",
+            "sha256": "45f6d31669f11bd459f7ca3b36d127d4812fda78e14a1361136dc31fc894c4be"
+          },
+          "steps": [
+            "Resolve LilyPond pitches, note lengths and independent branches on the original 384-PPQ grid.",
+            "Retain the written alto E5 continuation in m. 15 and clear its unattached outgoing tie. Preserve explicitly positioned rests as silence and retain the split closing voices.",
+            "Keep the four physical staves in source soprano, alto, tenor, bass order and write one deterministic stored MusicXML container."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "contrapunctus-6.reference.mid",
+        "sha256": "1379486ac7b2f711ccd939a82e5785326065383fab110e1ef75b1d27dd039f19",
+        "edition": "Breitkopf & Härtel, 1885 (Mutopia #734)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Arnaud Gossart / Mutopia (Mutopia-2006/04/09-734)",
+        "source": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusVI/contrapunctusVI.mid",
+        "typesetter": "Arnaud Gossart",
+        "engraving": "Original Mutopia MIDI at 384 PPQ, with separate soprano, alto, tenor, and bass note-bearing tracks 1–4.",
+        "repeatMode": "written",
+        "partTracks": [
           {
-            "kind": "source",
-            "measure": "76–79",
-            "description": "The split soprano and independent tenor stem at the cadence on p. 26 yield an extra chord-only measure in the Mutopia #734 conversion."
+            "partId": "P1",
+            "track": 1,
+            "attacks": 428,
+            "exactIntervals": {}
+          },
+          {
+            "partId": "P2",
+            "track": 2,
+            "attacks": 430,
+            "exactIntervals": {}
+          },
+          {
+            "partId": "P3",
+            "track": 3,
+            "attacks": 349,
+            "exactIntervals": {}
+          },
+          {
+            "partId": "P4",
+            "track": 4,
+            "attacks": 477,
+            "exactIntervals": {}
           }
         ]
+      },
+      "expected": {
+        "measures": 79,
+        "attacks": 1666
+      },
+      "verification": {
+        "tier": 1
       }
     },
     {
@@ -392,21 +558,105 @@
       "movementId": "contrapunctus-7",
       "kind": "fugue",
       "title": "Contrapunctus 7 per Augmentationem et Diminutionem",
-      "availability": "unavailable",
-      "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Wilhelm Rust, Bach-Gesellschaft Vol. 25.1, 1878, pp. 27–30",
-          "source": "https://s9.imslp.org/files/imglnks/usimg/8/88/IMSLP504269-PMLP05843-BGA-25.1.pdf#page=27",
-          "sha256": "0b76b8a4836f154bbc0194863416b53dd074a184065a730b4c47711db3a6b911"
-        },
-        "pending": [
+      "availability": "playable",
+      "score": {
+        "file": "contrapunctus-7.mxl",
+        "sha256": "cf8fad50c414011ea673497fd158e2ec95e3e73982212fbe6c4b780d5ad3629c",
+        "edition": "Breitkopf & Härtel, 1885 (Mutopia #736)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Arnaud Gossart / Mutopia (Mutopia-2006/04/13-736)",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=736",
+        "upstream": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusVII/contrapunctusVII.ly",
+        "conversion": {
+          "tool": {
+            "name": "LilyPond and Python",
+            "version": "2.26.0"
+          },
+          "sources": [
+            {
+              "file": "contrapunctusVII.ly",
+              "sha256": "3aa1ba04bcb90e8c8521478e25a00db864ec665a316ba825471c74b4e316de06",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusVII/contrapunctusVII.ly"
+            },
+            {
+              "file": "contrapunctus-7.lilypond-events.txt",
+              "sha256": "d43918731904d2888b3d6566f09391deec11512fc3f4b67c761c92fdbba5e041",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusVII/contrapunctusVII.ly"
+            }
+          ],
+          "recipe": {
+            "file": "convert-lilypond.py",
+            "sha256": "45f6d31669f11bd459f7ca3b36d127d4812fda78e14a1361136dc31fc894c4be"
+          },
+          "steps": [
+            "Resolve the four physical staves with LilyPond 2.26.0 and archive the deterministic event dump.",
+            "Keep concurrent voices and tie continuations within each staff and use the four-quarter grid in Rust.",
+            "Write MusicXML 4.0 with the source tempo into a deterministic container."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "contrapunctus-7.reference.mid",
+        "sha256": "7725d7632e9b172d9f0bd12e95fa590aa0e6ad27ce63290778293883d4658c5d",
+        "edition": "Breitkopf & Härtel, 1885 (Mutopia #736)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Arnaud Gossart / Mutopia (Mutopia-2006/04/13-736)",
+        "source": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusVII/contrapunctusVII.mid",
+        "typesetter": "Arnaud Gossart",
+        "engraving": "Original Mutopia MIDI at 384 PPQ. Track zero carries global events.",
+        "repeatMode": "written",
+        "partTracks": [
           {
-            "kind": "source",
-            "measure": "58",
-            "description": "The soprano divides on p. 30. Mutopia #736 MIDI merges both D5 attacks at tick 87,552 into one note ending at tick 88,416. One written voice releases at tick 87,648."
+            "partId": "P1",
+            "track": 1,
+            "attacks": 423,
+            "exactIntervals": {
+              "collapsedUnisons": [
+                {
+                  "tick": 87552,
+                  "midiPitch": 74,
+                  "voices": [
+                    {
+                      "voice": "1",
+                      "endTick": 88416
+                    },
+                    {
+                      "voice": "2",
+                      "endTick": 87648
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "partId": "P2",
+            "track": 2,
+            "attacks": 346,
+            "exactIntervals": {}
+          },
+          {
+            "partId": "P3",
+            "track": 3,
+            "attacks": 368,
+            "exactIntervals": {}
+          },
+          {
+            "partId": "P4",
+            "track": 4,
+            "attacks": 389,
+            "exactIntervals": {}
           }
         ]
+      },
+      "expected": {
+        "measures": 61,
+        "attacks": 1511
+      },
+      "verification": {
+        "tier": 1
       }
     },
     {
@@ -426,7 +676,7 @@
           {
             "kind": "source",
             "measure": "38–39",
-            "description": "The Mutopia MIDI holds the upper two notes 142 native ticks beyond the written barline on p. 32, into the same-pitch appoggiaturas in m. 39."
+            "description": "Rust p. 32 prints independent soprano C-sharp4 and alto G3 appoggiaturas in m. 39. Mutopia #739 omits both MIDI attacks and holds the preceding ordinary notes 142 native ticks past the barline."
           }
         ]
       }
@@ -596,21 +846,120 @@
       "movementId": "contrapunctus-11",
       "kind": "fugue",
       "title": "Contrapunctus 11 a 4",
-      "availability": "unavailable",
-      "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Wilhelm Rust, Bach-Gesellschaft Vol. 25.1, 1878, pp. 48–54",
-          "source": "https://s9.imslp.org/files/imglnks/usimg/8/88/IMSLP504269-PMLP05843-BGA-25.1.pdf#page=48",
-          "sha256": "0b76b8a4836f154bbc0194863416b53dd074a184065a730b4c47711db3a6b911"
-        },
-        "pending": [
+      "availability": "playable",
+      "score": {
+        "file": "contrapunctus-11.mxl",
+        "sha256": "fab8b1a31de72f258dc4f22a0b46616d94866fdf4048aee500e3b15e9ee8d9c5",
+        "edition": "Breitkopf & Härtel, 1885 (Mutopia #745)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Arnaud Gossart / Mutopia (Mutopia-2016/01/21-745)",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=745",
+        "upstream": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusXI/contrapunctusXI.ly",
+        "editionNotes": "Rust pp. 48–54 confirm the alto F4 appoggiatura to E4 in m. 7, soprano D5 appoggiatura to C-sharp5 in m. 57, and the penultimate soprano divisi and four closing fermatas. The original MIDI takes both graces 44 ticks before the principal.",
+        "conversion": {
+          "tool": {
+            "name": "LilyPond and Python",
+            "version": "2.26.0"
+          },
+          "sources": [
+            {
+              "file": "contrapunctusXI.ly",
+              "sha256": "4750dababd65d40563a141ff81b192cc788e9887cc65e9b7d499d37d4dd0d94d",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusXI/contrapunctusXI.ly"
+            },
+            {
+              "file": "contrapunctus-11.lilypond-events.txt",
+              "sha256": "24a3de54a90a1f72cb348a625cd42a0efee92dc148def943deee4593d5bc90ff",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusXI/contrapunctusXI.ly"
+            }
+          ],
+          "recipe": {
+            "file": "convert-lilypond.py",
+            "sha256": "45f6d31669f11bd459f7ca3b36d127d4812fda78e14a1361136dc31fc894c4be"
+          },
+          "steps": [
+            "Resolve LilyPond pitches, note lengths and independent branches on the original 384-PPQ grid.",
+            "Retain both appoggiaturas as unmeasured eighth notes and reconcile their original native MIDI releases independently.",
+            "Keep the four physical staves in source soprano, alto, tenor, bass order and write one deterministic stored MusicXML container."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "contrapunctus-11.reference.mid",
+        "sha256": "44bc1c2f2b7618207d1a3e6ca1e527a4b08c1cc2c34f1d02c7944a8ceee05d1f",
+        "edition": "Breitkopf & Härtel, 1885 (Mutopia #745)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Arnaud Gossart / Mutopia (Mutopia-2016/01/21-745)",
+        "source": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusXI/contrapunctusXI.mid",
+        "typesetter": "Arnaud Gossart",
+        "engraving": "Original Mutopia MIDI at 384 PPQ, with separate soprano, alto, tenor, and bass note-bearing tracks 1–4.",
+        "repeatMode": "written",
+        "partTracks": [
           {
-            "kind": "source",
-            "measure": "7–8, 57, 183–184",
-            "description": "The Mutopia #745 conversion shortens the soprano bars around the early appoggiaturas on p. 48 and leaves split voices unresolved at the close on p. 54."
+            "partId": "P1",
+            "track": 1,
+            "attacks": 848,
+            "exactIntervals": {
+              "graces": [
+                {
+                  "anchorTick": 86016,
+                  "anchorPitch": 73,
+                  "voice": "1",
+                  "gracePitch": 74,
+                  "midiTick": 85972,
+                  "releaseOffset": -1,
+                  "preceding": {
+                    "tick": 85824,
+                    "midiPitch": 76
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "partId": "P2",
+            "track": 2,
+            "attacks": 849,
+            "exactIntervals": {
+              "graces": [
+                {
+                  "anchorTick": 9216,
+                  "anchorPitch": 64,
+                  "voice": "1",
+                  "gracePitch": 65,
+                  "midiTick": 9172,
+                  "releaseOffset": -1,
+                  "preceding": {
+                    "tick": 8832,
+                    "midiPitch": 65
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "partId": "P3",
+            "track": 3,
+            "attacks": 682,
+            "exactIntervals": {}
+          },
+          {
+            "partId": "P4",
+            "track": 4,
+            "attacks": 656,
+            "exactIntervals": {}
           }
         ]
+      },
+      "expected": {
+        "measures": 184,
+        "attacks": 3009,
+        "graceNotes": 2
+      },
+      "verification": {
+        "tier": 1
       }
     },
     {
@@ -840,7 +1189,7 @@
           {
             "kind": "source",
             "measure": "17",
-            "description": "Rust p. 62 has a dotted quarter and eighth in the rectus soprano. The Mutopia #751 rectus MIDI uses five thirds and one third of a quarter, an asymmetric reading compared with the printed inverse."
+            "description": "The rectus soprano in Rust p. 62 and autograph P 200 manuscript p. 36 has a 3:1 dotted rhythm, mirrored in the printed inversus bass. Mutopia #751 rectus gives 5:1, attacking G5 at native tick 25,600 instead of 25,536 (384 PPQ)."
           }
         ]
       }
@@ -879,7 +1228,7 @@
           ],
           "recipe": {
             "file": "convert-lilypond.py",
-            "sha256": "45cf7b46b3c6b8cc5b6c9436e756d832010bf61c7c361886a45cc25cdaf95149"
+            "sha256": "45f6d31669f11bd459f7ca3b36d127d4812fda78e14a1361136dc31fc894c4be"
           },
           "steps": [
             "Resolve the original LilyPond variables with LilyPond 2.26.0, preserving physical voices, absolute pitch and exact rational note lengths.",
@@ -935,7 +1284,7 @@
           ],
           "recipe": {
             "file": "convert-lilypond.py",
-            "sha256": "45cf7b46b3c6b8cc5b6c9436e756d832010bf61c7c361886a45cc25cdaf95149"
+            "sha256": "45f6d31669f11bd459f7ca3b36d127d4812fda78e14a1361136dc31fc894c4be"
           },
           "steps": [
             "Extract the corresponding rectus or inversus MIDI by its original member name."
@@ -955,21 +1304,132 @@
       "movementId": "canon-per-augmentationem-in-contrario-motu",
       "kind": "canon",
       "title": "Canon per Augmentationem in Contrario Motu",
-      "availability": "unavailable",
-      "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Wilhelm Rust, Bach-Gesellschaft Vol. 25.1, 1878, pp. 71–74",
-          "source": "https://s9.imslp.org/files/imglnks/usimg/8/88/IMSLP504269-PMLP05843-BGA-25.1.pdf#page=71",
-          "sha256": "0b76b8a4836f154bbc0194863416b53dd074a184065a730b4c47711db3a6b911"
-        },
-        "pending": [
+      "availability": "playable",
+      "score": {
+        "file": "canon-per-augmentationem-in-contrario-motu.mxl",
+        "sha256": "d33cf0e0c020d60cb5fbe1d512f77bef52b1573bf0493e1244efc119374761fa",
+        "edition": "Breitkopf & Härtel, 1885 (Mutopia #750)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Arnaud Gossart / Mutopia (Mutopia-2006/05/03-750)",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=750",
+        "upstream": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusXV/contrapunctusXV.ly",
+        "editionNotes": "Rust pp. 71–74. The lower voice enters in m. 5 in contrary motion at twice the upper voice’s note lengths. The score preserves the six written grace eighths in mm. 23–24 and 75–76.",
+        "conversion": {
+          "tool": {
+            "name": "LilyPond and Python",
+            "version": "2.26.0"
+          },
+          "sources": [
+            {
+              "file": "contrapunctusXV.ly",
+              "sha256": "58b2f2acf368e63741f29fd68eeaabe4607b8472906e6e4903614042d9154777",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusXV/contrapunctusXV.ly"
+            },
+            {
+              "file": "canon-per-augmentationem-in-contrario-motu.lilypond-events.txt",
+              "sha256": "056a129f72c3fcfcfcb9cec52e5b635a410aef89bbcd2fc944433e205098a55f",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusXV/contrapunctusXV.ly"
+            }
+          ],
+          "recipe": {
+            "file": "convert-lilypond.py",
+            "sha256": "45f6d31669f11bd459f7ca3b36d127d4812fda78e14a1361136dc31fc894c4be"
+          },
+          "steps": [
+            "Resolve the original LilyPond variables with LilyPond 2.26.0, preserving the two physical voices, absolute pitches, and exact rational note lengths.",
+            "Place the events at the written barlines. Retain the grace eighths, ties, and closing fermatas.",
+            "Write MusicXML 4.0 with the source tempo and fixed ZIP metadata. Copy the original standalone MIDI bytes for the independent reference."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "canon-per-augmentationem-in-contrario-motu.reference.mid",
+        "sha256": "6637c47d08ae5d2c0abfb54fbf9208abe790c7fff36017e63d45ab62875b0bc9",
+        "edition": "Breitkopf & Härtel, 1885 (Mutopia #750)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Arnaud Gossart / Mutopia (Mutopia-2006/05/03-750)",
+        "source": "https://www.mutopiaproject.org/ftp/BachJS/BWV1080/contrapunctusXV/contrapunctusXV.mid",
+        "typesetter": "Arnaud Gossart",
+        "engraving": "Original 384 PPQ Mutopia MIDI. Each of the six independently attacked grace eighths starts 50 ticks before and releases 142 ticks after its own principal onset.",
+        "repeatMode": "performed",
+        "partTracks": [
           {
-            "kind": "source",
-            "measure": "23",
-            "description": "In Mutopia #750 MIDI the upper E4 appoggiatura on p. 71 releases at tick 33,934, 142 ticks after the D4 principal attack starts in m. 23 (384 PPQ)."
+            "partId": "P1",
+            "track": 1,
+            "attacks": 681,
+            "exactIntervals": {
+              "graces": [
+                {
+                  "anchorTick": 33792,
+                  "anchorPitch": 62,
+                  "voice": "1",
+                  "gracePitch": 64,
+                  "midiTick": 33742,
+                  "releaseOffset": 142
+                },
+                {
+                  "anchorTick": 34560,
+                  "anchorPitch": 64,
+                  "voice": "1",
+                  "gracePitch": 65,
+                  "midiTick": 34510,
+                  "releaseOffset": 142
+                },
+                {
+                  "anchorTick": 35328,
+                  "anchorPitch": 65,
+                  "voice": "1",
+                  "gracePitch": 67,
+                  "midiTick": 35278,
+                  "releaseOffset": 142
+                }
+              ]
+            }
+          },
+          {
+            "partId": "P2",
+            "track": 2,
+            "attacks": 687,
+            "exactIntervals": {
+              "graces": [
+                {
+                  "anchorTick": 113664,
+                  "anchorPitch": 50,
+                  "voice": "1",
+                  "gracePitch": 52,
+                  "midiTick": 113614,
+                  "releaseOffset": 142
+                },
+                {
+                  "anchorTick": 114432,
+                  "anchorPitch": 52,
+                  "voice": "1",
+                  "gracePitch": 53,
+                  "midiTick": 114382,
+                  "releaseOffset": 142
+                },
+                {
+                  "anchorTick": 115200,
+                  "anchorPitch": 53,
+                  "voice": "1",
+                  "gracePitch": 55,
+                  "midiTick": 115150,
+                  "releaseOffset": 142
+                }
+              ]
+            }
           }
         ]
+      },
+      "expected": {
+        "measures": 109,
+        "attacks": 1366,
+        "graceNotes": 6
+      },
+      "verification": {
+        "tier": 1
       }
     },
     {
@@ -988,8 +1448,8 @@
         "pending": [
           {
             "kind": "source",
-            "measure": "4",
-            "description": "In Mutopia #746 MIDI the upper G4 appoggiatura on p. 75 releases at tick 2,734, 142 ticks after the F4 principal attack in m. 4 (384 PPQ)."
+            "measure": "11, 15, 87, 91",
+            "description": "Rust p. 75 prints G4 in m. 11 and G3 in m. 15 as independent appoggiaturas. Mutopia #746 MIDI omits both attacks on both repeat visits. Mutopia writes ornaments again in the Finale (mm. 87 and 91), where Rust p. 78 gives tied principal notes only."
           }
         ]
       }
@@ -1010,8 +1470,8 @@
         "pending": [
           {
             "kind": "source",
-            "measure": "37, 76",
-            "description": "Mutopia #749 MIDI has appoggiatura releases extending 71 ticks past the principal attacks (384 PPQ), including the upper B-flat5 against A5 in m. 76 on p. 82."
+            "measure": "63",
+            "description": "Rust p. 81 prints a distinct upper G-sharp5 appoggiatura into A5 at m. 63. Mutopia #749 MIDI omits that attack and holds the preceding G-sharp5 through tick 144,071 rather than 144,000 (384 PPQ)."
           }
         ]
       }
@@ -1050,7 +1510,7 @@
           ],
           "recipe": {
             "file": "convert-lilypond.py",
-            "sha256": "45cf7b46b3c6b8cc5b6c9436e756d832010bf61c7c361886a45cc25cdaf95149"
+            "sha256": "45f6d31669f11bd459f7ca3b36d127d4812fda78e14a1361136dc31fc894c4be"
           },
           "steps": [
             "Resolve the original LilyPond variables with LilyPond 2.26.0, preserving physical voices, absolute pitch and exact rational note lengths.",
@@ -1108,7 +1568,7 @@
           {
             "kind": "source",
             "measure": "13, 15, 45–46",
-            "description": "Mutopia #752 rectus collapses both A2 onsets in m. 13 and both G2 onsets in m. 15 on the second keyboard’s lower staff. Its upper-staff B-flat4 releases 71 ticks into the m. 46 appoggiatura."
+            "description": "Mutopia #752 MIDI collapses the two same-staff unisons at mm. 13 and 15 (Rust p. 85) to the longer written releases. At m. 46 (Rust p. 87), it omits Clavier II right hand’s separately written B-flat4 appoggiatura and holds the preceding B-flat4 until tick 69,575 instead of 69,504 (384 PPQ)."
           }
         ]
       }
@@ -1147,7 +1607,7 @@
           ],
           "recipe": {
             "file": "convert-lilypond.py",
-            "sha256": "45cf7b46b3c6b8cc5b6c9436e756d832010bf61c7c361886a45cc25cdaf95149"
+            "sha256": "45f6d31669f11bd459f7ca3b36d127d4812fda78e14a1361136dc31fc894c4be"
           },
           "steps": [
             "Resolve the original LilyPond variables with LilyPond 2.26.0, preserving physical voices, absolute pitch and exact rational note lengths.",
@@ -1208,7 +1668,7 @@
           ],
           "recipe": {
             "file": "convert-lilypond.py",
-            "sha256": "45cf7b46b3c6b8cc5b6c9436e756d832010bf61c7c361886a45cc25cdaf95149"
+            "sha256": "45f6d31669f11bd459f7ca3b36d127d4812fda78e14a1361136dc31fc894c4be"
           },
           "steps": [
             "Extract the corresponding rectus or inversus MIDI by its original member name."

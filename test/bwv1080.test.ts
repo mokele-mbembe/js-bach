@@ -5,11 +5,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { parseMidi } from "midi-file";
+import { parseMidi, writeMidi, type MidiEvent } from "midi-file";
 import { writeCompactModules } from "../scripts/compact-package.js";
-import { isTier1Movement, movements, performanceForMovement, readCorpusFile, readMovementScore, works, type CorpusWork } from "../scripts/corpus.js";
-import { verifyPartMidiAttacks } from "../scripts/part-source-attacks.js";
-import { soundingNotes, type ScoreIR } from "../src/score-ir.js";
+import { isTier1Movement, movements, performanceForMovement, readCorpusFile, readMovementScore, works } from "../scripts/corpus.js";
+import { verifyPartMidiAttacks, type PartMidiBaseline } from "../scripts/part-source-attacks.js";
+import { projectWrittenMidiHolds } from "../scripts/strict-midi-holds.js";
+import { soundingNotes, type NoteEvent, type ScoreIR } from "../src/score-ir.js";
 import { expandWrittenRepeats } from "../src/score-repeats.js";
 
 const ordered = [
@@ -25,11 +26,6 @@ const work = works.find(({ workId }) => workId === "bwv1080");
 assert.ok(work);
 const scores = movements.filter(({ workId }) => workId === work.workId);
 const parts = ["Soprano", "Alto", "Tenor", "Bass"];
-const canonWitnesses = [
-  ["canon-per-augmentationem-in-contrario-motu", "71–74", "23"],
-  ["canon-alla-ottava", "75–78", "4"],
-  ["canon-alla-decima", "79–82", "37, 76"],
-] as const;
 
 function verified(id: string) {
   const movement = scores.find(({ movementId }) => movementId === id);
@@ -47,6 +43,9 @@ test("BWV 1080 registers all 22 entries from BWV 1080.1–19 in order", () => {
   assert.deepEqual(work.movements.map(({ movementId }) => movementId), ordered);
   assert.equal(work.defaultMovementId, "contrapunctus-1");
   assert.equal(work.defaultMovementId, scores[0]?.movementId);
+  assert.deepEqual(work.movements.filter(({ availability }) => availability === "unavailable").map(({ movementId }) => movementId), [
+    "contrapunctus-8", "contrapunctus-13-rectus", "canon-alla-ottava", "canon-alla-decima", "fuga-a-2-clav-rectus",
+  ]);
   for (const movement of work.movements) {
     if (movement.availability === "unavailable") {
       assert.ok(movement.verification?.tier === 3, movement.id);
@@ -58,7 +57,7 @@ test("BWV 1080 registers all 22 entries from BWV 1080.1–19 in order", () => {
   }
 });
 
-test("BWV 1080 pending evidence stays in the work module, with printed canon review anchors", () => {
+test("BWV 1080 pending evidence stays in the work module", () => {
   const output = new Map<string, string>();
   writeCompactModules((file, text) => { output.set(file, text); }, [work], scores);
   const catalogue = output.get("dist/catalog.js");
@@ -73,12 +72,6 @@ test("BWV 1080 pending evidence stays in the work module, with printed canon rev
       assert.ok(details.includes(description));
       assert.ok(!catalogue.includes(description));
     }
-  }
-  for (const [id, pages, measures] of canonWitnesses) {
-    const movement: CorpusWork["movements"][number] | undefined = work.movements.find(({ movementId }) => movementId === id);
-    assert.ok(movement?.verification?.tier === 3, id);
-    assert.ok(movement.verification.edition.name.endsWith(pages), id);
-    assert.equal(movement.verification.pending[0].measure, measures, id);
   }
 });
 
@@ -101,6 +94,105 @@ function partNotes(score: ScoreIR, partId: string) {
   return [...soundingNotes(score)].filter(({ note }) => note.partId === partId);
 }
 
+function notesInBar(score: ScoreIR, partId: string, bar: string) {
+  return partNotes(score, partId).filter(({ measure }) => measure.number === bar);
+}
+
+function rhythmInBar(score: ScoreIR, partId: string, bar: string) {
+  return notesInBar(score, partId, bar).map(({ pitch, note }) =>
+    [pitch, note.offsetTicks / score.ticksPerQuarter, note.durationTicks / score.ticksPerQuarter]);
+}
+
+const diatonicDegree = ({ step, octave }: NoteEvent["pitch"]) => octave * 7 + "CDEFGAB".indexOf(step);
+
+test("Contrapunctus 5 preserves the subject entries and both soprano voices at mm. 88–89", () => {
+  const score = readMovementScore(verified("contrapunctus-5"));
+  assert.deepEqual(rhythmInBar(score, "P2", "1"), [[69, 0, 2], [62, 2, 1.5], [64, 3.5, 0.5]]);
+  assert.deepEqual([["P4", "4"], ["P1", "7"], ["P3", "10"]].map(([partId, bar]) =>
+    rhythmInBar(score, partId, bar)[0]), [[50, 0, 2], [74, 0, 2], [62, 0, 2]]);
+  for (const [bar, pitch, durations] of [["88", 69, [0.5, 1.5]], ["89", 70, [0.5, 0.5]]] as const) {
+    assert.deepEqual(notesInBar(score, "P1", bar).filter(({ note }) => note.offsetTicks / score.ticksPerQuarter === 2.5)
+      .map(({ note, pitch }) => [note.voice, pitch, note.durationTicks / score.ticksPerQuarter]),
+    [["1", pitch, durations[0]], ["2", pitch, durations[1]]]);
+  }
+  // The two last bars transcribe the single printed breve in each line.
+  const closing = projectWrittenMidiHolds(score, 384).filter(({ interval: [start] }) => start >= 89 * 1536);
+  assert.deepEqual(closing.map(({ interval: [start, pitch, end] }) => [start, pitch, end - start]),
+    [74, 66, 62, 54, 57, 50].map((pitch) => [89 * 1536, pitch, 3072]));
+});
+
+test("Contrapunctus 6 retains its French dotted rhythm and the split voices at the cadence", () => {
+  const score = readMovementScore(verified("contrapunctus-6"));
+  assert.deepEqual(rhythmInBar(score, "P4", "1"), [[50, 0, 2], [57, 2, 1.5], [55, 3.5, 0.5]]);
+  assert.deepEqual(rhythmInBar(score, "P2", "15").slice(0, 4),
+    [[76, 0, 1], [76, 1, 0.75], [74, 1.75, 0.125], [73, 1.875, 0.125]]);
+  assert.deepEqual(notesInBar(score, "P2", "15").slice(0, 2).map(({ note }) => [note.tieStart, note.tieStop]),
+    [[true, false], [false, true]]);
+  assert.deepEqual(notesInBar(score, "P1", "76").filter(({ note }) => note.voice === "2").map(({ pitch }) => pitch), [74, 79, 78]);
+  assert.deepEqual(notesInBar(score, "P3", "79").filter(({ note }) => note.offsetTicks / score.ticksPerQuarter === 2)
+    .map(({ pitch, note }) => [pitch, note.voice]), [[57, "1"], [62, "1"], [54, "2"]]);
+});
+
+test("Contrapunctus 7 preserves the diminished and augmented subject entries", () => {
+  const score = readMovementScore(verified("contrapunctus-7"));
+  assert.deepEqual(rhythmInBar(score, "P3", "1").slice(0, 3), [[62, 0, 1], [69, 1, 0.75], [67, 1.75, 0.25]]);
+  assert.deepEqual(rhythmInBar(score, "P1", "2"), [[81, 0, 2], [74, 2, 1.5], [76, 3.5, 0.5]]);
+  const alto = rhythmInBar(score, "P2", "3").slice(0, 3);
+  assert.deepEqual(alto, [[74, 0, 1], [69, 1, 0.75], [71, 1.75, 0.25]]);
+  const bass = [...rhythmInBar(score, "P4", "5"),
+    ...rhythmInBar(score, "P4", "6").map(([pitch, onset, hold]) => [pitch, onset + 4, hold])];
+  assert.deepEqual(bass, alto.map(([pitch, onset, hold]) => [pitch - 24, onset * 4, hold * 4]));
+  assert.deepEqual(notesInBar(score, "P1", "58").filter(({ note }) => note.offsetTicks === 0)
+    .map(({ pitch, note }) => [pitch, note.voice, note.tieStart]), [[74, "1", true], [74, "2", false]]);
+});
+
+test("Contrapunctus 11 retains the subject, its two written grace eighths, and the closing lines", () => {
+  const score = readMovementScore(verified("contrapunctus-11"));
+  assert.deepEqual(rhythmInBar(score, "P2", "1"), [[62, 1, 1], [69, 2, 1], [67, 3, 1]]);
+  for (const [partId, bar, grace, principal] of [["P2", "7", 65, 64], ["P1", "57", 74, 73]] as const) {
+    assert.deepEqual(notesInBar(score, partId, bar).slice(0, 2).map(({ pitch, note }) =>
+      [pitch, note.offsetTicks, note.grace?.type]), [[grace, 0, "eighth"], [principal, 0, undefined]]);
+  }
+  const closing = notesInBar(score, "P1", "183");
+  assert.deepEqual(closing.map(({ pitch, note }) => [pitch, note.voice, note.offsetTicks / score.ticksPerQuarter]), [
+    [77, "1", 1], [79, "1", 1.5], [77, "1", 2], [76, "1", 3],
+    [74, "2", 1], [76, "2", 1.5], [74, "2", 2], [73, "2", 3],
+  ]);
+  assert.deepEqual([...soundingNotes(score)].filter(({ measure }) => measure.number === "184")
+    .map(({ pitch, note }) => [pitch, note.notations.some(({ kind }) => kind === "fermata")]),
+  [[74, true], [66, true], [57, true], [50, true]]);
+});
+
+test("The augmentation canon doubles both endpoints in contrary motion and exchanges the leading voice", () => {
+  const score = readMovementScore(verified("canon-per-augmentationem-in-contrario-motu"));
+  const written = (partId: string) => partNotes(score, partId).filter(({ note }) => !note.grace && !note.tieStop);
+  const holds = (partId: string) => projectWrittenMidiHolds({
+    ...score,
+    measures: score.measures.map((measure) => ({
+      ...measure, events: measure.events.filter((event) => event.kind === "note" && event.partId === partId),
+    })),
+  }, 384).map(({ interval }) => interval);
+  const pitches = [written("P1"), written("P2")];
+  const [upper, lower] = [holds("P1"), holds("P2")];
+  assert.deepEqual(upper.slice(0, 4), [[0, 62, 192], [192, 70, 384], [384, 69, 1152], [1152, 67, 1536]]);
+  assert.deepEqual(lower.slice(0, 4), [[6144, 57, 6528], [6528, 49, 6912], [6912, 50, 8448], [8448, 52, 9216]]);
+  for (let index = 0; index < 187; index++) {
+    const [start, pitch, end] = upper[index];
+    const [answerStart, answerPitch, answerEnd] = lower[index];
+    assert.deepEqual([pitches[0][index].pitch, pitches[1][index].pitch], [pitch, answerPitch]);
+    assert.deepEqual([answerStart, answerEnd], [start, end].map((tick) => 6144 + tick * 2));
+    if (index < 147) assert.equal(diatonicDegree(pitches[0][index].note.pitch) + diatonicDegree(pitches[1][index].note.pitch), 55);
+  }
+  assert.deepEqual(rhythmInBar(score, "P2", "53"), [[50, 0, 0.5], [58, 0.5, 0.5], [57, 1, 2], [55, 3, 1]]);
+  assert.deepEqual(rhythmInBar(score, "P1", "57"), [[81, 0, 1], [73, 1, 1], [74, 2, 2]]);
+  assert.deepEqual(rhythmInBar(score, "P1", "58").slice(0, 2), [[74, 0, 2], [76, 2, 2]]);
+  const printedOrnaments = [...soundingNotes(score)].filter(({ note }) =>
+    note.notations.some(({ kind }) => kind === "other-ornament"));
+  assert.deepEqual(printedOrnaments.map(({ measure, note, pitch }) => [measure.number, note.partId, pitch]),
+    [["40", "P1", 78], ["53", "P1", 61], ["92", "P2", 66], ["105", "P2", 49]]);
+  assert.deepEqual([upper.at(-1), lower.at(-1)], [[165888, 74, 167424], [165888, 50, 167424]]);
+});
+
 test("Contrapunctus 12 is a diatonic mirror across all four reversed parts", () => {
   const rectus = readMovementScore(verified("contrapunctus-12-rectus"));
   const inversus = readMovementScore(verified("contrapunctus-12-inversus"));
@@ -111,7 +203,6 @@ test("Contrapunctus 12 is a diatonic mirror across all four reversed parts", () 
   assert.deepEqual(partNotes(rectus, "P4").slice(0, 7).map(({ pitch }) => pitch), [50, 57, 53, 50, 49, 50, 52]);
   assert.deepEqual(partNotes(inversus, "P1").slice(0, 7).map(({ pitch }) => pitch), [69, 62, 65, 69, 70, 69, 67]);
 
-  const degree = ({ step, octave }: { step: string; octave: number }) => octave * 7 + "CDEFGAB".indexOf(step);
   for (let index = 1; index <= 4; index++) {
     const original = partNotes(rectus, `P${index}`);
     const reflected = partNotes(inversus, `P${5 - index}`);
@@ -121,7 +212,7 @@ test("Contrapunctus 12 is a diatonic mirror across all four reversed parts", () 
       assert.equal(mirror.measure.number, measure.number);
       assert.equal(mirror.note.offsetTicks / inversus.ticksPerQuarter, note.offsetTicks / rectus.ticksPerQuarter);
       assert.equal(mirror.note.durationTicks / inversus.ticksPerQuarter, note.durationTicks / rectus.ticksPerQuarter);
-      assert.equal(degree(mirror.note.pitch) + degree(note.pitch), 55);
+      assert.equal(diatonicDegree(mirror.note.pitch) + diatonicDegree(note.pitch), 55);
     }
   }
 });
@@ -143,6 +234,16 @@ test("Contrapunctus 13 inversus and its two-clavier version retain their distinc
     note.offsetTicks === 2 * threePart.ticksPerQuarter && note.durationTicks === 2 * threePart.ticksPerQuarter && pitch === 70));
   assert.deepEqual(twoClavier.parts?.map(({ name }) => name),
     ["Clavier I right hand", "Clavier I left hand", "Clavier II right hand", "Clavier II left hand"]);
+  const opening = partNotes(twoClavier, "P1").slice(0, 3);
+  // Rust p. 85 starts the rectus on the second clavier, p. 89 its reflection on the first.
+  const rectusOpening = [
+    { step: "A", alter: 0, octave: 4 }, { step: "D", alter: 0, octave: 5 }, { step: "D", alter: 0, octave: 4 },
+  ] satisfies NoteEvent["pitch"][];
+  assert.deepEqual(opening.map(({ note }, index) => diatonicDegree(note.pitch) + diatonicDegree(rectusOpening[index])),
+    [69, 69, 69]);
+  // The dotted response in the opposite hand agrees with both printed orientations.
+  assert.deepEqual(rhythmInBar(twoClavier, "P4", "17").slice(0, 2), [[50, 0, 1.5], [52, 1.5, 0.5]]);
+  assert.deepEqual(rhythmInBar(threePart, "P3", "17").slice(0, 2), [[50, 0, 1.5], [52, 1.5, 0.5]]);
   const last = twoClavier.measures.at(-1);
   assert.ok(last);
   assert.deepEqual([...soundingNotes(twoClavier)].filter(({ measure }) => measure === last).map(({ pitch }) => pitch),
@@ -198,6 +299,8 @@ test("each admitted BWV 1080 part matches every native MIDI onset and tie-joined
     const bytes = readCorpusFile(referenceMidi);
     assert.ok(referenceMidi.partTracks, movement.id);
     verifyPartMidiAttacks(score, bytes, referenceMidi, referenceMidi.partTracks);
+    // The corpus verifier already compares all held intervals on exact tracks.
+    if (referenceMidi.partTracks.every(({ exactIntervals }) => exactIntervals !== undefined)) continue;
     const { header, tracks } = parseMidi(bytes);
     assert.ok(header.ticksPerBeat);
     const ppq = header.ticksPerBeat;
@@ -236,8 +339,60 @@ test("each admitted BWV 1080 part matches every native MIDI onset and tie-joined
   }
 });
 
+test("Exact MIDI anchors preserve same-part voices, max release, and every unrelated interval", () => {
+  const note = (
+    partId: string, voice: string, step: NoteEvent["pitch"]["step"], offsetTicks: number, durationTicks: number,
+  ): NoteEvent => ({
+    kind: "note", offsetTicks, durationTicks, voice, partId, staff: 1, pitch: { step, alter: 0, octave: 4 },
+    tieStart: false, tieStop: false, notations: [],
+  });
+  const score: ScoreIR = {
+    partId: "P1", ticksPerQuarter: 384, tempoChanges: [], parts: [{ id: "P1", name: "Upper" }, { id: "P2", name: "Lower" }],
+    measures: [{
+      number: "1", startTick: 0, durationTicks: 1536, events: [
+        note("P1", "1", "D", 0, 192), note("P1", "2", "D", 0, 384), note("P1", "1", "E", 384, 192),
+        { ...note("P1", "1", "F", 768, 0), grace: { type: "eighth", attributes: {} } },
+        note("P1", "1", "G", 768, 192), note("P2", "1", "D", 0, 384), note("P2", "1", "A", 384, 384),
+      ],
+    }],
+  };
+  const evidence: PartMidiBaseline[] = [{
+    partId: "P1", track: 0, attacks: 4, exactIntervals: {
+      collapsedUnisons: [{ tick: 0, midiPitch: 62, voices: [{ voice: "1", endTick: 192 }, { voice: "2", endTick: 384 }] }],
+      graces: [{ anchorTick: 768, anchorPitch: 67, voice: "1", gracePitch: 65, midiTick: 718, releaseOffset: 142 }],
+    },
+  }, { partId: "P2", track: 1, attacks: 2, exactIntervals: {} }];
+  function renderMidi({ unisonEnd = 384, otherRelease = 576, lowerUnison = true, grace = true } = {}) {
+    function track(intervals: number[][]): MidiEvent[] {
+      const absolute = intervals.flatMap(([start, end, noteNumber]) => [
+        { tick: start, type: "noteOn" as const, noteNumber, channel: 0, velocity: 90 },
+        { tick: end, type: "noteOff" as const, noteNumber, channel: 0, velocity: 0 },
+      ]).sort((a, b) => a.tick - b.tick || a.velocity - b.velocity);
+      return [
+        ...absolute.map(({ tick, ...event }, index) => ({ ...event, deltaTime: tick - (absolute[index - 1]?.tick ?? 0) })),
+        { deltaTime: 0, type: "endOfTrack" },
+      ];
+    }
+    const upper = [[0, unisonEnd, 62], [384, otherRelease, 64], [768, 960, 67]];
+    if (grace) upper.push([718, 910, 65]);
+    const lower = [[384, 768, 69]];
+    if (lowerUnison) lower.push([0, 384, 62]);
+    return Uint8Array.from(writeMidi({ header: { format: 1, numTracks: 2, ticksPerBeat: 384 }, tracks: [track(upper), track(lower)] }));
+  }
+  verifyPartMidiAttacks(score, renderMidi(), {}, evidence);
+  for (const rejected of [{ unisonEnd: 192 }, { otherRelease: 718 }, { lowerUnison: false }, { grace: false }]) {
+    assert.throws(() => verifyPartMidiAttacks(score, renderMidi(rejected), {}, evidence), /native onsets, multiplicities and releases/);
+  }
+  const withoutGrace = {
+    ...score, measures: score.measures.map((measure) => ({
+      ...measure, events: measure.events.filter((event) => event.kind !== "note" || !event.grace),
+    })),
+  };
+  assert.throws(() => verifyPartMidiAttacks(withoutGrace, renderMidi(), {}, evidence), /immediately preceding written grace/);
+});
+
 const python = process.env.JS_BACH_SOURCE_PYTHON;
-test("the BWV 1080 preparation recipe rebuilds the MusicXML and extracted mirror MIDI byte for byte",
+test("the BWV 1080 recipes rebuild the MusicXML and retained reference MIDI byte for byte",
   { skip: python ? false : "Run with JS_BACH_SOURCE_PYTHON pointing to Python with python-ly 0.9.10" }, () => {
     assert.ok(python);
     const directory = mkdtempSync(join(tmpdir(), "js-bach-bwv1080-"));
@@ -249,12 +404,13 @@ test("the BWV 1080 preparation recipe rebuilds the MusicXML and extracted mirror
         const scorePath = join(directory, score.file);
         const midiPath = join(directory, referenceMidi.file);
         const args = [fileURLToPath(new URL(recipe.file, score.url)), movementId, scorePath];
-        if (referenceMidi.conversion) args.push("--reference-midi", midiPath);
+        const exact = referenceMidi.partTracks?.every(({ exactIntervals }) => exactIntervals !== undefined);
+        if (referenceMidi.conversion || exact) args.push("--reference-midi", midiPath);
         const lilypond = process.env.JS_BACH_SOURCE_LILYPOND;
         if (lilypond && tool.name === "LilyPond and Python") args.push("--lilypond", lilypond);
         execFileSync(python, args);
         assert.deepEqual(readFileSync(scorePath), readCorpusFile(score), score.file);
-        if (referenceMidi.conversion) assert.deepEqual(readFileSync(midiPath), readCorpusFile(referenceMidi), referenceMidi.file);
+        if (referenceMidi.conversion || exact) assert.deepEqual(readFileSync(midiPath), readCorpusFile(referenceMidi), referenceMidi.file);
       }
     } finally {
       rmSync(directory, { recursive: true, force: true });

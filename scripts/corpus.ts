@@ -13,6 +13,7 @@ import { sliceScore } from "./score-slice.js";
 import type { PartMidiBaseline } from "./part-source-attacks.js";
 import { readCollapsedMidiUnisons, type CollapsedMidiUnison } from "./source-attack-anchors.js";
 import type { MidiReferenceTiming, ShiftedMidiAttack } from "./source-attacks.js";
+import type { PartMidiIntervals, PartMidiGraceInterval } from "./part-midi-intervals.js";
 
 export { performanceForMovement, resolveVoiceForMovement, type NoteOverride, type VoiceGroup } from "../src/score-voices.js";
 export { isStrictVerification } from "../src/work-catalog.js";
@@ -243,17 +244,58 @@ function scoreSource(value: unknown, id: string): ScoreSource {
   };
 }
 
+function exactPartIntervals(value: unknown, label: string): PartMidiIntervals {
+  const input = object(value, label);
+  assert.ok(Object.keys(input).every((key) => ["collapsedUnisons", "graces"].includes(key)), `Unknown field in ${label}`);
+  const collapsedUnisons = input.collapsedUnisons === undefined ? undefined : array(input.collapsedUnisons, label).map((value) => {
+    const row = object(value, label);
+    assert.ok(Object.keys(row).every((key) => ["tick", "midiPitch", "voices"].includes(key)), `Unknown unison field in ${label}`);
+    const tick = count(row.tick, `${label} unison tick`);
+    const voices = array(row.voices, label).map((value) => {
+      const voice = object(value, label);
+      assert.ok(Object.keys(voice).every((key) => ["voice", "endTick"].includes(key)), `Unknown voice field in ${label}`);
+      return { voice: text(voice.voice, label), endTick: count(voice.endTick, label, tick + 1) };
+    });
+    assert.ok(voices.length === 2 && voices[0].voice !== voices[1].voice, `Unison requires two independent voices in ${label}`);
+    return { tick, midiPitch: pitch(row.midiPitch, label), voices };
+  });
+  const graces = input.graces === undefined ? undefined : array(input.graces, label).map((value): PartMidiGraceInterval => {
+    const row = object(value, label);
+    assert.ok(Object.keys(row).every((key) =>
+      ["anchorTick", "anchorPitch", "voice", "gracePitch", "midiTick", "releaseOffset", "preceding"].includes(key)),
+    `Unknown grace field in ${label}`);
+    const { releaseOffset } = row;
+    assert.ok(releaseOffset === -1 || releaseOffset === 71 || releaseOffset === 142,
+      `Unexpected grace release offset in ${label}`);
+    const anchorTick = count(row.anchorTick, label);
+    const midiTick = count(row.midiTick, label);
+    assert.ok(midiTick < anchorTick && midiTick < anchorTick + releaseOffset, `Invalid grace interval in ${label}`);
+    const preceding = row.preceding === undefined ? undefined : object(row.preceding, label);
+    if (preceding) {
+      assert.ok(Object.keys(preceding).every((key) => ["tick", "midiPitch"].includes(key)), `Unknown grace host field in ${label}`);
+    }
+    return {
+      anchorTick, anchorPitch: pitch(row.anchorPitch, label), voice: text(row.voice, label),
+      gracePitch: pitch(row.gracePitch, label), midiTick, releaseOffset,
+      ...(preceding && { preceding: attack(preceding, label) }),
+    };
+  });
+  return { ...(collapsedUnisons && { collapsedUnisons }), ...(graces && { graces }) };
+}
+
 function midiSource(value: unknown, id: string): ReferenceMidiSource {
   const midi = object(value, `${id} reference MIDI`);
   const label = `${id} MIDI track baseline`;
   const partTracks = midi.partTracks === undefined ? undefined : array(midi.partTracks, label).map((value) => {
     const row = object(value, label);
-    assert.ok(Object.keys(row).every((key) => ["partId", "track", "attacks", "ornaments", "graceAttacks", "earlyGraceAttacks"].includes(key)),
+    assert.ok(Object.keys(row).every((key) =>
+      ["partId", "track", "attacks", "ornaments", "graceAttacks", "earlyGraceAttacks", "exactIntervals"].includes(key)),
       `Unknown field in ${label}`);
     return {
       partId: text(row.partId, `${label} part ID`),
       track: count(row.track, `${label} track`),
       attacks: count(row.attacks, `${label} attacks`),
+      ...(row.exactIntervals !== undefined && { exactIntervals: exactPartIntervals(row.exactIntervals, `${label} held intervals`) }),
       ...(row.ornaments !== undefined && { ornaments: array(row.ornaments, `${label} ornaments`).map((value) => {
         const group = object(value, `${label} ornament`);
         assert.ok(Object.keys(group).every((key) => ["anchorTick", "anchorPitch", "attacks"].includes(key)),
@@ -286,6 +328,12 @@ function midiSource(value: unknown, id: string): ReferenceMidiSource {
     assert.ok(partTracks.length > 0, `Empty ${label}`);
     assert.equal(new Set(partTracks.map(({ partId }) => partId)).size, partTracks.length, `Duplicate score part in ${label}`);
     assert.equal(new Set(partTracks.map(({ track }) => track)).size, partTracks.length, `Duplicate physical track in ${label}`);
+    if (partTracks.some(({ exactIntervals }) => exactIntervals !== undefined)) {
+      assert.ok(midi.tickRange === undefined &&
+        partTracks.every(({ exactIntervals, ornaments, graceAttacks, earlyGraceAttacks }) =>
+          exactIntervals !== undefined && ornaments === undefined && graceAttacks === undefined && earlyGraceAttacks === undefined),
+      `Every track needs exact intervals and one set of notation anchors in ${label}`);
+    }
   }
   const dancePair = midi.dancePair === undefined ? undefined : object(midi.dancePair, `${label} dance pair`);
   const danceAttacks = dancePair && array(dancePair.attacks, `${label} dance attacks`);
@@ -473,6 +521,9 @@ function normalizeVerification(value: unknown, movement: SourceMovement): Moveme
       }
       const trackGraces = referenceMidi.partTracks?.reduce((total, { graceAttacks }) => total + (graceAttacks?.length ?? 0), 0);
       const earlyTrackGraces = referenceMidi.partTracks?.reduce((total, { earlyGraceAttacks }) => total + (earlyGraceAttacks?.length ?? 0), 0);
+      const intervalGraces = referenceMidi.partTracks?.reduce((total, { exactIntervals }) => total + (exactIntervals?.graces?.length ?? 0), 0) ?? 0;
+      const collapsedUnisons = referenceMidi.partTracks?.reduce((total, { exactIntervals }) =>
+        total + (exactIntervals?.collapsedUnisons?.length ?? 0), 0) || expected.collapsedMidiUnisons?.length;
       return {
         tier: 1, edition, errata,
         reference: { edition: referenceMidi.edition, source: referenceMidi.source, sha256: referenceMidi.sha256 },
@@ -481,9 +532,9 @@ function normalizeVerification(value: unknown, movement: SourceMovement): Moveme
           scoreOnlyAttacks: expected.scoreOnlyAttacks?.length ?? 0,
           unplayedScoreAttacks: expected.unplayedScoreAttacks?.length ?? 0,
           overlappingScoreAttacks: expected.overlappingScoreAttacks ?? 0,
-          midiOnlyAttacks: (trackGraces ?? expected.midiOnlyAttacks?.length ?? 0) + (earlyTrackGraces ?? 0),
+          midiOnlyAttacks: (trackGraces ?? expected.midiOnlyAttacks?.length ?? 0) + (earlyTrackGraces ?? 0) + intervalGraces,
           shiftedMidiAttacks: trackGraces ?? expected.shiftedMidiAttacks?.length ?? 0,
-          ...(expected.collapsedMidiUnisons?.length && { collapsedMidiUnisons: expected.collapsedMidiUnisons.length }),
+          ...(collapsedUnisons && { collapsedMidiUnisons: collapsedUnisons }),
           graceNotes: expected.graceNotes ?? 0,
           realizedOrnamentAttacks: referenceMidi.partTracks?.reduce((total, { ornaments }) =>
             total + (ornaments ?? []).reduce((count, { attacks }) => count + attacks.length, 0), 0) ?? expected.realizedOrnamentAttacks ?? 0,

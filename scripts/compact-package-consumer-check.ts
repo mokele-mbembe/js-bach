@@ -85,8 +85,8 @@ const artOfFugue = works.find(({ workId }) => workId === "bwv1080") ??
   assert.fail("BWV 1080 is missing from the source catalogue");
 const artOfFugueWork = `${packageName}/works/${artOfFugue.workId}`;
 const artOfFugueMovements = scoredMovements.filter(({ workId }) => workId === artOfFugue.workId);
-const artOfFugueDefault = artOfFugueMovements.find(({ movementId }) => movementId === artOfFugue.defaultMovementId) ??
-  assert.fail("BWV 1080 must have a playable default");
+const artOfFugueCanon = artOfFugueMovements.find(({ movementId }) => movementId === "canon-per-augmentationem-in-contrario-motu") ??
+  assert.fail("BWV 1080 must include the playable augmentation canon");
 const musicalOffering = works.find(({ workId }) => workId === "bwv1079") ??
   assert.fail("BWV 1079 is missing from the source catalogue");
 const musicalOfferingWork = `${packageName}/works/${musicalOffering.workId}`;
@@ -230,7 +230,7 @@ const scenarios = {
   "orchestral-suite-air": { movements: [`${thirdOrchestralSuite}/air`], pitches: [airOpening] },
   "orchestral-suite-third-all": { movements: [`${thirdOrchestralSuite}/air`], pitches: [airOpening], all: `${thirdOrchestralSuite}/all` },
   "art-of-fugue-movement": {
-    movements: [`${artOfFugueWork}/${artOfFugueDefault.movementId}`], pitches: [[firstPitch(artOfFugueDefault)]],
+    movements: [`${artOfFugueWork}/${artOfFugueCanon.movementId}`], pitches: [[62]],
   },
   "art-of-fugue-all": {
     movements: artOfFugueMovements.map(({ movementId }) => `${artOfFugueWork}/${movementId}`),
