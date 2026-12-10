@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { writeMidi, type MidiEvent } from "midi-file";
 import { isTier1Movement, applyNoteErrata, movements, performanceForMovement, readCorpusFile, readMovementScore } from "../scripts/corpus.js";
+import { verifyDancePairReference } from "../scripts/dance-pair-reference.js";
 import { wtcMovementIds } from "../scripts/corpus-baseline.js";
 import { importMusicXml, importMxl } from "../src/import-mxl.js";
 import { getScoreAttacks, midiPitch, type Attack, type NoteEvent, type ScoreIR } from "../src/score-ir.js";
@@ -23,6 +24,10 @@ for (const movement of movements) {
     const score = readMovementScore(movement);
     if (wtcMovementIds.includes(movement.id)) assert.equal(score.workNumber, movement.catalogue.label);
     assert.equal(score.measures.length, movement.expected.measures);
+    if (movement.referenceMidi.dancePair) {
+      verifyDancePairReference(score, movement);
+      return;
+    }
     const midi = readCorpusFile(movement.referenceMidi);
     const comparison = compareSourceAttacks(score, midi, movement.referenceMidi);
     const { partTracks } = movement.referenceMidi;

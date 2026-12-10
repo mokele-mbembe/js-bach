@@ -20,27 +20,83 @@
   "attribution": "authentic",
   "survival": "complete",
   "availability": "playable",
-  "defaultMovementId": "sarabande",
+  "defaultMovementId": "prelude",
   "movements": [
     {
       "id": "bwv1011-prelude",
       "movementId": "prelude",
       "kind": "prelude",
       "title": "Prelude",
-      "availability": "unavailable",
+      "availability": "playable",
+      "score": {
+        "file": "prelude.mxl",
+        "sha256": "95507e69cf6219c397514b8725c779bb8538a66bafe650a39be4cdf3c375c21e",
+        "edition": "Werner Icking, sounding-pitch cello edition (Mutopia #2215)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Sébastien Manen / Mutopia (Mutopia-2018/03/31-2215)",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2215",
+        "upstream": "https://www.mutopiaproject.org/ftp/BachJS/BWV1011/bwv1011_transposed/bwv1011_transposed-lys.zip",
+        "editionNotes": "Sounding-pitch cello score with independent written voices. BGA p. 81 m. 2 gives the fingered B-flat3 for sounding A-flat3. The 3/8 section starts at m. 27 and the closing chord is C2–G2–E3–C4 at m. 223.",
+        "conversion": {
+          "tool": {
+            "name": "LilyPond / Python",
+            "version": "2.26.0"
+          },
+          "sources": [
+            {
+              "file": "mutopia-sounding-lys.zip",
+              "sha256": "b1774e700cb093875694c968fcd97a0ea4c33fac97d0607cf89c1a52a4c35fbf",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1011/bwv1011_transposed/bwv1011_transposed-lys.zip",
+              "archiveMember": {
+                "file": "bwv1011_transposed-lys/bwv-1011-1_transposed.ly",
+                "sha256": "c8e13eae4d13b2308a3ade0ba2ef1430f147cd382e2ff56c2aa9db1a626c4eea"
+              }
+            },
+            {
+              "file": "prelude.lilypond-events.txt",
+              "sha256": "f8358ab2031100994a9ccadecb42ed162ba2f574c62c160024683514ef7ba47b",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1011/bwv1011_transposed/bwv1011_transposed-lys.zip"
+            },
+            {
+              "file": "mutopia-sounding-mids.zip",
+              "sha256": "442da91a01996a68089af91d437317840992a5d79165ab496e33a7526bf1232f",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV1011/bwv1011_transposed/bwv1011_transposed-mids.zip",
+              "archiveMember": {
+                "file": "bwv1011_transposed.mid",
+                "sha256": "0e670a9345980d8dc17f02ff35c956915c7dcfea38c8e636506fe13828002753"
+              }
+            }
+          ],
+          "recipe": {
+            "file": "convert-lilypond.py",
+            "sha256": "e2c6e796a66e1f6d5f5bc92d23cb714b64212da8e7e2c0c12f425abf2ee82bb4"
+          },
+          "steps": [
+            "Read the source’s sounding-pitch bass-clef notation using LilyPond 2.26.0 and retain its complete event tree.",
+            "Place simultaneous voices at their original offsets and preserve durations, ties, slurs, trill marks, and the meter change in deterministic MusicXML.",
+            "Extract the unmodified original Prelude MIDI member from the archived Mutopia ZIP."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "prelude.reference.mid",
+        "sha256": "0e670a9345980d8dc17f02ff35c956915c7dcfea38c8e636506fe13828002753",
+        "edition": "Werner Icking, sounding-pitch cello edition (Mutopia #2215)",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Sébastien Manen / Mutopia (Mutopia-2018/03/31-2215)",
+        "source": "https://www.mutopiaproject.org/ftp/BachJS/BWV1011/bwv1011_transposed/bwv1011_transposed-mids.zip",
+        "archiveMember": "bwv1011_transposed.mid",
+        "typesetter": "Sébastien Manen",
+        "repeatMode": "written"
+      },
+      "expected": {
+        "measures": 223,
+        "attacks": 1369
+      },
       "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Werner Icking, sounding-pitch cello edition (Mutopia #2215)",
-          "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2215"
-        },
-        "pending": [
-          {
-            "kind": "conversion",
-            "measure": "3–4",
-            "description": "Direct conversion of the #2215 sounding-pitch edition extends multiple polyphonic bars. The earliest reference discrepancy is MIDI tick 5184 (D3). PDMX #4549006 reproduces fingered B-flat3 at the start of m. 2 instead of sounding A-flat3."
-          }
-        ]
+        "tier": 1
       }
     },
     {
@@ -52,14 +108,19 @@
       "verification": {
         "tier": 3,
         "edition": {
-          "name": "Werner Icking, sounding-pitch cello edition (Mutopia #2215)",
+          "name": "Werner Icking, sounding-pitch cello edition (Mutopia #2215) / BGA Vol. 27.1, p. 84",
           "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2215"
         },
         "pending": [
           {
-            "kind": "conversion",
-            "measure": "first pickup and m. 1",
-            "description": "The #2215 direct converter places the forward repeat on the right of its first emitted bar and combines the pickup with the opening polyphonic material. Reconstruct the written bar boundaries before MIDI comparison."
+            "kind": "rhythm",
+            "measure": "pickup",
+            "description": "BGA p. 84 and Mutopia #2219 give a fingered D4 eighth. The #2215 sounding-pitch edition uses a C4 sixteenth."
+          },
+          {
+            "kind": "midi",
+            "measure": "10–11",
+            "description": "The plain closing F2 sixteenth in m. 10 releases 22 ticks early in Mutopia #2215 track 1 (tick 15,434 instead of 15,456 at 384 PPQ). The E-flat4 appoggiatura in m. 11 starts at tick 16,202 and releases at 16,223, immediately before the D4 principal. Intervening sounding notes rule out treating the F2 release as adjacent grace timing."
           }
         ]
       }
@@ -73,14 +134,19 @@
       "verification": {
         "tier": 3,
         "edition": {
-          "name": "Werner Icking, sounding-pitch cello edition (Mutopia #2215)",
+          "name": "Werner Icking, sounding-pitch cello edition (Mutopia #2215) / BGA Vol. 27.1, pp. 84–85",
           "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2215"
         },
         "pending": [
           {
-            "kind": "conversion",
-            "measure": "first pickup and m. 1",
-            "description": "The #2215 direct converter places the forward repeat on the right of its first emitted bar and combines the pickup with the opening chord in 3/2. Confirm the pickup, polyphony and written ornaments in a reproducible conversion."
+            "kind": "midi",
+            "measure": "12",
+            "description": "BGA p. 84 and Mutopia #2219 give separate fingered A-flat3 and G3 notes on the first reprise’s final downbeat. #2215 writes two sounding G3 voices, but its original MIDI collapses them at tick 25,536 (384 PPQ); the 384-tick interval is missing and only the 480-tick tied note remains."
+          },
+          {
+            "kind": "ornament",
+            "measure": "4, 11",
+            "description": "Two early C4 appoggiaturas have positive native holds and shorten the immediately preceding F3 and D4 by 44 ticks. Their anchors and releases are separate from the m. 12 multiplicity failure."
           }
         ]
       }
@@ -158,14 +224,14 @@
       "verification": {
         "tier": 3,
         "edition": {
-          "name": "Werner Icking, sounding-pitch cello edition (Mutopia #2215)",
+          "name": "Werner Icking, sounding-pitch cello edition (Mutopia #2215) / BGA Vol. 27.1, pp. 85–86",
           "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2215"
         },
         "pending": [
           {
-            "kind": "navigation",
-            "measure": "Gavotte II, m. 22",
-            "description": "Mutopia #2215 distributes separate written MIDI references for Gavotte I and II. A joint conversion must verify the tuplets and both sets of repeats, and restore the written return to Gavotte I."
+            "kind": "pitch",
+            "measure": "Gavotte I, first pickup",
+            "description": "BGA p. 85 and Mutopia #2219 give a fingered C3 in the lowest voice. The four-manuscript sounding-pitch comparison also gives C3. Mutopia #2215 and its original MIDI instead give C2. The octave displacement lies below the retuned string."
           }
         ]
       }
