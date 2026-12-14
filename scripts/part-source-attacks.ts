@@ -3,6 +3,7 @@ import { parseMidi, writeMidi } from "midi-file";
 import { soundingNotes, type Attack, type MeasureIR, type NoteEvent, type ScoreIR } from "../src/score-ir.js";
 import { attackKey, compareSourceAttacks, describeMidiDifferences, reconcileShiftedMidiAttacks, verifyCollapsedMidiUnisons,
   type MidiReferenceTiming } from "./source-attacks.js";
+import { verifyPartMidiIntervals, type PartMidiIntervals } from "./part-midi-intervals.js";
 
 export interface PartMidiOrnament {
   anchorTick: number;
@@ -17,6 +18,7 @@ export interface PartMidiBaseline {
   ornaments?: PartMidiOrnament[];
   graceAttacks?: PartMidiGraceAttack[];
   earlyGraceAttacks?: PartMidiEarlyGraceAttack[];
+  exactIntervals?: PartMidiIntervals;
 }
 
 /** Track-local native MIDI ticks measured from the start of the comparison. */
@@ -123,7 +125,7 @@ export function verifyPartMidiAttacks(score: ScoreIR, bytes: Uint8Array, timing:
     }), `Unassigned sounding MIDI track ${index}`);
   }
 
-  for (const { partId, track, attacks, ornaments = [], graceAttacks = [], earlyGraceAttacks = [] } of baselines) {
+  for (const { partId, track, attacks, ornaments = [], graceAttacks = [], earlyGraceAttacks = [], exactIntervals } of baselines) {
     const label = `${partId} vs MIDI track ${track}`;
     assert.ok(tracks[track], `Missing ${label}`);
     const scopedScore = { ...score, measures: score.measures.map((measure) => ({
@@ -132,6 +134,12 @@ export function verifyPartMidiAttacks(score: ScoreIR, bytes: Uint8Array, timing:
     const scopedMidi = Uint8Array.from(writeMidi({ header: { ...header, numTracks: 1 }, tracks: [tracks[track]] }));
     const comparison = compareSourceAttacks(scopedScore, scopedMidi, timing);
     assert.equal([...comparison.scoreAttackCounts.values()].reduce((total, count) => total + count, 0), attacks, label);
+    if (exactIntervals) {
+      assert.ok(!timing.tickRange && !ornaments.length && !graceAttacks.length && !earlyGraceAttacks.length,
+        `Exact held intervals require an uncut reference and one set of notation anchors in ${label}`);
+      verifyPartMidiIntervals(comparison, exactIntervals, label);
+      continue;
+    }
     verifyCollapsedMidiUnisons(comparison, []);
     assert.deepEqual(comparison.reference.redundantNoteOffs, [], `Redundant releases in ${label}`);
     const { remainingScoreOnly, remainingMidiOnly } = reconcilePartGraces(comparison, [...graceAttacks, ...earlyGraceAttacks], label);
