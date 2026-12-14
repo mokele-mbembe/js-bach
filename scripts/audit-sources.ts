@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { DOMParser, onErrorStopParsing } from "@xmldom/xmldom";
 import { importMusicXml, readMxlMusicXml } from "../src/import-mxl.js";
 import { isMovementId, isWorkId } from "../src/work-catalog.js";
-import { readCollapsedMidiUnisons, type CollapsedMidiUnison } from "./source-attack-anchors.js";
+import { midiRepeatModes, readCollapsedMidiUnisons, type CollapsedMidiUnison } from "./source-attack-anchors.js";
 import { compareSourceAttacks, describeMidiDifferences, sharedAttackCountDifferences,
   verifyCollapsedMidiUnisons, type MidiReferenceTiming } from "./source-attacks.js";
 import { downloadSource, verifySourceBytes } from "./source-download.js";
@@ -58,8 +58,8 @@ async function readCandidate(path: string) {
       `Specify a direct MusicXML download or a PDMX selector for ${name}`);
     assert.ok(pdmxSelector(referenceMidi) || (referenceMidi.download && referenceMidi.download !== pdmxMidiUrl),
       `Specify a direct MIDI download or a PDMX selector for ${name}`);
-    assert.ok(referenceMidi.repeatMode === undefined || referenceMidi.repeatMode === "written" || referenceMidi.repeatMode === "performed",
-      `Expected a written or performed MIDI repeat mode for ${name}`);
+    assert.ok(referenceMidi.repeatMode === undefined || midiRepeatModes.includes(referenceMidi.repeatMode),
+      `Expected a supported MIDI repeat mode for ${name}`);
     for (const range of [score.measureRange, referenceMidi.tickRange]) {
       if (range === undefined) continue;
       assert.ok(Array.isArray(range) && range.length === 2 && range.every(Number.isSafeInteger) && range[0] >= 0 && range[0] < range[1],

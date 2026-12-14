@@ -23,7 +23,7 @@
   "attribution": "authentic",
   "survival": "complete",
   "availability": "playable",
-  "defaultMovementId": "sarabanda",
+  "defaultMovementId": "corrente",
   "movements": [
     {
       "id": "bwv1004-allemanda",
@@ -56,25 +56,86 @@
       "movementId": "corrente",
       "kind": "corrente",
       "title": "Corrente",
-      "availability": "unavailable",
-      "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Musemeister #5495876, verits99 #1630656 and mike320 #2459141 (PDMX v9)",
-          "source": "https://zenodo.org/records/15571083"
-        },
-        "pending": [
-          {
-            "kind": "comparison",
-            "measure": "20",
-            "description": "Dörffel p. 28 prints B-natural5, G-sharp5 and A5 in the final triplet of m. 20. Verits99 #1630656 plays D5 instead of A5 with otherwise exact same-edition MIDI. Candidate #2459141 preserves the final A5 but substitutes B-flat5 for the B-natural5."
+      "availability": "playable",
+      "score": {
+        "file": "corrente.mxl",
+        "edition": "PDMX v9, MuseScore #5495876",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/4/5495876.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Musemeister / MuseScore",
+        "sha256": "96f7b8221971991d8f1d01a525e397145adc823b42b790f9cb7192f589418b74",
+        "upstream": "https://musescore.com/user/13502736/scores/5495876",
+        "editionNotes": "Dörffel pp. 28–29 and Bach P 967 (PDF p. 29) support the two 3/4 reprises with A4 and E5 sixteenth pickups, the closing B-natural5, G-sharp5 and A5 triplet in m. 20, and the C-sharp5 trill in m. 44. The reprises close on A3 and D4 at mm. 24 and 54. All 858 principal attacks and 14 additional trill attacks match the original MIDI after excluding a silent pause. Playback follows the written 120 BPM throughout. The reference preserves the native change to 50 BPM at the second reprise's return.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
           },
-          {
-            "kind": "reference",
-            "measure": "second reprise / final release",
-            "description": "The #5495876 original matches the printed m. 20 pitches, but its native MIDI diverges through the second reprise and places a C-sharp4 release at absolute tick 278759, beyond the performed score window ending at 278640. Seek a fresh same-edition export or an independently licensed Corrente pair with both reprises and clean releases."
-          }
-        ]
+          "sources": [
+            {
+              "file": "musemeister-partita.mxl",
+              "sha256": "92c89fa412e2d2cd6d0ae8f6b9c8901833c6fe05b48bd3e680e33c0c43673ffa",
+              "url": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-movements.mjs",
+            "sha256": "338daef2c2cd03ce8302538c6493872b59ca7156cc4a5e05bcde8cf6e87819b8"
+          },
+          "steps": [
+            "Read the locked native PDMX v9 archive member mxl/3/19/QmdfPVfc5VxBwVvSAVHHcGKTcoYxTtJt4kmhXxzxdzvrvq.mxl.",
+            "Select written MusicXML measures [34, 90) and carry over the one-flat key and treble clef.",
+            "Add the movement title. Preserve both pickups, all written notes, ties, voices, rests and repeat markings."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "corrente.reference.mid",
+        "edition": "PDMX v9, MuseScore #5495876",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/4/5495876.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Musemeister / MuseScore",
+        "sha256": "cb3a19d116864f18559e559d534e6f796cdcaebdd9a79e1c303bdac656603472",
+        "upstream": "https://musescore.com/user/13502736/scores/5495876",
+        "typesetter": "Musemeister",
+        "repeatMode": "performed",
+        "conversion": {
+          "tool": {
+            "name": "Node.js with midi-file",
+            "version": "22.23.5 / 1.2.4"
+          },
+          "sources": [
+            {
+              "file": "musemeister-partita.mid",
+              "sha256": "2309207789b9cd9ad7d7082fe395dd6990ccf3050757905e1e2536fc0adba831",
+              "url": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-movements.mjs",
+            "sha256": "338daef2c2cd03ce8302538c6493872b59ca7156cc4a5e05bcde8cf6e87819b8"
+          },
+          "steps": [
+            "Read the locked native PDMX v9 archive member mid/3/19/QmdfPVfc5VxBwVvSAVHHcGKTcoYxTtJt4kmhXxzxdzvrvq.mid.",
+            "Select the 480 PPQ window [123120, 280080). Keep the original meter and tempo from its opening tick and inherit the track name, port and program state.",
+            "Check that no note is held during [235440, 236880) and that its only event is a tempo of 1000000 microseconds per quarter. Remove this 1440-tick pause before the return to the E5 pickup.",
+            "Rebase to zero and preserve every note event through the D4 release at 280079. The result spans 155520 ticks with 872 paired attacks and releases."
+          ]
+        }
+      },
+      "expected": {
+        "measures": 56,
+        "attacks": 858,
+        "collapsedMidiUnisons": [],
+        "realizedOrnamentAttacks": 14
+      },
+      "verification": {
+        "tier": 1
       }
     },
     {
@@ -109,7 +170,7 @@
           ],
           "recipe": {
             "file": "prepare-movements.mjs",
-            "sha256": "e997d26ea73fe64dcb166dd43efe40fe05cfec78f18ee33864dac800785e1bc5"
+            "sha256": "338daef2c2cd03ce8302538c6493872b59ca7156cc4a5e05bcde8cf6e87819b8"
           },
           "steps": [
             "Read the locked native PDMX v9 archive member mxl/3/19/QmdfPVfc5VxBwVvSAVHHcGKTcoYxTtJt4kmhXxzxdzvrvq.mxl.",
@@ -144,7 +205,7 @@
           ],
           "recipe": {
             "file": "prepare-movements.mjs",
-            "sha256": "e997d26ea73fe64dcb166dd43efe40fe05cfec78f18ee33864dac800785e1bc5"
+            "sha256": "338daef2c2cd03ce8302538c6493872b59ca7156cc4a5e05bcde8cf6e87819b8"
           },
           "steps": [
             "Read the locked native PDMX v9 archive member mid/3/19/QmdfPVfc5VxBwVvSAVHHcGKTcoYxTtJt4kmhXxzxdzvrvq.mid.",
@@ -195,7 +256,7 @@
           ],
           "recipe": {
             "file": "prepare-movements.mjs",
-            "sha256": "e997d26ea73fe64dcb166dd43efe40fe05cfec78f18ee33864dac800785e1bc5"
+            "sha256": "338daef2c2cd03ce8302538c6493872b59ca7156cc4a5e05bcde8cf6e87819b8"
           },
           "steps": [
             "Read the locked native PDMX v9 archive member mxl/13/38/QmVqALbYGWWFsLARJshsx8UZpe7gUtWX2NR5wDmqtLZFnE.mxl.",
@@ -231,7 +292,7 @@
           ],
           "recipe": {
             "file": "prepare-movements.mjs",
-            "sha256": "e997d26ea73fe64dcb166dd43efe40fe05cfec78f18ee33864dac800785e1bc5"
+            "sha256": "338daef2c2cd03ce8302538c6493872b59ca7156cc4a5e05bcde8cf6e87819b8"
           },
           "steps": [
             "Read the locked native PDMX v9 archive member mid/13/38/QmVqALbYGWWFsLARJshsx8UZpe7gUtWX2NR5wDmqtLZFnE.mid.",

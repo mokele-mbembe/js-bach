@@ -1,15 +1,16 @@
 import assert from "node:assert/strict";
 import { parseMidi } from "midi-file";
 import { getScoreAttackMultiset, soundingNotes, type Attack, type ScoreIR } from "../src/score-ir.js";
-import { expandWrittenRepeats } from "../src/score-repeats.js";
+import { expandWrittenRepeats, planScoreVisits } from "../src/score-repeats.js";
 import { soleInstrumentsByPart } from "../src/score-ties.js";
-import { attackKey, type CollapsedMidiUnison } from "./source-attack-anchors.js";
+import { sliceScore } from "./score-slice.js";
+import { attackKey, type CollapsedMidiUnison, type midiRepeatModes } from "./source-attack-anchors.js";
 
 export { attackKey } from "./source-attack-anchors.js";
 
 export interface MidiReferenceTiming {
   tickRange?: [start: number, end: number];
-  repeatMode?: "performed" | "written";
+  repeatMode?: typeof midiRepeatModes[number];
 }
 
 export interface ShiftedMidiAttack {
@@ -75,11 +76,38 @@ function readReference(data: Uint8Array, [startTick, endTick]: [number, number] 
     singleNoteStream: noteStreams.size === 1, synchronousTracks: midi.header.format !== 2 };
 }
 
+/** One native MIDI plays both binary dances with reprises, stopping before the editorial return. */
+function beforeDaCapo(written: ScoreIR, performed: ScoreIR) {
+  const ends = written.measures.flatMap(({ repeatEnd }, index) => repeatEnd === 2 ? [index + 1] : []);
+  assert.ok(ends.length === 4 && ends[3] === written.measures.length, "Expected two reprises per dance");
+  const visits: number[] = [];
+  let start = 0;
+  for (const end of ends) {
+    const section = Array.from({ length: end - start }, (_, index) => index + start);
+    visits.push(...section, ...section);
+    start = end;
+  }
+  for (const [index, { navigation }] of written.measures.entries()) {
+    const expected = index + 1 === ends[1] ? [{ kind: "fine" }] :
+      index + 1 === ends[3] ? [{ kind: "dacapo", passes: [2] }] : [];
+    assert.deepEqual(navigation ?? [], expected, `Unexpected dance navigation at written measure ${index + 1}`);
+  }
+  const returnOfI = Array.from({ length: ends[1] }, (_, index) => index);
+  assert.deepEqual(planScoreVisits(written.measures).map(({ measureIndex }) => measureIndex),
+    [...visits, ...returnOfI], "Expected every reprise twice and one unrepeated return of I");
+  return sliceScore(performed, [0, visits.length], "Dances before da capo");
+}
+
 export function compareSourceAttacks(writtenScore: ScoreIR, midi: Uint8Array, { tickRange, repeatMode = "performed" }: MidiReferenceTiming = {}) {
   const performedScore = expandWrittenRepeats(writtenScore);
-  const comparisonScore = repeatMode === "written" ? writtenScore : performedScore;
+  const comparisonScore = repeatMode === "written" ? writtenScore :
+    repeatMode === "before-da-capo" ? beforeDaCapo(writtenScore, performedScore) : performedScore;
   const reference = readReference(midi, tickRange);
   const toMidiTick = (tick: number) => tick * reference.ticksPerQuarter / comparisonScore.ticksPerQuarter;
+  if (repeatMode === "before-da-capo") {
+    const last = comparisonScore.measures.at(-1)!;
+    assert.equal(reference.end, toMidiTick(last.startTick + last.durationTicks), "Native MIDI must cover both repeated dances exactly");
+  }
   const projected = getScoreAttackMultiset(comparisonScore);
   const attacks = projected.map(({ tick, midiPitch }) => ({ tick, midiPitch }));
   const midiGrid = projected.map(({ tick, midiPitch }) => ({ tick: toMidiTick(tick), midiPitch, scoreTick: tick }));
@@ -192,13 +220,18 @@ export function reconcileShiftedMidiAttacks(
   return { remainingScoreOnly, remainingMidiOnly };
 }
 
-export function describeMidiDifferences(score: ScoreIR, toMidiTick: (tick: number) => number, midiOnly: Attack[]) {
+export function describeMidiDifferences(score: ScoreIR, toMidiTick: (tick: number) => number, midiOnly: Attack[],
+  beforeShifts: readonly Attack[] = midiOnly) {
   const graceNotes: Attack[] = [];
   const continuations = new Set<string>();
   const arpeggiatedNotes: { start: number; end: number; midiPitch: number }[] = [];
+  // A written Schleifer has two rising grace notes before the delayed principal.
+  // Limit the match to that exact three-attack sequence. The ordinary grace rule
+  // only covers the first note, which starts on the beat.
+  const slides = new Map<Attack, { measure: string; kind: string; voice: string; start: number; midiPitch: number }>();
   const writtenOrnaments: {
     start: number; end: number; midiPitch: number; partId: string; instrumentId?: string; voice: string; tieStart: boolean;
-    measure: string; kind: string; compound: boolean;
+    measure: string; kind: string; compound: boolean; approachBelow: boolean;
   }[] = [];
   const soleInstruments = soleInstrumentsByPart(score.parts);
   for (const { measure, note, pitch } of soundingNotes(score)) {
@@ -217,6 +250,21 @@ export function describeMidiDifferences(score: ScoreIR, toMidiTick: (tick: numbe
     if (note.notations.some(({ kind }) => kind === "arpeggiate")) {
       arpeggiatedNotes.push({ start: attack.tick, end, midiPitch: attack.midiPitch });
     }
+    if (!note.grace && !note.tieStop && note.notations.some(({ kind }) => kind === "schleifer")) {
+      const graces = [...soundingNotes(score)].filter(({ measure: m, note: n }) => m === measure && n.grace &&
+        n.offsetTicks === note.offsetTicks && n.staff === note.staff && n.voice === note.voice &&
+        n.partId === note.partId && n.instrumentId === note.instrumentId).map((n) => n.pitch);
+      const pitches = [...graces, pitch];
+      if (graces.length === 2 && pitches.slice(1).every((p, i) => p > pitches[i] && p - pitches[i] <= 2)) {
+        const run = beforeShifts.filter((a) => attack.tick <= a.tick && a.tick < end && pitches.includes(a.midiPitch))
+          .sort((a, b) => a.tick - b.tick);
+        if (run.length === 3 && run[0].tick === attack.tick && run[0].tick < run[1].tick && run[1].tick < run[2].tick &&
+            run.every((a, i) => a.midiPitch === pitches[i])) {
+          for (const grace of run.slice(0, 2)) slides.set(grace, { measure: measure.number, kind: "schleifer",
+            voice: note.voice, start: attack.tick, midiPitch: pitch });
+        }
+      }
+    }
     const ornament = note.notations.find(({ kind }) => kind === "trill-mark" || kind === "inverted-mordent" || kind === "mordent" || kind === "turn");
     if (previous) {
       previous.end = end;
@@ -224,20 +272,25 @@ export function describeMidiDifferences(score: ScoreIR, toMidiTick: (tick: numbe
     } else if (ornament) {
       writtenOrnaments.push({ start: attack.tick, end, midiPitch: attack.midiPitch, partId: scope, instrumentId: instrument, voice: note.voice, tieStart: note.tieStart,
         measure: measure.number, kind: ornament.kind,
+        approachBelow: !note.grace && !note.tieStop && ornament.kind === "inverted-mordent" &&
+          ornament.attributes.long === "yes" && ornament.attributes.approach === "below",
         compound: ornament.kind === "turn" || (ornament.kind === "mordent" && ornament.attributes.long === "yes") });
     }
   }
   const differences = midiOnly.map((attack) => {
-    const matches = writtenOrnaments.filter(({ start, end, midiPitch, kind, compound }) => {
+    const matches = writtenOrnaments.filter(({ start, end, midiPitch, kind, compound, approachBelow }) => {
       const interval = attack.midiPitch - midiPitch;
+      const prefix = approachBelow && attack.tick === start && (interval === -1 || interval === -2);
       const neighbor = compound ? Math.abs(interval) <= 2
         : kind === "mordent" ? -2 <= interval && interval <= 0 : 0 <= interval && interval <= 2;
-      return start <= attack.tick && attack.tick < end && neighbor;
+      return start <= attack.tick && attack.tick < end && (neighbor || prefix);
     });
+    const figure = slides.get(attack);
+    const anchored = figure ? [...matches, figure] : matches;
     return {
       attack,
-      ornaments: matches.map(({ measure, kind, voice }) => ({ measure, kind, voice })),
-      ornamentAnchors: matches.map(({ start, midiPitch }) => ({ tick: start, midiPitch })),
+      ornaments: anchored.map(({ measure, kind, voice }) => ({ measure, kind, voice })),
+      ornamentAnchors: anchored.map(({ start, midiPitch }) => ({ tick: start, midiPitch })),
       onBeatGrace: graceNotes.some((note) => note.midiPitch === attack.midiPitch && note.tick === attack.tick),
       earlyGrace: graceNotes.some((note) => note.midiPitch === attack.midiPitch && attack.tick < note.tick
         && note.tick - attack.tick <= toMidiTick(score.ticksPerQuarter) / 2),

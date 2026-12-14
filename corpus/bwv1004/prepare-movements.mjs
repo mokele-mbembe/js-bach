@@ -106,7 +106,7 @@ function prepareScore({ id, title, input, scoreHash, measureCount, range, firstN
   }, { mtime: new Date(2000, 0, 1), level: 9 });
 }
 
-function prepareMidi({ input, midiHash, window: [start, end], firstPitches, nativeAttacks }) {
+function prepareMidi({ id, input, midiHash, window: [start, end], firstPitches, nativeAttacks, pause }) {
   const midi = parseMidi(readLocked(`${input}.mid`, midiHash));
   assert.equal(midi.header.format, 1);
   assert.equal(midi.header.ticksPerBeat, 480);
@@ -118,6 +118,7 @@ function prepareMidi({ input, midiHash, window: [start, end], firstPitches, nati
     const active = new Map();
     let tick = 0;
     let previous = start;
+    let skipped = 0;
     let started = false;
     let port = 0;
     for (const event of track) {
@@ -133,8 +134,21 @@ function prepareMidi({ input, midiHash, window: [start, end], firstPitches, nati
       }
       if (tick >= end || event.type === "endOfTrack") break;
       if (!started) {
+        // The Corrente supplies its own meter and tempo at the pickup.
+        if (id === "corrente") {
+          inherited.delete("timeSignature");
+          inherited.delete("setTempo");
+        }
         result.push(...inherited.values());
         started = true;
+      }
+      if (pause && pause.start <= tick && tick < pause.end) {
+        // The only event between the two passes is the exporter's temporary tempo.
+        assert.equal(active.size, 0);
+        assert.equal(skipped, 0);
+        assert.deepEqual([tick, event.type, event.microsecondsPerBeat], [pause.start, "setTempo", pause.tempo]);
+        skipped = pause.end - pause.start;
+        continue;
       }
       if (event.type === "noteOn" || event.type === "noteOff") {
         const key = `${port}:${event.channel}:${event.noteNumber}`;
@@ -149,11 +163,12 @@ function prepareMidi({ input, midiHash, window: [start, end], firstPitches, nati
           else active.set(key, open - 1);
         }
       }
-      result.push({ ...event, deltaTime: tick - previous });
-      previous = tick;
+      result.push({ ...event, deltaTime: tick - skipped - previous });
+      previous = tick - skipped;
     }
+    assert.equal(skipped, pause ? pause.end - pause.start : 0);
     assert.equal(active.size, 0, `Excerpt of ${input} has an active note at its end`);
-    result.push({ deltaTime: end - previous, type: "endOfTrack", meta: true });
+    result.push({ deltaTime: end - skipped - previous, type: "endOfTrack", meta: true });
     return result;
   });
   assert.equal(attacks, nativeAttacks);
@@ -162,6 +177,14 @@ function prepareMidi({ input, midiHash, window: [start, end], firstPitches, nati
 }
 
 const plans = [
+  {
+    id: "corrente", title: "Corrente", input: "musemeister-partita",
+    scoreHash: "92c89fa412e2d2cd6d0ae8f6b9c8901833c6fe05b48bd3e680e33c0c43673ffa",
+    midiHash: "2309207789b9cd9ad7d7082fe395dd6990ccf3050757905e1e2536fc0adba831",
+    measureCount: 419, range: [34, 90], firstNumber: "0", finalNumber: "54", divisions: "24", beats: "3", beatType: "4",
+    window: [123_120, 280_080], firstPitches: [69], nativeAttacks: 872,
+    pause: { start: 235_440, end: 236_880, tempo: 1_000_000 },
+  },
   {
     id: "sarabanda", title: "Sarabanda", input: "musemeister-partita",
     scoreHash: "92c89fa412e2d2cd6d0ae8f6b9c8901833c6fe05b48bd3e680e33c0c43673ffa",

@@ -21,27 +21,433 @@
   "attribution": "authentic",
   "survival": "complete",
   "availability": "playable",
-  "defaultMovementId": "variation-01",
+  "defaultMovementId": "aria",
   "movements": [
     {
       "id": "bwv988-aria",
       "movementId": "aria",
       "kind": "aria",
       "title": "Aria",
-      "availability": "unavailable",
+      "availability": "playable",
       "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Nuno R. Rodrigues, 2024–25 OpenGoldberg revision (#14014618)",
-          "source": "https://musescore.com/user/27683639/scores/14014618"
-        },
-        "pending": [
+        "tier": 1
+      },
+      "expected": {
+        "measures": 32,
+        "attacks": 391,
+        "collapsedMidiUnisons": [],
+        "graceNotes": 31,
+        "shiftedMidiAttacks": [
           {
-            "kind": "comparison",
-            "measure": "8",
-            "description": "BGA p. 263 confirms both 16-bar reprises, graces in mm. 2 and 4, the m. 6 turn and the m. 11 arpeggio. MIDI plays each reprise once around a silent 1,440-tick bar, while both repeats remain in the MXL. Relative to the exact written grid, 405 principal score attacks and 502 native attacks leave 43 score-only and 140 MIDI-only occurrences. In m. 8, a grace F-sharp4 coincides with a written F-sharp4 and the displaced G4 aligns with a separate G4 voice. The source also has multiple projected tempi at the same point at m. 32. No admitted asset."
+            "scoreTick": 1680,
+            "midiTick": 1800,
+            "midiPitch": 78
+          },
+          {
+            "scoreTick": 1920,
+            "midiTick": 2160,
+            "midiPitch": 74
+          },
+          {
+            "scoreTick": 3360,
+            "midiTick": 3399,
+            "midiPitch": 67
+          },
+          {
+            "scoreTick": 4800,
+            "midiTick": 5040,
+            "midiPitch": 62
+          },
+          {
+            "scoreTick": 7440,
+            "midiTick": 7560,
+            "midiPitch": 72
+          },
+          {
+            "scoreTick": 7680,
+            "midiTick": 7919,
+            "midiPitch": 69
+          },
+          {
+            "scoreTick": 8400,
+            "midiTick": 8430,
+            "midiPitch": 78
+          },
+          {
+            "scoreTick": 9600,
+            "midiTick": 9719,
+            "midiPitch": 81
+          },
+          {
+            "scoreTick": 10560,
+            "midiTick": 11040,
+            "midiPitch": 67
+          },
+          {
+            "scoreTick": 13440,
+            "midiTick": 13476,
+            "midiPitch": 54
+          },
+          {
+            "scoreTick": 14400,
+            "midiTick": 14418,
+            "midiPitch": 67
+          },
+          {
+            "scoreTick": 14400,
+            "midiTick": 14455,
+            "midiPitch": 71
+          },
+          {
+            "scoreTick": 14400,
+            "midiTick": 14492,
+            "midiPitch": 76
+          },
+          {
+            "scoreTick": 14400,
+            "midiTick": 14526,
+            "midiPitch": 79
+          },
+          {
+            "scoreTick": 14880,
+            "midiTick": 14927,
+            "midiPitch": 79
+          },
+          {
+            "scoreTick": 16080,
+            "midiTick": 16200,
+            "midiPitch": 76
+          },
+          {
+            "scoreTick": 16320,
+            "midiTick": 16596,
+            "midiPitch": 73
+          },
+          {
+            "scoreTick": 19440,
+            "midiTick": 19560,
+            "midiPitch": 73
+          },
+          {
+            "scoreTick": 21600,
+            "midiTick": 21720,
+            "midiPitch": 74
+          },
+          {
+            "scoreTick": 22080,
+            "midiTick": 22560,
+            "midiPitch": 74
+          },
+          {
+            "scoreTick": 23520,
+            "midiTick": 23551,
+            "midiPitch": 69
+          },
+          {
+            "scoreTick": 24480,
+            "midiTick": 24600,
+            "midiPitch": 74
+          },
+          {
+            "scoreTick": 24720,
+            "midiTick": 24840,
+            "midiPitch": 71
+          },
+          {
+            "scoreTick": 24960,
+            "midiTick": 25440,
+            "midiPitch": 67
+          },
+          {
+            "scoreTick": 25920,
+            "midiTick": 26039,
+            "midiPitch": 76
+          },
+          {
+            "scoreTick": 26400,
+            "midiTick": 26640,
+            "midiPitch": 76
+          },
+          {
+            "scoreTick": 26880,
+            "midiTick": 26916,
+            "midiPitch": 66
+          },
+          {
+            "scoreTick": 27840,
+            "midiTick": 28320,
+            "midiPitch": 75
+          },
+          {
+            "scoreTick": 28800,
+            "midiTick": 28908,
+            "midiPitch": 79
+          },
+          {
+            "scoreTick": 29280,
+            "midiTick": 29322,
+            "midiPitch": 55
+          },
+          {
+            "scoreTick": 29280,
+            "midiTick": 29520,
+            "midiPitch": 76
+          },
+          {
+            "scoreTick": 30720,
+            "midiTick": 30762,
+            "midiPitch": 55
+          },
+          {
+            "scoreTick": 30720,
+            "midiTick": 30960,
+            "midiPitch": 76
+          },
+          {
+            "scoreTick": 32160,
+            "midiTick": 32280,
+            "midiPitch": 75
+          },
+          {
+            "scoreTick": 32400,
+            "midiTick": 32482,
+            "midiPitch": 81
+          },
+          {
+            "scoreTick": 33120,
+            "midiTick": 33239,
+            "midiPitch": 76
+          },
+          {
+            "scoreTick": 33600,
+            "midiTick": 33840,
+            "midiPitch": 76
+          },
+          {
+            "scoreTick": 34800,
+            "midiTick": 34920,
+            "midiPitch": 72
+          },
+          {
+            "scoreTick": 35040,
+            "midiTick": 35279,
+            "midiPitch": 69
+          },
+          {
+            "scoreTick": 36480,
+            "midiTick": 36600,
+            "midiPitch": 50
+          },
+          {
+            "scoreTick": 36480,
+            "midiTick": 36719,
+            "midiPitch": 67
+          },
+          {
+            "scoreTick": 45600,
+            "midiTick": 45840,
+            "midiPitch": 67
           }
-        ]
+        ],
+        "midiOnlyAttacks": [
+          {
+            "tick": 1680,
+            "midiPitch": 79
+          },
+          {
+            "tick": 1920,
+            "midiPitch": 76
+          },
+          {
+            "tick": 4800,
+            "midiPitch": 64
+          },
+          {
+            "tick": 7440,
+            "midiPitch": 74
+          },
+          {
+            "tick": 7680,
+            "midiPitch": 71
+          },
+          {
+            "tick": 9600,
+            "midiPitch": 72
+          },
+          {
+            "tick": 16080,
+            "midiPitch": 78
+          },
+          {
+            "tick": 19440,
+            "midiPitch": 74
+          },
+          {
+            "tick": 21600,
+            "midiPitch": 73
+          },
+          {
+            "tick": 22080,
+            "midiPitch": 73
+          },
+          {
+            "tick": 24480,
+            "midiPitch": 76
+          },
+          {
+            "tick": 24720,
+            "midiPitch": 72
+          },
+          {
+            "tick": 24960,
+            "midiPitch": 69
+          },
+          {
+            "tick": 25920,
+            "midiPitch": 78
+          },
+          {
+            "tick": 27840,
+            "midiPitch": 76
+          },
+          {
+            "tick": 29280,
+            "midiPitch": 78
+          },
+          {
+            "tick": 30720,
+            "midiPitch": 75
+          },
+          {
+            "tick": 32160,
+            "midiPitch": 76
+          },
+          {
+            "tick": 33120,
+            "midiPitch": 78
+          },
+          {
+            "tick": 33600,
+            "midiPitch": 75
+          },
+          {
+            "tick": 34800,
+            "midiPitch": 74
+          },
+          {
+            "tick": 35040,
+            "midiPitch": 71
+          },
+          {
+            "tick": 36480,
+            "midiPitch": 52
+          },
+          {
+            "tick": 36480,
+            "midiPitch": 69
+          },
+          {
+            "tick": 45600,
+            "midiPitch": 66
+          }
+        ],
+        "realizedOrnamentAttacks": 78
+      },
+      "score": {
+        "file": "aria.mxl",
+        "edition": "Nuno R. Rodrigues, 2024–25 OpenGoldberg revision (#14014618)",
+        "source": "https://musescore.com/user/27683639/scores/14014618",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Nuno R. Rodrigues, based on Werner Schweer and the OpenGoldberg Variations team",
+        "upstream": "https://musescore.com/user/27683639/scores/14014618",
+        "sha256": "b16ed544a8a250bfd82ba1badd0357f22854e3718f84e82698af28ed1840b2e4",
+        "editionNotes": "BGA p. 263 shows the 3/4 Aria and repeats after mm. 16 and 32. The final duplicate 46 BPM at beat 3 in m. 32 is superseded by 22 BPM in both the native project and MIDI. In mm. 8, 12 and 19 the hidden second voice realizes the ornament in the visible line. Its two intervals exactly fill each visible principal. The original nine Symbol glyphs and their Events account for the compound mordents, upper shakes and slides. The arpeggio and ornament overlap in m. 11 is verified from the native releases. Original MusicXML, native project and MIDI archived together on 2026-12-04.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "musescore-14014618.mxl",
+              "sha256": "5b86e7b1c6f00fc8c8887cfdd433c7ce08393477fa3b12d858ba49f6f7c43415",
+              "url": "https://s3w.musescore.com/musescore.scoredata/g/c0803da7abaabdfc54505f285979ff0871cc2234/score.mxl"
+            },
+            {
+              "file": "musescore-14014618.mscz",
+              "sha256": "9290688a38b566001383a199713985dedbd06400c5c127977e34f92570913b9e",
+              "url": "https://s3w.musescore.com/musescore.scoredata/score/8/1/6/14014618/score_57752594_65b1111fa994ac3db5753adf10c3bcfab1f92b7f.mscz",
+              "archiveMember": {
+                "file": "score-018b2cdb46aacfa8d2e71c60d714fb1d.mscx",
+                "sha256": "1fba6494b49ef3ff9ef32554cae10e5de3054d5b82b0a9d763709a4b3079a3bb"
+              }
+            },
+            {
+              "file": "musescore-14014618.mid",
+              "sha256": "7e7596173c81af7af91ccbabb9cd99d3eb0f2b32e7a8e62256f9779302d324c8",
+              "url": "https://s3w.musescore.com/musescore.scoredata/g/c0803da7abaabdfc54505f285979ff0871cc2234/score.mid"
+            },
+            {
+              "file": "musescore-muted-notes.mjs",
+              "sha256": "80c70b40195f678baf1405fa290be6103aeef0d3ba688885c60e04fbb7d15566",
+              "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-muted-notes.mjs"
+            },
+            {
+              "file": "musescore-14014618-audit.json",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
+              "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-musescore-movements.mjs",
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
+          },
+          "steps": [
+            "Select original zero-based measure range [0, 32) on the first manual. Check that the other manual contains no notes or directions. Preserve both written repeats and the local tempo map.",
+            "In mm. 8, 12 and 19, retain the visible ornaments after matching each silent marked principal to its full-duration hidden realization. Exclude only the six corresponding hidden metered noteheads from playback.",
+            "Restore the nine missing native Symbol marks at verified pitches and voices. Check each offset tempo against the original MIDI. At m. 32 beat 3 preserve 22 BPM, the last of the two coincident tempo directions and the one confirmed by MIDI."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "aria.reference.mid",
+        "edition": "Nuno R. Rodrigues, 2024–25 OpenGoldberg revision (#14014618)",
+        "source": "https://musescore.com/user/27683639/scores/14014618",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Nuno R. Rodrigues, based on Werner Schweer and the OpenGoldberg Variations team",
+        "typesetter": "Nuno R. Rodrigues / MuseScore",
+        "sha256": "82cb722101528ff850f7334ef0a8184a4d64fdfb97b5677d4427b87e3a47dcd1",
+        "repeatMode": "written",
+        "engraving": "Native MIDI plays each written reprise once. Its musical note and release messages are retained in the corresponding source archive.",
+        "conversion": {
+          "tool": {
+            "name": "midi-file",
+            "version": "1.2.4"
+          },
+          "sources": [
+            {
+              "file": "musescore-14014618.mid",
+              "sha256": "7e7596173c81af7af91ccbabb9cd99d3eb0f2b32e7a8e62256f9779302d324c8",
+              "url": "https://s3w.musescore.com/musescore.scoredata/g/c0803da7abaabdfc54505f285979ff0871cc2234/score.mid"
+            },
+            {
+              "file": "musescore-14014618-audit.json",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
+              "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-musescore-movements.mjs",
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
+          },
+          "steps": [
+            "Keep all four native MIDI tracks. Join the written-order windows [0, 23040) and [24480, 47520) at 480 PPQ. Confirm no note message lies in the removed separators.",
+            "Preserve all 502 attacks and 502 releases, including the m. 11 arpeggio, the upper-voice ornament and the eight paired unisons."
+          ]
+        }
       }
     },
     {
@@ -91,18 +497,18 @@
             },
             {
               "file": "musescore-muted-notes.mjs",
-              "sha256": "8636c986aa0f8d25257ab886ccf922857b7407d5f754ecd2e9a40be868879194",
+              "sha256": "80c70b40195f678baf1405fa290be6103aeef0d3ba688885c60e04fbb7d15566",
               "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-muted-notes.mjs"
             },
             {
               "file": "musescore-14014618-audit.json",
-              "sha256": "fa163ba1797e40e9cc9219c5a889dd4eb47866b88444383e8128cfb67aafd332",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
               "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
             }
           ],
           "recipe": {
             "file": "prepare-musescore-movements.mjs",
-            "sha256": "beb010e94f840157ab162fd46e605142957534d4a04d655441c4062c62065c79"
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
           },
           "steps": [
             "Select original zero-based measure range [32, 64) and restore inherited scoped attributes.",
@@ -135,13 +541,13 @@
             },
             {
               "file": "musescore-14014618-audit.json",
-              "sha256": "fa163ba1797e40e9cc9219c5a889dd4eb47866b88444383e8128cfb67aafd332",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
               "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
             }
           ],
           "recipe": {
             "file": "prepare-musescore-movements.mjs",
-            "sha256": "beb010e94f840157ab162fd46e605142957534d4a04d655441c4062c62065c79"
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
           },
           "steps": [
             "Keep all four native MIDI tracks and join the written-order note-event windows [48960, 72000) and [73440, 96480) at 480 PPQ.",
@@ -223,18 +629,18 @@
             },
             {
               "file": "musescore-muted-notes.mjs",
-              "sha256": "8636c986aa0f8d25257ab886ccf922857b7407d5f754ecd2e9a40be868879194",
+              "sha256": "80c70b40195f678baf1405fa290be6103aeef0d3ba688885c60e04fbb7d15566",
               "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-muted-notes.mjs"
             },
             {
               "file": "musescore-14014618-audit.json",
-              "sha256": "fa163ba1797e40e9cc9219c5a889dd4eb47866b88444383e8128cfb67aafd332",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
               "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
             }
           ],
           "recipe": {
             "file": "prepare-musescore-movements.mjs",
-            "sha256": "beb010e94f840157ab162fd46e605142957534d4a04d655441c4062c62065c79"
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
           },
           "steps": [
             "Select original zero-based measure range [98, 114) and restore inherited scoped attributes.",
@@ -267,13 +673,13 @@
             },
             {
               "file": "musescore-14014618-audit.json",
-              "sha256": "fa163ba1797e40e9cc9219c5a889dd4eb47866b88444383e8128cfb67aafd332",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
               "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
             }
           ],
           "recipe": {
             "file": "prepare-musescore-movements.mjs",
-            "sha256": "beb010e94f840157ab162fd46e605142957534d4a04d655441c4062c62065c79"
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
           },
           "steps": [
             "Keep all four native MIDI tracks and join the written-order note-event windows [132000, 155040) and [157920, 180960) at 480 PPQ.",
@@ -355,18 +761,18 @@
             },
             {
               "file": "musescore-muted-notes.mjs",
-              "sha256": "8636c986aa0f8d25257ab886ccf922857b7407d5f754ecd2e9a40be868879194",
+              "sha256": "80c70b40195f678baf1405fa290be6103aeef0d3ba688885c60e04fbb7d15566",
               "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-muted-notes.mjs"
             },
             {
               "file": "musescore-14014618-audit.json",
-              "sha256": "fa163ba1797e40e9cc9219c5a889dd4eb47866b88444383e8128cfb67aafd332",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
               "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
             }
           ],
           "recipe": {
             "file": "prepare-musescore-movements.mjs",
-            "sha256": "beb010e94f840157ab162fd46e605142957534d4a04d655441c4062c62065c79"
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
           },
           "steps": [
             "Select original zero-based measure range [148, 180) and restore inherited scoped attributes.",
@@ -399,13 +805,13 @@
             },
             {
               "file": "musescore-14014618-audit.json",
-              "sha256": "fa163ba1797e40e9cc9219c5a889dd4eb47866b88444383e8128cfb67aafd332",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
               "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
             }
           ],
           "recipe": {
             "file": "prepare-musescore-movements.mjs",
-            "sha256": "beb010e94f840157ab162fd46e605142957534d4a04d655441c4062c62065c79"
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
           },
           "steps": [
             "Keep all four native MIDI tracks and join the written-order note-event windows [206160, 229200) and [230640, 253680) at 480 PPQ.",
@@ -588,20 +994,130 @@
       "movementId": "variation-08",
       "kind": "variation",
       "title": "Variation 8",
-      "availability": "unavailable",
+      "availability": "playable",
       "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Nuno R. Rodrigues, 2024–25 OpenGoldberg revision (#14014618)",
-          "source": "https://musescore.com/user/27683639/scores/14014618"
-        },
-        "pending": [
+        "tier": 1
+      },
+      "score": {
+        "file": "variation-08.mxl",
+        "edition": "Nuno R. Rodrigues, 2024–25 OpenGoldberg revision (#14014618)",
+        "source": "https://musescore.com/user/27683639/scores/14014618",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Nuno R. Rodrigues, based on Werner Schweer and the OpenGoldberg Variations team",
+        "upstream": "https://musescore.com/user/27683639/scores/14014618",
+        "sha256": "9b8d44a3afa947e5408e5bc218126937d436b1ff8bc8df2e8d4577e8f7265bc1",
+        "editionNotes": "The revised two-manual score preserves D4 in m. 3 at +120, A4 against C-sharp5 in m. 12 at +240 and F-sharp3 against A3 in m. 31 at +1320. In mm. 17–32 both manuals play the lower line. All 154 duplicate attacks and releases are retained. Four same-channel unisons release one MIDI key immediately while the other copy sustains the full sixteenth. The m. 24 upper ornament and grace account for both shifted principals and all four extra attacks. The original web MusicXML, native project and MIDI were downloaded together on 2026-12-04.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "musescore-14014618.mxl",
+              "sha256": "5b86e7b1c6f00fc8c8887cfdd433c7ce08393477fa3b12d858ba49f6f7c43415",
+              "url": "https://s3w.musescore.com/musescore.scoredata/g/c0803da7abaabdfc54505f285979ff0871cc2234/score.mxl"
+            },
+            {
+              "file": "musescore-14014618.mscz",
+              "sha256": "9290688a38b566001383a199713985dedbd06400c5c127977e34f92570913b9e",
+              "url": "https://s3w.musescore.com/musescore.scoredata/score/8/1/6/14014618/score_57752594_65b1111fa994ac3db5753adf10c3bcfab1f92b7f.mscz",
+              "archiveMember": {
+                "file": "score-018b2cdb46aacfa8d2e71c60d714fb1d.mscx",
+                "sha256": "1fba6494b49ef3ff9ef32554cae10e5de3054d5b82b0a9d763709a4b3079a3bb"
+              }
+            },
+            {
+              "file": "musescore-14014618.mid",
+              "sha256": "7e7596173c81af7af91ccbabb9cd99d3eb0f2b32e7a8e62256f9779302d324c8",
+              "url": "https://s3w.musescore.com/musescore.scoredata/g/c0803da7abaabdfc54505f285979ff0871cc2234/score.mid"
+            },
+            {
+              "file": "musescore-muted-notes.mjs",
+              "sha256": "80c70b40195f678baf1405fa290be6103aeef0d3ba688885c60e04fbb7d15566",
+              "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-muted-notes.mjs"
+            },
+            {
+              "file": "musescore-14014618-audit.json",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
+              "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-musescore-movements.mjs",
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
+          },
+          "steps": [
+            "Select original zero-based measure range [248, 280) and restore inherited scoped attributes.",
+            "Match the original MuseScore playback flags by written onset, duration, pitch, staff and voice. Remove 145 disabled duplicate noteheads while preserving both manual parts and all enabled notes.",
+            "Restore playback scope to offset tempo directions after checking the absolute tempo against native MIDI. Preserve written repeats and rename the movement."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "variation-08.reference.mid",
+        "edition": "Nuno R. Rodrigues, 2024–25 OpenGoldberg revision (#14014618)",
+        "source": "https://musescore.com/user/27683639/scores/14014618",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Nuno R. Rodrigues, based on Werner Schweer and the OpenGoldberg Variations team",
+        "typesetter": "Nuno R. Rodrigues / MuseScore",
+        "sha256": "8e2dc09fe37f7a47eda27e049e27fbbe7aac52187b99493257b72ba417c94847",
+        "repeatMode": "written",
+        "engraving": "Native MIDI plays each written reprise once. Its musical note and release messages are retained in the corresponding source archive.",
+        "conversion": {
+          "tool": {
+            "name": "midi-file",
+            "version": "1.2.4"
+          },
+          "sources": [
+            {
+              "file": "musescore-14014618.mid",
+              "sha256": "7e7596173c81af7af91ccbabb9cd99d3eb0f2b32e7a8e62256f9779302d324c8",
+              "url": "https://s3w.musescore.com/musescore.scoredata/g/c0803da7abaabdfc54505f285979ff0871cc2234/score.mid"
+            },
+            {
+              "file": "musescore-14014618-audit.json",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
+              "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-musescore-movements.mjs",
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
+          },
+          "steps": [
+            "Keep all four native MIDI tracks and join the written-order note-event windows [326400, 349440) and [350880, 373920) at 480 PPQ.",
+            "Remove only silent separators and rebase the timing. Keep every note attack and release in the movement, including its physical occurrence count."
+          ]
+        }
+      },
+      "expected": {
+        "measures": 32,
+        "attacks": 638,
+        "collapsedMidiUnisons": [],
+        "graceNotes": 1,
+        "shiftedMidiAttacks": [
           {
-            "kind": "comparison",
-            "measure": "24",
-            "description": "BGA pp. 272–273 specifies two manuals and D4 at +120 in m. 3, corrected in the revision. In native reprise A [326400,349440), only Manual 1 carries the lower line. In B [350880,373920) both manuals sound exact copies of that line, 154 identical onset packets and 154 matching releases, including velocity. Keeping one printed line would require explicit intra-movement routing and reconciliation of the two remaining grace/trill shifts in m. 24."
+            "scoreTick": 33120,
+            "midiTick": 33150,
+            "midiPitch": 79
+          },
+          {
+            "scoreTick": 34080,
+            "midiTick": 34320,
+            "midiPitch": 64
           }
-        ]
+        ],
+        "midiOnlyAttacks": [
+          {
+            "tick": 34080,
+            "midiPitch": 66
+          }
+        ],
+        "realizedOrnamentAttacks": 3
       }
     },
     {
@@ -651,18 +1167,18 @@
             },
             {
               "file": "musescore-muted-notes.mjs",
-              "sha256": "8636c986aa0f8d25257ab886ccf922857b7407d5f754ecd2e9a40be868879194",
+              "sha256": "80c70b40195f678baf1405fa290be6103aeef0d3ba688885c60e04fbb7d15566",
               "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-muted-notes.mjs"
             },
             {
               "file": "musescore-14014618-audit.json",
-              "sha256": "fa163ba1797e40e9cc9219c5a889dd4eb47866b88444383e8128cfb67aafd332",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
               "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
             }
           ],
           "recipe": {
             "file": "prepare-musescore-movements.mjs",
-            "sha256": "beb010e94f840157ab162fd46e605142957534d4a04d655441c4062c62065c79"
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
           },
           "steps": [
             "Select original zero-based measure range [280, 296) and restore inherited scoped attributes.",
@@ -695,13 +1211,13 @@
             },
             {
               "file": "musescore-14014618-audit.json",
-              "sha256": "fa163ba1797e40e9cc9219c5a889dd4eb47866b88444383e8128cfb67aafd332",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
               "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
             }
           ],
           "recipe": {
             "file": "prepare-musescore-movements.mjs",
-            "sha256": "beb010e94f840157ab162fd46e605142957534d4a04d655441c4062c62065c79"
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
           },
           "steps": [
             "Keep all four native MIDI tracks and join the written-order note-event windows [375840, 391200) and [391200, 406560) at 480 PPQ.",
@@ -759,20 +1275,273 @@
       "movementId": "variation-10",
       "kind": "variation",
       "title": "Variation 10 — Fughetta",
-      "availability": "unavailable",
+      "availability": "playable",
       "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Nuno R. Rodrigues, 2024–25 OpenGoldberg revision (#14014618)",
-          "source": "https://musescore.com/user/27683639/scores/14014618"
-        },
-        "pending": [
+        "tier": 1
+      },
+      "score": {
+        "file": "variation-10.mxl",
+        "edition": "Nuno R. Rodrigues, 2024–25 OpenGoldberg revision (#14014618)",
+        "source": "https://musescore.com/user/27683639/scores/14014618",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Nuno R. Rodrigues, based on Werner Schweer and the OpenGoldberg Variations team",
+        "upstream": "https://musescore.com/user/27683639/scores/14014618",
+        "sha256": "4d29e20ce4de87bf5043537fda385a0b95d63a45167e445857155491c350b43a",
+        "editionNotes": "BGA p. 274 specifies one manual and cut time. The revised m. 8 preserves the independent A3 at +480. Both digital manuals sound the same music on separate tracks. Each preserves 322 written attacks, with 16 shifted principals and 74 extra ornament attacks. The two voices at each unison in mm. 11, 15, 23, 30 and 32 share a MIDI channel. Each pair has one zero-length event and one release a tick before the later written end. The score preserves both written durations. The original web MusicXML, native project and MIDI were downloaded together on 2026-12-04.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "musescore-14014618.mxl",
+              "sha256": "5b86e7b1c6f00fc8c8887cfdd433c7ce08393477fa3b12d858ba49f6f7c43415",
+              "url": "https://s3w.musescore.com/musescore.scoredata/g/c0803da7abaabdfc54505f285979ff0871cc2234/score.mxl"
+            },
+            {
+              "file": "musescore-14014618.mscz",
+              "sha256": "9290688a38b566001383a199713985dedbd06400c5c127977e34f92570913b9e",
+              "url": "https://s3w.musescore.com/musescore.scoredata/score/8/1/6/14014618/score_57752594_65b1111fa994ac3db5753adf10c3bcfab1f92b7f.mscz",
+              "archiveMember": {
+                "file": "score-018b2cdb46aacfa8d2e71c60d714fb1d.mscx",
+                "sha256": "1fba6494b49ef3ff9ef32554cae10e5de3054d5b82b0a9d763709a4b3079a3bb"
+              }
+            },
+            {
+              "file": "musescore-14014618.mid",
+              "sha256": "7e7596173c81af7af91ccbabb9cd99d3eb0f2b32e7a8e62256f9779302d324c8",
+              "url": "https://s3w.musescore.com/musescore.scoredata/g/c0803da7abaabdfc54505f285979ff0871cc2234/score.mid"
+            },
+            {
+              "file": "musescore-muted-notes.mjs",
+              "sha256": "80c70b40195f678baf1405fa290be6103aeef0d3ba688885c60e04fbb7d15566",
+              "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-muted-notes.mjs"
+            },
+            {
+              "file": "musescore-14014618-audit.json",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
+              "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-musescore-movements.mjs",
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
+          },
+          "steps": [
+            "Select original zero-based measure range [296, 328) and restore inherited scoped attributes.",
+            "Match the original MuseScore playback flags by written onset, duration, pitch, staff and voice. Preserve both sounding manual copies and all their enabled notes.",
+            "Restore playback scope to offset tempo directions after checking the absolute tempo against native MIDI. Preserve written repeats and rename the movement."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "variation-10.reference.mid",
+        "edition": "Nuno R. Rodrigues, 2024–25 OpenGoldberg revision (#14014618)",
+        "source": "https://musescore.com/user/27683639/scores/14014618",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Nuno R. Rodrigues, based on Werner Schweer and the OpenGoldberg Variations team",
+        "typesetter": "Nuno R. Rodrigues / MuseScore",
+        "sha256": "01e35543fdf7ea63f78d0f3a6a11ff45907d1e7ba3e25dd78a33e81e318e8f76",
+        "repeatMode": "written",
+        "engraving": "Native MIDI plays each written reprise once. Its musical note and release messages are retained in the corresponding source archive.",
+        "conversion": {
+          "tool": {
+            "name": "midi-file",
+            "version": "1.2.4"
+          },
+          "sources": [
+            {
+              "file": "musescore-14014618.mid",
+              "sha256": "7e7596173c81af7af91ccbabb9cd99d3eb0f2b32e7a8e62256f9779302d324c8",
+              "url": "https://s3w.musescore.com/musescore.scoredata/g/c0803da7abaabdfc54505f285979ff0871cc2234/score.mid"
+            },
+            {
+              "file": "musescore-14014618-audit.json",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
+              "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-musescore-movements.mjs",
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
+          },
+          "steps": [
+            "Keep all four native MIDI tracks and join the written-order note-event windows [408480, 439200) and [439200, 469920) at 480 PPQ.",
+            "Remove only silent separators and rebase the timing. Keep every note attack and release in the movement, including its physical occurrence count."
+          ]
+        }
+      },
+      "expected": {
+        "measures": 32,
+        "attacks": 317,
+        "collapsedMidiUnisons": [],
+        "shiftedMidiAttacks": [
           {
-            "kind": "comparison",
-            "measure": "8",
-            "description": "BGA p. 274 specifies the cut-time Fughetta for one manual and the distinct A3 at +480 in m. 8; the revised written score preserves the beat. Both native manual pairs are fully sounding byte-equivalent note signatures, 396 attack/release pairs each with identical pitch, onset, duration and velocity. The two printed part copies are also exact. Each written manual’s 322 occurrences requires 16 ornament shifts and 74 extra ornament onsets; accepting a single printed manual would require a separately documented editorial projection to remove the other sounding realization."
+            "scoreTick": 960,
+            "midiTick": 1079,
+            "midiPitch": 55
+          },
+          {
+            "scoreTick": 960,
+            "midiTick": 1079,
+            "midiPitch": 55
+          },
+          {
+            "scoreTick": 5760,
+            "midiTick": 5856,
+            "midiPitch": 54
+          },
+          {
+            "scoreTick": 5760,
+            "midiTick": 5856,
+            "midiPitch": 54
+          },
+          {
+            "scoreTick": 8640,
+            "midiTick": 8759,
+            "midiPitch": 62
+          },
+          {
+            "scoreTick": 8640,
+            "midiTick": 8759,
+            "midiPitch": 62
+          },
+          {
+            "scoreTick": 13440,
+            "midiTick": 13536,
+            "midiPitch": 59
+          },
+          {
+            "scoreTick": 13440,
+            "midiTick": 13536,
+            "midiPitch": 59
+          },
+          {
+            "scoreTick": 16320,
+            "midiTick": 16439,
+            "midiPitch": 79
+          },
+          {
+            "scoreTick": 16320,
+            "midiTick": 16439,
+            "midiPitch": 79
+          },
+          {
+            "scoreTick": 21120,
+            "midiTick": 21216,
+            "midiPitch": 73
+          },
+          {
+            "scoreTick": 21120,
+            "midiTick": 21216,
+            "midiPitch": 73
+          },
+          {
+            "scoreTick": 24000,
+            "midiTick": 24119,
+            "midiPitch": 69
+          },
+          {
+            "scoreTick": 24000,
+            "midiTick": 24119,
+            "midiPitch": 69
+          },
+          {
+            "scoreTick": 28800,
+            "midiTick": 28860,
+            "midiPitch": 66
+          },
+          {
+            "scoreTick": 28800,
+            "midiTick": 28860,
+            "midiPitch": 66
+          },
+          {
+            "scoreTick": 31680,
+            "midiTick": 31799,
+            "midiPitch": 78
+          },
+          {
+            "scoreTick": 31680,
+            "midiTick": 31799,
+            "midiPitch": 78
+          },
+          {
+            "scoreTick": 36480,
+            "midiTick": 36540,
+            "midiPitch": 75
+          },
+          {
+            "scoreTick": 36480,
+            "midiTick": 36540,
+            "midiPitch": 75
+          },
+          {
+            "scoreTick": 39360,
+            "midiTick": 39479,
+            "midiPitch": 71
+          },
+          {
+            "scoreTick": 39360,
+            "midiTick": 39479,
+            "midiPitch": 71
+          },
+          {
+            "scoreTick": 44160,
+            "midiTick": 44220,
+            "midiPitch": 67
+          },
+          {
+            "scoreTick": 44160,
+            "midiTick": 44220,
+            "midiPitch": 67
+          },
+          {
+            "scoreTick": 47040,
+            "midiTick": 47159,
+            "midiPitch": 49
+          },
+          {
+            "scoreTick": 47040,
+            "midiTick": 47159,
+            "midiPitch": 49
+          },
+          {
+            "scoreTick": 51840,
+            "midiTick": 51900,
+            "midiPitch": 54
+          },
+          {
+            "scoreTick": 51840,
+            "midiTick": 51900,
+            "midiPitch": 54
+          },
+          {
+            "scoreTick": 54720,
+            "midiTick": 54839,
+            "midiPitch": 62
+          },
+          {
+            "scoreTick": 54720,
+            "midiTick": 54839,
+            "midiPitch": 62
+          },
+          {
+            "scoreTick": 59520,
+            "midiTick": 59580,
+            "midiPitch": 59
+          },
+          {
+            "scoreTick": 59520,
+            "midiTick": 59580,
+            "midiPitch": 59
           }
-        ]
+        ],
+        "realizedOrnamentAttacks": 74
       }
     },
     {
@@ -780,20 +1549,143 @@
       "movementId": "variation-11",
       "kind": "variation",
       "title": "Variation 11",
-      "availability": "unavailable",
+      "availability": "playable",
       "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Nuno R. Rodrigues, 2024–25 OpenGoldberg revision (#14014618)",
-          "source": "https://musescore.com/user/27683639/scores/14014618"
-        },
-        "pending": [
+        "tier": 1
+      },
+      "score": {
+        "file": "variation-11.mxl",
+        "edition": "Nuno R. Rodrigues, 2024–25 OpenGoldberg revision (#14014618)",
+        "source": "https://musescore.com/user/27683639/scores/14014618",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Nuno R. Rodrigues, based on Werner Schweer and the OpenGoldberg Variations team",
+        "upstream": "https://musescore.com/user/27683639/scores/14014618",
+        "sha256": "dc091f986db94a5b700e601405da018329818aa4abdb85ce14830448b3717308",
+        "editionNotes": "The BGA comparison on pp. 274–275 identifies the 12/16 meter, G4 figures in mm. 5–7, tied D5 figures in mm. 13–15 and separate E5 in m. 15 at +840. The revision retains all six ties and this E5. Native MIDI routes the G4 ornaments to track 3 and the D5 ornaments to track 0. In mm. 6, 7, 14 and 15 the MuseScore project explicitly programs the lower approaches and releases before the tie continuations. Playback keeps the written ties. The original web MusicXML, native project and MIDI were downloaded together on 2026-12-04.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "musescore-14014618.mxl",
+              "sha256": "5b86e7b1c6f00fc8c8887cfdd433c7ce08393477fa3b12d858ba49f6f7c43415",
+              "url": "https://s3w.musescore.com/musescore.scoredata/g/c0803da7abaabdfc54505f285979ff0871cc2234/score.mxl"
+            },
+            {
+              "file": "musescore-14014618.mscz",
+              "sha256": "9290688a38b566001383a199713985dedbd06400c5c127977e34f92570913b9e",
+              "url": "https://s3w.musescore.com/musescore.scoredata/score/8/1/6/14014618/score_57752594_65b1111fa994ac3db5753adf10c3bcfab1f92b7f.mscz",
+              "archiveMember": {
+                "file": "score-018b2cdb46aacfa8d2e71c60d714fb1d.mscx",
+                "sha256": "1fba6494b49ef3ff9ef32554cae10e5de3054d5b82b0a9d763709a4b3079a3bb"
+              }
+            },
+            {
+              "file": "musescore-14014618.mid",
+              "sha256": "7e7596173c81af7af91ccbabb9cd99d3eb0f2b32e7a8e62256f9779302d324c8",
+              "url": "https://s3w.musescore.com/musescore.scoredata/g/c0803da7abaabdfc54505f285979ff0871cc2234/score.mid"
+            },
+            {
+              "file": "musescore-muted-notes.mjs",
+              "sha256": "80c70b40195f678baf1405fa290be6103aeef0d3ba688885c60e04fbb7d15566",
+              "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-muted-notes.mjs"
+            },
+            {
+              "file": "musescore-14014618-audit.json",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
+              "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-musescore-movements.mjs",
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
+          },
+          "steps": [
+            "Select original zero-based measure range [328, 360) and restore inherited scoped attributes.",
+            "Match the original MuseScore playback flags by written onset, duration, pitch, staff and voice. Remove 321 disabled duplicate noteheads while preserving both manual parts and all enabled notes.",
+            "Restore playback scope to offset tempo directions after checking the absolute tempo against native MIDI. Preserve written repeats and rename the movement."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "variation-11.reference.mid",
+        "edition": "Nuno R. Rodrigues, 2024–25 OpenGoldberg revision (#14014618)",
+        "source": "https://musescore.com/user/27683639/scores/14014618",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Nuno R. Rodrigues, based on Werner Schweer and the OpenGoldberg Variations team",
+        "typesetter": "Nuno R. Rodrigues / MuseScore",
+        "sha256": "f5e78045fdb9128ab8c238c5841350e1dcaf9da065bb2117e97f10d5bdefe8ff",
+        "repeatMode": "written",
+        "engraving": "Native MIDI plays each written reprise once. Its musical note and release messages are retained in the corresponding source archive.",
+        "conversion": {
+          "tool": {
+            "name": "midi-file",
+            "version": "1.2.4"
+          },
+          "sources": [
+            {
+              "file": "musescore-14014618.mid",
+              "sha256": "7e7596173c81af7af91ccbabb9cd99d3eb0f2b32e7a8e62256f9779302d324c8",
+              "url": "https://s3w.musescore.com/musescore.scoredata/g/c0803da7abaabdfc54505f285979ff0871cc2234/score.mid"
+            },
+            {
+              "file": "musescore-14014618-audit.json",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
+              "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-musescore-movements.mjs",
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
+          },
+          "steps": [
+            "Keep all four native MIDI tracks and join the written-order note-event windows [471360, 494400) and [495840, 518880) at 480 PPQ.",
+            "Remove only silent separators and rebase the timing. Keep every note attack and release in the movement, including its physical occurrence count."
+          ]
+        }
+      },
+      "expected": {
+        "measures": 32,
+        "attacks": 611,
+        "collapsedMidiUnisons": [],
+        "shiftedMidiAttacks": [
           {
-            "kind": "comparison",
-            "measure": "5–7, 13–15",
-            "description": "BGA pp. 274–275 prints the movement in 12/16, with G4 ornaments in mm. 5–7 and tied D5 ornaments in mm. 13–15. The revised score restores the independent top E5 at +840 in m. 15. Against the written-note grid, the native 663 attacks vs 615 written require six principal shifts, G4 in mm. 5/6/7 and D5 in mm. 13/14/15, with 54 MIDI-only occurrences before reconciliation. The tied ornament paths and routed manual assignments still lack complete verified anchors."
+            "scoreTick": 5760,
+            "midiTick": 5819,
+            "midiPitch": 67
+          },
+          {
+            "scoreTick": 7200,
+            "midiTick": 7249,
+            "midiPitch": 67
+          },
+          {
+            "scoreTick": 8640,
+            "midiTick": 8683,
+            "midiPitch": 67
+          },
+          {
+            "scoreTick": 17280,
+            "midiTick": 17460,
+            "midiPitch": 74
+          },
+          {
+            "scoreTick": 18720,
+            "midiTick": 18775,
+            "midiPitch": 74
+          },
+          {
+            "scoreTick": 20160,
+            "midiTick": 20214,
+            "midiPitch": 74
           }
-        ]
+        ],
+        "realizedOrnamentAttacks": 48
       }
     },
     {
@@ -801,20 +1693,144 @@
       "movementId": "variation-12",
       "kind": "variation",
       "title": "Variation 12 — Canon at the Fourth",
-      "availability": "unavailable",
+      "availability": "playable",
       "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Nuno R. Rodrigues, 2024–25 OpenGoldberg revision (#14014618)",
-          "source": "https://musescore.com/user/27683639/scores/14014618"
-        },
-        "pending": [
+        "tier": 1
+      },
+      "score": {
+        "file": "variation-12.mxl",
+        "edition": "Nuno R. Rodrigues, 2024–25 OpenGoldberg revision (#14014618)",
+        "source": "https://musescore.com/user/27683639/scores/14014618",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Nuno R. Rodrigues, based on Werner Schweer and the OpenGoldberg Variations team",
+        "upstream": "https://musescore.com/user/27683639/scores/14014618",
+        "sha256": "42b990e78018247321de32481dc949890207cec8adf4e7a510a8ae6c69c006d2",
+        "editionNotes": "The canon at the fourth preserves the written ties at mm. 19–20, 21–22 and 28–29 and D-sharp4 at the start of m. 23. Only Manual 1 has metered notes. The two additional Manual 2 grace notes in mm. 19–20 duplicate the Manual 1 grace pitches, attacks, releases and velocities. The score retains one grace per passage. All four native tracks remain in the reference, including both extra grace notes and the ornament figures in mm. 4, 29 and 30. The original web MusicXML, native project and MIDI were downloaded together on 2026-12-04.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "musescore-14014618.mxl",
+              "sha256": "5b86e7b1c6f00fc8c8887cfdd433c7ce08393477fa3b12d858ba49f6f7c43415",
+              "url": "https://s3w.musescore.com/musescore.scoredata/g/c0803da7abaabdfc54505f285979ff0871cc2234/score.mxl"
+            },
+            {
+              "file": "musescore-14014618.mscz",
+              "sha256": "9290688a38b566001383a199713985dedbd06400c5c127977e34f92570913b9e",
+              "url": "https://s3w.musescore.com/musescore.scoredata/score/8/1/6/14014618/score_57752594_65b1111fa994ac3db5753adf10c3bcfab1f92b7f.mscz",
+              "archiveMember": {
+                "file": "score-018b2cdb46aacfa8d2e71c60d714fb1d.mscx",
+                "sha256": "1fba6494b49ef3ff9ef32554cae10e5de3054d5b82b0a9d763709a4b3079a3bb"
+              }
+            },
+            {
+              "file": "musescore-14014618.mid",
+              "sha256": "7e7596173c81af7af91ccbabb9cd99d3eb0f2b32e7a8e62256f9779302d324c8",
+              "url": "https://s3w.musescore.com/musescore.scoredata/g/c0803da7abaabdfc54505f285979ff0871cc2234/score.mid"
+            },
+            {
+              "file": "musescore-muted-notes.mjs",
+              "sha256": "80c70b40195f678baf1405fa290be6103aeef0d3ba688885c60e04fbb7d15566",
+              "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-muted-notes.mjs"
+            },
+            {
+              "file": "musescore-14014618-audit.json",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
+              "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-musescore-movements.mjs",
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
+          },
+          "steps": [
+            "Select original zero-based measure range [360, 392) and restore inherited scoped attributes.",
+            "Match all four native staves to MusicXML. Manual 2 has 661 disabled duplicates and only two enabled grace notes. Check both against Manual 1 and the four physical MIDI tracks.",
+            "Retain the complete Manual 1 part and its written repeats. Transfer the printed tempo and final fermatas from Manual 2, omit its two duplicated grace notes from the playback score and rename the movement."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "variation-12.reference.mid",
+        "edition": "Nuno R. Rodrigues, 2024–25 OpenGoldberg revision (#14014618)",
+        "source": "https://musescore.com/user/27683639/scores/14014618",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Nuno R. Rodrigues, based on Werner Schweer and the OpenGoldberg Variations team",
+        "typesetter": "Nuno R. Rodrigues / MuseScore",
+        "sha256": "8f04a534dc5c6b3a77d9fdf1b8ec693380915fe5beb234eb2bc4f015cab6195f",
+        "repeatMode": "written",
+        "engraving": "Native MIDI plays each written reprise once. Its musical note and release messages are retained in the corresponding source archive.",
+        "conversion": {
+          "tool": {
+            "name": "midi-file",
+            "version": "1.2.4"
+          },
+          "sources": [
+            {
+              "file": "musescore-14014618.mid",
+              "sha256": "7e7596173c81af7af91ccbabb9cd99d3eb0f2b32e7a8e62256f9779302d324c8",
+              "url": "https://s3w.musescore.com/musescore.scoredata/g/c0803da7abaabdfc54505f285979ff0871cc2234/score.mid"
+            },
+            {
+              "file": "musescore-14014618-audit.json",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
+              "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-musescore-movements.mjs",
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
+          },
+          "steps": [
+            "Keep all four native MIDI tracks and join the written-order note-event windows [520320, 543360) and [544800, 567840) at 480 PPQ.",
+            "Remove only silent separators and rebase the timing. Keep every note attack and release in the movement, including its physical occurrence count."
+          ]
+        }
+      },
+      "expected": {
+        "measures": 32,
+        "attacks": 631,
+        "collapsedMidiUnisons": [],
+        "graceNotes": 2,
+        "shiftedMidiAttacks": [
           {
-            "kind": "comparison",
-            "measure": "19–20",
-            "description": "BGA pp. 276–277 preserves the canon at the fourth in 3/4. Native note routes are exact for most written principals after merging the non-duplicated music, but at m. 19 F3 and m. 20 E5 the same grace attacks sound in both manuals at the exact same tick; the BGA engraves one grace per passage. The muted duplicate part has only these residual grace notes sounding. Each native physical occurrence needs disposition rather than treating the pair as one; additional shifts around mm. 4, 19, 20 and 29 still need review."
+            "scoreTick": 4560,
+            "midiTick": 4590,
+            "midiPitch": 66
+          },
+          {
+            "scoreTick": 25920,
+            "midiTick": 26040,
+            "midiPitch": 52
+          },
+          {
+            "scoreTick": 27360,
+            "midiTick": 27480,
+            "midiPitch": 78
+          },
+          {
+            "scoreTick": 41280,
+            "midiTick": 41339,
+            "midiPitch": 55
           }
-        ]
+        ],
+        "midiOnlyAttacks": [
+          {
+            "tick": 25920,
+            "midiPitch": 53
+          },
+          {
+            "tick": 27360,
+            "midiPitch": 76
+          }
+        ],
+        "realizedOrnamentAttacks": 8
       }
     },
     {
@@ -822,20 +1838,227 @@
       "movementId": "variation-13",
       "kind": "variation",
       "title": "Variation 13",
-      "availability": "unavailable",
+      "availability": "playable",
       "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Nuno R. Rodrigues, 2024–25 OpenGoldberg revision (#14014618)",
-          "source": "https://musescore.com/user/27683639/scores/14014618"
-        },
-        "pending": [
+        "tier": 1
+      },
+      "score": {
+        "file": "variation-13.mxl",
+        "edition": "Nuno R. Rodrigues, 2024–25 OpenGoldberg revision (#14014618)",
+        "source": "https://musescore.com/user/27683639/scores/14014618",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Nuno R. Rodrigues, based on Werner Schweer and the OpenGoldberg Variations team",
+        "upstream": "https://musescore.com/user/27683639/scores/14014618",
+        "sha256": "f45a332d84a0bdecbfaa546515453687f0875d7c18eeafd52e4aa290ee8742da",
+        "editionNotes": "BGA pp. 278–279 and the revised MusicXML show a simultaneous closing chord in m. 32 at +960. The native project delays D3 and G3 by 166 and 266 thousandths of a quarter. Their releases at 616878 and 616920 follow the first attack of Variation 14 at 616800. The reference retains both releases while the written chord stays simultaneous. The 797 written attacks include paired unisons in mm. 26 and 27. The native recording adds ten on-beat graces and twelve attacks from five ornaments. The original web MusicXML, native project and MIDI were downloaded together on 2026-12-04.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "musescore-14014618.mxl",
+              "sha256": "5b86e7b1c6f00fc8c8887cfdd433c7ce08393477fa3b12d858ba49f6f7c43415",
+              "url": "https://s3w.musescore.com/musescore.scoredata/g/c0803da7abaabdfc54505f285979ff0871cc2234/score.mxl"
+            },
+            {
+              "file": "musescore-14014618.mscz",
+              "sha256": "9290688a38b566001383a199713985dedbd06400c5c127977e34f92570913b9e",
+              "url": "https://s3w.musescore.com/musescore.scoredata/score/8/1/6/14014618/score_57752594_65b1111fa994ac3db5753adf10c3bcfab1f92b7f.mscz",
+              "archiveMember": {
+                "file": "score-018b2cdb46aacfa8d2e71c60d714fb1d.mscx",
+                "sha256": "1fba6494b49ef3ff9ef32554cae10e5de3054d5b82b0a9d763709a4b3079a3bb"
+              }
+            },
+            {
+              "file": "musescore-14014618.mid",
+              "sha256": "7e7596173c81af7af91ccbabb9cd99d3eb0f2b32e7a8e62256f9779302d324c8",
+              "url": "https://s3w.musescore.com/musescore.scoredata/g/c0803da7abaabdfc54505f285979ff0871cc2234/score.mid"
+            },
+            {
+              "file": "musescore-muted-notes.mjs",
+              "sha256": "80c70b40195f678baf1405fa290be6103aeef0d3ba688885c60e04fbb7d15566",
+              "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-muted-notes.mjs"
+            },
+            {
+              "file": "musescore-14014618-audit.json",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
+              "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-musescore-movements.mjs",
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
+          },
+          "steps": [
+            "Select original zero-based measure range [392, 424) and restore inherited scoped attributes.",
+            "Match the original MuseScore playback flags by written onset, duration, pitch, staff and voice. Remove 264 disabled duplicate noteheads while preserving both manual parts and all enabled notes.",
+            "Restore playback scope to offset tempo directions after checking the absolute tempo against native MIDI. Preserve written repeats and rename the movement."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "variation-13.reference.mid",
+        "edition": "Nuno R. Rodrigues, 2024–25 OpenGoldberg revision (#14014618)",
+        "source": "https://musescore.com/user/27683639/scores/14014618",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Nuno R. Rodrigues, based on Werner Schweer and the OpenGoldberg Variations team",
+        "typesetter": "Nuno R. Rodrigues / MuseScore",
+        "sha256": "981683d1804a8b9f23d2a7e1cbc71bac5a257e5bf2f681678439bdc1e8bb59df",
+        "repeatMode": "written",
+        "engraving": "Native MIDI plays each written reprise once. Its musical note and release messages are retained in the corresponding source archive.",
+        "conversion": {
+          "tool": {
+            "name": "midi-file",
+            "version": "1.2.4"
+          },
+          "sources": [
+            {
+              "file": "musescore-14014618.mid",
+              "sha256": "7e7596173c81af7af91ccbabb9cd99d3eb0f2b32e7a8e62256f9779302d324c8",
+              "url": "https://s3w.musescore.com/musescore.scoredata/g/c0803da7abaabdfc54505f285979ff0871cc2234/score.mid"
+            },
+            {
+              "file": "musescore-14014618-audit.json",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
+              "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-musescore-movements.mjs",
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
+          },
+          "steps": [
+            "Keep all four native MIDI tracks and join the written-order windows [569280, 592320) and [592320, 615360) at 480 PPQ.",
+            "Preserve the 90 BPM tempo reset at tick 615360, the start of the separator, so the two outstanding holds follow the native clock.",
+            "Retain the two remaining note-offs for D3 and G3 on track 3, channel 1 at absolute ticks 616878 and 616920. Rebase all events by subtracting 569280. Do not include any attack from Variation 14."
+          ]
+        }
+      },
+      "expected": {
+        "measures": 32,
+        "attacks": 795,
+        "collapsedMidiUnisons": [],
+        "graceNotes": 10,
+        "shiftedMidiAttacks": [
           {
-            "kind": "comparison",
-            "measure": "32",
-            "description": "BGA pp. 278–279 confirms the two-manual 3/4 and a stacked, unarpeggiated final chord in m. 32. MusicXML also starts D3 and G3 together with the chord at +960 and supplies no arpeggiation. Native MIDI places them at +1039 and +1087. This is an unmarked performance difference in addition to the opening grace and ornament realizations."
+            "scoreTick": 960,
+            "midiTick": 1020,
+            "midiPitch": 72
+          },
+          {
+            "scoreTick": 2400,
+            "midiTick": 2460,
+            "midiPitch": 79
+          },
+          {
+            "scoreTick": 4320,
+            "midiTick": 4350,
+            "midiPitch": 78
+          },
+          {
+            "scoreTick": 7440,
+            "midiTick": 7560,
+            "midiPitch": 76
+          },
+          {
+            "scoreTick": 15840,
+            "midiTick": 15869,
+            "midiPitch": 69
+          },
+          {
+            "scoreTick": 17160,
+            "midiTick": 17190,
+            "midiPitch": 79
+          },
+          {
+            "scoreTick": 24000,
+            "midiTick": 24060,
+            "midiPitch": 83
+          },
+          {
+            "scoreTick": 25440,
+            "midiTick": 25500,
+            "midiPitch": 72
+          },
+          {
+            "scoreTick": 35280,
+            "midiTick": 35340,
+            "midiPitch": 69
+          },
+          {
+            "scoreTick": 35520,
+            "midiTick": 35580,
+            "midiPitch": 67
+          },
+          {
+            "scoreTick": 36720,
+            "midiTick": 36780,
+            "midiPitch": 67
+          },
+          {
+            "scoreTick": 36960,
+            "midiTick": 37020,
+            "midiPitch": 65
+          },
+          {
+            "scoreTick": 45600,
+            "midiTick": 45679,
+            "midiPitch": 50
+          },
+          {
+            "scoreTick": 45600,
+            "midiTick": 45727,
+            "midiPitch": 55
           }
-        ]
+        ],
+        "midiOnlyAttacks": [
+          {
+            "tick": 960,
+            "midiPitch": 74
+          },
+          {
+            "tick": 2400,
+            "midiPitch": 81
+          },
+          {
+            "tick": 4320,
+            "midiPitch": 79
+          },
+          {
+            "tick": 7440,
+            "midiPitch": 74
+          },
+          {
+            "tick": 24000,
+            "midiPitch": 84
+          },
+          {
+            "tick": 25440,
+            "midiPitch": 74
+          },
+          {
+            "tick": 35280,
+            "midiPitch": 71
+          },
+          {
+            "tick": 35520,
+            "midiPitch": 69
+          },
+          {
+            "tick": 36720,
+            "midiPitch": 69
+          },
+          {
+            "tick": 36960,
+            "midiPitch": 67
+          }
+        ],
+        "realizedOrnamentAttacks": 12
       }
     },
     {
@@ -937,18 +2160,18 @@
             },
             {
               "file": "musescore-muted-notes.mjs",
-              "sha256": "8636c986aa0f8d25257ab886ccf922857b7407d5f754ecd2e9a40be868879194",
+              "sha256": "80c70b40195f678baf1405fa290be6103aeef0d3ba688885c60e04fbb7d15566",
               "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-muted-notes.mjs"
             },
             {
               "file": "musescore-14014618-audit.json",
-              "sha256": "fa163ba1797e40e9cc9219c5a889dd4eb47866b88444383e8128cfb67aafd332",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
               "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
             }
           ],
           "recipe": {
             "file": "prepare-musescore-movements.mjs",
-            "sha256": "beb010e94f840157ab162fd46e605142957534d4a04d655441c4062c62065c79"
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
           },
           "steps": [
             "Select original zero-based measure range [456, 488) and restore inherited scoped attributes.",
@@ -981,13 +2204,13 @@
             },
             {
               "file": "musescore-14014618-audit.json",
-              "sha256": "fa163ba1797e40e9cc9219c5a889dd4eb47866b88444383e8128cfb67aafd332",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
               "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
             }
           ],
           "recipe": {
             "file": "prepare-musescore-movements.mjs",
-            "sha256": "beb010e94f840157ab162fd46e605142957534d4a04d655441c4062c62065c79"
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
           },
           "steps": [
             "Keep all four native MIDI tracks and join the written-order note-event windows [663840, 679200) and [679200, 694560) at 480 PPQ.",
@@ -1047,20 +2270,180 @@
       "movementId": "variation-17",
       "kind": "variation",
       "title": "Variation 17",
-      "availability": "unavailable",
+      "availability": "playable",
       "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Nuno R. Rodrigues, 2024–25 OpenGoldberg revision (#14014618)",
-          "source": "https://musescore.com/user/27683639/scores/14014618"
+        "tier": 1
+      },
+      "score": {
+        "file": "variation-17.mxl",
+        "edition": "Nuno R. Rodrigues, 2024–25 OpenGoldberg revision (#14014618)",
+        "source": "https://musescore.com/user/27683639/scores/14014618",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Nuno R. Rodrigues, based on Werner Schweer and the OpenGoldberg Variations team",
+        "upstream": "https://musescore.com/user/27683639/scores/14014618",
+        "sha256": "081a9503e441213c2a8a93908392ef92c1e831e05ef0950c5e21bed982db6ba0",
+        "editionNotes": "BGA pp. 286–287 support the two E5 parts in m. 12, C-natural5 in m. 17 and B3 in m. 29. At m. 20 +1200 BGA prints the D-sharp4 eighth. The revision adds a turn, matching the four equal notes E4–D-sharp4–C4–D-sharp4 in both written-out passes of verits99. Both manuals and all six figures agree with the native MIDI. The original web MusicXML, native project and MIDI were downloaded together on 2026-12-04.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "musescore-14014618.mxl",
+              "sha256": "5b86e7b1c6f00fc8c8887cfdd433c7ce08393477fa3b12d858ba49f6f7c43415",
+              "url": "https://s3w.musescore.com/musescore.scoredata/g/c0803da7abaabdfc54505f285979ff0871cc2234/score.mxl"
+            },
+            {
+              "file": "musescore-14014618.mscz",
+              "sha256": "9290688a38b566001383a199713985dedbd06400c5c127977e34f92570913b9e",
+              "url": "https://s3w.musescore.com/musescore.scoredata/score/8/1/6/14014618/score_57752594_65b1111fa994ac3db5753adf10c3bcfab1f92b7f.mscz",
+              "archiveMember": {
+                "file": "score-018b2cdb46aacfa8d2e71c60d714fb1d.mscx",
+                "sha256": "1fba6494b49ef3ff9ef32554cae10e5de3054d5b82b0a9d763709a4b3079a3bb"
+              }
+            },
+            {
+              "file": "musescore-14014618.mid",
+              "sha256": "7e7596173c81af7af91ccbabb9cd99d3eb0f2b32e7a8e62256f9779302d324c8",
+              "url": "https://s3w.musescore.com/musescore.scoredata/g/c0803da7abaabdfc54505f285979ff0871cc2234/score.mid"
+            },
+            {
+              "file": "musescore-muted-notes.mjs",
+              "sha256": "80c70b40195f678baf1405fa290be6103aeef0d3ba688885c60e04fbb7d15566",
+              "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-muted-notes.mjs"
+            },
+            {
+              "file": "musescore-14014618-audit.json",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
+              "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-musescore-movements.mjs",
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
+          },
+          "steps": [
+            "Select original zero-based measure range [538, 570) and restore inherited scoped attributes.",
+            "Match the original MuseScore playback flags by written onset, duration, pitch, staff and voice. Remove 356 disabled duplicate noteheads while preserving both manual parts and all enabled notes.",
+            "Restore playback scope to offset tempo directions after checking the absolute tempo against native MIDI. Preserve written repeats and rename the movement."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "variation-17.reference.mid",
+        "edition": "Nuno R. Rodrigues, 2024–25 OpenGoldberg revision (#14014618)",
+        "source": "https://musescore.com/user/27683639/scores/14014618",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Nuno R. Rodrigues, based on Werner Schweer and the OpenGoldberg Variations team",
+        "typesetter": "Nuno R. Rodrigues / MuseScore",
+        "sha256": "383426bb228cd9699dd1964fdd20db5f5d0564fe6e8e9088dadbba2ed33cac49",
+        "repeatMode": "written",
+        "engraving": "Native MIDI plays each written reprise once. Its musical note and release messages are retained in the corresponding source archive.",
+        "conversion": {
+          "tool": {
+            "name": "midi-file",
+            "version": "1.2.4"
+          },
+          "sources": [
+            {
+              "file": "musescore-14014618.mid",
+              "sha256": "7e7596173c81af7af91ccbabb9cd99d3eb0f2b32e7a8e62256f9779302d324c8",
+              "url": "https://s3w.musescore.com/musescore.scoredata/g/c0803da7abaabdfc54505f285979ff0871cc2234/score.mid"
+            },
+            {
+              "file": "musescore-14014618-audit.json",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
+              "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-musescore-movements.mjs",
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
+          },
+          "steps": [
+            "Keep all four native MIDI tracks and join the written-order note-event windows [750960, 774000) and [774000, 797040) at 480 PPQ.",
+            "Remove only silent separators and rebase the timing. Keep every note attack and release in the movement, including its physical occurrence count."
+          ]
         },
-        "pending": [
+        "partTracks": [
           {
-            "kind": "comparison",
-            "measure": "12",
-            "description": "The revised crossing in m. 20 and B3 in m. 29 agree with BGA pp. 286–287. In m. 12 the native upper-manual mordent reattacks E5 simultaneously with a separate E5, yielding two MIDI attacks at 16920 against one written attack. That joint count does not reconcile."
+            "partId": "P1",
+            "track": 0,
+            "attacks": 351,
+            "ornaments": [
+              {
+                "anchorTick": 13920,
+                "anchorPitch": 81,
+                "attacks": [
+                  {
+                    "tick": 13980,
+                    "midiPitch": 79
+                  },
+                  {
+                    "tick": 14040,
+                    "midiPitch": 81
+                  }
+                ]
+              },
+              {
+                "anchorTick": 16800,
+                "anchorPitch": 76,
+                "attacks": [
+                  {
+                    "tick": 16860,
+                    "midiPitch": 74
+                  },
+                  {
+                    "tick": 16920,
+                    "midiPitch": 76
+                  }
+                ]
+              }
+            ],
+            "graceAttacks": [
+              {
+                "anchorTick": 19440,
+                "anchorPitch": 73,
+                "gracePitch": 74,
+                "principalMidiTick": 19500
+              },
+              {
+                "anchorTick": 19680,
+                "anchorPitch": 71,
+                "gracePitch": 73,
+                "principalMidiTick": 19740
+              },
+              {
+                "anchorTick": 39840,
+                "anchorPitch": 74,
+                "gracePitch": 76,
+                "principalMidiTick": 40080
+              }
+            ]
+          },
+          {
+            "partId": "P2",
+            "track": 3,
+            "attacks": 354,
+            "measuredTurns": [
+              {
+                "anchorTick": 28560,
+                "anchorPitch": 63,
+                "upperPitch": 64,
+                "lowerPitch": 60
+              }
+            ]
           }
         ]
+      },
+      "expected": {
+        "measures": 32,
+        "attacks": 704,
+        "graceNotes": 3
       }
     },
     {
@@ -1161,18 +2544,18 @@
             },
             {
               "file": "musescore-muted-notes.mjs",
-              "sha256": "8636c986aa0f8d25257ab886ccf922857b7407d5f754ecd2e9a40be868879194",
+              "sha256": "80c70b40195f678baf1405fa290be6103aeef0d3ba688885c60e04fbb7d15566",
               "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-muted-notes.mjs"
             },
             {
               "file": "musescore-14014618-audit.json",
-              "sha256": "fa163ba1797e40e9cc9219c5a889dd4eb47866b88444383e8128cfb67aafd332",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
               "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
             }
           ],
           "recipe": {
             "file": "prepare-musescore-movements.mjs",
-            "sha256": "beb010e94f840157ab162fd46e605142957534d4a04d655441c4062c62065c79"
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
           },
           "steps": [
             "Select original zero-based measure range [602, 634) and restore inherited scoped attributes.",
@@ -1205,13 +2588,13 @@
             },
             {
               "file": "musescore-14014618-audit.json",
-              "sha256": "fa163ba1797e40e9cc9219c5a889dd4eb47866b88444383e8128cfb67aafd332",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
               "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
             }
           ],
           "recipe": {
             "file": "prepare-musescore-movements.mjs",
-            "sha256": "beb010e94f840157ab162fd46e605142957534d4a04d655441c4062c62065c79"
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
           },
           "steps": [
             "Keep all four native MIDI tracks and join the written-order note-event windows [863040, 874560) and [874560, 886080) at 480 PPQ.",
@@ -1272,18 +2655,18 @@
             },
             {
               "file": "musescore-muted-notes.mjs",
-              "sha256": "8636c986aa0f8d25257ab886ccf922857b7407d5f754ecd2e9a40be868879194",
+              "sha256": "80c70b40195f678baf1405fa290be6103aeef0d3ba688885c60e04fbb7d15566",
               "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-muted-notes.mjs"
             },
             {
               "file": "musescore-14014618-audit.json",
-              "sha256": "fa163ba1797e40e9cc9219c5a889dd4eb47866b88444383e8128cfb67aafd332",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
               "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
             }
           ],
           "recipe": {
             "file": "prepare-musescore-movements.mjs",
-            "sha256": "beb010e94f840157ab162fd46e605142957534d4a04d655441c4062c62065c79"
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
           },
           "steps": [
             "Select original zero-based measure range [634, 666) and restore inherited scoped attributes.",
@@ -1316,13 +2699,13 @@
             },
             {
               "file": "musescore-14014618-audit.json",
-              "sha256": "fa163ba1797e40e9cc9219c5a889dd4eb47866b88444383e8128cfb67aafd332",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
               "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
             }
           ],
           "recipe": {
             "file": "prepare-musescore-movements.mjs",
-            "sha256": "beb010e94f840157ab162fd46e605142957534d4a04d655441c4062c62065c79"
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
           },
           "steps": [
             "Keep all four native MIDI tracks and join the written-order note-event windows [887520, 910560) and [910560, 933600) at 480 PPQ.",
@@ -1397,18 +2780,18 @@
             },
             {
               "file": "musescore-muted-notes.mjs",
-              "sha256": "8636c986aa0f8d25257ab886ccf922857b7407d5f754ecd2e9a40be868879194",
+              "sha256": "80c70b40195f678baf1405fa290be6103aeef0d3ba688885c60e04fbb7d15566",
               "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-muted-notes.mjs"
             },
             {
               "file": "musescore-14014618-audit.json",
-              "sha256": "fa163ba1797e40e9cc9219c5a889dd4eb47866b88444383e8128cfb67aafd332",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
               "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
             }
           ],
           "recipe": {
             "file": "prepare-musescore-movements.mjs",
-            "sha256": "beb010e94f840157ab162fd46e605142957534d4a04d655441c4062c62065c79"
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
           },
           "steps": [
             "Select original zero-based measure range [666, 682) and restore inherited scoped attributes.",
@@ -1442,13 +2825,13 @@
             },
             {
               "file": "musescore-14014618-audit.json",
-              "sha256": "fa163ba1797e40e9cc9219c5a889dd4eb47866b88444383e8128cfb67aafd332",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
               "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
             }
           ],
           "recipe": {
             "file": "prepare-musescore-movements.mjs",
-            "sha256": "beb010e94f840157ab162fd46e605142957534d4a04d655441c4062c62065c79"
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
           },
           "steps": [
             "Keep all four native MIDI tracks and join the written-order note-event windows [935520, 950880) and [950880, 966240) at 480 PPQ.",
@@ -1522,18 +2905,18 @@
             },
             {
               "file": "musescore-muted-notes.mjs",
-              "sha256": "8636c986aa0f8d25257ab886ccf922857b7407d5f754ecd2e9a40be868879194",
+              "sha256": "80c70b40195f678baf1405fa290be6103aeef0d3ba688885c60e04fbb7d15566",
               "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-muted-notes.mjs"
             },
             {
               "file": "musescore-14014618-audit.json",
-              "sha256": "fa163ba1797e40e9cc9219c5a889dd4eb47866b88444383e8128cfb67aafd332",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
               "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
             }
           ],
           "recipe": {
             "file": "prepare-musescore-movements.mjs",
-            "sha256": "beb010e94f840157ab162fd46e605142957534d4a04d655441c4062c62065c79"
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
           },
           "steps": [
             "Select original zero-based measure range [682, 714) and restore inherited scoped attributes.",
@@ -1566,13 +2949,13 @@
             },
             {
               "file": "musescore-14014618-audit.json",
-              "sha256": "fa163ba1797e40e9cc9219c5a889dd4eb47866b88444383e8128cfb67aafd332",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
               "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
             }
           ],
           "recipe": {
             "file": "prepare-musescore-movements.mjs",
-            "sha256": "beb010e94f840157ab162fd46e605142957534d4a04d655441c4062c62065c79"
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
           },
           "steps": [
             "Keep all four native MIDI tracks and join the written-order note-event windows [968160, 998880) and [998880, 1029600) at 480 PPQ.",
@@ -1756,18 +3139,18 @@
             },
             {
               "file": "musescore-muted-notes.mjs",
-              "sha256": "8636c986aa0f8d25257ab886ccf922857b7407d5f754ecd2e9a40be868879194",
+              "sha256": "80c70b40195f678baf1405fa290be6103aeef0d3ba688885c60e04fbb7d15566",
               "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-muted-notes.mjs"
             },
             {
               "file": "musescore-14014618-audit.json",
-              "sha256": "fa163ba1797e40e9cc9219c5a889dd4eb47866b88444383e8128cfb67aafd332",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
               "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
             }
           ],
           "recipe": {
             "file": "prepare-musescore-movements.mjs",
-            "sha256": "beb010e94f840157ab162fd46e605142957534d4a04d655441c4062c62065c79"
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
           },
           "steps": [
             "Select original zero-based measure range [746, 778) and restore inherited scoped attributes.",
@@ -1800,13 +3183,13 @@
             },
             {
               "file": "musescore-14014618-audit.json",
-              "sha256": "fa163ba1797e40e9cc9219c5a889dd4eb47866b88444383e8128cfb67aafd332",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
               "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
             }
           ],
           "recipe": {
             "file": "prepare-musescore-movements.mjs",
-            "sha256": "beb010e94f840157ab162fd46e605142957534d4a04d655441c4062c62065c79"
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
           },
           "steps": [
             "Keep all four native MIDI tracks and join the written-order note-event windows [1079280, 1113840) and [1116000, 1150560) at 480 PPQ.",
@@ -1909,20 +3292,298 @@
       "movementId": "variation-26",
       "kind": "variation",
       "title": "Variation 26",
-      "availability": "unavailable",
+      "availability": "playable",
       "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Nuno R. Rodrigues, 2024–25 OpenGoldberg revision (#14014618)",
-          "source": "https://musescore.com/user/27683639/scores/14014618"
-        },
-        "pending": [
+        "tier": 1
+      },
+      "score": {
+        "file": "variation-26.mxl",
+        "edition": "Nuno R. Rodrigues, 2024–25 OpenGoldberg revision (#14014618)",
+        "source": "https://musescore.com/user/27683639/scores/14014618",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Nuno R. Rodrigues, based on Werner Schweer and the OpenGoldberg Variations team",
+        "upstream": "https://musescore.com/user/27683639/scores/14014618",
+        "sha256": "155dcbbd0e6004446d9fc132923acc76e832664e235a5f411460da4a740aeb9f",
+        "editionNotes": "BGA pp. 300–301 and the native project exchange 18/16 and 3/4 between staves. The sixteenth-note lines take 80 ticks per note at 480 PPQ. The lower staff changes at the final beat of m. 24, exported as X1. Both staves have 18/16 from m. 28. The two manuals stagger C5 after the doubled D5 grace in m. 27 and hold it to the same tie end. The original web MusicXML, native project and MIDI were downloaded together on 2026-12-04.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "musescore-14014618.mxl",
+              "sha256": "5b86e7b1c6f00fc8c8887cfdd433c7ce08393477fa3b12d858ba49f6f7c43415",
+              "url": "https://s3w.musescore.com/musescore.scoredata/g/c0803da7abaabdfc54505f285979ff0871cc2234/score.mxl"
+            },
+            {
+              "file": "musescore-14014618.mscz",
+              "sha256": "9290688a38b566001383a199713985dedbd06400c5c127977e34f92570913b9e",
+              "url": "https://s3w.musescore.com/musescore.scoredata/score/8/1/6/14014618/score_57752594_65b1111fa994ac3db5753adf10c3bcfab1f92b7f.mscz",
+              "archiveMember": {
+                "file": "score-018b2cdb46aacfa8d2e71c60d714fb1d.mscx",
+                "sha256": "1fba6494b49ef3ff9ef32554cae10e5de3054d5b82b0a9d763709a4b3079a3bb"
+              }
+            },
+            {
+              "file": "musescore-14014618.mid",
+              "sha256": "7e7596173c81af7af91ccbabb9cd99d3eb0f2b32e7a8e62256f9779302d324c8",
+              "url": "https://s3w.musescore.com/musescore.scoredata/g/c0803da7abaabdfc54505f285979ff0871cc2234/score.mid"
+            },
+            {
+              "file": "musescore-muted-notes.mjs",
+              "sha256": "80c70b40195f678baf1405fa290be6103aeef0d3ba688885c60e04fbb7d15566",
+              "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-muted-notes.mjs"
+            },
+            {
+              "file": "musescore-14014618-audit.json",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
+              "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-musescore-movements.mjs",
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
+          },
+          "steps": [
+            "Select zero-based measures [812, 845), retaining the split of printed bar 24 into 24 and X1 and both written reprises.",
+            "Read each staff's 3:2 time stretch from the MuseScore project. Project pitched durations on those staves to two thirds of the written value, preserve elapsed rests and cursor movement, and restore staff-specific meters.",
+            "Match all 1,080 noteheads against the native project by voice, staff, pitch, onset and duration. Remove 198 disabled duplicates. Retain the tied C5 continuation on P1 in m. 27 because the native hold extends through it.",
+            "Restore inherited attributes and check all tempo offsets against the original MIDI before enabling their playback scope."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "variation-26.reference.mid",
+        "edition": "Nuno R. Rodrigues, 2024–25 OpenGoldberg revision (#14014618)",
+        "source": "https://musescore.com/user/27683639/scores/14014618",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Nuno R. Rodrigues, based on Werner Schweer and the OpenGoldberg Variations team",
+        "typesetter": "Nuno R. Rodrigues / MuseScore",
+        "sha256": "10c62dc3d6bf69a126ebe14a33b11fa391e6430a119b9bfdd558fbeddb2ed960",
+        "repeatMode": "written",
+        "engraving": "Native MIDI plays each written reprise once. Its musical note and release messages are retained in the corresponding source archive.",
+        "conversion": {
+          "tool": {
+            "name": "midi-file",
+            "version": "1.2.4"
+          },
+          "sources": [
+            {
+              "file": "musescore-14014618.mid",
+              "sha256": "7e7596173c81af7af91ccbabb9cd99d3eb0f2b32e7a8e62256f9779302d324c8",
+              "url": "https://s3w.musescore.com/musescore.scoredata/g/c0803da7abaabdfc54505f285979ff0871cc2234/score.mid"
+            },
+            {
+              "file": "musescore-14014618-audit.json",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
+              "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-musescore-movements.mjs",
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
+          },
+          "steps": [
+            "Keep all four native MIDI tracks, joining [1199520, 1222560) and [1222560, 1245600) at 480 PPQ. The omitted separator before Variation 27 contains no note events.",
+            "Rebase the two reprises without changing any note onset, release, velocity, pitch, channel or relative timing."
+          ]
+        }
+      },
+      "expected": {
+        "measures": 33,
+        "attacks": 838,
+        "collapsedMidiUnisons": [],
+        "graceNotes": 38,
+        "shiftedMidiAttacks": [
           {
-            "kind": "comparison",
-            "measure": "1, 9",
-            "description": "BGA pp. 300–301 and the native project have simultaneous 18/16 and 3/4 with staff roles exchanged in m. 9. The MusicXML export shifts the opening accompaniment onset by 720 ticks and contains other onsets displaced by 120, 320, 480 and 880 ticks from the native score. No reliable mute or rhythm projection."
+            "scoreTick": 1920,
+            "midiTick": 2160,
+            "midiPitch": 66
+          },
+          {
+            "scoreTick": 3360,
+            "midiTick": 3420,
+            "midiPitch": 73
+          },
+          {
+            "scoreTick": 4800,
+            "midiTick": 5040,
+            "midiPitch": 66
+          },
+          {
+            "scoreTick": 7680,
+            "midiTick": 7920,
+            "midiPitch": 60
+          },
+          {
+            "scoreTick": 16320,
+            "midiTick": 16560,
+            "midiPitch": 69
+          },
+          {
+            "scoreTick": 17760,
+            "midiTick": 18000,
+            "midiPitch": 78
+          },
+          {
+            "scoreTick": 19200,
+            "midiTick": 19440,
+            "midiPitch": 79
+          },
+          {
+            "scoreTick": 20640,
+            "midiTick": 20880,
+            "midiPitch": 64
+          },
+          {
+            "scoreTick": 22080,
+            "midiTick": 22320,
+            "midiPitch": 66
+          },
+          {
+            "scoreTick": 23520,
+            "midiTick": 23760,
+            "midiPitch": 66
+          },
+          {
+            "scoreTick": 24960,
+            "midiTick": 25200,
+            "midiPitch": 71
+          },
+          {
+            "scoreTick": 26400,
+            "midiTick": 26640,
+            "midiPitch": 81
+          },
+          {
+            "scoreTick": 27840,
+            "midiTick": 28080,
+            "midiPitch": 75
+          },
+          {
+            "scoreTick": 29280,
+            "midiTick": 29520,
+            "midiPitch": 76
+          },
+          {
+            "scoreTick": 30720,
+            "midiTick": 30960,
+            "midiPitch": 72
+          },
+          {
+            "scoreTick": 32160,
+            "midiTick": 32400,
+            "midiPitch": 75
+          },
+          {
+            "scoreTick": 35520,
+            "midiTick": 35733,
+            "midiPitch": 78
+          },
+          {
+            "scoreTick": 36000,
+            "midiTick": 36240,
+            "midiPitch": 74
+          },
+          {
+            "scoreTick": 36960,
+            "midiTick": 37173,
+            "midiPitch": 76
+          },
+          {
+            "scoreTick": 37440,
+            "midiTick": 37680,
+            "midiPitch": 72
+          },
+          {
+            "scoreTick": 37440,
+            "midiTick": 37920,
+            "midiPitch": 72
           }
-        ]
+        ],
+        "midiOnlyAttacks": [
+          {
+            "tick": 1920,
+            "midiPitch": 64
+          },
+          {
+            "tick": 4800,
+            "midiPitch": 64
+          },
+          {
+            "tick": 7680,
+            "midiPitch": 62
+          },
+          {
+            "tick": 16320,
+            "midiPitch": 71
+          },
+          {
+            "tick": 17760,
+            "midiPitch": 76
+          },
+          {
+            "tick": 19200,
+            "midiPitch": 78
+          },
+          {
+            "tick": 20640,
+            "midiPitch": 66
+          },
+          {
+            "tick": 22080,
+            "midiPitch": 64
+          },
+          {
+            "tick": 23520,
+            "midiPitch": 64
+          },
+          {
+            "tick": 24960,
+            "midiPitch": 69
+          },
+          {
+            "tick": 26400,
+            "midiPitch": 83
+          },
+          {
+            "tick": 27840,
+            "midiPitch": 76
+          },
+          {
+            "tick": 29280,
+            "midiPitch": 78
+          },
+          {
+            "tick": 30720,
+            "midiPitch": 71
+          },
+          {
+            "tick": 32160,
+            "midiPitch": 76
+          },
+          {
+            "tick": 35520,
+            "midiPitch": 79
+          },
+          {
+            "tick": 36000,
+            "midiPitch": 76
+          },
+          {
+            "tick": 36960,
+            "midiPitch": 77
+          },
+          {
+            "tick": 37440,
+            "midiPitch": 74
+          }
+        ],
+        "realizedOrnamentAttacks": 11
       }
     },
     {
@@ -2023,18 +3684,18 @@
             },
             {
               "file": "musescore-muted-notes.mjs",
-              "sha256": "8636c986aa0f8d25257ab886ccf922857b7407d5f754ecd2e9a40be868879194",
+              "sha256": "80c70b40195f678baf1405fa290be6103aeef0d3ba688885c60e04fbb7d15566",
               "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-muted-notes.mjs"
             },
             {
               "file": "musescore-14014618-audit.json",
-              "sha256": "fa163ba1797e40e9cc9219c5a889dd4eb47866b88444383e8128cfb67aafd332",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
               "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
             }
           ],
           "recipe": {
             "file": "prepare-musescore-movements.mjs",
-            "sha256": "beb010e94f840157ab162fd46e605142957534d4a04d655441c4062c62065c79"
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
           },
           "steps": [
             "Select original zero-based measure range [877, 909) and restore inherited scoped attributes.",
@@ -2067,13 +3728,13 @@
             },
             {
               "file": "musescore-14014618-audit.json",
-              "sha256": "fa163ba1797e40e9cc9219c5a889dd4eb47866b88444383e8128cfb67aafd332",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
               "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
             }
           ],
           "recipe": {
             "file": "prepare-musescore-movements.mjs",
-            "sha256": "beb010e94f840157ab162fd46e605142957534d4a04d655441c4062c62065c79"
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
           },
           "steps": [
             "Keep all four native MIDI tracks and join the written-order note-event windows [1294560, 1317600) and [1317600, 1340640) at 480 PPQ.",
@@ -2134,18 +3795,18 @@
             },
             {
               "file": "musescore-muted-notes.mjs",
-              "sha256": "8636c986aa0f8d25257ab886ccf922857b7407d5f754ecd2e9a40be868879194",
+              "sha256": "80c70b40195f678baf1405fa290be6103aeef0d3ba688885c60e04fbb7d15566",
               "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-muted-notes.mjs"
             },
             {
               "file": "musescore-14014618-audit.json",
-              "sha256": "fa163ba1797e40e9cc9219c5a889dd4eb47866b88444383e8128cfb67aafd332",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
               "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
             }
           ],
           "recipe": {
             "file": "prepare-musescore-movements.mjs",
-            "sha256": "beb010e94f840157ab162fd46e605142957534d4a04d655441c4062c62065c79"
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
           },
           "steps": [
             "Select original zero-based measure range [909, 941) and restore inherited scoped attributes.",
@@ -2178,13 +3839,13 @@
             },
             {
               "file": "musescore-14014618-audit.json",
-              "sha256": "fa163ba1797e40e9cc9219c5a889dd4eb47866b88444383e8128cfb67aafd332",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
               "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
             }
           ],
           "recipe": {
             "file": "prepare-musescore-movements.mjs",
-            "sha256": "beb010e94f840157ab162fd46e605142957534d4a04d655441c4062c62065c79"
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
           },
           "steps": [
             "Keep all four native MIDI tracks and join the written-order note-event windows [1342080, 1365120) and [1365120, 1388160) at 480 PPQ.",
@@ -2411,20 +4072,426 @@
       "movementId": "aria-da-capo",
       "kind": "aria",
       "title": "Aria da capo",
-      "availability": "unavailable",
+      "availability": "playable",
       "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Nuno R. Rodrigues, 2024–25 OpenGoldberg revision (#14014618)",
-          "source": "https://musescore.com/user/27683639/scores/14014618"
-        },
-        "pending": [
+        "tier": 1
+      },
+      "expected": {
+        "measures": 32,
+        "attacks": 391,
+        "collapsedMidiUnisons": [],
+        "graceNotes": 31,
+        "shiftedMidiAttacks": [
           {
-            "kind": "comparison",
-            "measure": "8",
-            "description": "BGA p. 308 instructs Aria da Capo e Fine, referring back to p. 263. Exact same relative MIDI attack multiset as opening Aria (502), including the 1,440-tick silent separator and unresolved m. 8 unison; differs in tempo and terminal handling. Its own written reprise path and Fine cannot justify reusing an unavailable Aria."
+            "scoreTick": 1680,
+            "midiTick": 1800,
+            "midiPitch": 78
+          },
+          {
+            "scoreTick": 1920,
+            "midiTick": 2160,
+            "midiPitch": 74
+          },
+          {
+            "scoreTick": 3360,
+            "midiTick": 3399,
+            "midiPitch": 67
+          },
+          {
+            "scoreTick": 4800,
+            "midiTick": 5040,
+            "midiPitch": 62
+          },
+          {
+            "scoreTick": 7440,
+            "midiTick": 7560,
+            "midiPitch": 72
+          },
+          {
+            "scoreTick": 7680,
+            "midiTick": 7919,
+            "midiPitch": 69
+          },
+          {
+            "scoreTick": 8400,
+            "midiTick": 8430,
+            "midiPitch": 78
+          },
+          {
+            "scoreTick": 9600,
+            "midiTick": 9719,
+            "midiPitch": 81
+          },
+          {
+            "scoreTick": 10560,
+            "midiTick": 11040,
+            "midiPitch": 67
+          },
+          {
+            "scoreTick": 13440,
+            "midiTick": 13476,
+            "midiPitch": 54
+          },
+          {
+            "scoreTick": 14400,
+            "midiTick": 14418,
+            "midiPitch": 67
+          },
+          {
+            "scoreTick": 14400,
+            "midiTick": 14455,
+            "midiPitch": 71
+          },
+          {
+            "scoreTick": 14400,
+            "midiTick": 14492,
+            "midiPitch": 76
+          },
+          {
+            "scoreTick": 14400,
+            "midiTick": 14526,
+            "midiPitch": 79
+          },
+          {
+            "scoreTick": 14880,
+            "midiTick": 14927,
+            "midiPitch": 79
+          },
+          {
+            "scoreTick": 16080,
+            "midiTick": 16200,
+            "midiPitch": 76
+          },
+          {
+            "scoreTick": 16320,
+            "midiTick": 16596,
+            "midiPitch": 73
+          },
+          {
+            "scoreTick": 19440,
+            "midiTick": 19560,
+            "midiPitch": 73
+          },
+          {
+            "scoreTick": 21600,
+            "midiTick": 21720,
+            "midiPitch": 74
+          },
+          {
+            "scoreTick": 22080,
+            "midiTick": 22560,
+            "midiPitch": 74
+          },
+          {
+            "scoreTick": 23520,
+            "midiTick": 23551,
+            "midiPitch": 69
+          },
+          {
+            "scoreTick": 24480,
+            "midiTick": 24600,
+            "midiPitch": 74
+          },
+          {
+            "scoreTick": 24720,
+            "midiTick": 24840,
+            "midiPitch": 71
+          },
+          {
+            "scoreTick": 24960,
+            "midiTick": 25440,
+            "midiPitch": 67
+          },
+          {
+            "scoreTick": 25920,
+            "midiTick": 26039,
+            "midiPitch": 76
+          },
+          {
+            "scoreTick": 26400,
+            "midiTick": 26640,
+            "midiPitch": 76
+          },
+          {
+            "scoreTick": 26880,
+            "midiTick": 26916,
+            "midiPitch": 66
+          },
+          {
+            "scoreTick": 27840,
+            "midiTick": 28320,
+            "midiPitch": 75
+          },
+          {
+            "scoreTick": 28800,
+            "midiTick": 28908,
+            "midiPitch": 79
+          },
+          {
+            "scoreTick": 29280,
+            "midiTick": 29322,
+            "midiPitch": 55
+          },
+          {
+            "scoreTick": 29280,
+            "midiTick": 29520,
+            "midiPitch": 76
+          },
+          {
+            "scoreTick": 30720,
+            "midiTick": 30762,
+            "midiPitch": 55
+          },
+          {
+            "scoreTick": 30720,
+            "midiTick": 30960,
+            "midiPitch": 76
+          },
+          {
+            "scoreTick": 32160,
+            "midiTick": 32280,
+            "midiPitch": 75
+          },
+          {
+            "scoreTick": 32400,
+            "midiTick": 32482,
+            "midiPitch": 81
+          },
+          {
+            "scoreTick": 33120,
+            "midiTick": 33239,
+            "midiPitch": 76
+          },
+          {
+            "scoreTick": 33600,
+            "midiTick": 33840,
+            "midiPitch": 76
+          },
+          {
+            "scoreTick": 34800,
+            "midiTick": 34920,
+            "midiPitch": 72
+          },
+          {
+            "scoreTick": 35040,
+            "midiTick": 35279,
+            "midiPitch": 69
+          },
+          {
+            "scoreTick": 36480,
+            "midiTick": 36600,
+            "midiPitch": 50
+          },
+          {
+            "scoreTick": 36480,
+            "midiTick": 36719,
+            "midiPitch": 67
+          },
+          {
+            "scoreTick": 45600,
+            "midiTick": 45840,
+            "midiPitch": 67
           }
-        ]
+        ],
+        "midiOnlyAttacks": [
+          {
+            "tick": 1680,
+            "midiPitch": 79
+          },
+          {
+            "tick": 1920,
+            "midiPitch": 76
+          },
+          {
+            "tick": 4800,
+            "midiPitch": 64
+          },
+          {
+            "tick": 7440,
+            "midiPitch": 74
+          },
+          {
+            "tick": 7680,
+            "midiPitch": 71
+          },
+          {
+            "tick": 9600,
+            "midiPitch": 72
+          },
+          {
+            "tick": 16080,
+            "midiPitch": 78
+          },
+          {
+            "tick": 19440,
+            "midiPitch": 74
+          },
+          {
+            "tick": 21600,
+            "midiPitch": 73
+          },
+          {
+            "tick": 22080,
+            "midiPitch": 73
+          },
+          {
+            "tick": 24480,
+            "midiPitch": 76
+          },
+          {
+            "tick": 24720,
+            "midiPitch": 72
+          },
+          {
+            "tick": 24960,
+            "midiPitch": 69
+          },
+          {
+            "tick": 25920,
+            "midiPitch": 78
+          },
+          {
+            "tick": 27840,
+            "midiPitch": 76
+          },
+          {
+            "tick": 29280,
+            "midiPitch": 78
+          },
+          {
+            "tick": 30720,
+            "midiPitch": 75
+          },
+          {
+            "tick": 32160,
+            "midiPitch": 76
+          },
+          {
+            "tick": 33120,
+            "midiPitch": 78
+          },
+          {
+            "tick": 33600,
+            "midiPitch": 75
+          },
+          {
+            "tick": 34800,
+            "midiPitch": 74
+          },
+          {
+            "tick": 35040,
+            "midiPitch": 71
+          },
+          {
+            "tick": 36480,
+            "midiPitch": 52
+          },
+          {
+            "tick": 36480,
+            "midiPitch": 69
+          },
+          {
+            "tick": 45600,
+            "midiPitch": 66
+          }
+        ],
+        "realizedOrnamentAttacks": 78
+      },
+      "score": {
+        "file": "aria-da-capo.mxl",
+        "edition": "Nuno R. Rodrigues, 2024–25 OpenGoldberg revision (#14014618)",
+        "source": "https://musescore.com/user/27683639/scores/14014618",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Nuno R. Rodrigues, based on Werner Schweer and the OpenGoldberg Variations team",
+        "upstream": "https://musescore.com/user/27683639/scores/14014618",
+        "sha256": "b3931ad7a567ce352b416a37300bf57d3c79dabd7720124caba9fb10d67cf57d",
+        "editionNotes": "BGA p. 308 sends the player back to the Aria on p. 263. The return has its own two repeat signs, a final Fine and a tempo falling from 50 to 11 BPM. In mm. 8, 12 and 19 the hidden second voice realizes the ornament in the visible line. Its two intervals exactly fill each visible principal. The original nine Symbol glyphs and their Events account for the compound mordents, upper shakes and slides. The arpeggio and ornament overlap in m. 11 is verified from the native releases. Original MusicXML, native project and MIDI archived together on 2026-12-04.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "musescore-14014618.mxl",
+              "sha256": "5b86e7b1c6f00fc8c8887cfdd433c7ce08393477fa3b12d858ba49f6f7c43415",
+              "url": "https://s3w.musescore.com/musescore.scoredata/g/c0803da7abaabdfc54505f285979ff0871cc2234/score.mxl"
+            },
+            {
+              "file": "musescore-14014618.mscz",
+              "sha256": "9290688a38b566001383a199713985dedbd06400c5c127977e34f92570913b9e",
+              "url": "https://s3w.musescore.com/musescore.scoredata/score/8/1/6/14014618/score_57752594_65b1111fa994ac3db5753adf10c3bcfab1f92b7f.mscz",
+              "archiveMember": {
+                "file": "score-018b2cdb46aacfa8d2e71c60d714fb1d.mscx",
+                "sha256": "1fba6494b49ef3ff9ef32554cae10e5de3054d5b82b0a9d763709a4b3079a3bb"
+              }
+            },
+            {
+              "file": "musescore-14014618.mid",
+              "sha256": "7e7596173c81af7af91ccbabb9cd99d3eb0f2b32e7a8e62256f9779302d324c8",
+              "url": "https://s3w.musescore.com/musescore.scoredata/g/c0803da7abaabdfc54505f285979ff0871cc2234/score.mid"
+            },
+            {
+              "file": "musescore-muted-notes.mjs",
+              "sha256": "80c70b40195f678baf1405fa290be6103aeef0d3ba688885c60e04fbb7d15566",
+              "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-muted-notes.mjs"
+            },
+            {
+              "file": "musescore-14014618-audit.json",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
+              "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-musescore-movements.mjs",
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
+          },
+          "steps": [
+            "Select original zero-based measure range [959, 991) on the first manual. Check that the other manual contains no notes or directions. Preserve both written repeats and the local tempo map.",
+            "In mm. 8, 12 and 19, retain the visible ornaments after matching each silent marked principal to its full-duration hidden realization. Exclude only the six corresponding hidden metered noteheads from playback.",
+            "Restore the nine missing native Symbol marks at verified pitches and voices. Check each offset tempo against the original MIDI. Keep the final Fine and 11 BPM closing tempo."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "aria-da-capo.reference.mid",
+        "edition": "Nuno R. Rodrigues, 2024–25 OpenGoldberg revision (#14014618)",
+        "source": "https://musescore.com/user/27683639/scores/14014618",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": "Nuno R. Rodrigues, based on Werner Schweer and the OpenGoldberg Variations team",
+        "typesetter": "Nuno R. Rodrigues / MuseScore",
+        "sha256": "3b0c7bb12b507f5bf6c5d5817aee4c0e5c24d762127719dcb7257847334f04b9",
+        "repeatMode": "written",
+        "engraving": "Native MIDI plays each written reprise once. Its musical note and release messages are retained in the corresponding source archive.",
+        "conversion": {
+          "tool": {
+            "name": "midi-file",
+            "version": "1.2.4"
+          },
+          "sources": [
+            {
+              "file": "musescore-14014618.mid",
+              "sha256": "7e7596173c81af7af91ccbabb9cd99d3eb0f2b32e7a8e62256f9779302d324c8",
+              "url": "https://s3w.musescore.com/musescore.scoredata/g/c0803da7abaabdfc54505f285979ff0871cc2234/score.mid"
+            },
+            {
+              "file": "musescore-14014618-audit.json",
+              "sha256": "d275bad179fc01aee8596f7b3718b4ca09497550fe311b8f53cc904e6e00ea4b",
+              "url": "https://github.com/mokele-mbembe/js-bach/blob/main/corpus/bwv988/musescore-14014618-audit.json"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-musescore-movements.mjs",
+            "sha256": "5e14cca15b14ce19f5cb356f868999d06517ad6105f43a074ad055dd5aae682d"
+          },
+          "steps": [
+            "Keep all four native MIDI tracks. Join the written-order windows [1420560, 1443600) and [1445040, 1468080) at 480 PPQ. Confirm no note message lies in the removed separators.",
+            "Preserve all 502 attacks and 502 releases, including the m. 11 arpeggio, the upper-voice ornament and the eight paired unisons."
+          ]
+        }
       }
     }
   ]

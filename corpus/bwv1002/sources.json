@@ -21,27 +21,74 @@
   "attribution": "authentic",
   "survival": "complete",
   "availability": "playable",
-  "defaultMovementId": "allemanda-double",
+  "defaultMovementId": "allemanda",
   "movements": [
     {
       "id": "bwv1002-allemanda",
       "movementId": "allemanda",
       "kind": "allemanda",
       "title": "Allemanda",
-      "availability": "unavailable",
+      "availability": "playable",
+      "score": {
+        "file": "musemeister-partita.mxl",
+        "edition": "PDMX v9, MuseScore 5588950",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/2/5588950.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Musemeister / MuseScore",
+        "sha256": "872d174dead71543862664a5e4fb9f490b9329438f982277c8713cef716743b6",
+        "upstream": "https://musescore.com/musemeister/scores/5588950",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/17/48/QmZvPAUA42RYw4vxVLZryGdvVQsfq97oM8mBdtdoUkymW8.mxl",
+        "measureRange": [
+          0,
+          27
+        ],
+        "editionNotes": "Dörffel pp. 10–11 show the F-sharp5 sixteenth pickup before the repeat, the B3/F-sharp4/D5/F-sharp5 opening chord and two pairs of endings. Both reprises return on the downbeat. The MusicXML labels the endings 12/X1 and 24/25. Musemeister and Mutopia #180 agree on D4 late in m. 4 and the inner C-sharp5 of m. 7. The nine trills in mm. 1, 2, 5, 7, 13, 17, 18 (twice) and 23 agree with Dörffel. The native Musemeister MIDI gives the pickup once and each trill twice."
+      },
+      "referenceMidi": {
+        "file": "allemanda.reference.mid",
+        "edition": "PDMX v9, MuseScore 5588950",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/2/5588950.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Musemeister / MuseScore",
+        "sha256": "640ab6c3815260ccd1a61cbbe2a07de021298fea5e07a9254d8ea7f78f4d9915",
+        "upstream": "https://musescore.com/musemeister/scores/5588950",
+        "typesetter": "Musemeister",
+        "repeatMode": "performed",
+        "conversion": {
+          "tool": {
+            "name": "Node.js with midi-file",
+            "version": "22.23.5 / 1.2.4"
+          },
+          "sources": [
+            {
+              "file": "musemeister-partita.reference.mid",
+              "sha256": "3f7e659a6ac5b5d2bde89c86377b6c4434101684eba34752f50041beb7f59838",
+              "url": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1"
+            }
+          ],
+          "recipe": {
+            "file": "extract-reference-midi.mjs",
+            "sha256": "52e5d4141d0e47732b9bf4a0947af63d969ff8cc15405eefd2cfe7a55c106e93"
+          },
+          "steps": [
+            "Select all events in the original 480-PPQ MIDI interval [0, 92160) from archive member mid/17/48/QmZvPAUA42RYw4vxVLZryGdvVQsfq97oM8mBdtdoUkymW8.mid.",
+            "Preserve all events and their timing through the two alternate endings of each reprise. Check all 1112 attacks and paired releases. The 106 additional onsets belong to the nine written trills in both passes."
+          ]
+        }
+      },
+      "expected": {
+        "measures": 27,
+        "attacks": 1006,
+        "realizedOrnamentAttacks": 106,
+        "collapsedMidiUnisons": []
+      },
       "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Musemeister and verits99, PDMX v9 MuseScore 5588950 and 131128",
-          "source": "https://zenodo.org/records/15571083"
-        },
-        "pending": [
-          {
-            "kind": "comparison",
-            "measure": "1, 4, 7",
-            "description": "The Dörffel print on pp. 10–11 has a pickup and independent chord lines. The Musemeister native MIDI includes 106 extra ornament onsets, beginning at tick 629 under the first bar’s trill. The verits99 entry also changes D5 to E5 near the end of m. 4 and omits an inner C-sharp5 in the m. 7 four-note chord. The source variants and ornament realization remain unresolved."
-          }
-        ]
+        "tier": 1
       }
     },
     {
@@ -238,20 +285,67 @@
       "movementId": "sarabande",
       "kind": "sarabande",
       "title": "Sarabande",
-      "availability": "unavailable",
+      "availability": "playable",
+      "score": {
+        "file": "musemeister-partita.mxl",
+        "edition": "PDMX v9, MuseScore 5588950",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/2/5588950.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Musemeister / MuseScore",
+        "sha256": "872d174dead71543862664a5e4fb9f490b9329438f982277c8713cef716743b6",
+        "upstream": "https://musescore.com/musemeister/scores/5588950",
+        "download": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1",
+        "archiveMember": "mxl/17/48/QmZvPAUA42RYw4vxVLZryGdvVQsfq97oM8mBdtdoUkymW8.mxl",
+        "measureRange": [
+          217,
+          250
+        ],
+        "editionNotes": "Dörffel p. 15 confirms 3/4, the B3/F-sharp4/D5/F-sharp5 opening chord, A4/C-sharp5/F-sharp5 on beat 3, the alternate endings at m. 8 and the repeat of mm. 9–32. Dörffel marks a trill on the dotted-quarter C-sharp5 at m. 31 beat 2. Bach P 967 (PDF p. 18, fifth system) has no visible trill sign there. This edition retains Musemeister's plain C-sharp5, also found in Mutopia #180. Both native passes sustain that note for 719 ticks. After removing a silent delay before the return to m. 9, all 527 attacks align and every release precedes the written end by one native tick. Playback follows the MusicXML tempo of 60 BPM throughout. The reference retains the export's change to about 90 BPM at the return."
+      },
+      "referenceMidi": {
+        "file": "sarabande.reference.mid",
+        "edition": "PDMX v9, MuseScore 5588950",
+        "source": "https://zenodo.org/records/15571083",
+        "pdmxMetadata": "metadata/2/5588950.json",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Musemeister / MuseScore",
+        "sha256": "44a5b112f69b82b120681439521cfd99dd695b08a7dc04832c12c3e767d2297f",
+        "upstream": "https://musescore.com/musemeister/scores/5588950",
+        "typesetter": "Musemeister",
+        "repeatMode": "performed",
+        "conversion": {
+          "tool": {
+            "name": "Node.js with midi-file",
+            "version": "22.23.5 / 1.2.4"
+          },
+          "sources": [
+            {
+              "file": "musemeister-partita.reference.mid",
+              "sha256": "3f7e659a6ac5b5d2bde89c86377b6c4434101684eba34752f50041beb7f59838",
+              "url": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1"
+            }
+          ],
+          "recipe": {
+            "file": "extract-reference-midi.mjs",
+            "sha256": "52e5d4141d0e47732b9bf4a0947af63d969ff8cc15405eefd2cfe7a55c106e93"
+          },
+          "steps": [
+            "Select all events in the original 480-PPQ MIDI interval [648840, 743160) from archive member mid/17/48/QmZvPAUA42RYw4vxVLZryGdvVQsfq97oM8mBdtdoUkymW8.mid.",
+            "Remove only the silent interval [706440, 708600) at the return from m. 32 to m. 9. Check that no note bridges it, the sole event sets the tempo to 666667 microseconds per quarter and the destination repeats that tempo.",
+            "Rebase to zero, keeping both passes of mm. 9–32. Confirm all 527 native attacks and their paired releases. The delay accounts for all 189 previously unmatched score positions."
+          ]
+        }
+      },
+      "expected": {
+        "measures": 33,
+        "attacks": 527,
+        "collapsedMidiUnisons": []
+      },
       "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Musemeister and verits99, PDMX v9 MuseScore 5588950 and 131128",
-          "source": "https://zenodo.org/records/15571083"
-        },
-        "pending": [
-          {
-            "kind": "comparison",
-            "measure": "1, 5; 9 at second-reprise return",
-            "description": "Dörffel p. 15 has a 3/4 quadruple stop B3–F-sharp4–D5–F-sharp5 and a first/second ending at m. 8. Musemeister preserves m. 1, but its native MIDI gives 189 displaced onsets starting at the return to m. 9. The verits99 export shifts 86 onsets and substitutes B4 for the A4 of the beat-3 stack in m. 1."
-          }
-        ]
+        "tier": 1
       }
     },
     {
@@ -304,7 +398,7 @@
           ],
           "recipe": {
             "file": "extract-reference-midi.mjs",
-            "sha256": "8c28c4224b546d690b439769a170e9ff9390ad46a378fe652f8f447e89915981"
+            "sha256": "52e5d4141d0e47732b9bf4a0947af63d969ff8cc15405eefd2cfe7a55c106e93"
           },
           "steps": [
             "Select all events in the original 480-PPQ MIDI interval [745320, 884040) from archive member mid/17/48/QmZvPAUA42RYw4vxVLZryGdvVQsfq97oM8mBdtdoUkymW8.mid.",
@@ -392,7 +486,7 @@
           ],
           "recipe": {
             "file": "extract-reference-midi.mjs",
-            "sha256": "8c28c4224b546d690b439769a170e9ff9390ad46a378fe652f8f447e89915981"
+            "sha256": "52e5d4141d0e47732b9bf4a0947af63d969ff8cc15405eefd2cfe7a55c106e93"
           },
           "steps": [
             "Select all events in the original 480-PPQ MIDI interval [1146600, 1407480) from archive member mid/17/48/QmZvPAUA42RYw4vxVLZryGdvVQsfq97oM8mBdtdoUkymW8.mid.",

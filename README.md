@@ -3,7 +3,7 @@ A verified, music-aware compiler and JavaScript runtime for the works of J.S. Ba
 
 [Listen online](https://mokele-mbembe.github.io/js-bach/)
 
-This checkout catalogues **108 works** with **210 playable movements**, including **209 Tier 1** and one playable Tier 3 preview. Another **107 movements** are pending verification. Compact scores use the frozen Schema v1. [Schema v1 specification](docs/compact-score-ir.md) · [Stage 1 benchmark](docs/schema-v1-baseline.md)
+This checkout catalogues **108 works** with **226 playable movements**, including **225 Tier 1** and one playable Tier 3 preview. Another **91 movements** are pending verification. Compact scores use the frozen Schema v1. [Schema v1 specification](docs/compact-score-ir.md) · [Stage 1 benchmark](docs/schema-v1-baseline.md)
 
 With `@mokele-mbembe/js-bach@preview` installed in your browser app, attach the B–A–C–H motif to a button.
 
@@ -38,17 +38,17 @@ Append a query to the player address to open a playable movement directly.
 | The Well-Tempered Clavier, Book II · BWV 870–893 | 24 | 48 / 48 | `?work=bwv870&movement=prelude` | — |
 | Two-Part Inventions · BWV 772–786 | 15 | 14 / 15 | `?work=bwv772&movement=invention` | [772–786](docs/bwv772-786-sources.md) |
 | Three-Part Sinfonias · BWV 787–801 | 15 | 10 / 15 | `?work=bwv787&movement=sinfonia` | [787–801](docs/bwv787-801-sources.md) |
-| Goldberg Variations · BWV 988 | 1 | 18 / 32 | `?work=bwv988` opens Variation 1 | [988](docs/bwv988-sources.md) |
-| Sonatas and Partitas for Solo Violin · BWV 1001–1006 | 6 | 12 / 31 | `?work=bwv1001&movement=siciliana` | [1001–1003](docs/bwv1001-1003-sources.md) · [1004–1006](docs/bwv1004-1006-sources.md) |
+| Goldberg Variations · BWV 988 | 1 | 27 / 32 | `?work=bwv988` opens Aria | [988](docs/bwv988-sources.md) |
+| Sonatas and Partitas for Solo Violin · BWV 1001–1006 | 6 | 18 / 31 | `?work=bwv1001&movement=adagio` | [1001–1003](docs/bwv1001-1003-sources.md) · [1004–1006](docs/bwv1004-1006-sources.md) |
 | Cello Suites · BWV 1007–1012 | 6 | 24 / 36 | `?work=bwv1008&movement=courante` | [1007](docs/bwv1007-sources.md) · [1008–1010](docs/bwv1008-1010-sources.md) · [1011](docs/bwv1011-sources.md) · [1012](docs/bwv1012-sources.md) |
 | Violin Concertos · BWV 1041–1043 | 3 | 7 / 9 | `?work=bwv1041&movement=allegro` | [1041–1042](docs/bwv1041-1042-sources.md) · [1043](docs/bwv1043-sources.md) |
-| Brandenburg Concertos · BWV 1046–1051 | 6 | 5 / 19 | `?work=bwv1046&movement=allegro` | [1046–1048](docs/bwv1046-1048-sources.md) · [1049–1051](docs/bwv1049-1051-sources.md) |
+| Brandenburg Concertos · BWV 1046–1051 | 6 | 6 / 19 | `?work=bwv1046&movement=menuetto` | [1046–1048](docs/bwv1046-1048-sources.md) · [1049–1051](docs/bwv1049-1051-sources.md) |
 | Orchestral Suites · BWV 1066–1069 | 4 | 3 / 24 | `?work=bwv1066&movement=ouverture` | [1066–1067](docs/bwv1066-1067-sources.md) · [1068–1069](docs/bwv1068-1069-sources.md) |
 | Masses · BWV 232 excerpt | 1 | 1 / 1 (Tier 3) | `?work=bwv232&movement=kyrie-eleison-ii` | [232](docs/bwv232-sources.md) |
 | Orgelbüchlein · BWV 639 excerpt | 1 | 1 / 1 | `?work=bwv639&movement=chorale` | [639](docs/bwv639-sources.md) |
 | The Musical Offering · BWV 1079 | 1 | 2 / 16 | `?work=bwv1079&movement=ricercar-a-6` | [1079](docs/bwv1079-sources.md) |
 | The Art of Fugue · BWV 1080 | 1 | 17 / 22 | `?work=bwv1080&movement=contrapunctus-1` | [1080](docs/bwv1080-sources.md) |
-| **Total (14 collections)** | **108** | **210 / 317** | | |
+| **Total (14 collections)** | **108** | **226 / 317** | | |
 
 In BWV 846–849 and BWV 855, choose **Fugue → All voices** to see the parts together or choose a solo. Notes brighten while they sound. The mixer groups large ensembles into collapsible sections and **Reset mixer** unmutes and centres all channels. In BWV 846–848, the dashed markers identify the opening subject and answer entrances. [Ebenezer Prout's analysis, Fugues 1–3](https://waltercosand.com/CosandScores/Composers%20L-P/Composers_P/Prout%2C%20Ebenezer/Prout-Analysis_of_Bach%27s_48_Fugues.pdf)
 
@@ -148,7 +148,7 @@ The command accepts candidate JSON files anywhere on disk. Give each file a `wor
 
 When movements share a file, give each its own `score.measureRange` or `referenceMidi.tickRange`. Use half-open `[start, end]` bounds with zero-based MusicXML measure indices and native MIDI ticks. An optional `source` URL provides the upstream page for review. An optional SHA-256 pins the expected bytes.
 
-The audit compares MIDI against the performed repeat order by default. Set `referenceMidi.repeatMode` to `"written"` when the upstream MIDI plays each written measure once, as in the BWV 871 prelude. The player follows the written repeat signs in either case.
+The audit compares MIDI against the performed repeat order by default. Set `referenceMidi.repeatMode` to `"written"` when the upstream MIDI plays each written measure once, as in the BWV 871 prelude. Use `"before-da-capo"` for a dance pair whose MIDI plays both reprises of each dance and ends before the return of the first dance. The audit checks that the score still performs that return once without repeats.
 
 The audit downloads the files into `dist/source-audit/<workId>-*/` and writes `attack-diff.md` and `attack-diff.json` with the calculated SHA-256 values, exact attack differences, possible notation matches, and separate license evidence for the MusicXML and MIDI. Use filenames that are unique even when compared without regard to case. In a batch, the command writes reports for successful candidates and exits with an error if any candidate failed. It verifies the PDMX v9 release files against their published sizes and MD5 checksums before caching them under `dist/source-audit/cache/`. The first audit using PDMX MusicXML also downloads the 1.9 GB MusicXML archive. Confirm the edition, redistribution terms, and explanations for differences before creating the final corpus manifest. [PDMX v9 release](https://zenodo.org/records/15571083)
 

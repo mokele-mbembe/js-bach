@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import type { Attack } from "../src/score-ir.js";
 
+export const midiRepeatModes = ["performed", "written", "before-da-capo"] as const;
+
 export function attackKey({ tick, midiPitch }: Attack): string {
   return `${tick}:${midiPitch}`;
 }
