@@ -103,18 +103,20 @@ async function checkCelloDemo(page: Page, address: string, requests: Request[], 
   assert.ok(suiteRequests().every(({ origin }) => origin === url.origin), "Cello playback should work offline");
 }
 
-async function checkCelloDefaults(page: Page, address: string, requests: Request[]): Promise<void> {
+async function checkWorkDefaults(page: Page, address: string, requests: Request[]): Promise<void> {
   const url = new URL(address);
   const selectedMovement = page.locator("#movement-choices input:checked");
   const corpusPaths = (since: number) => requests.slice(since).map((request) => new URL(request.url()).pathname)
     .filter((path) => path.startsWith("/corpus/"));
 
-  for (const workId of ["bwv1008", "bwv1009", "bwv1010", "bwv1011", "bwv1012"]) {
+  for (const [workId, expectedDefault] of [
+    ["bwv1008"], ["bwv1009"], ["bwv1010"], ["bwv1011"], ["bwv1012", "prelude"], ["bwv1049", "andante"],
+  ] as const) {
     const work = works.find((item) => item.workId === workId);
     const selected = work?.movements.find(({ movementId }) => movementId === work.defaultMovementId);
     assert.ok(selected?.availability === "playable", `${workId} must have a playable default`);
     const { movementId, title } = selected;
-    if (workId === "bwv1012") assert.equal(movementId, "prelude");
+    if (expectedDefault) assert.equal(movementId, expectedDefault);
     url.search = new URLSearchParams({ work: workId }).toString();
     const firstRequest = requests.length;
     await page.goto(url.href);
@@ -474,7 +476,7 @@ async function checkDemo(address: string, packageRoot: string) {
     for (const workId of ["bwv1007", "bwv1008"]) await checkCelloDemo(page, address, requests, workId);
     const origin = new URL(address).origin;
     await page.route((target) => target.origin !== origin, (route) => route.abort());
-    await checkCelloDefaults(page, address, requests);
+    await checkWorkDefaults(page, address, requests);
     const collectionChecks = [
       await checkCollectionDeepLinks(page, address, requests, "Two-Part Inventions"),
       await checkCollectionDeepLinks(page, address, requests, "Three-Part Sinfonias"),
@@ -589,12 +591,13 @@ try {
       "The packaged /library API passed Node import, read-only voice and event queries including the BWV 848 tie across source voice IDs, and TypeScript declaration checks. Chromium verified scheduled note clocks and seeking, initial mute and stereo pan, name and ID voice controls, callback stops and rejections, and cancellation.", "",
       "Chromium verified the packaged signature API's four triangle oscillator pitches in order, early stop, and playback without score requests.", "",
       "The installed CLI opened movement deep links for BWV 1007 and BWV 1008 with only the local catalog and selected score. Chromium then checked each movement selection and verified that any unavailable movements loaded only work metadata.", "",
-      "Work-only links played the catalogue defaults for BWV 1008–1012, including the BWV 1012 Prelude. Switching from the WTC to BWV 1009 loaded only the suite's Prelude.", "",
+      "Work-only links played the catalogue defaults for BWV 1008–1012 and BWV 1049, including the BWV 1012 Prelude and the BWV 1049 Andante. Switching from the WTC to BWV 1009 loaded only the suite's Prelude.", "",
       ...collectionChecks.map(({ collection, played, unavailable }) =>
         `Chromium played and stopped ${played} available movements in ${collection} from offline CLI deep links. Each requested only the local catalogue and its own score. The ${unavailable} unavailable movements loaded only the catalogue and their work metadata, displaying the edition and pending evidence.`), "",
       "The installed CLI combined the counterpoint, collection and open score filters and found BWV 1079 and BWV 1080 by their German aliases.", "",
       "Rapid switches between unavailable movements shared the pending request for the same work, canceled it when leaving the work, and reused cached evidence. A failed metadata request kept playback disabled and retried without fetching a score.", "",
       "The installed CLI opened all three BWV 1043 movements and mixed six independent part buses offline. The packaged browser API isolated each part in solo and checked every full-movement note callback against the published timeline.", "",
+      "The installed CLI mixed nine independent part buses in both playable BWV 1049 movements. The packaged browser API isolated each part in solo and checked its first sounding pitch, including the octave-lower violone.", "",
       "The installed CLI opened the BWV 232 Kyrie eleison II deep link offline, marked it Tier 3, and independently muted and panned all thirteen parts. The browser API isolated every solo and confirmed both oboes d’amore sounded three semitones below their first written pitches.", "",
       "The installed CLI opened the BWV 639 deep link offline. Chromium independently muted, panned and soloed both manual voices and the pedal voice, and checked the staff, part and score-voice IDs on scheduled notes.", "",
       "Offline Chromium rendering confirmed that centered pan and the no-panner fallback match the direct output level, and that hard pan isolates the intended channel at constant stereo power.", "",

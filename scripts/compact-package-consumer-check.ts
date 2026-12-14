@@ -78,6 +78,17 @@ const brandenburgWork = `${packageName}/works/bwv1046`;
 const brandenburgMovements = scoredMovements.filter(({ workId }) => workId === "bwv1046");
 const cadence = scoredMovements.find(({ id }) => id === "bwv1048-adagio") ??
   assert.fail("BWV 1048 Adagio is missing from the source catalogue");
+const fourthConcerto = works.find(({ workId }) => workId === "bwv1049") ??
+  assert.fail("BWV 1049 is missing from the source catalogue");
+assert.deepEqual(fourthConcerto.movements.map(({ movementId, availability }) => [movementId, availability]), [
+  ["allegro", "unavailable"], ["andante", "playable"], ["presto", "playable"],
+]);
+assert.equal(fourthConcerto.defaultMovementId, "andante");
+const fourthConcertoWork = `${packageName}/works/${fourthConcerto.workId}`;
+const fourthConcertoAndante = `${fourthConcertoWork}/andante`;
+const fourthConcertoPresto = `${fourthConcertoWork}/presto`;
+const andanteOpening = [40, 28, 40];
+const prestoOpening = [62, 55, 55];
 const sixthConcerto = `${packageName}/works/bwv1051`;
 const sixthConcertoMovements = scoredMovements.filter(({ workId }) => workId === "bwv1051");
 const sixthConcertoFinale = sixthConcertoMovements.find(({ movementId }) => movementId === "allegro-finale") ??
@@ -119,7 +130,7 @@ const concertoWork = `${packageName}/works/${concerto.workId}`;
 const concertoTarget = `${concertoWork}/${concerto.defaultMovementId}`;
 const largoTarget = `${concertoWork}/largo-ma-non-tanto`;
 const allegroTarget = `${concertoWork}/allegro`;
-const recoveryWorks = ["bwv776", "bwv1043", "bwv1008", artOfFugue.workId, musicalOffering.workId].map((id) =>
+const recoveryWorks = ["bwv776", "bwv1043", "bwv1008", fourthConcerto.workId, artOfFugue.workId, musicalOffering.workId].map((id) =>
   works.find(({ workId }) => workId === id) ?? assert.fail(`Missing source recovery work ${id}`));
 const recoveryWorkSpecs = recoveryWorks.map(({ workId }) => `${packageName}/works/${workId}`);
 // The four opening pitches come from the Mutopia MIDI's four parts that enter together.
@@ -253,6 +264,12 @@ const scenarios = {
   "brandenburg-all": {
     movements: brandenburgMovements.map(({ movementId }) => `${brandenburgWork}/${movementId}`),
     pitches: brandenburgMovements.map((movement) => [firstPitch(movement)]), all: `${brandenburgWork}/all`,
+  },
+  "brandenburg-fourth-andante": { movements: [fourthConcertoAndante], pitches: [andanteOpening] },
+  "brandenburg-fourth-presto": { movements: [fourthConcertoPresto], pitches: [prestoOpening] },
+  "brandenburg-fourth-all": {
+    movements: [fourthConcertoAndante, fourthConcertoPresto],
+    pitches: [andanteOpening, prestoOpening], all: `${fourthConcertoWork}/all`,
   },
   "brandenburg-sixth-finale": { movements: [`${sixthConcerto}/allegro-finale`], pitches: [[firstPitch(sixthConcertoFinale)]] },
   "brandenburg-sixth-all": {
@@ -577,7 +594,8 @@ function checkInstalledApi(directory: string) {
     Object.defineProperty(globalThis, "AudioContext", { get() { throw new Error("Touched Web Audio during import or query"); } });
 
     const packageName = ${JSON.stringify(packageName)};
-    const nonWtcIds = new Set(${JSON.stringify([...celloSuites, goldberg, concerto, mass, organ, ...inventions, ...sinfonias].map(({ workId }) => workId))});
+    const nonWtcIds = new Set(${JSON.stringify([...celloSuites, goldberg, concerto, fourthConcerto, mass, organ, ...inventions, ...sinfonias]
+      .map(({ workId }) => workId))});
     const root = await import(packageName);
     const { default: catalog } = await import(packageName + "/catalog");
     const { default: work } = await import(packageName + "/works/bwv846");

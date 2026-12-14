@@ -25,7 +25,8 @@
   ],
   "attribution": "authentic",
   "survival": "complete",
-  "availability": "unavailable",
+  "availability": "playable",
+  "defaultMovementId": "andante",
   "movements": [
     {
       "id": "bwv1049-allegro",
@@ -56,26 +57,877 @@
       "kind": "andante",
       "title": "Andante",
       "key": "E minor",
-      "availability": "unavailable",
+      "availability": "playable",
       "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Wilhelm Rust, Bach-Gesellschaft Vol. 19, 1871, pp. 106–109",
-          "source": "https://s9.imslp.org/files/imglnks/usimg/8/8d/IMSLP02042-BWV1049.pdf",
-          "sha256": "0e9a4acbdc73939bdb39065b735826454d223b6fe369ea7f7e8e81e83c05c90a"
+        "tier": 1
+      },
+      "score": {
+        "file": "andante.mxl",
+        "sha256": "46d0e38177c809875c690f73af4f3d5de20f95dfe001ba9403d24aa963c9a104",
+        "edition": "OpenScore Orchestra / Hauptstimme, BWV 1049 Andante (first recorder m. 41 corrected after Rust and Am.B. 78)",
+        "source": "https://github.com/MarkGotham/Hauptstimme/blob/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/Brandenburg_Concerto_No.4%2C_BWV.1049/2/Bach_BWV.1049_2.mscz",
+        "attribution": "OpenScore Orchestra and Hauptstimme contributors (Mark Gotham, Matthew Blessing, Sophie Thomason, Andreas Feilen, James L. S. Hui and Peter Jonas)",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "upstream": "https://musescore.com/user/16916841/scores/5382630",
+        "revision": "9309b15c44b8e1e8c5ebce5b88173a16f72dd243",
+        "licenseNotes": "The pinned upstream licence dedicates the score to CC0 1.0. The separate annotations carry an unversioned CC-By-SA notice. The repository and corresponding source archive contain only the score, with annotations and their presentation metadata removed from all projects and exports.",
+        "editionNotes": "Rust pp. 106–109 confirm the opening E2–E3–E4 continuo and the E5 readings in m. 6, B4 at the end of P5 m. 16 and the P4 B5 trill in m. 27. The corrected Studio pair gives 1,858 principals and 543 extra attacks at 25 marked trills. Ten staccatissimo gates occur in mm. 59–60. Playback follows the written 50 BPM.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "MuseScore Studio and Node.js",
+            "version": "4.7.7 (b750c43) / 22.23.5"
+          },
+          "sources": [
+            {
+              "file": "studio-andante.mscz",
+              "sha256": "8af9fa786af377b8db6d2cc24aa8eac111952a45b7deefa0ad2e866568678079",
+              "url": "https://github.com/MarkGotham/Hauptstimme/blob/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/Brandenburg_Concerto_No.4%2C_BWV.1049/2/Bach_BWV.1049_2.mscz"
+            },
+            {
+              "file": "studio-andante.mxl",
+              "sha256": "df1c2add699841eb76219d66ced5cf222d943e71c5009d82e17d1b971c7aaf4f",
+              "url": "https://github.com/MarkGotham/Hauptstimme/blob/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/Brandenburg_Concerto_No.4%2C_BWV.1049/2/Bach_BWV.1049_2.mscz"
+            },
+            {
+              "file": "andante-m41.mscz",
+              "sha256": "b9b359f9cc0d731b8b6905e5fd5f74becbfefcf114268eb4bd38e3ba8cd5a7f9",
+              "url": "https://github.com/MarkGotham/Hauptstimme/blob/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/Brandenburg_Concerto_No.4%2C_BWV.1049/2/Bach_BWV.1049_2.mscz"
+            },
+            {
+              "file": "andante-m41-studio.mxl",
+              "sha256": "b889e64583c69071c36c0dbd0ec08d4269186c8d83b3d964246ffbfb8745c103",
+              "url": "https://github.com/MarkGotham/Hauptstimme/blob/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/Brandenburg_Concerto_No.4%2C_BWV.1049/2/Bach_BWV.1049_2.mscz"
+            },
+            {
+              "file": "andante-m41.mxl",
+              "sha256": "f04ec360a46e11860fad7361668f353e0879a1c2c679fd6a1db73d7b9797a623",
+              "url": "https://github.com/MarkGotham/Hauptstimme/blob/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/Brandenburg_Concerto_No.4%2C_BWV.1049/2/Bach_BWV.1049_2.mscz"
+            },
+            {
+              "file": "strip-annotations.mjs",
+              "sha256": "6fae58780ed720ca861ec173c561d61ea4a69b2eb9ff00347bc0203b183be9a2",
+              "url": "https://github.com/MarkGotham/Hauptstimme/blob/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/README.md#licence"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-movements.mjs",
+            "sha256": "3d8c256b547ca8cae876695c42b2d4289220d79b37831ce7b2aa030abffe56f8"
+          },
+          "steps": [
+            "Verify the annotation-free projects and Studio 4.7.7 exports against their locked SHA-256 values.",
+            "In P2 m. 41 restore B5, C-sharp6, A-natural5 and B5 as four eighths under two slurs, following Rust p. 108 and Am.B. 78, PDF p. 22.",
+            "Splice just the four restored notes from the corrected native Studio export into the score-only baseline. Retain the opening pair and all unaffected measures, without importing the global engraving reflow.",
+            "Keep the dynamics while removing 20 pairs of printed brackets. Restore the three bass fermatas at m. 71 per Rust p. 109."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "andante.reference.mid",
+        "sha256": "bfd8efb07910c0b12e0be897bd57eccc112b64d354864a47732a8120b6305713",
+        "edition": "OpenScore Orchestra / Hauptstimme, BWV 1049 Andante (first recorder m. 41 corrected after Rust and Am.B. 78)",
+        "source": "https://github.com/MarkGotham/Hauptstimme/blob/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/Brandenburg_Concerto_No.4%2C_BWV.1049/2/Bach_BWV.1049_2.mscz",
+        "attribution": "OpenScore Orchestra and Hauptstimme contributors (Mark Gotham, Matthew Blessing, Sophie Thomason, Andreas Feilen, James L. S. Hui and Peter Jonas)",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "typesetter": "OpenScore Orchestra",
+        "engraving": "Score-only native MIDI from MuseScore Studio 4.7.7 (b750c43), with nine physical tracks and only lyric meta-events removed.",
+        "conversion": {
+          "tool": {
+            "name": "MuseScore Studio and Node.js",
+            "version": "4.7.7 (b750c43) / 22.23.5"
+          },
+          "sources": [
+            {
+              "file": "studio-andante.mscz",
+              "sha256": "8af9fa786af377b8db6d2cc24aa8eac111952a45b7deefa0ad2e866568678079",
+              "url": "https://github.com/MarkGotham/Hauptstimme/blob/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/Brandenburg_Concerto_No.4%2C_BWV.1049/2/Bach_BWV.1049_2.mscz"
+            },
+            {
+              "file": "studio-andante.mid",
+              "sha256": "a00f57ce300c43e69a826929f02599751d73ebf8e67fc91d0b21048b0908aa84",
+              "url": "https://github.com/MarkGotham/Hauptstimme/blob/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/Brandenburg_Concerto_No.4%2C_BWV.1049/2/Bach_BWV.1049_2.mscz"
+            },
+            {
+              "file": "andante-m41.mscz",
+              "sha256": "b9b359f9cc0d731b8b6905e5fd5f74becbfefcf114268eb4bd38e3ba8cd5a7f9",
+              "url": "https://github.com/MarkGotham/Hauptstimme/blob/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/Brandenburg_Concerto_No.4%2C_BWV.1049/2/Bach_BWV.1049_2.mscz"
+            },
+            {
+              "file": "andante-m41.mid",
+              "sha256": "bfd8efb07910c0b12e0be897bd57eccc112b64d354864a47732a8120b6305713",
+              "url": "https://github.com/MarkGotham/Hauptstimme/blob/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/Brandenburg_Concerto_No.4%2C_BWV.1049/2/Bach_BWV.1049_2.mscz"
+            },
+            {
+              "file": "strip-annotations.mjs",
+              "sha256": "6fae58780ed720ca861ec173c561d61ea4a69b2eb9ff00347bc0203b183be9a2",
+              "url": "https://github.com/MarkGotham/Hauptstimme/blob/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/README.md#licence"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-movements.mjs",
+            "sha256": "3d8c256b547ca8cae876695c42b2d4289220d79b37831ce7b2aa030abffe56f8"
+          },
+          "steps": [
+            "Rebuild the clean corrected project from the locked score-only Andante project.",
+            "Use the independent corrected Studio MIDI export. Remove only 48 lyric meta-events and carry their deltas forward. Preserve all note events, controllers, ports and tempo changes at their original absolute ticks."
+          ]
         },
-        "pending": [
+        "partTracks": [
           {
-            "kind": "comparison",
-            "measure": "1",
-            "description": "Rust p. 106 starts a full 3/4 bar with the E2–E3–E4 continuo. PDMX #5855137 puts the start in source m. 428 of the Allegro and moves the change to 3/4 into the bar. The native bass notes struck at tick 307,920 and released at 309,839 belong to the Andante."
+            "partId": "P1",
+            "track": 0,
+            "attacks": 234,
+            "ornaments": [
+              {
+                "anchorTick": 23520,
+                "anchorPitch": 78,
+                "attacks": [
+                  { "tick": 23549, "midiPitch": 79 },
+                  { "tick": 23579, "midiPitch": 78 },
+                  { "tick": 23610, "midiPitch": 79 },
+                  { "tick": 23639, "midiPitch": 78 },
+                  { "tick": 23669, "midiPitch": 79 },
+                  { "tick": 23700, "midiPitch": 78 },
+                  { "tick": 23729, "midiPitch": 79 },
+                  { "tick": 23759, "midiPitch": 78 },
+                  { "tick": 23790, "midiPitch": 79 },
+                  { "tick": 23819, "midiPitch": 78 },
+                  { "tick": 23849, "midiPitch": 79 },
+                  { "tick": 23880, "midiPitch": 78 },
+                  { "tick": 23909, "midiPitch": 79 },
+                  { "tick": 23939, "midiPitch": 78 },
+                  { "tick": 23970, "midiPitch": 79 },
+                  { "tick": 23999, "midiPitch": 78 },
+                  { "tick": 24029, "midiPitch": 79 },
+                  { "tick": 24060, "midiPitch": 78 },
+                  { "tick": 24089, "midiPitch": 79 },
+                  { "tick": 24119, "midiPitch": 78 },
+                  { "tick": 24150, "midiPitch": 79 },
+                  { "tick": 24179, "midiPitch": 78 },
+                  { "tick": 24209, "midiPitch": 79 }
+                ]
+              },
+              {
+                "anchorTick": 38400,
+                "anchorPitch": 83,
+                "attacks": [
+                  { "tick": 38430, "midiPitch": 84 },
+                  { "tick": 38460, "midiPitch": 83 },
+                  { "tick": 38490, "midiPitch": 84 },
+                  { "tick": 38520, "midiPitch": 83 },
+                  { "tick": 38550, "midiPitch": 84 },
+                  { "tick": 38580, "midiPitch": 83 },
+                  { "tick": 38610, "midiPitch": 84 }
+                ]
+              },
+              {
+                "anchorTick": 48000,
+                "anchorPitch": 75,
+                "attacks": [
+                  { "tick": 48029, "midiPitch": 76 },
+                  { "tick": 48059, "midiPitch": 75 },
+                  { "tick": 48089, "midiPitch": 76 },
+                  { "tick": 48120, "midiPitch": 75 },
+                  { "tick": 48149, "midiPitch": 76 },
+                  { "tick": 48179, "midiPitch": 75 },
+                  { "tick": 48209, "midiPitch": 76 },
+                  { "tick": 48240, "midiPitch": 75 },
+                  { "tick": 48269, "midiPitch": 76 },
+                  { "tick": 48299, "midiPitch": 75 },
+                  { "tick": 48329, "midiPitch": 76 },
+                  { "tick": 48360, "midiPitch": 75 },
+                  { "tick": 48389, "midiPitch": 76 },
+                  { "tick": 48419, "midiPitch": 75 },
+                  { "tick": 48449, "midiPitch": 76 },
+                  { "tick": 48480, "midiPitch": 75 },
+                  { "tick": 48509, "midiPitch": 76 },
+                  { "tick": 48539, "midiPitch": 75 },
+                  { "tick": 48569, "midiPitch": 76 },
+                  { "tick": 48600, "midiPitch": 75 },
+                  { "tick": 48629, "midiPitch": 76 },
+                  { "tick": 48659, "midiPitch": 75 },
+                  { "tick": 48689, "midiPitch": 76 },
+                  { "tick": 48720, "midiPitch": 75 },
+                  { "tick": 48749, "midiPitch": 76 },
+                  { "tick": 48779, "midiPitch": 75 },
+                  { "tick": 48809, "midiPitch": 76 },
+                  { "tick": 48840, "midiPitch": 75 },
+                  { "tick": 48869, "midiPitch": 76 },
+                  { "tick": 48899, "midiPitch": 75 },
+                  { "tick": 48929, "midiPitch": 76 }
+                ]
+              },
+              {
+                "anchorTick": 62400,
+                "anchorPitch": 73,
+                "attacks": [
+                  { "tick": 62429, "midiPitch": 74 },
+                  { "tick": 62459, "midiPitch": 73 },
+                  { "tick": 62490, "midiPitch": 74 },
+                  { "tick": 62519, "midiPitch": 73 },
+                  { "tick": 62549, "midiPitch": 74 },
+                  { "tick": 62580, "midiPitch": 73 },
+                  { "tick": 62609, "midiPitch": 74 },
+                  { "tick": 62639, "midiPitch": 73 },
+                  { "tick": 62670, "midiPitch": 74 },
+                  { "tick": 62699, "midiPitch": 73 },
+                  { "tick": 62729, "midiPitch": 74 },
+                  { "tick": 62760, "midiPitch": 73 },
+                  { "tick": 62789, "midiPitch": 74 },
+                  { "tick": 62819, "midiPitch": 73 },
+                  { "tick": 62850, "midiPitch": 74 },
+                  { "tick": 62879, "midiPitch": 73 },
+                  { "tick": 62909, "midiPitch": 74 },
+                  { "tick": 62940, "midiPitch": 73 },
+                  { "tick": 62969, "midiPitch": 74 },
+                  { "tick": 62999, "midiPitch": 73 },
+                  { "tick": 63030, "midiPitch": 74 },
+                  { "tick": 63059, "midiPitch": 73 },
+                  { "tick": 63089, "midiPitch": 74 }
+                ]
+              },
+              {
+                "anchorTick": 77280,
+                "anchorPitch": 78,
+                "attacks": [
+                  { "tick": 77310, "midiPitch": 79 },
+                  { "tick": 77340, "midiPitch": 78 },
+                  { "tick": 77370, "midiPitch": 79 },
+                  { "tick": 77400, "midiPitch": 78 },
+                  { "tick": 77430, "midiPitch": 79 },
+                  { "tick": 77460, "midiPitch": 78 },
+                  { "tick": 77490, "midiPitch": 79 }
+                ]
+              },
+              {
+                "anchorTick": 94560,
+                "anchorPitch": 78,
+                "attacks": [
+                  { "tick": 94590, "midiPitch": 79 },
+                  { "tick": 94620, "midiPitch": 78 },
+                  { "tick": 94650, "midiPitch": 79 },
+                  { "tick": 94680, "midiPitch": 78 },
+                  { "tick": 94710, "midiPitch": 79 },
+                  { "tick": 94740, "midiPitch": 78 },
+                  { "tick": 94770, "midiPitch": 79 }
+                ]
+              },
+              {
+                "anchorTick": 99840,
+                "anchorPitch": 81,
+                "attacks": [
+                  { "tick": 99869, "midiPitch": 83 },
+                  { "tick": 99899, "midiPitch": 81 },
+                  { "tick": 99929, "midiPitch": 83 },
+                  { "tick": 99960, "midiPitch": 81 },
+                  { "tick": 99989, "midiPitch": 83 },
+                  { "tick": 100019, "midiPitch": 81 },
+                  { "tick": 100049, "midiPitch": 83 },
+                  { "tick": 100080, "midiPitch": 81 },
+                  { "tick": 100109, "midiPitch": 83 },
+                  { "tick": 100139, "midiPitch": 81 },
+                  { "tick": 100169, "midiPitch": 83 },
+                  { "tick": 100200, "midiPitch": 81 },
+                  { "tick": 100229, "midiPitch": 83 },
+                  { "tick": 100259, "midiPitch": 81 },
+                  { "tick": 100289, "midiPitch": 83 },
+                  { "tick": 100320, "midiPitch": 81 },
+                  { "tick": 100349, "midiPitch": 83 },
+                  { "tick": 100379, "midiPitch": 81 },
+                  { "tick": 100409, "midiPitch": 83 },
+                  { "tick": 100440, "midiPitch": 81 },
+                  { "tick": 100469, "midiPitch": 83 },
+                  { "tick": 100499, "midiPitch": 81 },
+                  { "tick": 100529, "midiPitch": 83 },
+                  { "tick": 100560, "midiPitch": 81 },
+                  { "tick": 100589, "midiPitch": 83 },
+                  { "tick": 100619, "midiPitch": 81 },
+                  { "tick": 100649, "midiPitch": 83 },
+                  { "tick": 100680, "midiPitch": 81 },
+                  { "tick": 100709, "midiPitch": 83 },
+                  { "tick": 100739, "midiPitch": 81 },
+                  { "tick": 100769, "midiPitch": 83 }
+                ]
+              }
+            ]
           },
           {
-            "kind": "reference",
-            "measure": "source m. 14",
-            "description": "PDMX #5855137 has 36 unpaired releases in the Andante. The first is A5 on the principal violin and first ripieno violin tracks at native tick 326,880 (480 PPQ). OpenScore #5382630 needs an independently licensed matching native MIDI."
+            "partId": "P2",
+            "track": 1,
+            "attacks": 310,
+            "ornaments": [
+              {
+                "anchorTick": 23520,
+                "anchorPitch": 78,
+                "attacks": [
+                  { "tick": 23549, "midiPitch": 79 },
+                  { "tick": 23579, "midiPitch": 78 },
+                  { "tick": 23610, "midiPitch": 79 },
+                  { "tick": 23639, "midiPitch": 78 },
+                  { "tick": 23669, "midiPitch": 79 },
+                  { "tick": 23700, "midiPitch": 78 },
+                  { "tick": 23729, "midiPitch": 79 },
+                  { "tick": 23759, "midiPitch": 78 },
+                  { "tick": 23790, "midiPitch": 79 },
+                  { "tick": 23819, "midiPitch": 78 },
+                  { "tick": 23849, "midiPitch": 79 },
+                  { "tick": 23880, "midiPitch": 78 },
+                  { "tick": 23909, "midiPitch": 79 },
+                  { "tick": 23939, "midiPitch": 78 },
+                  { "tick": 23970, "midiPitch": 79 },
+                  { "tick": 23999, "midiPitch": 78 },
+                  { "tick": 24029, "midiPitch": 79 },
+                  { "tick": 24060, "midiPitch": 78 },
+                  { "tick": 24089, "midiPitch": 79 },
+                  { "tick": 24119, "midiPitch": 78 },
+                  { "tick": 24150, "midiPitch": 79 },
+                  { "tick": 24179, "midiPitch": 78 },
+                  { "tick": 24209, "midiPitch": 79 }
+                ]
+              },
+              {
+                "anchorTick": 38400,
+                "anchorPitch": 83,
+                "attacks": [
+                  { "tick": 38430, "midiPitch": 84 },
+                  { "tick": 38460, "midiPitch": 83 },
+                  { "tick": 38490, "midiPitch": 84 },
+                  { "tick": 38520, "midiPitch": 83 },
+                  { "tick": 38550, "midiPitch": 84 },
+                  { "tick": 38580, "midiPitch": 83 },
+                  { "tick": 38610, "midiPitch": 84 }
+                ]
+              },
+              {
+                "anchorTick": 62400,
+                "anchorPitch": 82,
+                "attacks": [
+                  { "tick": 62429, "midiPitch": 83 },
+                  { "tick": 62459, "midiPitch": 82 },
+                  { "tick": 62490, "midiPitch": 83 },
+                  { "tick": 62519, "midiPitch": 82 },
+                  { "tick": 62549, "midiPitch": 83 },
+                  { "tick": 62580, "midiPitch": 82 },
+                  { "tick": 62609, "midiPitch": 83 },
+                  { "tick": 62639, "midiPitch": 82 },
+                  { "tick": 62670, "midiPitch": 83 },
+                  { "tick": 62699, "midiPitch": 82 },
+                  { "tick": 62729, "midiPitch": 83 },
+                  { "tick": 62760, "midiPitch": 82 },
+                  { "tick": 62789, "midiPitch": 83 },
+                  { "tick": 62819, "midiPitch": 82 },
+                  { "tick": 62850, "midiPitch": 83 },
+                  { "tick": 62879, "midiPitch": 82 },
+                  { "tick": 62909, "midiPitch": 83 },
+                  { "tick": 62940, "midiPitch": 82 },
+                  { "tick": 62969, "midiPitch": 83 },
+                  { "tick": 62999, "midiPitch": 82 },
+                  { "tick": 63030, "midiPitch": 83 },
+                  { "tick": 63059, "midiPitch": 82 },
+                  { "tick": 63089, "midiPitch": 83 }
+                ]
+              },
+              {
+                "anchorTick": 77280,
+                "anchorPitch": 78,
+                "attacks": [
+                  { "tick": 77310, "midiPitch": 79 },
+                  { "tick": 77340, "midiPitch": 78 },
+                  { "tick": 77370, "midiPitch": 79 },
+                  { "tick": 77400, "midiPitch": 78 },
+                  { "tick": 77430, "midiPitch": 79 },
+                  { "tick": 77460, "midiPitch": 78 },
+                  { "tick": 77490, "midiPitch": 79 }
+                ]
+              },
+              {
+                "anchorTick": 99840,
+                "anchorPitch": 81,
+                "attacks": [
+                  { "tick": 99869, "midiPitch": 83 },
+                  { "tick": 99899, "midiPitch": 81 },
+                  { "tick": 99929, "midiPitch": 83 },
+                  { "tick": 99960, "midiPitch": 81 },
+                  { "tick": 99989, "midiPitch": 83 },
+                  { "tick": 100019, "midiPitch": 81 },
+                  { "tick": 100049, "midiPitch": 83 },
+                  { "tick": 100080, "midiPitch": 81 },
+                  { "tick": 100109, "midiPitch": 83 },
+                  { "tick": 100139, "midiPitch": 81 },
+                  { "tick": 100169, "midiPitch": 83 },
+                  { "tick": 100200, "midiPitch": 81 },
+                  { "tick": 100229, "midiPitch": 83 },
+                  { "tick": 100259, "midiPitch": 81 },
+                  { "tick": 100289, "midiPitch": 83 },
+                  { "tick": 100320, "midiPitch": 81 },
+                  { "tick": 100349, "midiPitch": 83 },
+                  { "tick": 100379, "midiPitch": 81 },
+                  { "tick": 100409, "midiPitch": 83 },
+                  { "tick": 100440, "midiPitch": 81 },
+                  { "tick": 100469, "midiPitch": 83 },
+                  { "tick": 100499, "midiPitch": 81 },
+                  { "tick": 100529, "midiPitch": 83 },
+                  { "tick": 100560, "midiPitch": 81 },
+                  { "tick": 100589, "midiPitch": 83 },
+                  { "tick": 100619, "midiPitch": 81 },
+                  { "tick": 100649, "midiPitch": 83 },
+                  { "tick": 100680, "midiPitch": 81 },
+                  { "tick": 100709, "midiPitch": 83 },
+                  { "tick": 100739, "midiPitch": 81 },
+                  { "tick": 100769, "midiPitch": 83 }
+                ]
+              }
+            ]
+          },
+          {
+            "partId": "P3",
+            "track": 2,
+            "attacks": 290,
+            "ornaments": [
+              {
+                "anchorTick": 23520,
+                "anchorPitch": 75,
+                "attacks": [
+                  { "tick": 23549, "midiPitch": 76 },
+                  { "tick": 23579, "midiPitch": 75 },
+                  { "tick": 23610, "midiPitch": 76 },
+                  { "tick": 23639, "midiPitch": 75 },
+                  { "tick": 23669, "midiPitch": 76 },
+                  { "tick": 23700, "midiPitch": 75 },
+                  { "tick": 23729, "midiPitch": 76 },
+                  { "tick": 23759, "midiPitch": 75 },
+                  { "tick": 23790, "midiPitch": 76 },
+                  { "tick": 23819, "midiPitch": 75 },
+                  { "tick": 23849, "midiPitch": 76 },
+                  { "tick": 23880, "midiPitch": 75 },
+                  { "tick": 23909, "midiPitch": 76 },
+                  { "tick": 23939, "midiPitch": 75 },
+                  { "tick": 23970, "midiPitch": 76 },
+                  { "tick": 23999, "midiPitch": 75 },
+                  { "tick": 24029, "midiPitch": 76 },
+                  { "tick": 24060, "midiPitch": 75 },
+                  { "tick": 24089, "midiPitch": 76 },
+                  { "tick": 24119, "midiPitch": 75 },
+                  { "tick": 24150, "midiPitch": 76 },
+                  { "tick": 24179, "midiPitch": 75 },
+                  { "tick": 24209, "midiPitch": 76 }
+                ]
+              },
+              {
+                "anchorTick": 37920,
+                "anchorPitch": 68,
+                "attacks": [
+                  { "tick": 37949, "midiPitch": 69 },
+                  { "tick": 37979, "midiPitch": 68 },
+                  { "tick": 38010, "midiPitch": 69 },
+                  { "tick": 38039, "midiPitch": 68 },
+                  { "tick": 38069, "midiPitch": 69 },
+                  { "tick": 38100, "midiPitch": 68 },
+                  { "tick": 38129, "midiPitch": 69 },
+                  { "tick": 38159, "midiPitch": 68 },
+                  { "tick": 38190, "midiPitch": 69 },
+                  { "tick": 38219, "midiPitch": 68 },
+                  { "tick": 38249, "midiPitch": 69 },
+                  { "tick": 38280, "midiPitch": 68 },
+                  { "tick": 38309, "midiPitch": 69 },
+                  { "tick": 38339, "midiPitch": 68 },
+                  { "tick": 38370, "midiPitch": 69 },
+                  { "tick": 38399, "midiPitch": 68 },
+                  { "tick": 38429, "midiPitch": 69 },
+                  { "tick": 38460, "midiPitch": 68 },
+                  { "tick": 38489, "midiPitch": 69 },
+                  { "tick": 38519, "midiPitch": 68 },
+                  { "tick": 38550, "midiPitch": 69 },
+                  { "tick": 38579, "midiPitch": 68 },
+                  { "tick": 38609, "midiPitch": 69 }
+                ]
+              },
+              {
+                "anchorTick": 50880,
+                "anchorPitch": 70,
+                "attacks": [
+                  { "tick": 50909, "midiPitch": 71 },
+                  { "tick": 50939, "midiPitch": 70 },
+                  { "tick": 50969, "midiPitch": 71 },
+                  { "tick": 51000, "midiPitch": 70 },
+                  { "tick": 51029, "midiPitch": 71 },
+                  { "tick": 51059, "midiPitch": 70 },
+                  { "tick": 51089, "midiPitch": 71 },
+                  { "tick": 51120, "midiPitch": 70 },
+                  { "tick": 51149, "midiPitch": 71 },
+                  { "tick": 51179, "midiPitch": 70 },
+                  { "tick": 51209, "midiPitch": 71 },
+                  { "tick": 51240, "midiPitch": 70 },
+                  { "tick": 51269, "midiPitch": 71 },
+                  { "tick": 51299, "midiPitch": 70 },
+                  { "tick": 51329, "midiPitch": 71 },
+                  { "tick": 51360, "midiPitch": 70 },
+                  { "tick": 51389, "midiPitch": 71 },
+                  { "tick": 51419, "midiPitch": 70 },
+                  { "tick": 51449, "midiPitch": 71 },
+                  { "tick": 51480, "midiPitch": 70 },
+                  { "tick": 51509, "midiPitch": 71 },
+                  { "tick": 51539, "midiPitch": 70 },
+                  { "tick": 51569, "midiPitch": 71 },
+                  { "tick": 51600, "midiPitch": 70 },
+                  { "tick": 51629, "midiPitch": 71 },
+                  { "tick": 51659, "midiPitch": 70 },
+                  { "tick": 51689, "midiPitch": 71 },
+                  { "tick": 51720, "midiPitch": 70 },
+                  { "tick": 51749, "midiPitch": 71 },
+                  { "tick": 51779, "midiPitch": 70 },
+                  { "tick": 51809, "midiPitch": 71 }
+                ]
+              },
+              {
+                "anchorTick": 62400,
+                "anchorPitch": 73,
+                "attacks": [
+                  { "tick": 62429, "midiPitch": 74 },
+                  { "tick": 62459, "midiPitch": 73 },
+                  { "tick": 62490, "midiPitch": 74 },
+                  { "tick": 62519, "midiPitch": 73 },
+                  { "tick": 62549, "midiPitch": 74 },
+                  { "tick": 62580, "midiPitch": 73 },
+                  { "tick": 62609, "midiPitch": 74 },
+                  { "tick": 62639, "midiPitch": 73 },
+                  { "tick": 62670, "midiPitch": 74 },
+                  { "tick": 62699, "midiPitch": 73 },
+                  { "tick": 62729, "midiPitch": 74 },
+                  { "tick": 62760, "midiPitch": 73 },
+                  { "tick": 62789, "midiPitch": 74 },
+                  { "tick": 62819, "midiPitch": 73 },
+                  { "tick": 62850, "midiPitch": 74 },
+                  { "tick": 62879, "midiPitch": 73 },
+                  { "tick": 62909, "midiPitch": 74 },
+                  { "tick": 62940, "midiPitch": 73 },
+                  { "tick": 62969, "midiPitch": 74 },
+                  { "tick": 62999, "midiPitch": 73 },
+                  { "tick": 63030, "midiPitch": 74 },
+                  { "tick": 63059, "midiPitch": 73 },
+                  { "tick": 63089, "midiPitch": 74 }
+                ]
+              },
+              {
+                "anchorTick": 76800,
+                "anchorPitch": 75,
+                "attacks": [
+                  { "tick": 76829, "midiPitch": 76 },
+                  { "tick": 76859, "midiPitch": 75 },
+                  { "tick": 76890, "midiPitch": 76 },
+                  { "tick": 76919, "midiPitch": 75 },
+                  { "tick": 76949, "midiPitch": 76 },
+                  { "tick": 76980, "midiPitch": 75 },
+                  { "tick": 77009, "midiPitch": 76 },
+                  { "tick": 77039, "midiPitch": 75 },
+                  { "tick": 77070, "midiPitch": 76 },
+                  { "tick": 77099, "midiPitch": 75 },
+                  { "tick": 77129, "midiPitch": 76 },
+                  { "tick": 77160, "midiPitch": 75 },
+                  { "tick": 77189, "midiPitch": 76 },
+                  { "tick": 77219, "midiPitch": 75 },
+                  { "tick": 77250, "midiPitch": 76 },
+                  { "tick": 77279, "midiPitch": 75 },
+                  { "tick": 77309, "midiPitch": 76 },
+                  { "tick": 77340, "midiPitch": 75 },
+                  { "tick": 77369, "midiPitch": 76 },
+                  { "tick": 77399, "midiPitch": 75 },
+                  { "tick": 77430, "midiPitch": 76 },
+                  { "tick": 77459, "midiPitch": 75 },
+                  { "tick": 77489, "midiPitch": 76 }
+                ]
+              },
+              {
+                "anchorTick": 94080,
+                "anchorPitch": 75,
+                "attacks": [
+                  { "tick": 94109, "midiPitch": 76 },
+                  { "tick": 94139, "midiPitch": 75 },
+                  { "tick": 94170, "midiPitch": 76 },
+                  { "tick": 94199, "midiPitch": 75 },
+                  { "tick": 94229, "midiPitch": 76 },
+                  { "tick": 94260, "midiPitch": 75 },
+                  { "tick": 94289, "midiPitch": 76 },
+                  { "tick": 94319, "midiPitch": 75 },
+                  { "tick": 94350, "midiPitch": 76 },
+                  { "tick": 94379, "midiPitch": 75 },
+                  { "tick": 94409, "midiPitch": 76 },
+                  { "tick": 94440, "midiPitch": 75 },
+                  { "tick": 94469, "midiPitch": 76 },
+                  { "tick": 94499, "midiPitch": 75 },
+                  { "tick": 94530, "midiPitch": 76 },
+                  { "tick": 94559, "midiPitch": 75 },
+                  { "tick": 94589, "midiPitch": 76 },
+                  { "tick": 94620, "midiPitch": 75 },
+                  { "tick": 94649, "midiPitch": 76 },
+                  { "tick": 94679, "midiPitch": 75 },
+                  { "tick": 94710, "midiPitch": 76 },
+                  { "tick": 94739, "midiPitch": 75 },
+                  { "tick": 94769, "midiPitch": 76 }
+                ]
+              },
+              {
+                "anchorTick": 99840,
+                "anchorPitch": 76,
+                "attacks": [
+                  { "tick": 99869, "midiPitch": 78 },
+                  { "tick": 99899, "midiPitch": 76 },
+                  { "tick": 99929, "midiPitch": 78 },
+                  { "tick": 99960, "midiPitch": 76 },
+                  { "tick": 99989, "midiPitch": 78 },
+                  { "tick": 100019, "midiPitch": 76 },
+                  { "tick": 100049, "midiPitch": 78 },
+                  { "tick": 100080, "midiPitch": 76 },
+                  { "tick": 100109, "midiPitch": 78 },
+                  { "tick": 100139, "midiPitch": 76 },
+                  { "tick": 100169, "midiPitch": 78 },
+                  { "tick": 100200, "midiPitch": 76 },
+                  { "tick": 100229, "midiPitch": 78 },
+                  { "tick": 100259, "midiPitch": 76 },
+                  { "tick": 100289, "midiPitch": 78 },
+                  { "tick": 100320, "midiPitch": 76 },
+                  { "tick": 100349, "midiPitch": 78 },
+                  { "tick": 100379, "midiPitch": 76 },
+                  { "tick": 100409, "midiPitch": 78 },
+                  { "tick": 100440, "midiPitch": 76 },
+                  { "tick": 100469, "midiPitch": 78 },
+                  { "tick": 100499, "midiPitch": 76 },
+                  { "tick": 100529, "midiPitch": 78 },
+                  { "tick": 100560, "midiPitch": 76 },
+                  { "tick": 100589, "midiPitch": 78 },
+                  { "tick": 100619, "midiPitch": 76 },
+                  { "tick": 100649, "midiPitch": 78 },
+                  { "tick": 100680, "midiPitch": 76 },
+                  { "tick": 100709, "midiPitch": 78 },
+                  { "tick": 100739, "midiPitch": 76 },
+                  { "tick": 100769, "midiPitch": 78 }
+                ]
+              }
+            ]
+          },
+          {
+            "partId": "P4",
+            "track": 3,
+            "attacks": 172,
+            "ornaments": [
+              {
+                "anchorTick": 23520,
+                "anchorPitch": 78,
+                "attacks": [
+                  { "tick": 23549, "midiPitch": 79 },
+                  { "tick": 23579, "midiPitch": 78 },
+                  { "tick": 23610, "midiPitch": 79 },
+                  { "tick": 23639, "midiPitch": 78 },
+                  { "tick": 23669, "midiPitch": 79 },
+                  { "tick": 23700, "midiPitch": 78 },
+                  { "tick": 23729, "midiPitch": 79 },
+                  { "tick": 23759, "midiPitch": 78 },
+                  { "tick": 23790, "midiPitch": 79 },
+                  { "tick": 23819, "midiPitch": 78 },
+                  { "tick": 23849, "midiPitch": 79 },
+                  { "tick": 23880, "midiPitch": 78 },
+                  { "tick": 23909, "midiPitch": 79 },
+                  { "tick": 23939, "midiPitch": 78 },
+                  { "tick": 23970, "midiPitch": 79 },
+                  { "tick": 23999, "midiPitch": 78 },
+                  { "tick": 24029, "midiPitch": 79 },
+                  { "tick": 24060, "midiPitch": 78 },
+                  { "tick": 24089, "midiPitch": 79 },
+                  { "tick": 24119, "midiPitch": 78 },
+                  { "tick": 24150, "midiPitch": 79 },
+                  { "tick": 24179, "midiPitch": 78 },
+                  { "tick": 24209, "midiPitch": 79 }
+                ]
+              },
+              {
+                "anchorTick": 38400,
+                "anchorPitch": 83,
+                "attacks": [
+                  { "tick": 38430, "midiPitch": 84 },
+                  { "tick": 38460, "midiPitch": 83 },
+                  { "tick": 38490, "midiPitch": 84 },
+                  { "tick": 38520, "midiPitch": 83 },
+                  { "tick": 38550, "midiPitch": 84 },
+                  { "tick": 38580, "midiPitch": 83 },
+                  { "tick": 38610, "midiPitch": 84 }
+                ]
+              },
+              {
+                "anchorTick": 62400,
+                "anchorPitch": 73,
+                "attacks": [
+                  { "tick": 62429, "midiPitch": 74 },
+                  { "tick": 62459, "midiPitch": 73 },
+                  { "tick": 62490, "midiPitch": 74 },
+                  { "tick": 62519, "midiPitch": 73 },
+                  { "tick": 62549, "midiPitch": 74 },
+                  { "tick": 62580, "midiPitch": 73 },
+                  { "tick": 62609, "midiPitch": 74 },
+                  { "tick": 62639, "midiPitch": 73 },
+                  { "tick": 62670, "midiPitch": 74 },
+                  { "tick": 62699, "midiPitch": 73 },
+                  { "tick": 62729, "midiPitch": 74 },
+                  { "tick": 62760, "midiPitch": 73 },
+                  { "tick": 62789, "midiPitch": 74 },
+                  { "tick": 62819, "midiPitch": 73 },
+                  { "tick": 62850, "midiPitch": 74 },
+                  { "tick": 62879, "midiPitch": 73 },
+                  { "tick": 62909, "midiPitch": 74 },
+                  { "tick": 62940, "midiPitch": 73 },
+                  { "tick": 62969, "midiPitch": 74 },
+                  { "tick": 62999, "midiPitch": 73 },
+                  { "tick": 63030, "midiPitch": 74 },
+                  { "tick": 63059, "midiPitch": 73 },
+                  { "tick": 63089, "midiPitch": 74 }
+                ]
+              },
+              {
+                "anchorTick": 99840,
+                "anchorPitch": 81,
+                "attacks": [
+                  { "tick": 99869, "midiPitch": 83 },
+                  { "tick": 99899, "midiPitch": 81 },
+                  { "tick": 99929, "midiPitch": 83 },
+                  { "tick": 99960, "midiPitch": 81 },
+                  { "tick": 99989, "midiPitch": 83 },
+                  { "tick": 100019, "midiPitch": 81 },
+                  { "tick": 100049, "midiPitch": 83 },
+                  { "tick": 100080, "midiPitch": 81 },
+                  { "tick": 100109, "midiPitch": 83 },
+                  { "tick": 100139, "midiPitch": 81 },
+                  { "tick": 100169, "midiPitch": 83 },
+                  { "tick": 100200, "midiPitch": 81 },
+                  { "tick": 100229, "midiPitch": 83 },
+                  { "tick": 100259, "midiPitch": 81 },
+                  { "tick": 100289, "midiPitch": 83 },
+                  { "tick": 100320, "midiPitch": 81 },
+                  { "tick": 100349, "midiPitch": 83 },
+                  { "tick": 100379, "midiPitch": 81 },
+                  { "tick": 100409, "midiPitch": 83 },
+                  { "tick": 100440, "midiPitch": 81 },
+                  { "tick": 100469, "midiPitch": 83 },
+                  { "tick": 100499, "midiPitch": 81 },
+                  { "tick": 100529, "midiPitch": 83 },
+                  { "tick": 100560, "midiPitch": 81 },
+                  { "tick": 100589, "midiPitch": 83 },
+                  { "tick": 100619, "midiPitch": 81 },
+                  { "tick": 100649, "midiPitch": 83 },
+                  { "tick": 100680, "midiPitch": 81 },
+                  { "tick": 100709, "midiPitch": 83 },
+                  { "tick": 100739, "midiPitch": 81 },
+                  { "tick": 100769, "midiPitch": 83 }
+                ]
+              }
+            ]
+          },
+          {
+            "partId": "P5",
+            "track": 4,
+            "attacks": 201,
+            "ornaments": [
+              {
+                "anchorTick": 50880,
+                "anchorPitch": 70,
+                "attacks": [
+                  { "tick": 50909, "midiPitch": 71 },
+                  { "tick": 50939, "midiPitch": 70 },
+                  { "tick": 50969, "midiPitch": 71 },
+                  { "tick": 51000, "midiPitch": 70 },
+                  { "tick": 51029, "midiPitch": 71 },
+                  { "tick": 51059, "midiPitch": 70 },
+                  { "tick": 51089, "midiPitch": 71 },
+                  { "tick": 51120, "midiPitch": 70 },
+                  { "tick": 51149, "midiPitch": 71 },
+                  { "tick": 51179, "midiPitch": 70 },
+                  { "tick": 51209, "midiPitch": 71 },
+                  { "tick": 51240, "midiPitch": 70 },
+                  { "tick": 51269, "midiPitch": 71 },
+                  { "tick": 51299, "midiPitch": 70 },
+                  { "tick": 51329, "midiPitch": 71 },
+                  { "tick": 51360, "midiPitch": 70 },
+                  { "tick": 51389, "midiPitch": 71 },
+                  { "tick": 51419, "midiPitch": 70 },
+                  { "tick": 51449, "midiPitch": 71 },
+                  { "tick": 51480, "midiPitch": 70 },
+                  { "tick": 51509, "midiPitch": 71 },
+                  { "tick": 51539, "midiPitch": 70 },
+                  { "tick": 51569, "midiPitch": 71 },
+                  { "tick": 51600, "midiPitch": 70 },
+                  { "tick": 51629, "midiPitch": 71 },
+                  { "tick": 51659, "midiPitch": 70 },
+                  { "tick": 51689, "midiPitch": 71 },
+                  { "tick": 51720, "midiPitch": 70 },
+                  { "tick": 51749, "midiPitch": 71 },
+                  { "tick": 51779, "midiPitch": 70 },
+                  { "tick": 51809, "midiPitch": 71 }
+                ]
+              },
+              {
+                "anchorTick": 99840,
+                "anchorPitch": 76,
+                "attacks": [
+                  { "tick": 99869, "midiPitch": 78 },
+                  { "tick": 99899, "midiPitch": 76 },
+                  { "tick": 99929, "midiPitch": 78 },
+                  { "tick": 99960, "midiPitch": 76 },
+                  { "tick": 99989, "midiPitch": 78 },
+                  { "tick": 100019, "midiPitch": 76 },
+                  { "tick": 100049, "midiPitch": 78 },
+                  { "tick": 100080, "midiPitch": 76 },
+                  { "tick": 100109, "midiPitch": 78 },
+                  { "tick": 100139, "midiPitch": 76 },
+                  { "tick": 100169, "midiPitch": 78 },
+                  { "tick": 100200, "midiPitch": 76 },
+                  { "tick": 100229, "midiPitch": 78 },
+                  { "tick": 100259, "midiPitch": 76 },
+                  { "tick": 100289, "midiPitch": 78 },
+                  { "tick": 100320, "midiPitch": 76 },
+                  { "tick": 100349, "midiPitch": 78 },
+                  { "tick": 100379, "midiPitch": 76 },
+                  { "tick": 100409, "midiPitch": 78 },
+                  { "tick": 100440, "midiPitch": 76 },
+                  { "tick": 100469, "midiPitch": 78 },
+                  { "tick": 100499, "midiPitch": 76 },
+                  { "tick": 100529, "midiPitch": 78 },
+                  { "tick": 100560, "midiPitch": 76 },
+                  { "tick": 100589, "midiPitch": 78 },
+                  { "tick": 100619, "midiPitch": 76 },
+                  { "tick": 100649, "midiPitch": 78 },
+                  { "tick": 100680, "midiPitch": 76 },
+                  { "tick": 100709, "midiPitch": 78 },
+                  { "tick": 100739, "midiPitch": 76 },
+                  { "tick": 100769, "midiPitch": 78 }
+                ]
+              }
+            ]
+          },
+          {
+            "partId": "P6",
+            "track": 5,
+            "attacks": 132
+          },
+          {
+            "partId": "P7",
+            "track": 6,
+            "attacks": 173
+          },
+          {
+            "partId": "P8",
+            "track": 7,
+            "attacks": 173
+          },
+          {
+            "partId": "P9",
+            "track": 8,
+            "attacks": 173
           }
         ]
+      },
+      "expected": {
+        "measures": 71,
+        "attacks": 1216
       }
     },
     {
@@ -84,26 +936,256 @@
       "kind": "presto",
       "title": "Presto",
       "key": "G major",
-      "availability": "unavailable",
+      "availability": "playable",
       "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Wilhelm Rust, Bach-Gesellschaft Vol. 19, 1871, pp. 110–124",
-          "source": "https://s9.imslp.org/files/imglnks/usimg/8/8d/IMSLP02042-BWV1049.pdf",
-          "sha256": "0e9a4acbdc73939bdb39065b735826454d223b6fe369ea7f7e8e81e83c05c90a"
+        "tier": 1
+      },
+      "score": {
+        "file": "presto.mxl",
+        "sha256": "b842d18a8a7c3ba624cff7125730b49e3d97767b03eca2e05e58ebbe239ccdc3",
+        "edition": "OpenScore Orchestra / Hauptstimme, BWV 1049 Presto",
+        "source": "https://github.com/MarkGotham/Hauptstimme/blob/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/Brandenburg_Concerto_No.4%2C_BWV.1049/3/Bach_BWV.1049_3.mscz",
+        "attribution": "OpenScore Orchestra and Hauptstimme contributors (Mark Gotham, Matthew Blessing, Sophie Thomason, Andreas Feilen, James L. S. Hui and Peter Jonas)",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "upstream": "https://musescore.com/user/16916841/scores/5382631",
+        "revision": "9309b15c44b8e1e8c5ebce5b88173a16f72dd243",
+        "licenseNotes": "The pinned upstream licence dedicates the score to CC0 1.0. The separate annotations carry an unversioned CC-By-SA notice. The repository and corresponding source archive contain only the score, with annotations and their presentation metadata removed from all projects and exports.",
+        "editionNotes": "Rust pp. 110–124 confirm cut time, the quarter rest before the opening cello and continuo entries, the P5 tie from D5 in m. 5 into m. 6 and the full ensemble fermata in m. 244. The Studio pair gives 6,076 principals and 66 extra attacks at six marked trills. Thirty-seven staccatissimo releases occur in mm. 220–223, 229, 231 and 233. Playback follows the written 230 BPM.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "MuseScore Studio and Node.js",
+            "version": "4.7.7 (b750c43) / 22.23.5"
+          },
+          "sources": [
+            {
+              "file": "studio-presto.mscz",
+              "sha256": "e29492bd651a24f1100d73c17900b2f6289707390d644cf97f716880653b480b",
+              "url": "https://github.com/MarkGotham/Hauptstimme/blob/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/Brandenburg_Concerto_No.4%2C_BWV.1049/3/Bach_BWV.1049_3.mscz"
+            },
+            {
+              "file": "studio-presto.mxl",
+              "sha256": "b842d18a8a7c3ba624cff7125730b49e3d97767b03eca2e05e58ebbe239ccdc3",
+              "url": "https://github.com/MarkGotham/Hauptstimme/blob/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/Brandenburg_Concerto_No.4%2C_BWV.1049/3/Bach_BWV.1049_3.mscz"
+            },
+            {
+              "file": "strip-annotations.mjs",
+              "sha256": "6fae58780ed720ca861ec173c561d61ea4a69b2eb9ff00347bc0203b183be9a2",
+              "url": "https://github.com/MarkGotham/Hauptstimme/blob/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/README.md#licence"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-movements.mjs",
+            "sha256": "3d8c256b547ca8cae876695c42b2d4289220d79b37831ce7b2aa030abffe56f8"
+          },
+          "steps": [
+            "Verify the annotation-free Presto project and Studio 4.7.7 MusicXML export against their locked SHA-256 values.",
+            "Keep every written musical event and repackage the score-only MusicXML in a deterministic container."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "presto.reference.mid",
+        "sha256": "353c6001872d61d7c2a5951981aa2adde6f5ad942939a77e9e31fd928ef19742",
+        "edition": "OpenScore Orchestra / Hauptstimme, BWV 1049 Presto",
+        "source": "https://github.com/MarkGotham/Hauptstimme/blob/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/Brandenburg_Concerto_No.4%2C_BWV.1049/3/Bach_BWV.1049_3.mscz",
+        "attribution": "OpenScore Orchestra and Hauptstimme contributors (Mark Gotham, Matthew Blessing, Sophie Thomason, Andreas Feilen, James L. S. Hui and Peter Jonas)",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "typesetter": "OpenScore Orchestra",
+        "engraving": "Score-only native MIDI from MuseScore Studio 4.7.7 (b750c43), with nine physical tracks and only lyric meta-events removed.",
+        "conversion": {
+          "tool": {
+            "name": "MuseScore Studio and Node.js",
+            "version": "4.7.7 (b750c43) / 22.23.5"
+          },
+          "sources": [
+            {
+              "file": "studio-presto.mscz",
+              "sha256": "e29492bd651a24f1100d73c17900b2f6289707390d644cf97f716880653b480b",
+              "url": "https://github.com/MarkGotham/Hauptstimme/blob/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/Brandenburg_Concerto_No.4%2C_BWV.1049/3/Bach_BWV.1049_3.mscz"
+            },
+            {
+              "file": "studio-presto.mid",
+              "sha256": "353c6001872d61d7c2a5951981aa2adde6f5ad942939a77e9e31fd928ef19742",
+              "url": "https://github.com/MarkGotham/Hauptstimme/blob/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/Brandenburg_Concerto_No.4%2C_BWV.1049/3/Bach_BWV.1049_3.mscz"
+            },
+            {
+              "file": "strip-annotations.mjs",
+              "sha256": "6fae58780ed720ca861ec173c561d61ea4a69b2eb9ff00347bc0203b183be9a2",
+              "url": "https://github.com/MarkGotham/Hauptstimme/blob/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/README.md#licence"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-movements.mjs",
+            "sha256": "3d8c256b547ca8cae876695c42b2d4289220d79b37831ce7b2aa030abffe56f8"
+          },
+          "steps": [
+            "Use the native reference exported by Studio 4.7.7. Remove only 103 lyric meta-events and carry their deltas forward. Preserve all note events, controllers, ports and tempo changes at their original absolute ticks."
+          ]
         },
-        "pending": [
+        "partTracks": [
           {
-            "kind": "comparison",
-            "measure": "1 and 244",
-            "description": "Rust p. 110 opens with a quarter rest before the cello and continuo figures, and p. 124 closes with an all-part fermata. PDMX #5855137 m. 1 omits the bass rests and m. 244 is a silent bar. A source with the printed boundaries is needed."
+            "partId": "P1",
+            "track": 0,
+            "attacks": 1311,
+            "ornaments": [
+              {
+                "anchorTick": 164160,
+                "anchorPitch": 78,
+                "attacks": [
+                  { "tick": 164219, "midiPitch": 79 },
+                  { "tick": 164279, "midiPitch": 78 },
+                  { "tick": 164340, "midiPitch": 79 },
+                  { "tick": 164399, "midiPitch": 78 },
+                  { "tick": 164459, "midiPitch": 79 },
+                  { "tick": 164520, "midiPitch": 78 },
+                  { "tick": 164579, "midiPitch": 79 },
+                  { "tick": 164639, "midiPitch": 78 },
+                  { "tick": 164700, "midiPitch": 79 },
+                  { "tick": 164759, "midiPitch": 78 },
+                  { "tick": 164819, "midiPitch": 79 }
+                ]
+              }
+            ]
           },
           {
-            "kind": "reference",
-            "measure": "source m. 35",
-            "description": "PDMX #5855137 has 42 unpaired releases in the Presto, starting with A4 on the principal violin and first ripieno violin tracks at native tick 478,560 (480 PPQ). OpenScore #5382631 needs an independently licensed matching native MIDI."
+            "partId": "P2",
+            "track": 1,
+            "attacks": 554,
+            "ornaments": [
+              {
+                "anchorTick": 75840,
+                "anchorPitch": 69,
+                "attacks": [
+                  { "tick": 75899, "midiPitch": 71 },
+                  { "tick": 75959, "midiPitch": 69 },
+                  { "tick": 76020, "midiPitch": 71 },
+                  { "tick": 76079, "midiPitch": 69 },
+                  { "tick": 76139, "midiPitch": 71 },
+                  { "tick": 76200, "midiPitch": 69 },
+                  { "tick": 76259, "midiPitch": 71 },
+                  { "tick": 76319, "midiPitch": 69 },
+                  { "tick": 76380, "midiPitch": 71 },
+                  { "tick": 76439, "midiPitch": 69 },
+                  { "tick": 76499, "midiPitch": 71 }
+                ]
+              },
+              {
+                "anchorTick": 164160,
+                "anchorPitch": 75,
+                "attacks": [
+                  { "tick": 164219, "midiPitch": 76 },
+                  { "tick": 164279, "midiPitch": 75 },
+                  { "tick": 164340, "midiPitch": 76 },
+                  { "tick": 164399, "midiPitch": 75 },
+                  { "tick": 164459, "midiPitch": 76 },
+                  { "tick": 164520, "midiPitch": 75 },
+                  { "tick": 164579, "midiPitch": 76 },
+                  { "tick": 164639, "midiPitch": 75 },
+                  { "tick": 164700, "midiPitch": 76 },
+                  { "tick": 164759, "midiPitch": 75 },
+                  { "tick": 164819, "midiPitch": 76 }
+                ]
+              }
+            ]
+          },
+          {
+            "partId": "P3",
+            "track": 2,
+            "attacks": 547,
+            "ornaments": [
+              {
+                "anchorTick": 75840,
+                "anchorPitch": 69,
+                "attacks": [
+                  { "tick": 75899, "midiPitch": 71 },
+                  { "tick": 75959, "midiPitch": 69 },
+                  { "tick": 76020, "midiPitch": 71 },
+                  { "tick": 76079, "midiPitch": 69 },
+                  { "tick": 76139, "midiPitch": 71 },
+                  { "tick": 76200, "midiPitch": 69 },
+                  { "tick": 76259, "midiPitch": 71 },
+                  { "tick": 76319, "midiPitch": 69 },
+                  { "tick": 76380, "midiPitch": 71 },
+                  { "tick": 76439, "midiPitch": 69 },
+                  { "tick": 76499, "midiPitch": 71 }
+                ]
+              },
+              {
+                "anchorTick": 164160,
+                "anchorPitch": 75,
+                "attacks": [
+                  { "tick": 164219, "midiPitch": 76 },
+                  { "tick": 164279, "midiPitch": 75 },
+                  { "tick": 164340, "midiPitch": 76 },
+                  { "tick": 164399, "midiPitch": 75 },
+                  { "tick": 164459, "midiPitch": 76 },
+                  { "tick": 164520, "midiPitch": 75 },
+                  { "tick": 164579, "midiPitch": 76 },
+                  { "tick": 164639, "midiPitch": 75 },
+                  { "tick": 164700, "midiPitch": 76 },
+                  { "tick": 164759, "midiPitch": 75 },
+                  { "tick": 164819, "midiPitch": 76 }
+                ]
+              }
+            ]
+          },
+          {
+            "partId": "P4",
+            "track": 3,
+            "attacks": 521,
+            "ornaments": [
+              {
+                "anchorTick": 164160,
+                "anchorPitch": 78,
+                "attacks": [
+                  { "tick": 164219, "midiPitch": 79 },
+                  { "tick": 164279, "midiPitch": 78 },
+                  { "tick": 164340, "midiPitch": 79 },
+                  { "tick": 164399, "midiPitch": 78 },
+                  { "tick": 164459, "midiPitch": 79 },
+                  { "tick": 164520, "midiPitch": 78 },
+                  { "tick": 164579, "midiPitch": 79 },
+                  { "tick": 164639, "midiPitch": 78 },
+                  { "tick": 164700, "midiPitch": 79 },
+                  { "tick": 164759, "midiPitch": 78 },
+                  { "tick": 164819, "midiPitch": 79 }
+                ]
+              }
+            ]
+          },
+          {
+            "partId": "P5",
+            "track": 4,
+            "attacks": 747
+          },
+          {
+            "partId": "P6",
+            "track": 5,
+            "attacks": 612
+          },
+          {
+            "partId": "P7",
+            "track": 6,
+            "attacks": 651
+          },
+          {
+            "partId": "P8",
+            "track": 7,
+            "attacks": 462
+          },
+          {
+            "partId": "P9",
+            "track": 8,
+            "attacks": 671
           }
         ]
+      },
+      "expected": {
+        "measures": 244,
+        "attacks": 4577
       }
     }
   ]

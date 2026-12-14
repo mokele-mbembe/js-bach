@@ -28,6 +28,14 @@ const openingPitches: Record<string, Record<string, { written: number; transpose
     P9: { written: 69, transpose: 0 }, P10: { written: 65, transpose: 0 }, P11: { written: 57, transpose: 0 },
     P12: { written: 45, transpose: 0 } },
   "bwv1048-adagio": { P10: { written: 48, transpose: -12 } },
+  "bwv1049-andante": { P1: { written: 83, transpose: 0 }, P2: { written: 83, transpose: 0 },
+    P3: { written: 83, transpose: 0 }, P4: { written: 83, transpose: 0 }, P5: { written: 79, transpose: 0 },
+    P6: { written: 64, transpose: 0 }, P7: { written: 40, transpose: 0 }, P8: { written: 40, transpose: -12 },
+    P9: { written: 40, transpose: 0 } },
+  "bwv1049-presto": { P1: { written: 74, transpose: 0 }, P2: { written: 79, transpose: 0 },
+    P3: { written: 79, transpose: 0 }, P4: { written: 74, transpose: 0 }, P5: { written: 67, transpose: 0 },
+    P6: { written: 62, transpose: 0 }, P7: { written: 55, transpose: 0 }, P8: { written: 55, transpose: -12 },
+    P9: { written: 55, transpose: 0 } },
   "bwv1066-ouverture": { P1: { written: 76, transpose: 0 }, P3: { written: 36, transpose: 0 },
     P7: { written: 36, transpose: 0 } },
   "bwv1066-gavotte": { P1: { written: 76, transpose: 0 } },
@@ -77,6 +85,10 @@ export function catalogueAudioCases(): OrchestralScore[] {
       return { ...selection, parts: [], soloNotes: performance.notes.length, usesCompressor: false };
     }
     assert.ok(score.parts && performance.voices, movement.id);
+    const partPitches = openingPitches[movement.id];
+    if (movement.workId === "bwv1049" && partPitches) {
+      assert.deepEqual(performance.voices.map(({ id }) => id), Object.keys(partPitches), movement.id);
+    }
     const counts = new Map<string, number>();
     for (const { voiceId } of performance.notes) {
       assert.ok(voiceId, movement.id);
@@ -88,7 +100,7 @@ export function catalogueAudioCases(): OrchestralScore[] {
         movement.workId === "bwv988" || movement.id === "bwv1079-canon-per-tonos") &&
         { usesCompressor: false }),
       parts: performance.voices.map(({ id, name, partId }) => ({ id, name, partId, notes: counts.get(id) ?? 0,
-        ...(openingPitches[movement.id]?.[id] && { firstPitch: openingPitches[movement.id][id] }),
+        ...(partPitches?.[id] && { firstPitch: partPitches[id] }),
       })),
     };
   });
