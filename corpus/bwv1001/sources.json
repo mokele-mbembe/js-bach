@@ -20,27 +20,104 @@
   "attribution": "authentic",
   "survival": "complete",
   "availability": "playable",
-  "defaultMovementId": "siciliana",
+  "defaultMovementId": "adagio",
   "movements": [
     {
       "id": "bwv1001-adagio",
       "movementId": "adagio",
       "kind": "adagio",
       "title": "Adagio",
-      "availability": "unavailable",
-      "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
-          "source": "https://s9.imslp.org/files/imglnks/usimg/4/4f/IMSLP01304-BWV1001.pdf"
+      "availability": "playable",
+      "score": {
+        "file": "adagio.mxl",
+        "sha256": "aa21e1d0586fef3094b170d0f34081f6331e39ac03abb210ad08980299923e8f",
+        "edition": "PDMX v9, MuseScore #5549919",
+        "source": "https://zenodo.org/records/15571083",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Musemeister / MuseScore",
+        "upstream": "https://musescore.com/user/13502736/scores/5549919",
+        "pdmxMetadata": "metadata/4/5549919.json",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "@xmldom/xmldom and fflate",
+            "version": "0.9.12 and 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "musemeister-sonata.mxl",
+              "sha256": "b18a2f172c184e813c8d8ac9b7fae4773055091bc100720d460354084cfbd456",
+              "url": "https://zenodo.org/records/15571083/files/mxl.tar.gz?download=1"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-adagio.mjs",
+            "sha256": "b12d9782569d9cd14b89939a291a04837d0c71ecebde82e199eadae76c1b8a7f"
+          },
+          "steps": [
+            "Use the original PDMX v9 archive member mxl/13/19/QmVfpFjnM8V5SGTGf1P9cXoMJvEhpJK3n4xeNip5M7TGog.mxl.",
+            "Select the first 22 measures [0, 22) before the Fuga and identify the excerpt by title. Preserve all note, grace, articulation, ornament, tie, tempo and barline data."
+          ]
         },
-        "pending": [
+        "editionNotes": "Dörffel p. 3 gives common time and G3, D4, B-flat4, G5 at both boundaries. Dörffel and P 967 (PDF p. 9) show the small E-flat5 before D5 in m. 11. The Musemeister MusicXML places an E-flat5 sixteenth grace at the third beat, slurred to a dotted sixteenth D5. The MIDI sounds E-flat5 at tick 20160 and D5 at tick 20280. Eleven written trills explain the other 115 added attacks."
+      },
+      "referenceMidi": {
+        "file": "adagio.reference.mid",
+        "sha256": "ebe58569a8d2d0a1f57f00ecdec9d3d506769c869f0fda9cbdab99d1f66fa549",
+        "edition": "PDMX v9, MuseScore #5549919",
+        "source": "https://zenodo.org/records/15571083",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Musemeister / MuseScore",
+        "upstream": "https://musescore.com/user/13502736/scores/5549919",
+        "pdmxMetadata": "metadata/4/5549919.json",
+        "typesetter": "Musemeister",
+        "repeatMode": "performed",
+        "conversion": {
+          "tool": {
+            "name": "midi-file",
+            "version": "1.2.4"
+          },
+          "sources": [
+            {
+              "file": "musemeister-sonata.mid",
+              "sha256": "146cdee7b15d777f72cd9cc4744a7aea92841af7d9759da57eab18efb0393f68",
+              "url": "https://zenodo.org/records/15571083/files/mid.tar.gz?download=1"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-adagio.mjs",
+            "sha256": "b12d9782569d9cd14b89939a291a04837d0c71ecebde82e199eadae76c1b8a7f"
+          },
+          "steps": [
+            "Use the original PDMX v9 archive member mid/13/19/QmVfpFjnM8V5SGTGf1P9cXoMJvEhpJK3n4xeNip5M7TGog.mid.",
+            "Retain the complete event prefix [0, 42240) at 480 PPQ. Verify that all 635 attacks and releases pair on the original stream before adding the local end-of-track event."
+          ]
+        }
+      },
+      "expected": {
+        "measures": 22,
+        "attacks": 519,
+        "collapsedMidiUnisons": [],
+        "graceNotes": 1,
+        "shiftedMidiAttacks": [
           {
-            "kind": "reference",
-            "measure": "11",
-            "description": "The Dörffel print opens in common time with G3–D4–B-flat4–G5 and closes with a fermata over the same pitch stack. The Musemeister CC0 excerpt has 519 principal attacks; MIDI lacks D5 at tick 20160 and adds E-flat5 at tick 20160 and D5 at tick 20280 without a local ornament mark. The other 115 added attacks have ornament hints. The verits99 #131127 alternate also misses that D5 and adds 34 attacks. The principal-onset reconciliation is pending."
+            "midiPitch": 74,
+            "scoreTick": 4032,
+            "midiTick": 20280
           }
-        ]
+        ],
+        "midiOnlyAttacks": [
+          {
+            "tick": 20160,
+            "midiPitch": 75
+          }
+        ],
+        "realizedOrnamentAttacks": 115
+      },
+      "verification": {
+        "tier": 1
       }
     },
     {

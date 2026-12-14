@@ -7,10 +7,11 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { parseMidi } from "midi-file";
 import { isTier1Movement, movements, readCorpusFile, readMovementScore, works } from "../scripts/corpus.js";
-import { compareSourceAttacks, describeMidiDifferences, verifyCollapsedMidiUnisons } from "../scripts/source-attacks.js";
+import { compareSourceAttacks, describeMidiDifferences, reconcileShiftedMidiAttacks, verifyCollapsedMidiUnisons } from "../scripts/source-attacks.js";
+import { orderMidiHolds, projectWrittenMidiHolds, readStrictMidiHolds, type MidiHold } from "../scripts/strict-midi-holds.js";
 import { decodeScoreIR, encodeScoreIR } from "../src/compact-score.js";
-import { midiPitch, type MeasureIR } from "../src/score-ir.js";
-import { expandWrittenRepeats } from "../src/score-repeats.js";
+import { midiPitch, soundingNotes, type MeasureIR } from "../src/score-ir.js";
+import { expandWrittenRepeats, planScoreVisits } from "../src/score-repeats.js";
 
 const collection = "Sonatas and Partitas for Solo Violin";
 const catalogue = [
@@ -60,7 +61,8 @@ test("the admitted solo violin scores round-trip with reviewed source fields and
     } });
     assert.deepEqual(decodeScoreIR(encodeScoreIR(score)), score, movement.id);
     const comparison = compareSourceAttacks(score, readCorpusFile(movement.referenceMidi), movement.referenceMidi);
-    assert.deepEqual(comparison.scoreOnly, [], movement.id);
+    const { remainingScoreOnly } = reconcileShiftedMidiAttacks(comparison, movement.expected.shiftedMidiAttacks);
+    assert.equal(remainingScoreOnly.size, 0, movement.id);
     verifyCollapsedMidiUnisons(comparison, movement.expected.collapsedMidiUnisons ?? []);
   }
 });
@@ -128,6 +130,73 @@ test("BWV 1006 Preludio retains the E-major opening rest and the full cadence be
   assert.equal(expandWrittenRepeats(score).measures.length, 138);
 });
 
+test("BWV 1006 plays both Menuets with reprises and returns to I once at its original tempo", () => {
+  const movement = movements.find(({ id }) => id === "bwv1006-menuet");
+  assert.ok(movement && isTier1Movement(movement));
+  const score = readMovementScore(movement);
+  assert.equal(score.measures.length, 66);
+  assert.deepEqual(pitches(score.measures[0], 0), [80, 76]);
+  assert.deepEqual(pitches(score.measures[34], 0), [71, 68]);
+  const range = (start: number, end: number) => Array.from({ length: end - start }, (_, i) => start + i);
+  const sections = [range(0, 8), range(8, 34), range(34, 50), range(50, 66)];
+  assert.deepEqual(planScoreVisits(score.measures).map(({ measureIndex }) => measureIndex),
+    [...sections.flatMap((bars) => [...bars, ...bars]), ...range(0, 34)]);
+  const midi = readCorpusFile(movement.referenceMidi);
+  assert.equal(movement.referenceMidi.repeatMode, "before-da-capo");
+  const comparison = compareSourceAttacks(score, midi, movement.referenceMidi);
+  const { performedScore, comparisonScore, reference, toMidiTick } = comparison;
+  assert.equal(comparisonScore.measures.length, 132);
+  assert.equal(performedScore.measures.length, 166);
+  assert.deepEqual(performedScore.tempoChanges.map(({ tick, beatsPerMinute }) => [tick, beatsPerMinute]),
+    [[0, 100], [576, 100], [4_896, 110], [6_048, 110], [9_504, 100]]);
+  const withoutReturn = { ...score, measures: score.measures.map(({ navigation, ...measure }) => measure) };
+  assert.throws(() => compareSourceAttacks(withoutReturn, midi, movement.referenceMidi), /Unexpected dance navigation/);
+  const skippedOpening = structuredClone(score);
+  delete skippedOpening.measures[34].repeatStart;
+  skippedOpening.measures[35].repeatStart = true;
+  assert.throws(() => compareSourceAttacks(skippedOpening, midi, movement.referenceMidi), /every reprise twice/);
+  const repeatedReturn = structuredClone(score);
+  repeatedReturn.measures[7].repeatAfterJump = true;
+  assert.throws(() => compareSourceAttacks(repeatedReturn, midi, movement.referenceMidi), /one unrepeated return/);
+
+  // Compute the native release for every tied principal. Only the marked voice
+  // is displaced by a grace. Other notes, including the pedal in II, keep their gate.
+  const graces = [...soundingNotes(performedScore)].flatMap(({ measure, note, pitch }) => note.grace ? [{
+    tick: toMidiTick(measure.startTick + note.offsetTicks), voice: note.voice, pitch, grace: note.grace,
+  }] : []);
+  const first = [27_360, 64_800, 205_920];
+  const second = [99_840, 111_360, 122_880, 134_400];
+  assert.deepEqual(graces, [
+    ...first.map((tick) => ({ tick, voice: "1", pitch: 73, grace: { type: "eighth", attributes: { slash: "yes" } } })),
+    ...second.map((tick) => ({ tick, voice: "2", pitch: 68, grace: { type: "eighth", attributes: {} } })),
+  ].sort((a, b) => a.tick - b.tick));
+  const projected = projectWrittenMidiHolds(performedScore, 480);
+  assert.equal(projected.length, 995);
+  const expected = projected.flatMap(({ interval: [start, pitch, end], voice }): MidiHold[] => {
+    if (first.includes(start) && voice === "1") {
+      assert.deepEqual([pitch, end - start], [71, 1_440]);
+      return [[start, 73, start + 50], [start + 51, pitch, end - 2]];
+    }
+    if (second.includes(start) && voice === "2") {
+      assert.deepEqual([pitch, end - start], [69, 960]);
+      return [[start, 68, start + 479], [start + 480, pitch, end - 1]];
+    }
+    return [[start, pitch, end - 1]];
+  }).sort(orderMidiHolds);
+  const native = readStrictMidiHolds(reference);
+  assert.equal(native.length, 788);
+  assert.deepEqual(expected.filter(([start]) => start < 190_080), native);
+  // The original file stops after II. Check the return against I's two first
+  // passes, without writing any duplicate notes into the reference.
+  const daCapo = native.flatMap(([start, pitch, end]) => {
+    if ((start >= 8 * 1_440 && start < 16 * 1_440) || start >= 42 * 1_440) return [];
+    const offset = 190_080 - (start < 8 * 1_440 ? 0 : 8 * 1_440);
+    return [[start + offset, pitch, end + offset]];
+  });
+  assert.equal(daCapo.length, 214);
+  assert.deepEqual(expected.filter(([start]) => start >= 190_080), daCapo);
+});
+
 test("BWV 1006 Bourrée and Gigue retain both of their printed reprises", () => {
   for (const [id, writtenBars, attacks, endings] of [
     ["bwv1006-bourree", 38, 550, ["16", "36"]],
@@ -148,7 +217,7 @@ test("BWV 1006 Bourrée and Gigue retain both of their printed reprises", () => 
     [["right", gigueEnding.durationTicks, "fermata"]]);
 });
 
-test("BWV 1006 reference excerpts preserve native events outside the one silent Bourrée pause", () => {
+test("BWV 1006 reference excerpts preserve every native event outside the silent exporter pauses", () => {
   function timedEvents(data: Uint8Array) {
     const { header, tracks } = parseMidi(data);
     assert.equal(header.ticksPerBeat, 480);
@@ -158,18 +227,25 @@ test("BWV 1006 reference excerpts preserve native events outside the one silent 
       .filter(({ event }) => event.type !== "endOfTrack");
   }
   const original = timedEvents(readFileSync(new URL("../../corpus/bwv1006/musemeister-partita.mid", import.meta.url)));
-  const pauseStart = 842_160;
-  const pauseEnd = 842_400;
-  assert.deepEqual(original.filter(({ tick }) => pauseStart <= tick && tick < pauseEnd), [
-    { tick: pauseStart, event: { type: "setTempo", meta: true, microsecondsPerBeat: 2_000_000 } },
-  ]);
+  const pauses = [
+    [300_240, 301_200, 1_500_000], [608_880, 610_320, 333_333], [647_760, 649_200, 333_333], [718_320, 718_800, 3_000_000],
+    [741_840, 742_320, 3_000_000], [842_160, 842_400, 2_000_000],
+  ];
+  for (const [start, end, microsecondsPerBeat] of pauses) {
+    assert.deepEqual(original.filter(({ tick }) => start <= tick && tick < end), [
+      { tick: start, event: { type: "setTempo", meta: true, microsecondsPerBeat } },
+    ]);
+  }
   for (const [id, start, end] of [
-    ["bwv1006-preludio", 0, 198_720], ["bwv1006-bourree", 742_320, 880_800], ["bwv1006-gigue", 881_040, 973_200],
+    ["bwv1006-preludio", 0, 198_720], ["bwv1006-loure", 199_440, 338_640],
+    ["bwv1006-menuet", 548_400, 741_840],
+    ["bwv1006-bourree", 742_320, 880_800], ["bwv1006-gigue", 881_040, 973_200],
   ] as const) {
     const movement = movements.find((entry) => entry.id === id);
     assert.ok(movement && isTier1Movement(movement), id);
-    const expected = original.filter(({ tick }) => start <= tick && tick < end && !(pauseStart <= tick && tick < pauseEnd))
-      .map(({ tick, event }) => ({ tick: tick - start - (id === "bwv1006-bourree" && tick >= pauseEnd ? pauseEnd - pauseStart : 0), event }));
+    const gaps = pauses.filter(([a, b]) => start <= a && b <= end);
+    const expected = original.filter(({ tick }) => start <= tick && tick < end && !gaps.some(([a, b]) => a <= tick && tick < b))
+      .map(({ tick, event }) => ({ tick: tick - start - gaps.reduce((sum, [a, b]) => sum + (b <= tick ? b - a : 0), 0), event }));
     assert.deepEqual(timedEvents(readCorpusFile(movement.referenceMidi)), expected, id);
   }
 });

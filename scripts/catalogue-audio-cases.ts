@@ -4,6 +4,12 @@ import type { OrchestralScore } from "./orchestral-audio-check.js";
 
 // First written pitches checked against the printed editions, with the source's sounding interval.
 const openingPitches: Record<string, Record<string, { written: number; transpose: number }>> = {
+  "bwv988-variation-08": { P1: { written: 62, transpose: 0 }, P2: { written: 55, transpose: 0 } },
+  "bwv988-variation-10": { P1: { written: 55, transpose: 0 }, P2: { written: 55, transpose: 0 } },
+  "bwv988-variation-11": { P1: { written: 71, transpose: 0 }, P2: { written: 55, transpose: 0 } },
+  "bwv988-variation-13": { P1: { written: 71, transpose: 0 }, P2: { written: 55, transpose: 0 } },
+  "bwv988-variation-17": { P1: { written: 71, transpose: 0 }, P2: { written: 43, transpose: 0 } },
+  "bwv988-variation-26": { P1: { written: 55, transpose: 0 }, P2: { written: 71, transpose: 0 } },
   "bwv1041-allegro": { P1: { written: 76, transpose: 0 }, P2: { written: 76, transpose: 0 },
     P3: { written: 72, transpose: 0 }, P4: { written: 69, transpose: 0 }, P5: { written: 45, transpose: 0 },
     P6: { written: 33, transpose: 0 } },
@@ -16,6 +22,11 @@ const openingPitches: Record<string, Record<string, { written: number; transpose
   "bwv1046-allegro": { P1: { written: 67, transpose: -7 }, P2: { written: 60, transpose: -7 },
     P7: { written: 62, transpose: 3 } },
   "bwv1046-adagio": { P7: { written: 70, transpose: 3 } },
+  "bwv1046-menuetto": { P1: { written: 60, transpose: -7 }, P2: { written: 60, transpose: -7 },
+    P3: { written: 72, transpose: 0 }, P4: { written: 69, transpose: 0 }, P5: { written: 65, transpose: 0 },
+    P6: { written: 57, transpose: 0 }, P7: { written: 69, transpose: 3 }, P8: { written: 72, transpose: 0 },
+    P9: { written: 69, transpose: 0 }, P10: { written: 65, transpose: 0 }, P11: { written: 57, transpose: 0 },
+    P12: { written: 45, transpose: 0 } },
   "bwv1048-adagio": { P10: { written: 48, transpose: -12 } },
   "bwv1066-ouverture": { P1: { written: 76, transpose: 0 }, P3: { written: 36, transpose: 0 },
     P7: { written: 36, transpose: 0 } },
@@ -38,17 +49,29 @@ const artOfFugueAudioCases = new Set([
   "contrapunctus-12-inversus", "canon-per-augmentationem-in-contrario-motu", "canon-alla-duodecima",
   "fuga-a-2-clav-inversus", "contrapunctus-14",
 ]);
+const goldbergAudioCases = new Set(["variation-08", "variation-10", "variation-11", "variation-13", "variation-17", "variation-26"]);
+const soloViolinAudioCases = new Set(["bwv1001-adagio", "bwv1004-corrente"]);
 
 export function catalogueAudioCases(): OrchestralScore[] {
   const collections = new Set(["Brandenburg Concertos", "Orchestral Suites", "Violin Concertos"]);
   // BWV 1043 has separate hard-coded PCM and mix checks for all three movements.
   const orchestralWorks = new Set(works.filter(({ workId, collection }) =>
     workId !== "bwv1043" && collections.has(collection)).map(({ workId }) => workId));
-  return movements.filter(({ workId, movementId }) => orchestralWorks.has(workId) ||
+  return movements.filter(({ id, workId, movementId }) => orchestralWorks.has(workId) ||
+    (workId === "bwv988" && goldbergAudioCases.has(movementId)) || soloViolinAudioCases.has(id) ||
     workId === "bwv1079" ||
     (workId === "bwv1080" && artOfFugueAudioCases.has(movementId))).map((movement) => {
     const score = readMovementScore(movement);
     const performance = performanceForMovement(score, movement);
+    const selection = {
+      workId: movement.workId, movementId: movement.movementId,
+      label: `${movement.catalogue.label} ${movement.title}${movement.movementId === "allegro-finale" ? " (finale)" : ""}`,
+      durationSeconds: performance.durationSeconds,
+    };
+    if (soloViolinAudioCases.has(movement.id)) {
+      assert.ok(!score.parts && !performance.voices, movement.id);
+      return { ...selection, parts: [], soloNotes: performance.notes.length, usesCompressor: false };
+    }
     assert.ok(score.parts && performance.voices, movement.id);
     const counts = new Map<string, number>();
     for (const { voiceId } of performance.notes) {
@@ -56,11 +79,9 @@ export function catalogueAudioCases(): OrchestralScore[] {
       counts.set(voiceId, (counts.get(voiceId) ?? 0) + 1);
     }
     return {
-      workId: movement.workId, movementId: movement.movementId,
-      label: `${movement.catalogue.label} ${movement.title}${movement.movementId === "allegro-finale" ? " (finale)" : ""}`,
-      durationSeconds: performance.durationSeconds,
+      ...selection,
       ...((movement.id === "bwv1068-air" || movement.workId === "bwv1042" || movement.workId === "bwv1080" ||
-        movement.id === "bwv1079-canon-per-tonos") &&
+        movement.workId === "bwv988" || movement.id === "bwv1079-canon-per-tonos") &&
         { usesCompressor: false }),
       parts: performance.voices.map(({ id, name, partId }) => ({ id, name, partId, notes: counts.get(id) ?? 0,
         ...(openingPitches[movement.id]?.[id] && { firstPitch: openingPitches[movement.id][id] }),

@@ -62,9 +62,13 @@ const batchACelloSuites = ["bwv1010", "bwv1011"].map((workId) => {
 });
 const siciliana = scoredMovements.find(({ id }) => id === "bwv1001-siciliana") ??
   assert.fail("BWV 1001 Siciliana is missing from the source catalogue");
-const sicilianaTarget = `${packageName}/works/bwv1001/siciliana`;
+const violinSonata = `${packageName}/works/bwv1001`;
+const violinSonataMovements = scoredMovements.filter(({ workId }) => workId === "bwv1001");
+const sicilianaTarget = `${violinSonata}/siciliana`;
 const violinPartita = `${packageName}/works/bwv1002`;
 const violinPartitaMovements = scoredMovements.filter(({ workId }) => workId === "bwv1002");
+const dMinorPartita = `${packageName}/works/bwv1004`;
+const dMinorPartitaMovements = scoredMovements.filter(({ workId }) => workId === "bwv1004");
 const eMajorPartita = `${packageName}/works/bwv1006`;
 const eMajorMovements = scoredMovements.filter(({ workId }) => workId === "bwv1006");
 const brandenburgWork = `${packageName}/works/bwv1046`;
@@ -178,11 +182,20 @@ const scenarios = {
   "cello-fifth-suite-prelude": { movements: [`${batchACelloSuites[1].work}/prelude`], pitches: [[48, 36]] },
   "cello-fifth-suite-all": { ...batchACelloSuites[1], all: `${batchACelloSuites[1].work}/all` },
   "solo-violin-movement": { movements: [sicilianaTarget], pitches: [[firstPitch(siciliana)]] },
+  "solo-violin-sonata-all": {
+    movements: violinSonataMovements.map(({ movementId }) => `${violinSonata}/${movementId}`),
+    pitches: violinSonataMovements.map((movement) => [firstPitch(movement)]), all: `${violinSonata}/all`,
+  },
   "solo-violin-all": {
     movements: violinPartitaMovements.map(({ movementId }) => `${violinPartita}/${movementId}`),
     pitches: violinPartitaMovements.map((movement) => [firstPitch(movement)]), all: `${violinPartita}/all`,
   },
-  "solo-violin-d-minor-giga": { movements: [`${packageName}/works/bwv1004/giga`], pitches: [[69]] },
+  "solo-violin-d-minor-corrente": { movements: [`${dMinorPartita}/corrente`], pitches: [[69]] },
+  "solo-violin-d-minor-giga": { movements: [`${dMinorPartita}/giga`], pitches: [[69]] },
+  "solo-violin-d-minor-all": {
+    movements: dMinorPartitaMovements.map(({ movementId }) => `${dMinorPartita}/${movementId}`),
+    pitches: dMinorPartitaMovements.map((movement) => [firstPitch(movement)]), all: `${dMinorPartita}/all`,
+  },
   "solo-violin-c-major-allegro": { movements: [`${packageName}/works/bwv1005/allegro-assai`], pitches: [[72]] },
   // The first attack in the violin score and reference MIDI is E6, after an eighth rest.
   "solo-violin-preludio": { movements: [`${eMajorPartita}/preludio`], pitches: [[88]] },
@@ -192,6 +205,7 @@ const scenarios = {
   },
   "goldberg-movement": { movements: [goldbergTarget], pitches: [[firstPitch(goldbergDefault)]] },
   "goldberg-original-movement": { movements: [originalGoldbergTarget], pitches: [[firstPitch(originalGoldberg)]] },
+  "goldberg-variation-08": { movements: [`${goldbergWork}/variation-08`], pitches: [[62, 55]] },
   "goldberg-all": {
     movements: goldbergMovements.map(({ movementId }) => `${goldbergWork}/${movementId}`),
     pitches: goldbergMovements.map((movement) => [firstPitch(movement)]),
@@ -213,6 +227,7 @@ const scenarios = {
     pitches: eMajorConcertoMovements.map((movement) => [firstPitch(movement)]), all: `${eMajorConcerto}/all`,
   },
   "brandenburg-adagio": { movements: [`${packageName}/works/bwv1048/adagio`], pitches: [[firstPitch(cadence)]] },
+  "brandenburg-menuetto": { movements: [`${brandenburgWork}/menuetto`], pitches: [[53, 72, 69, 65]] },
   "brandenburg-all": {
     movements: brandenburgMovements.map(({ movementId }) => `${brandenburgWork}/${movementId}`),
     pitches: brandenburgMovements.map((movement) => [firstPitch(movement)]), all: `${brandenburgWork}/all`,

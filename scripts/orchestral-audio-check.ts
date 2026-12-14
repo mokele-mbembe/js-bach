@@ -16,6 +16,7 @@ export interface OrchestralScore {
   label: string;
   durationSeconds: number;
   parts: readonly OrchestralPart[];
+  soloNotes?: number;
   usesCompressor?: boolean;
 }
 
@@ -188,7 +189,7 @@ export async function checkOrchestralAudio(page: Page, libraryEntry: string, sco
     ({ ...voice, partId: voice.partId ?? voice.id })), label);
   assert.deepEqual(result.notes, parts.map(({ notes }) => notes), label);
   assert.ok(Math.abs(result.durationSeconds - durationSeconds) < 1e-9, `${label} must use its written tempo`);
-  assert.equal(result.callbacks, result.notes.reduce((total, notes) => total + notes, 0));
+  assert.equal(result.callbacks, score.soloNotes ?? parts.reduce((total, { notes }) => total + notes, 0), label);
   assert.equal(result.mismatches, 0, `Every ${label} note callback must preserve its part and both clocks`);
   assert.equal(result.compressorCount, Number(score.usesCompressor ?? true), `${label} compressor use`);
   assert.equal(result.ended, 1);

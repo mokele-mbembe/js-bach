@@ -24,9 +24,19 @@ const events = midi.tracks[0].map((event) => ({ tick: tick += event.deltaTime, e
 const movements = [
   { id: "preludio", title: "Preludio", bars: [0, 138], numbers: ["1", "138"], meter: ["3", "4"], repeats: 0,
     start: 0, end: 198_720, attacks: 1_635, first: 88, pickup: 240 },
+  { id: "loure", title: "Loure", bars: [138, 164], numbers: ["0", "24"], meter: ["6", "4"], repeats: 3,
+    start: 199_440, end: 338_640, attacks: 694, first: 71, pickup: 0,
+    pauses: [{ start: 300_240, end: 301_200, tempo: 1_500_000, nextTempo: 375_000 }] },
+  { id: "menuet", title: "Menuet I & II", bars: [266, 332], numbers: ["1", "32"], meter: ["3", "4"], repeats: 6,
+    start: 548_400, end: 741_840, attacks: 788, first: 80, pickup: 0,
+    pauses: [
+      { start: 608_880, end: 610_320, tempo: 333_333, nextTempo: 545_456 },
+      { start: 647_760, end: 649_200, tempo: 333_333, nextTempo: 545_456 },
+      { start: 718_320, end: 718_800, tempo: 3_000_000, nextTempo: 333_333 },
+    ] },
   { id: "bourree", title: "Bourrée", bars: [332, 370], numbers: ["0", "36"], meter: ["2", "2"], repeats: 3,
     start: 742_320, end: 880_800, attacks: 550, first: 71, pickup: 0,
-    pause: { start: 842_160, end: 842_400, tempo: 2_000_000, restoredTempo: 500_000 } },
+    pauses: [{ start: 842_160, end: 842_400, tempo: 2_000_000, nextTempo: 500_000 }] },
   { id: "gigue", title: "Gigue", bars: [370, 404], numbers: ["0", "32"], meter: ["6", "8"], repeats: 3, terminalFermata: true,
     start: 881_040, end: 973_200, attacks: 666, first: 83, pickup: 0 },
 ];
@@ -41,7 +51,7 @@ const [rootfile] = container.getElementsByTagName("rootfile");
 const xmlPath = rootfile.getAttribute("full-path");
 const sourceXml = strFromU8(mxl[xmlPath]);
 
-function scoreExcerpt({ title, bars: [start, end], numbers, meter, repeats, terminalFermata }) {
+function scoreExcerpt({ id, title, bars: [start, end], numbers, meter, repeats, terminalFermata }) {
   const score = parser.parseFromString(sourceXml, "application/xml");
   const root = score.documentElement;
   const [part, extra] = children(root, "part");
@@ -51,7 +61,7 @@ function scoreExcerpt({ title, bars: [start, end], numbers, meter, repeats, term
   const first = measures[start];
   const last = measures[end - 1];
   assert.deepEqual([first, last].map((measure) => measure.getAttribute("number")), numbers);
-  assert.equal(first.getElementsByTagName("words")[0].textContent, title);
+  assert.equal(first.getElementsByTagName("words")[0].textContent, id === "menuet" ? "Menuet I" : title);
   assert.equal(measures.slice(start, end).reduce((count, m) => count + m.getElementsByTagName("repeat").length, 0), repeats);
   const attributes = children(first, "attributes")[0];
   const [time] = children(attributes, "time");
@@ -67,6 +77,25 @@ function scoreExcerpt({ title, bars: [start, end], numbers, meter, repeats, term
     assert.deepEqual(["sign", "line"].map((tag) => children(clef, tag)[0].textContent), ["G", "2"]);
     attributes.insertBefore(key.cloneNode(true), time);
     attributes.appendChild(clef.cloneNode(true));
+  }
+  if (id === "menuet") {
+    const second = measures[300];
+    assert.equal(second.getElementsByTagName("words")[0].textContent, "Menuet II");
+    assert.equal(second.getAttribute("number"), "1");
+    assert.equal(measures[299].getAttribute("number"), "34");
+    // Bound II's implicit opening repeat locally, then encode the catalogue's
+    // single return of I. Neither marker is a claim about the source text.
+    const [forward] = children(measures[316], "barline");
+    assert.equal(children(forward, "repeat")[0].getAttribute("direction"), "forward");
+    second.insertBefore(forward.cloneNode(true), second.firstChild);
+    for (const [measure, mark] of [[measures[299], "fine"], [last, "dacapo"]]) {
+      const [barline] = children(measure, "barline");
+      assert.equal(children(barline, "repeat")[0].getAttribute("direction"), "backward");
+      const sound = score.createElement("sound");
+      sound.setAttribute(mark, "yes");
+      if (mark === "dacapo") sound.setAttribute("time-only", "2");
+      measure.insertBefore(sound, barline);
+    }
   }
   if (terminalFermata) {
     // Dörffel p. 56 and Bach P 967 place the mark over the final repeat barline.
@@ -93,24 +122,30 @@ function scoreExcerpt({ title, bars: [start, end], numbers, meter, repeats, term
     [xmlPath]: strToU8(new XMLSerializer().serializeToString(score)) }, { mtime: new Date(2000, 0, 1), level: 9 });
 }
 
-function midiExcerpt({ id, start, end, attacks, first, pickup, pause }) {
+function midiExcerpt({ id, start, end, attacks, first, pickup, pauses = [] }) {
   const track = [];
   const active = new Map();
   let count = 0;
   let last = 0;
   let port = 0;
   let removed = 0;
-  for (const { tick, event } of events) {
+  let skippedTicks = 0;
+  for (const [index, { tick, event }] of events.entries()) {
     if (tick < start || tick >= end || event.type === "endOfTrack") continue;
-    if (pause && pause.start <= tick && tick < pause.end) {
-      // MuseScore places a one-second section pause before this repeat return.
-      // Dörffel p. 55 and the autograph go straight to the reprise pickup.
+    const pause = pauses[removed];
+    if (pause && tick >= pause.start) {
+      // Only a silent one-event tempo insertion may be removed.
       assert.equal(active.size, 0, `No note may bridge the exporter pause in ${id}`);
       assert.deepEqual([tick, event.type, event.microsecondsPerBeat], [pause.start, "setTempo", pause.tempo]);
+      assert.equal(events[index + 1].tick, pause.end);
+      assert.ok(events.some(({ tick, event }) =>
+        tick === pause.end && event.type === "setTempo" && event.microsecondsPerBeat === pause.nextTempo));
+      skippedTicks += pause.end - pause.start;
       removed++;
       continue;
     }
-    const absolute = tick - start - (pause && tick >= pause.end ? pause.end - pause.start : 0);
+    const absolute = tick - start - skippedTicks;
+    assert.ok(absolute >= last, `Unexpected event during the exporter pause in ${id}`);
     if (event.type === "portPrefix") port = event.port;
     if (event.type === "noteOn" || event.type === "noteOff") {
       const key = `${port}:${event.channel}:${event.noteNumber}`;
@@ -128,14 +163,10 @@ function midiExcerpt({ id, start, end, attacks, first, pickup, pause }) {
     track.push({ ...event, deltaTime: absolute - last });
     last = absolute;
   }
-  if (pause) {
-    assert.equal(removed, 1);
-    assert.ok(events.some(({ tick, event }) =>
-      tick === pause.end && event.type === "setTempo" && event.microsecondsPerBeat === pause.restoredTempo));
-  }
+  assert.equal(removed, pauses.length);
   assert.equal(count, attacks, id);
   assert.equal(active.size, 0, `${id} ends with a sounding reference note`);
-  const duration = end - start - (pause ? pause.end - pause.start : 0);
+  const duration = end - start - skippedTicks;
   track.push({ deltaTime: duration - last, type: "endOfTrack", meta: true });
   return Uint8Array.from(writeMidi({ header: midi.header, tracks: [track] }));
 }

@@ -62,7 +62,8 @@ for (const movement of movements) {
     assert.equal(knownScoreOnly.size, 0, "Documented score-only attacks must be present");
     assert.equal(unplayed.size, 0, "Documented MIDI omissions must be present in the score");
 
-    const { graceNotes, differences } = describeMidiDifferences(comparisonScore, toMidiTick, [...remainingMidiOnly.values()]);
+    const { graceNotes, differences } = describeMidiDifferences(comparisonScore, toMidiTick,
+      [...remainingMidiOnly.values()], comparison.midiOnly);
     assert.equal(graceNotes.length, movement.expected.graceNotes ?? 0);
     const other = differences.filter((difference) => difference.ornaments.length === 0);
     assert.equal(differences.length - other.length, movement.expected.realizedOrnamentAttacks ?? 0);

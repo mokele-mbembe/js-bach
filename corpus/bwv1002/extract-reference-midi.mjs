@@ -17,16 +17,29 @@ let tick = 0;
 const events = midi.tracks[0].map((event) => ({ tick: tick += event.deltaTime, event }));
 
 mkdirSync(output, { recursive: true });
-for (const [id, start, end, firstPitch, attacks] of [
+for (const [id, start, end, firstPitch, attacks, pause] of [
+  ["allemanda", 0, 92_160, 78, 1_112],
+  ["sarabande", 648_840, 743_160, 78, 527, { start: 706_440, end: 708_600 }],
   ["sarabande-double", 745_320, 884_040, 71, 569],
   ["tempo-di-borea-double", 1_146_600, 1_407_480, 71, 1_108],
 ]) {
   let last = start;
   let count = 0;
+  let skipped = 0;
   const active = new Map();
   const track = [];
-  for (const { tick, event } of events) {
+  for (const [index, { tick, event }] of events.entries()) {
     if (tick < start || tick >= end) continue;
+    if (pause && pause.start <= tick && tick < pause.end) {
+      // A silent export delay separates m. 32 from the return to m. 9.
+      assert.equal(active.size, 0);
+      assert.equal(skipped, 0);
+      assert.deepEqual([tick, event.type, event.microsecondsPerBeat], [pause.start, "setTempo", 666_667]);
+      const next = events[index + 1];
+      assert.deepEqual([next.tick, next.event.type, next.event.microsecondsPerBeat], [pause.end, "setTempo", 666_667]);
+      skipped = pause.end - pause.start;
+      continue;
+    }
     if (event.type === "noteOn" && event.velocity > 0) {
       const key = `${event.channel}:${event.noteNumber}`;
       if (count === 0) assert.deepEqual([tick, event.noteNumber], [start, firstPitch], id);
@@ -39,11 +52,12 @@ for (const [id, start, end, firstPitch, attacks] of [
       if (notes === 1) active.delete(key);
       else active.set(key, notes - 1);
     }
-    track.push({ ...event, deltaTime: tick - last });
-    last = tick;
+    track.push({ ...event, deltaTime: tick - skipped - last });
+    last = tick - skipped;
   }
+  assert.equal(skipped, pause ? pause.end - pause.start : 0);
   assert.equal(count, attacks, id);
   assert.equal(active.size, 0, `${id} cuts through an active note`);
-  track.push({ deltaTime: end - last, type: "endOfTrack", meta: true });
+  track.push({ deltaTime: end - skipped - last, type: "endOfTrack", meta: true });
   writeFileSync(join(output, `${id}.reference.mid`), Uint8Array.from(writeMidi({ header: midi.header, tracks: [track] })));
 }

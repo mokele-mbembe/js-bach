@@ -495,7 +495,7 @@ async function checkDemo(address: string, packageRoot: string) {
       availability === "playable" && movements.some((movement) => movement.availability === "unavailable"));
     for (const work of mixedViolinWorks) await checkSoloViolinSelection(page, address, requests, work);
     for (const score of [concerto, largo, allegro, kyrie, organ, ...catalogueAudioCases()]) {
-      await checkOrchestralDemo(page, address, requests, score);
+      if (score.parts.length > 0) await checkOrchestralDemo(page, address, requests, score);
     }
     await checkPreviewRaces(browser, address);
     await checkUnifiedDemo(browser, address);
@@ -601,7 +601,7 @@ try {
       "Chromium measured oscillator frequencies for BWV 846 in equal temperament, Kirnberger III and Vallotti, and for the transposed BWV 848 tie in Werckmeister III. The tests exercised both A4 reference pitches.", "",
       "Offline Chromium rendering checked the harpsichord's harmonics, the drop in upper-harmonic energy share as notes ring, silence after release, and levels with and without the stereo panner. The BWV 846 and 848 checks also covered the selected instrument with tuning, transposition and seeking.", "",
       "A long-note PCM check used the duration of the BWV 846 fugue's sustained Bass note to verify register-dependent decay and silence after release at original and half tempo.", "",
-      "### Ensemble output in Chromium", "",
+      "### PCM output in Chromium", "",
       "| Scenario | Part buses | Oscillators | Absolute PCM peak |",
       "| --- | ---: | ---: | ---: |",
       ...ensembleAudio.map(({ scenario, voiceCount, oscillatorCount, peak }) =>

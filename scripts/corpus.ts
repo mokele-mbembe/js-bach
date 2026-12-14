@@ -11,7 +11,7 @@ import {
 } from "../src/work-catalog.js";
 import { sliceScore } from "./score-slice.js";
 import type { PartMidiBaseline } from "./part-source-attacks.js";
-import { readCollapsedMidiUnisons, type CollapsedMidiUnison } from "./source-attack-anchors.js";
+import { midiRepeatModes, readCollapsedMidiUnisons, type CollapsedMidiUnison } from "./source-attack-anchors.js";
 import type { MidiReferenceTiming, ShiftedMidiAttack } from "./source-attacks.js";
 import type { PartMidiIntervals, PartMidiGraceInterval } from "./part-midi-intervals.js";
 
@@ -289,13 +289,20 @@ function midiSource(value: unknown, id: string): ReferenceMidiSource {
   const partTracks = midi.partTracks === undefined ? undefined : array(midi.partTracks, label).map((value) => {
     const row = object(value, label);
     assert.ok(Object.keys(row).every((key) =>
-      ["partId", "track", "attacks", "ornaments", "graceAttacks", "earlyGraceAttacks", "exactIntervals"].includes(key)),
+      ["partId", "track", "attacks", "ornaments", "measuredTurns", "graceAttacks", "earlyGraceAttacks", "exactIntervals"].includes(key)),
       `Unknown field in ${label}`);
     return {
       partId: text(row.partId, `${label} part ID`),
       track: count(row.track, `${label} track`),
       attacks: count(row.attacks, `${label} attacks`),
       ...(row.exactIntervals !== undefined && { exactIntervals: exactPartIntervals(row.exactIntervals, `${label} held intervals`) }),
+      ...(row.measuredTurns !== undefined && { measuredTurns: array(row.measuredTurns, `${label} measured turns`).map((value) => {
+        const turn = object(value, label);
+        assert.ok(Object.keys(turn).every((key) => ["anchorTick", "anchorPitch", "upperPitch", "lowerPitch"].includes(key)),
+          `Unknown turn field in ${label}`);
+        return { anchorTick: count(turn.anchorTick, label), anchorPitch: pitch(turn.anchorPitch, label),
+          upperPitch: pitch(turn.upperPitch, label), lowerPitch: pitch(turn.lowerPitch, label) };
+      }) }),
       ...(row.ornaments !== undefined && { ornaments: array(row.ornaments, `${label} ornaments`).map((value) => {
         const group = object(value, `${label} ornament`);
         assert.ok(Object.keys(group).every((key) => ["anchorTick", "anchorPitch", "attacks"].includes(key)),
@@ -330,8 +337,9 @@ function midiSource(value: unknown, id: string): ReferenceMidiSource {
     assert.equal(new Set(partTracks.map(({ track }) => track)).size, partTracks.length, `Duplicate physical track in ${label}`);
     if (partTracks.some(({ exactIntervals }) => exactIntervals !== undefined)) {
       assert.ok(midi.tickRange === undefined &&
-        partTracks.every(({ exactIntervals, ornaments, graceAttacks, earlyGraceAttacks }) =>
-          exactIntervals !== undefined && ornaments === undefined && graceAttacks === undefined && earlyGraceAttacks === undefined),
+        partTracks.every(({ exactIntervals, ornaments, measuredTurns, graceAttacks, earlyGraceAttacks }) =>
+          exactIntervals !== undefined && ornaments === undefined && measuredTurns === undefined &&
+          graceAttacks === undefined && earlyGraceAttacks === undefined),
       `Every track needs exact intervals and one set of notation anchors in ${label}`);
     }
   }
@@ -339,6 +347,10 @@ function midiSource(value: unknown, id: string): ReferenceMidiSource {
   const danceAttacks = dancePair && array(dancePair.attacks, `${label} dance attacks`);
   const secondDance = dancePair && fileSource(dancePair.second, `${label} second dance`);
   const reference = fileSource(midi, `${id} reference MIDI`);
+  if (midi.repeatMode === "before-da-capo") {
+    assert.ok(!partTracks && !dancePair && midi.tickRange === undefined,
+      `A reference before the da capo requires a single complete dance pair for ${id}`);
+  }
   if (dancePair) {
     assert.ok(!partTracks && midi.tickRange === undefined && midi.conversion === undefined,
       `Dance pairs require separate unmodified reference MIDI files for ${id}`);
@@ -350,7 +362,7 @@ function midiSource(value: unknown, id: string): ReferenceMidiSource {
     typesetter: text(midi.typesetter, `${id} reference MIDI typesetter`),
     ...(midi.engraving !== undefined && { engraving: text(midi.engraving, `${id} reference MIDI engraving`) }),
     ...(midi.tickRange !== undefined && { tickRange: range(midi.tickRange, `${id} reference MIDI tick range`) }),
-    ...(midi.repeatMode !== undefined && { repeatMode: oneOf(midi.repeatMode, ["performed", "written"] as const, `${id} repeat mode`) }),
+    ...(midi.repeatMode !== undefined && { repeatMode: oneOf(midi.repeatMode, midiRepeatModes, `${id} repeat mode`) }),
     ...(midi.conversion !== undefined && { conversion: sourceConversion(midi.conversion, `${id} MIDI conversion`) }),
     ...(partTracks && { partTracks }),
     ...(dancePair && secondDance && danceAttacks && { dancePair: {
@@ -520,6 +532,7 @@ function normalizeVerification(value: unknown, movement: SourceMovement): Moveme
         `Track baselines require exact principal attacks and releases for ${id}`);
       }
       const trackGraces = referenceMidi.partTracks?.reduce((total, { graceAttacks }) => total + (graceAttacks?.length ?? 0), 0);
+      const turns = referenceMidi.partTracks?.reduce((total, { measuredTurns }) => total + (measuredTurns?.length ?? 0), 0) ?? 0;
       const earlyTrackGraces = referenceMidi.partTracks?.reduce((total, { earlyGraceAttacks }) => total + (earlyGraceAttacks?.length ?? 0), 0);
       const intervalGraces = referenceMidi.partTracks?.reduce((total, { exactIntervals }) => total + (exactIntervals?.graces?.length ?? 0), 0) ?? 0;
       const collapsedUnisons = referenceMidi.partTracks?.reduce((total, { exactIntervals }) =>
@@ -533,11 +546,11 @@ function normalizeVerification(value: unknown, movement: SourceMovement): Moveme
           unplayedScoreAttacks: expected.unplayedScoreAttacks?.length ?? 0,
           overlappingScoreAttacks: expected.overlappingScoreAttacks ?? 0,
           midiOnlyAttacks: (trackGraces ?? expected.midiOnlyAttacks?.length ?? 0) + (earlyTrackGraces ?? 0) + intervalGraces,
-          shiftedMidiAttacks: trackGraces ?? expected.shiftedMidiAttacks?.length ?? 0,
+          shiftedMidiAttacks: (trackGraces ?? expected.shiftedMidiAttacks?.length ?? 0) + turns,
           ...(collapsedUnisons && { collapsedMidiUnisons: collapsedUnisons }),
           graceNotes: expected.graceNotes ?? 0,
           realizedOrnamentAttacks: referenceMidi.partTracks?.reduce((total, { ornaments }) =>
-            total + (ornaments ?? []).reduce((count, { attacks }) => count + attacks.length, 0), 0) ?? expected.realizedOrnamentAttacks ?? 0,
+            total + (ornaments ?? []).reduce((count, { attacks }) => count + attacks.length, 0), 3 * turns) ?? expected.realizedOrnamentAttacks ?? 0,
           redundantMidiNoteOffs: expected.redundantMidiNoteOffs ?? 0,
         },
       };
