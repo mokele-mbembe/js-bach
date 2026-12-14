@@ -3,7 +3,7 @@ A verified, music-aware compiler and JavaScript runtime for the works of J.S. Ba
 
 [Listen online](https://mokele-mbembe.github.io/js-bach/)
 
-This checkout catalogues **108 works** with **226 playable movements**, including **225 Tier 1** and one playable Tier 3 preview. Another **91 movements** are pending verification. Compact scores use the frozen Schema v1. [Schema v1 specification](docs/compact-score-ir.md) · [Stage 1 benchmark](docs/schema-v1-baseline.md)
+This checkout catalogues **108 works** with **232 playable movements**, including **231 Tier 1** and one playable Tier 3 preview. Another **85 movements** are pending verification. Compact scores use the frozen Schema v1. [Schema v1 specification](docs/compact-score-ir.md) · [Stage 1 benchmark](docs/schema-v1-baseline.md)
 
 With `@mokele-mbembe/js-bach@preview` installed in your browser app, attach the B–A–C–H motif to a button.
 
@@ -39,8 +39,8 @@ Append a query to the player address to open a playable movement directly.
 | Two-Part Inventions · BWV 772–786 | 15 | 14 / 15 | `?work=bwv772&movement=invention` | [772–786](docs/bwv772-786-sources.md) |
 | Three-Part Sinfonias · BWV 787–801 | 15 | 10 / 15 | `?work=bwv787&movement=sinfonia` | [787–801](docs/bwv787-801-sources.md) |
 | Goldberg Variations · BWV 988 | 1 | 27 / 32 | `?work=bwv988` opens Aria | [988](docs/bwv988-sources.md) |
-| Sonatas and Partitas for Solo Violin · BWV 1001–1006 | 6 | 18 / 31 | `?work=bwv1001&movement=adagio` | [1001–1003](docs/bwv1001-1003-sources.md) · [1004–1006](docs/bwv1004-1006-sources.md) |
-| Cello Suites · BWV 1007–1012 | 6 | 24 / 36 | `?work=bwv1008&movement=courante` | [1007](docs/bwv1007-sources.md) · [1008–1010](docs/bwv1008-1010-sources.md) · [1011](docs/bwv1011-sources.md) · [1012](docs/bwv1012-sources.md) |
+| Sonatas and Partitas for Solo Violin · BWV 1001–1006 | 6 | 21 / 31 | `?work=bwv1001&movement=adagio` | [1001–1003](docs/bwv1001-1003-sources.md) · [1004–1006](docs/bwv1004-1006-sources.md) |
+| Cello Suites · BWV 1007–1012 | 6 | 27 / 36 | `?work=bwv1012` opens Prelude | [1007](docs/bwv1007-sources.md) · [1008–1010](docs/bwv1008-1010-sources.md) · [1011](docs/bwv1011-sources.md) · [1012](docs/bwv1012-sources.md) |
 | Violin Concertos · BWV 1041–1043 | 3 | 7 / 9 | `?work=bwv1041&movement=allegro` | [1041–1042](docs/bwv1041-1042-sources.md) · [1043](docs/bwv1043-sources.md) |
 | Brandenburg Concertos · BWV 1046–1051 | 6 | 6 / 19 | `?work=bwv1046&movement=menuetto` | [1046–1048](docs/bwv1046-1048-sources.md) · [1049–1051](docs/bwv1049-1051-sources.md) |
 | Orchestral Suites · BWV 1066–1069 | 4 | 3 / 24 | `?work=bwv1066&movement=ouverture` | [1066–1067](docs/bwv1066-1067-sources.md) · [1068–1069](docs/bwv1068-1069-sources.md) |
@@ -48,13 +48,15 @@ Append a query to the player address to open a playable movement directly.
 | Orgelbüchlein · BWV 639 excerpt | 1 | 1 / 1 | `?work=bwv639&movement=chorale` | [639](docs/bwv639-sources.md) |
 | The Musical Offering · BWV 1079 | 1 | 2 / 16 | `?work=bwv1079&movement=ricercar-a-6` | [1079](docs/bwv1079-sources.md) |
 | The Art of Fugue · BWV 1080 | 1 | 17 / 22 | `?work=bwv1080&movement=contrapunctus-1` | [1080](docs/bwv1080-sources.md) |
-| **Total (14 collections)** | **108** | **226 / 317** | | |
+| **Total (14 collections)** | **108** | **232 / 317** | | |
 
 In BWV 846–849 and BWV 855, choose **Fugue → All voices** to see the parts together or choose a solo. Notes brighten while they sound. The mixer groups large ensembles into collapsible sections and **Reset mixer** unmutes and centres all channels. In BWV 846–848, the dashed markers identify the opening subject and answer entrances. [Ebenezer Prout's analysis, Fugues 1–3](https://waltercosand.com/CosandScores/Composers%20L-P/Composers_P/Prout%2C%20Ebenezer/Prout-Analysis_of_Bach%27s_48_Fugues.pdf)
 
 The player follows written repeats and numbered alternate endings, and resolves machine-readable D.C. and D.S. instructions with Fine and Coda. Playback and reference-MIDI checks use the same performed measure sequence. At a jump, a tie continues when the next performed measure supplies its matching continuation. A tie stop whose start was skipped sounds as a new note. Playback uses the selected score's tempo and plays the main written notes at ornaments. The Score IR preserves grace notes as zero-duration events, which the demo skips during playback. [Performance conversion](src/performance.ts) · [Navigation](src/score-navigation.ts) · [Web Audio scheduler](src/oscillator-player.ts)
 
 The player loads the catalogue and selects the BWV 846 prelude by default. It requests one compact score at a time, cancels an unfinished download on selection changes, and keeps completed movements available for return visits. The default solo view defers the piano roll until **Show score and mixer** and loads loop logic on the first marker. Run `npm run build:analysis` and then `npm run demo:serve -- --analysis` to see the analysis panels for movements with published research data.
+
+Work-only links open Grave for BWV 1003, Largo for BWV 1005 and Prelude for BWV 1012. The sixth suite also includes Courante. BWV 1010 has five playable movements and still opens on Allemande. [Sixth suite source audit](docs/bwv1012-sources.md)
 
 **BWV 1007, Cello Suite No. 1 in G major**, includes all six movements. Choose the suite in the catalogue, or append `?work=bwv1007&movement=gigue` to the local player URL to open a single movement. Work and movement selections update the address so it can be opened again from the offline CLI. [BWV 1007 score audit](docs/bwv1007-sources.md)
 

@@ -51,6 +51,7 @@ const couranteTarget = `${packageName}/works/bwv1009/courante`;
 const gigueTarget = `${packageName}/works/bwv1010/gigue`;
 const scordaturaTarget = `${packageName}/works/bwv1011/sarabande`;
 const fourthSuiteAllemande = `${packageName}/works/bwv1010/allemande`;
+const sixthSuite = `${packageName}/works/bwv1012`;
 const batchACelloSuites = ["bwv1010", "bwv1011"].map((workId) => {
   const work = `${packageName}/works/${workId}`;
   const scores = scoredMovements.filter((movement) => movement.workId === workId);
@@ -67,8 +68,10 @@ const violinSonataMovements = scoredMovements.filter(({ workId }) => workId === 
 const sicilianaTarget = `${violinSonata}/siciliana`;
 const violinPartita = `${packageName}/works/bwv1002`;
 const violinPartitaMovements = scoredMovements.filter(({ workId }) => workId === "bwv1002");
+const aMinorSonata = `${packageName}/works/bwv1003`;
 const dMinorPartita = `${packageName}/works/bwv1004`;
 const dMinorPartitaMovements = scoredMovements.filter(({ workId }) => workId === "bwv1004");
+const cMajorSonata = `${packageName}/works/bwv1005`;
 const eMajorPartita = `${packageName}/works/bwv1006`;
 const eMajorMovements = scoredMovements.filter(({ workId }) => workId === "bwv1006");
 const brandenburgWork = `${packageName}/works/bwv1046`;
@@ -138,6 +141,9 @@ assert.equal(organ.defaultMovementId, "chorale");
 const organWork = `${packageName}/works/${organ.workId}`;
 const organTarget = `${organWork}/${organ.defaultMovementId}`;
 const organOpening = [72, 56, 29];
+const graveOpening = [76, 57, 72, 69];
+const celloSixthPreludeOpening = [50, 50, 50];
+const violinLargoOpening = [69, 65, 70];
 const origin = "http://compact-package.test";
 
 function firstPitch(movement: ScoredMovement): number {
@@ -178,9 +184,15 @@ const scenarios = {
   "cello-scordatura": { movements: [scordaturaTarget], pitches: [[55, 51, 47]] },
   "cello-allemande": { movements: [fourthSuiteAllemande], pitches: [[58, 63, 62, 60]] },
   "cello-fourth-suite-courante": { movements: [`${batchACelloSuites[0].work}/courante`], pitches: [[51]] },
+  "cello-fourth-suite-sarabande": { movements: [`${batchACelloSuites[0].work}/sarabande`], pitches: [[58, 51, 60, 61]] },
   "cello-fourth-suite-all": { ...batchACelloSuites[0], all: `${batchACelloSuites[0].work}/all` },
   "cello-fifth-suite-prelude": { movements: [`${batchACelloSuites[1].work}/prelude`], pitches: [[48, 36]] },
   "cello-fifth-suite-all": { ...batchACelloSuites[1], all: `${batchACelloSuites[1].work}/all` },
+  "cello-sixth-suite-prelude": { movements: [`${sixthSuite}/prelude`], pitches: [celloSixthPreludeOpening] },
+  "cello-sixth-suite-all": {
+    movements: [`${sixthSuite}/prelude`, `${sixthSuite}/courante`],
+    pitches: [celloSixthPreludeOpening, [62, 62, 50]], all: `${sixthSuite}/all`,
+  },
   "solo-violin-movement": { movements: [sicilianaTarget], pitches: [[firstPitch(siciliana)]] },
   "solo-violin-sonata-all": {
     movements: violinSonataMovements.map(({ movementId }) => `${violinSonata}/${movementId}`),
@@ -190,13 +202,23 @@ const scenarios = {
     movements: violinPartitaMovements.map(({ movementId }) => `${violinPartita}/${movementId}`),
     pitches: violinPartitaMovements.map((movement) => [firstPitch(movement)]), all: `${violinPartita}/all`,
   },
+  "solo-violin-a-minor-grave": { movements: [`${aMinorSonata}/grave`], pitches: [graveOpening] },
+  "solo-violin-a-minor-all": {
+    movements: [`${aMinorSonata}/grave`, `${aMinorSonata}/allegro`],
+    pitches: [graveOpening, [69, 72, 76, 81]], all: `${aMinorSonata}/all`,
+  },
   "solo-violin-d-minor-corrente": { movements: [`${dMinorPartita}/corrente`], pitches: [[69]] },
   "solo-violin-d-minor-giga": { movements: [`${dMinorPartita}/giga`], pitches: [[69]] },
   "solo-violin-d-minor-all": {
     movements: dMinorPartitaMovements.map(({ movementId }) => `${dMinorPartita}/${movementId}`),
     pitches: dMinorPartitaMovements.map((movement) => [firstPitch(movement)]), all: `${dMinorPartita}/all`,
   },
-  "solo-violin-c-major-allegro": { movements: [`${packageName}/works/bwv1005/allegro-assai`], pitches: [[72]] },
+  "solo-violin-c-major-largo": { movements: [`${cMajorSonata}/largo`], pitches: [violinLargoOpening] },
+  "solo-violin-c-major-allegro": { movements: [`${cMajorSonata}/allegro-assai`], pitches: [[72]] },
+  "solo-violin-c-major-all": {
+    movements: [`${cMajorSonata}/largo`, `${cMajorSonata}/allegro-assai`],
+    pitches: [violinLargoOpening, [72]], all: `${cMajorSonata}/all`,
+  },
   // The first attack in the violin score and reference MIDI is E6, after an eighth rest.
   "solo-violin-preludio": { movements: [`${eMajorPartita}/preludio`], pitches: [[88]] },
   "solo-violin-e-major-all": {

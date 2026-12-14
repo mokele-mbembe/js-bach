@@ -50,7 +50,11 @@ const artOfFugueAudioCases = new Set([
   "fuga-a-2-clav-inversus", "contrapunctus-14",
 ]);
 const goldbergAudioCases = new Set(["variation-08", "variation-10", "variation-11", "variation-13", "variation-17", "variation-26"]);
-const soloViolinAudioCases = new Set(["bwv1001-adagio", "bwv1004-corrente"]);
+const soloStringAudioCases = new Set([
+  "bwv1001-adagio", "bwv1004-corrente",
+  "bwv1003-grave", "bwv1003-allegro", "bwv1005-largo",
+  "bwv1010-sarabande", "bwv1012-prelude", "bwv1012-courante",
+]);
 
 export function catalogueAudioCases(): OrchestralScore[] {
   const collections = new Set(["Brandenburg Concertos", "Orchestral Suites", "Violin Concertos"]);
@@ -58,7 +62,7 @@ export function catalogueAudioCases(): OrchestralScore[] {
   const orchestralWorks = new Set(works.filter(({ workId, collection }) =>
     workId !== "bwv1043" && collections.has(collection)).map(({ workId }) => workId));
   return movements.filter(({ id, workId, movementId }) => orchestralWorks.has(workId) ||
-    (workId === "bwv988" && goldbergAudioCases.has(movementId)) || soloViolinAudioCases.has(id) ||
+    (workId === "bwv988" && goldbergAudioCases.has(movementId)) || soloStringAudioCases.has(id) ||
     workId === "bwv1079" ||
     (workId === "bwv1080" && artOfFugueAudioCases.has(movementId))).map((movement) => {
     const score = readMovementScore(movement);
@@ -68,7 +72,7 @@ export function catalogueAudioCases(): OrchestralScore[] {
       label: `${movement.catalogue.label} ${movement.title}${movement.movementId === "allegro-finale" ? " (finale)" : ""}`,
       durationSeconds: performance.durationSeconds,
     };
-    if (soloViolinAudioCases.has(movement.id)) {
+    if (soloStringAudioCases.has(movement.id)) {
       assert.ok(!score.parts && !performance.voices, movement.id);
       return { ...selection, parts: [], soloNotes: performance.notes.length, usesCompressor: false };
     }

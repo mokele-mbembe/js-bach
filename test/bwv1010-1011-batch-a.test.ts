@@ -33,7 +33,7 @@ test("Batch A scores keep the reviewed native-note totals and written traversal"
   const fourth = works.find(({ workId }) => workId === "bwv1010");
   const fifth = works.find(({ workId }) => workId === "bwv1011");
   assert.deepEqual(fourth?.movements.filter(({ availability }) => availability === "unavailable").map(({ movementId }) => movementId),
-    ["prelude", "sarabande"]);
+    ["prelude"]);
   assert.deepEqual(fifth?.movements.filter(({ availability }) => availability === "unavailable").map(({ movementId }) => movementId),
     ["allemande", "courante", "gavotte"]);
 });

@@ -21,7 +21,7 @@
   "attribution": "authentic",
   "survival": "complete",
   "availability": "playable",
-  "defaultMovementId": "allegro-assai",
+  "defaultMovementId": "largo",
   "movements": [
     {
       "id": "bwv1005-adagio",
@@ -71,25 +71,94 @@
       "kind": "largo",
       "title": "Largo",
       "key": "F major",
-      "availability": "unavailable",
-      "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "PDMX v9, MuseScore #5623142 and #1672496",
-          "source": "https://zenodo.org/records/15571083"
-        },
-        "pending": [
-          {
-            "kind": "comparison",
-            "measure": "4–5",
-            "description": "Musemeister #5623142 matches all 414 principal onsets with 68 anchored MIDI trill attacks, but gives B-flat4 where Dörffel prints D5 in the fourth sixteenth of m. 4. The final two sixteenths of m. 5 are F5/D5 in the candidate and D5/C5 in the print. The similar #5851872 and #6211850 engravings share these readings."
+      "availability": "playable",
+      "score": {
+        "file": "largo.mxl",
+        "sha256": "30e2977f3f8fc5e6b57ecab373fb22704997dd54cc68482da0a0de98fb607903",
+        "edition": "Quasi Cantando, MuseScore #5623142, Studio 4.7.7 export",
+        "source": "https://musescore.com/user/13502736/scores/5623142",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Quasi Cantando / MuseScore",
+        "upstream": "https://musescore.com/user/13502736/scores/5623142",
+        "licenseNotes": "The 2026-12-14 intake records CC0 1.0 for this project. The MSCZ and MusicXML point to the same MuseScore entry under user 13502736, also credited as Musemeister in PDMX v9. The native copyright field is empty and the MusicXML has no conflicting rights statement.",
+        "editionNotes": "Dörffel p. 44 and P 967 support the common-time opening in F major, the upper D5 as fourth sixteenth of m. 4 and the final D5–C5 sixteenths of m. 5. The Studio export of this project preserves these readings. All 416 principals and 68 extra attacks in 12 written trills reconcile against 484 paired native MIDI intervals.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
           },
-          {
-            "kind": "reference",
-            "measure": "7",
-            "description": "The alternate verits99 #1672496 violin MusicXML agrees with those print readings, but its isolated native MIDI fails on an unmatched B4 note-off at tick 764520 (local tick 11880, m. 7 + 360 ticks). A clean same-edition violin reference is pending."
-          }
-        ]
+          "sources": [
+            {
+              "file": "studio-5623142.mscz",
+              "sha256": "695ec44cba776a9400c8eb7c34b8194a0a122275da5f7c7d133c23830f588fa8",
+              "url": "https://musescore.com/user/13502736/scores/5623142"
+            },
+            {
+              "file": "studio-5623142.mxl",
+              "sha256": "410a120bc20111ca0524f239cbd5b64c71ca977e3e900e56973f24873463609b",
+              "url": "https://musescore.com/user/13502736/scores/5623142"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-largo.mjs",
+            "sha256": "8b60cc88cba9c59e193843e0dbac41bd53edc6363bae19877743a8daa3fe6b81"
+          },
+          "steps": [
+            "Verify the original #5623142 MuseScore 4.4.2 project and its direct MuseScore Studio 4.7.7 (b750c43) command-line export from 2026-12-14, with default repeat playback and no note edits.",
+            "Select zero-based MusicXML measure slots [402, 423) of the single violin part. Add the movement title without changing notes or timing.",
+            "Inherit the original treble clef. Preserve the local one-flat key signature, common time and all trill marks."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "largo.reference.mid",
+        "sha256": "3e6ef717a6b209f0c929a96da049f1fa47465109a5aacb586cd6a2f6969d73b8",
+        "edition": "Quasi Cantando, MuseScore #5623142, Studio 4.7.7 export",
+        "source": "https://musescore.com/user/13502736/scores/5623142",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Quasi Cantando / MuseScore",
+        "upstream": "https://musescore.com/user/13502736/scores/5623142",
+        "typesetter": "Quasi Cantando",
+        "repeatMode": "performed",
+        "conversion": {
+          "tool": {
+            "name": "Node.js with midi-file",
+            "version": "22.23.5 / 1.2.4"
+          },
+          "sources": [
+            {
+              "file": "studio-5623142.mscz",
+              "sha256": "695ec44cba776a9400c8eb7c34b8194a0a122275da5f7c7d133c23830f588fa8",
+              "url": "https://musescore.com/user/13502736/scores/5623142"
+            },
+            {
+              "file": "studio-5623142.mid",
+              "sha256": "7344651640fdb9ab5ca1d156d50431b0340ba0983a24017b8c2fedfdff0a9cb6",
+              "url": "https://musescore.com/user/13502736/scores/5623142"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-largo.mjs",
+            "sha256": "8b60cc88cba9c59e193843e0dbac41bd53edc6363bae19877743a8daa3fe6b81"
+          },
+          "steps": [
+            "Verify the original #5623142 MuseScore 4.4.2 project and its direct MuseScore Studio 4.7.7 (b750c43) command-line export from 2026-12-14, with default repeat playback and no note edits.",
+            "Select the complete 480 PPQ MIDI interval [750240, 790560). Verify that no note crosses a cut and retain all 484 attacks and releases with their original velocities, channel and relative timestamps.",
+            "Carry the opening channel setup forward. Preserve the Largo’s own key, meter and tempo and rebase the excerpt to zero."
+          ]
+        }
+      },
+      "expected": {
+        "measures": 21,
+        "attacks": 416,
+        "collapsedMidiUnisons": [],
+        "realizedOrnamentAttacks": 68
+      },
+      "verification": {
+        "tier": 1
       }
     },
     {
