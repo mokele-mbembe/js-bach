@@ -1,6 +1,6 @@
-# js-bach 0.8.0 npm preview
+# js-bach 0.8.1 npm preview
 
-This build of `@mokele-mbembe/js-bach` catalogues **108 works** with **234 playable movements**, including **233 Tier 1** and one playable Tier 3 preview. Another **83 movements** are pending verification. Compact scores use the frozen Schema v1. [Schema v1 specification](https://github.com/mokele-mbembe/js-bach/blob/main/docs/compact-score-ir.md)
+The `@mokele-mbembe/js-bach` 0.8.1 npm preview catalogues **108 works** in **14 collections**. Of **317 listed movements**, **234 are playable**, including **233 Tier 1** and one Tier 3 preview. The remaining **83 movements** are pending verification. Compact scores use the frozen Schema v1. [Schema v1 specification](https://github.com/mokele-mbembe/js-bach/blob/main/docs/compact-score-ir.md)
 
 The offline player requires Node.js 22 or later and a browser with Web Audio. Install the npm preview and run the player from the same directory.
 
@@ -194,6 +194,6 @@ The instrument uses the selected tuning and transposition with the same note tim
 
 ## Rebuild and licenses
 
-The installed package's `CORRESPONDING-SOURCE.md` points to the archive on the immutable `v0.8.0` GitHub Release. The archive contains the TypeScript source, locked dependencies and build instructions, the MusicXML build inputs, reference MIDI, and upstream notation and conversion recipes for locally converted scores. Extract it and follow `REBUILD.md` to reproduce the npm package byte for byte. [js-bach-0.8.0-source.tar.gz](https://github.com/mokele-mbembe/js-bach/releases/download/v0.8.0/js-bach-0.8.0-source.tar.gz)
+The installed package's `CORRESPONDING-SOURCE.md` points to the archive on the immutable `v0.8.1` GitHub Release. The archive contains the TypeScript source, locked dependencies and build instructions, the MusicXML build inputs, reference MIDI, and upstream notation and conversion recipes for locally converted scores. Extract it and follow `REBUILD.md` to reproduce the npm package byte for byte. [js-bach-0.8.1-source.tar.gz](https://github.com/mokele-mbembe/js-bach/releases/download/v0.8.1/js-bach-0.8.1-source.tar.gz)
 
 The player code is licensed under [GPL-3.0-only](LICENSE). The [score licenses and credits](SCORE-LICENSES.md) apply to the bundled score data and the original MusicXML and MIDI files.
