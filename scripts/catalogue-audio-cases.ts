@@ -28,6 +28,14 @@ const openingPitches: Record<string, Record<string, { written: number; transpose
     P9: { written: 69, transpose: 0 }, P10: { written: 65, transpose: 0 }, P11: { written: 57, transpose: 0 },
     P12: { written: 45, transpose: 0 } },
   "bwv1048-adagio": { P10: { written: 48, transpose: -12 } },
+  "bwv1049-andante": { P1: { written: 83, transpose: 0 }, P2: { written: 83, transpose: 0 },
+    P3: { written: 83, transpose: 0 }, P4: { written: 83, transpose: 0 }, P5: { written: 79, transpose: 0 },
+    P6: { written: 64, transpose: 0 }, P7: { written: 40, transpose: 0 }, P8: { written: 40, transpose: -12 },
+    P9: { written: 40, transpose: 0 } },
+  "bwv1049-presto": { P1: { written: 74, transpose: 0 }, P2: { written: 79, transpose: 0 },
+    P3: { written: 79, transpose: 0 }, P4: { written: 74, transpose: 0 }, P5: { written: 67, transpose: 0 },
+    P6: { written: 62, transpose: 0 }, P7: { written: 55, transpose: 0 }, P8: { written: 55, transpose: -12 },
+    P9: { written: 55, transpose: 0 } },
   "bwv1066-ouverture": { P1: { written: 76, transpose: 0 }, P3: { written: 36, transpose: 0 },
     P7: { written: 36, transpose: 0 } },
   "bwv1066-gavotte": { P1: { written: 76, transpose: 0 } },
@@ -50,7 +58,11 @@ const artOfFugueAudioCases = new Set([
   "fuga-a-2-clav-inversus", "contrapunctus-14",
 ]);
 const goldbergAudioCases = new Set(["variation-08", "variation-10", "variation-11", "variation-13", "variation-17", "variation-26"]);
-const soloViolinAudioCases = new Set(["bwv1001-adagio", "bwv1004-corrente"]);
+const soloStringAudioCases = new Set([
+  "bwv1001-adagio", "bwv1004-corrente",
+  "bwv1003-grave", "bwv1003-allegro", "bwv1005-largo",
+  "bwv1010-sarabande", "bwv1012-prelude", "bwv1012-courante",
+]);
 
 export function catalogueAudioCases(): OrchestralScore[] {
   const collections = new Set(["Brandenburg Concertos", "Orchestral Suites", "Violin Concertos"]);
@@ -58,7 +70,7 @@ export function catalogueAudioCases(): OrchestralScore[] {
   const orchestralWorks = new Set(works.filter(({ workId, collection }) =>
     workId !== "bwv1043" && collections.has(collection)).map(({ workId }) => workId));
   return movements.filter(({ id, workId, movementId }) => orchestralWorks.has(workId) ||
-    (workId === "bwv988" && goldbergAudioCases.has(movementId)) || soloViolinAudioCases.has(id) ||
+    (workId === "bwv988" && goldbergAudioCases.has(movementId)) || soloStringAudioCases.has(id) ||
     workId === "bwv1079" ||
     (workId === "bwv1080" && artOfFugueAudioCases.has(movementId))).map((movement) => {
     const score = readMovementScore(movement);
@@ -68,11 +80,15 @@ export function catalogueAudioCases(): OrchestralScore[] {
       label: `${movement.catalogue.label} ${movement.title}${movement.movementId === "allegro-finale" ? " (finale)" : ""}`,
       durationSeconds: performance.durationSeconds,
     };
-    if (soloViolinAudioCases.has(movement.id)) {
+    if (soloStringAudioCases.has(movement.id)) {
       assert.ok(!score.parts && !performance.voices, movement.id);
       return { ...selection, parts: [], soloNotes: performance.notes.length, usesCompressor: false };
     }
     assert.ok(score.parts && performance.voices, movement.id);
+    const partPitches = openingPitches[movement.id];
+    if (movement.workId === "bwv1049" && partPitches) {
+      assert.deepEqual(performance.voices.map(({ id }) => id), Object.keys(partPitches), movement.id);
+    }
     const counts = new Map<string, number>();
     for (const { voiceId } of performance.notes) {
       assert.ok(voiceId, movement.id);
@@ -84,7 +100,7 @@ export function catalogueAudioCases(): OrchestralScore[] {
         movement.workId === "bwv988" || movement.id === "bwv1079-canon-per-tonos") &&
         { usesCompressor: false }),
       parts: performance.voices.map(({ id, name, partId }) => ({ id, name, partId, notes: counts.get(id) ?? 0,
-        ...(openingPitches[movement.id]?.[id] && { firstPitch: openingPitches[movement.id][id] }),
+        ...(partPitches?.[id] && { firstPitch: partPitches[id] }),
       })),
     };
   });

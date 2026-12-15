@@ -208,20 +208,94 @@
       "movementId": "sarabande",
       "kind": "sarabande",
       "title": "Sarabande",
-      "availability": "unavailable",
+      "availability": "playable",
       "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
-          "source": "https://s9.imslp.org/files/imglnks/usimg/d/db/IMSLP01301-BWV1010.pdf"
-        },
-        "pending": [
-          {
-            "kind": "edition",
-            "measure": "mm. 5–6 (BGA p. 78)",
-            "description": "Dörffel ties the upper A-flat3 quarter from m. 5 into the dotted eighth at m. 6 and gives low E-flat2 a dotted eighth. Mutopia #518 reattacks the upper pitch at native tick 5760 and releases its undotted low E-flat2 eighth at tick 5952 (384 PPQ)."
-          }
-        ]
+        "tier": 1
+      },
+      "score": {
+        "file": "sarabande.mxl",
+        "sha256": "365beef916e673656eb86bc03df7807022a0a3aeb621067b1277ce5332516d26",
+        "edition": "OpenScore Transcriptions, MuseScore #5073025, Studio 4.7.7 export",
+        "source": "https://musescore.com/openscore-transcriptions/scores/5073025",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "upstream": "https://musescore.com/openscore-transcriptions/scores/5073025",
+        "licenseNotes": "The MuseScore project and Studio MusicXML both credit OpenScore (CC0) and identify score #5073025.",
+        "editionNotes": "Dörffel, BGA Vol. 27.1, p. 78 confirms the 3/4 reprises ending in mm. 12 and 32, the A-flat3 tie across mm. 5–6 and the dotted eighth E-flat2 below it. The score retains the printed trill on B-flat2 in m. 12 and the parenthesized D4 trill in m. 19. The native project disables only the first of these ornaments.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "studio-5073025.mscz",
+              "sha256": "72b96b5d9bc90e98d8fb38ca935c9aa7bc56d4cad7ebffbbce4a4290374f4926",
+              "url": "https://musescore.com/openscore-transcriptions/scores/5073025"
+            },
+            {
+              "file": "studio-5073025.mxl",
+              "sha256": "0b35f9771b00bfa4dfe4ac921c086cbc8ed7b74b7cf18b27da9d5a8d5f5ddf36",
+              "url": "https://musescore.com/openscore-transcriptions/scores/5073025"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-sarabande.mjs",
+            "sha256": "dbaaa1cc7838e191051a3a2d4c2f0dd860ae7da576dd3a1d5cf87e2731a71722"
+          },
+          "steps": [
+            "Retain the unedited MuseScore 3.3.0 project and its direct export from MuseScore Studio 4.7.7 (b750c43) with default repeat playback.",
+            "Select zero-based MusicXML measures [199, 231). Inherit the bass clef from the first bar of the suite and set the movement title to Sarabande.",
+            "Preserve the notes, ties, staves, ornaments, repeat barlines and quarter-note tempo of 56. Check the two trill playback settings against the original project."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "sarabande.reference.mid",
+        "sha256": "1497c387785f163a73323c88267214bbbb48461534ebd7e009d49c2e0be1b5fa",
+        "edition": "OpenScore Transcriptions, MuseScore #5073025, Studio 4.7.7 export",
+        "source": "https://musescore.com/openscore-transcriptions/scores/5073025",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "upstream": "https://musescore.com/openscore-transcriptions/scores/5073025",
+        "typesetter": "OpenScore Transcriptions",
+        "repeatMode": "performed",
+        "conversion": {
+          "tool": {
+            "name": "Node.js with midi-file",
+            "version": "22.23.5 / 1.2.4"
+          },
+          "sources": [
+            {
+              "file": "studio-5073025.mscz",
+              "sha256": "72b96b5d9bc90e98d8fb38ca935c9aa7bc56d4cad7ebffbbce4a4290374f4926",
+              "url": "https://musescore.com/openscore-transcriptions/scores/5073025"
+            },
+            {
+              "file": "studio-5073025.mid",
+              "sha256": "aa6f8dc7787c818374f3c346ea5d712c747ba52247681999169cf40ccb980ac6",
+              "url": "https://musescore.com/openscore-transcriptions/scores/5073025"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-sarabande.mjs",
+            "sha256": "dbaaa1cc7838e191051a3a2d4c2f0dd860ae7da576dd3a1d5cf87e2731a71722"
+          },
+          "steps": [
+            "Retain the unedited MuseScore 3.3.0 project and its direct export from MuseScore Studio 4.7.7 (b750c43) with default repeat playback.",
+            "Select ticks [512880, 605040) at 480 PPQ, retaining the initial track, port, controller and program setup. Check that no note crosses either boundary.",
+            "Rebase the complete window to tick zero. Preserve all 446 note intervals, including 23 extra D4 and E-flat4 attacks in m. 19 on each pass. Both releases without attacks in the complete source occur in the Prelude at tick 115560."
+          ]
+        }
+      },
+      "expected": {
+        "measures": 32,
+        "attacks": 400,
+        "collapsedMidiUnisons": [],
+        "realizedOrnamentAttacks": 46
       }
     },
     {

@@ -267,7 +267,7 @@
           {
             "kind": "reference",
             "measure": "m. 1 opening, both first-reprise passes",
-            "description": "The original OpenScore #5073021 MIDI emits unmatched D3 releases at native ticks 275160, 275639, 292440 and 292919. A movement-local MIDI slice still fails immediately on the first release."
+            "description": "At ticks 275160 and 292440, OpenScore #5073021 MIDI sends unmatched D3 releases on channels 1 and 2. Channel 0 plays both written D3 attacks each time but gives one zero duration. The other D3 releases normally at 275639 and 292919."
           }
         ]
       }

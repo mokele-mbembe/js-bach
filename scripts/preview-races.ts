@@ -101,17 +101,18 @@ export async function checkPendingWorkMetadata(browser: Browser, address: URL): 
   const page = await browser.newPage();
   page.setDefaultTimeout(10_000);
   const suite = "works/bwv1012.js";
+  const suitePrelude = "works/bwv1012/prelude.js";
   const invention = "works/bwv776.js";
   const corpus = new URL("corpus/", address);
   const path = (file: string) => new URL(file, corpus).href;
   const requested: string[] = [];
   const external: string[] = [];
   const expected = (...files: string[]) => assert.deepEqual(requested, files.map(path),
-    "Unavailable movements must request only the catalog and selected work's metadata");
+    "Selections should fetch only the catalogue and their own movement or work files");
   const select = (name: string, id: string) => page.locator(`label:has(input[name="${name}"][value="${id}"])`).click();
   const review = page.locator("#movement-review");
   const pending = review.locator("li");
-  const prelude = /BGA print switches from bass clef to alto/;
+  const sixthSarabande = /four written attacks.*C-sharp4 in m\. 11/;
   const allemande = /an opening reprise includes the preceding Prelude/;
   const inventionReason = /ClassicLAL's two visible staves and MIDI have D-natural5/;
 
@@ -123,7 +124,9 @@ export async function checkPendingWorkMetadata(browser: Browser, address: URL): 
   try {
     await page.route((url) => url.origin !== address.origin, (route) => route.abort());
     await page.goto(new URL("?work=bwv1008&movement=sarabande", address).href);
-    await pending.filter({ hasText: /original OpenScore #5073021 MIDI emits unmatched D3 releases/ }).waitFor();
+    const secondSarabande = pending.filter({ hasText: /OpenScore #5073021 MIDI sends unmatched D3 releases on channels 1 and 2/ });
+    await secondSarabande.waitFor();
+    assert.match(await secondSarabande.innerText(), /one zero duration.*other D3 releases normally at 275639 and 292919/s);
     await review.getByRole("link", { name: /Dörffel \/ Bach-Gesellschaft/ }).waitFor();
     assert.ok(await page.locator("#play").isDisabled());
     expected("catalog.js", "works/bwv1008.js");
@@ -133,7 +136,7 @@ export async function checkPendingWorkMetadata(browser: Browser, address: URL): 
     await page.route(path(suite), () => {}, { times: 1 });
     const [initial] = await Promise.all([
       page.waitForRequest(path(suite)),
-      page.goto(new URL("?work=bwv1012&movement=prelude", address).href, { waitUntil: "domcontentloaded" }),
+      page.goto(new URL("?work=bwv1012&movement=sarabande", address).href, { waitUntil: "domcontentloaded" }),
     ]);
     await review.getByText("Loading verification details…", { exact: true }).waitFor();
     assert.ok(await page.locator("#play").isDisabled());
@@ -149,26 +152,36 @@ export async function checkPendingWorkMetadata(browser: Browser, address: URL): 
     ]);
     assert.equal(canceled.failure()?.errorText, "net::ERR_ABORTED");
     await pending.filter({ hasText: inventionReason }).waitFor();
-    assert.equal(await pending.filter({ hasText: prelude }).count(), 0);
+    assert.equal(await pending.filter({ hasText: sixthSarabande }).count(), 0);
     expected("catalog.js", suite, invention);
 
     let pauseSuite!: (route: Route) => void;
     const pausedSuite = new Promise<Route>((resolve) => { pauseSuite = resolve; });
     await page.route(path(suite), pauseSuite, { times: 1 });
-    await Promise.all([page.waitForRequest(path(suite)), select("work", "bwv1012")]);
+    await Promise.all([page.waitForRequest(path(suitePrelude)), select("work", "bwv1012")]);
+    await page.getByText("Ready", { exact: true }).waitFor();
     assert.equal(new URL(page.url()).searchParams.get("movement"), "prelude");
+    assert.ok(await page.locator("#play").isEnabled());
+    expected("catalog.js", suite, invention, suitePrelude);
+    await Promise.all([page.waitForRequest(path(suite)), select("movement", "sarabande")]);
     await select("movement", "allemande");
     await (await pausedSuite).continue();
     await pending.filter({ hasText: allemande }).waitFor();
-    assert.equal(await pending.filter({ hasText: prelude }).count(), 0);
-    await select("movement", "prelude");
-    await pending.filter({ hasText: prelude }).waitFor();
+    assert.equal(await pending.filter({ hasText: sixthSarabande }).count(), 0);
+    assert.ok(await page.locator("#play").isDisabled());
+    await select("movement", "sarabande");
+    await pending.filter({ hasText: sixthSarabande }).waitFor();
     assert.equal(await pending.filter({ hasText: allemande }).count(), 0);
+    assert.ok(await page.locator("#play").isDisabled());
+    await select("movement", "prelude");
+    await page.getByText("Ready", { exact: true }).waitFor();
+    assert.equal(await pending.count(), 0);
+    assert.ok(await page.locator("#play").isEnabled());
     await select("work", "bwv776");
     await pending.filter({ hasText: inventionReason }).waitFor();
     assert.equal(await pending.filter({ hasText: allemande }).count(), 0);
     assert.ok(await page.locator("#play").isDisabled());
-    expected("catalog.js", suite, invention, suite);
+    expected("catalog.js", suite, invention, suitePrelude, suite);
 
     requested.length = 0;
     await page.route(path(invention), (route) => route.fulfill({ status: 503 }), { times: 1 });

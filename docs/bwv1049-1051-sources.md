@@ -10,10 +10,10 @@ The physical-track verifier locks one score part per native MIDI track, compares
 
 | Work | Playable / listed | Batch decision |
 | --- | ---: | --- |
-| BWV 1046 · Concerto No. 1 | 2 / 4 | I and II verified in Batch 2A. |
+| BWV 1046 · Concerto No. 1 | 3 / 4 | I and II verified in Batch 2A. The [dance set](bwv1046-1048-sources.md#iv-menuetto-and-the-three-returns) completes IV. |
 | BWV 1047 · Concerto No. 2 | 0 / 3 | The candidate trumpet and slow-movement pitches still need a clean source pair. |
 | BWV 1048 · Concerto No. 3 | 1 / 3 | II verified in Batch 2A. |
-| BWV 1049 · Concerto No. 4 | 0 / 3 | I has a recorder pitch discrepancy. II and III also have bad native MIDI releases. |
+| BWV 1049 · Concerto No. 4 | 2 / 3 | Andante and Presto verified from separate OpenScore projects. I has a recorder pitch discrepancy. |
 | BWV 1050 · Concerto No. 5 | 0 / 3 | PDMX adds keyboard notes. Mutopia III has a conflicting flute note and a conversion blocker. |
 | BWV 1051 · Concerto No. 6 | 2 / 3 | I and III verified in Batch 2B. II awaits a reviewed original-meter reference. |
 
@@ -24,8 +24,8 @@ Rust's score presents nine lines: principal violin, two *Flûtes à bec*, two ri
 | Movement | BGA and physical-MIDI audit | Decision |
 | --- | --- | --- |
 | I. Allegro | Source mm. 1–427 end at the printed p. 105 cadence, a G-major chord with a quarter-note fermata and an eighth rest on each stave. All 8,944 principal attacks have a matching physical-track attack and multiplicity. At m. 162, however, Rust p. 92 and Bach's dedication autograph both mark G♯5 under the first recorder's trill. #5855137 writes G5 and plays MIDI 79 at native tick 116,160. The return to the principal at tick 116,580 is also G5. | Tier 3 pending |
-| II. Andante | Rust p. 106 opens a full 3/4 bar, including the rising continuo E2–E3–E4 and the upper voices' quarter rests. The full candidate misplaces its 3/4 change after the initial Andante material in source m. 428. There are 36 unmatched native releases in this section, beginning with A5 at native tick 326,880 (source m. 14) on the principal and first ripieno violin tracks. | Tier 3 pending |
-| III. Presto | The opening quarter rests before the cello and continuo figures on Rust p. 110 are absent from the candidate's opening. Rust p. 124 ends each part under a fermata, while candidate m. 244 is an all-rest bar. The native reference has 42 unmatched releases in this section, beginning with A4 at native tick 478,560 (source m. 35) on the principal and first ripieno violin tracks. | Tier 3 pending |
+| II. Andante | Rust pp. 106–109 give a complete opening bar and a six-eighth figure in the first recorder at m. 41. The corrected project and its matching Studio export contain 71 bars and 1,858 principal attacks. | **Tier 1 · default** |
+| III. Presto | Rust pp. 110–124 confirm the opening rests, the tied D5 in the second ripieno violin at mm. 5–6 and nine terminal fermatas. The same-edition pair covers 244 bars and 6,076 principal attacks. | **Tier 1** |
 
 ### Allegro boundary and track evidence
 
@@ -53,15 +53,58 @@ The winding-down bass belongs to the **Andante**. The Allegro's last chord attac
 
 The nine-track comparison has 6,977 distinct pooled onset positions, 8,944 principal occurrences, zero missing principal attacks and zero shared count gaps. The 21 extra attacks cluster within five written trill spans. The first violin's D♯5 trill in m. 156, Recorder II's A4 trill in m. 160, Recorder I's A5 trill in m. 184 and Recorder II's C♯6 trill in m. 291 are visible at Rust pp. 92, 92, 93 and 99. The trill at Recorder I m. 162 is the substantive disagreement. Rust p. 92 puts a sharp on the second G5, and the dedication autograph shows the same sharp immediately before the marked note (IMSLP PDF p. 9). The first G5 at tick 115,920 is natural. #5855137 leaves the second G natural and uses MIDI 79 for its principal at 116,160, its alternations at 116,279 and 116,399, and its returning thirty-second note at tick 116,580. Those differences are written pitch errors, so none of the 21 extra attacks were approved as admission exceptions. The four standalone `<pp/>` glyphs in ripieno violins I/II at mm. 235 and 251 carry ordinary static `sound dynamics="36.67"` values. They are separate from the pitch blocker. [Bach's dedication autograph, Am.B. 78, IMSLP #247189](https://s9.imslp.org/files/imglnks/usimg/a/af/IMSLP247189-PMLP82081-D_B_Am._B._78_%28BWV_1049%29.pdf#page=9)
 
-### Candidate recovery
+### Earlier candidate survey
 
-The [pinned Hauptstimme repository](https://github.com/MarkGotham/Hauptstimme/tree/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/Brandenburg_Concerto_No.4%2C_BWV.1049) provides the OpenScore movements as separate MXL and MSCZ files. There is no native MIDI on that revision. The MXL files distinguish CC0 on the score from CC BY-SA on annotations. The OpenScore project's published CC0 policy covers the scores. PDMX's rows for all three OpenScore MuseScore IDs have an unresolved `license_conflict=True`. Verify the license of any new authorized download and its matching native MIDI directly from the uploader before redistribution. [Hauptstimme license](https://github.com/MarkGotham/Hauptstimme/blob/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/README.md#license) · [OpenScore policy](https://fourscoreandmore.org/openscore/)
+The [pinned Hauptstimme repository](https://github.com/MarkGotham/Hauptstimme/tree/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/Brandenburg_Concerto_No.4%2C_BWV.1049) provides the OpenScore movements as separate MXL and MSCZ files. There is no native MIDI on that revision. The MXL files distinguish CC0 on the score from CC BY-SA on annotations. The OpenScore project's published CC0 policy covers the scores. PDMX's rows for all three OpenScore MuseScore IDs have an unresolved `license_conflict=True`. The independent release and its Studio exports below supply the selected evidence for II and III. The PDMX exports remain comparison material. [Hauptstimme license](https://github.com/MarkGotham/Hauptstimme/blob/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/README.md#licence) · [OpenScore policy](https://fourscoreandmore.org/openscore/)
 
 | Candidate | Pinned MXL SHA-256 | Evidence to resolve before admission |
 | --- | --- | --- |
 | [I, #5382627](https://musescore.com/openscore-transcriptions/scores/5382627) | `caaea72f821ba33825e0adac509992e9d2cfd10e23b6b7be8ffbed67ba2aae3e` | The pinned score also writes G natural at the m. 162 trill. Verify that the freshly downloaded engraving and same-edition MIDI use the autograph's sharp and end on the m. 427 ensemble fermata. |
 | [II, #5382630](https://musescore.com/openscore-transcriptions/scores/5382630) | `a96022ed61eb5444ad05a19145b1849abcb8e7da9a2137e507e150a67a116952` | The pinned score has 71 bars, with the printed E2–E3–E4 opening and B2 ending instead of combined-export spillover. Check the nine-track native note pairing, including the principal and ripieno violin releases near the PDMX m. 14 failure. |
 | [III, #5382631](https://musescore.com/openscore-transcriptions/scores/5382631) | `a6a202fb0f051e2e0b947e88c4a0e01a68cfa45883a540569403b1cb6aaa5145` | The pinned score restores the first quarter rest and the terminal fermata on written G2 in the continuo. Verify corresponding native timing, the six string and bass tracks affected in the full PDMX export, and onset multiplicity through the shared cadence. |
+
+### Admitted OpenScore Orchestra projects
+
+The pinned Andante and Presto projects at revision `9309b15c44b8e1e8c5ebce5b88173a16f72dd243` originate in MuseScore 4.7.3. The matching score and MIDI exports use MuseScore Studio 4.7.7 build `b750c43`. The upstream release credits OpenScore Orchestra and Hauptstimme contributors Mark Gotham, Matthew Blessing, Sophie Thomason, Andreas Feilen, James L. S. Hui and Peter Jonas. [Andante project](https://github.com/MarkGotham/Hauptstimme/blob/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/Brandenburg_Concerto_No.4%2C_BWV.1049/2/Bach_BWV.1049_2.mscz) · [Presto project](https://github.com/MarkGotham/Hauptstimme/blob/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/Brandenburg_Concerto_No.4%2C_BWV.1049/3/Bach_BWV.1049_3.mscz) · [Upstream release](https://zenodo.org/records/15425749)
+
+The pinned README assigns CC0 1.0 Universal to the scores and lists the annotation licence as CC-By-SA without a version. The tracked files and corresponding source archive carry the CC0 score only. The intake removes 48 Andante and 103 Presto analysis labels from each project and the corresponding MusicXML and MIDI exports. It removes the projects' lyric style and annotation-bearing thumbnail, the MusicXML lyric font, and the mixed rights text in document metadata and page credits. Project audio settings, all note/control messages and their original absolute ticks remain intact. The manifest records the checked-in score-only bytes. The stripping recipe records the hashes of the external comparison inputs. [Pinned licence](https://github.com/MarkGotham/Hauptstimme/blob/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/README.md#licence) · [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/) · [Source manifest](../corpus/bwv1049/sources.json) · [Intake recipe](../corpus/bwv1049/strip-annotations.mjs)
+
+**II. Andante.** Rust p. 106 opens with a full bar of 3/4. The continuo plays E2–E3–E4. The older combined #5855137 places this opening inside the Allegro and has 36 unmatched releases in II. The separate PDMX #5382630 has D5 in place of E5 in m. 6, A4 in place of the last B4 in the second ripieno violin in m. 16, and omits the first ripieno violin's B5 trill in m. 27. The Hauptstimme project agrees with pp. 106–107 at these positions.
+
+In m. 41, the first recorder reads A♯5–C♯6–B5–C♯6 in the unedited Studio export, with two eighths and two quarters. [Rust p. 108](https://s9.imslp.org/files/imglnks/usimg/8/8d/IMSLP02042-BWV1049.pdf#page=26) and [Am.B. 78, PDF p. 22](https://s9.imslp.org/files/imglnks/usimg/a/af/IMSLP247189-PMLP82081-D_B_Am._B._78_%28BWV_1049%29.pdf#page=22) both give six eighths under three slurs. The last pair is A♮5–B5. PDMX #5382630 supports this reading. The edited project changes only the last two beats of this part. The direct Studio re-export gives a fresh MIDI reference with six onsets from 57,600 through 58,800 in steps of 240 at 480 PPQ. Its accompanying score also carries revised page and spacing coordinates. The preparation uses its four restored eighth-note elements in the score-only baseline, keeps the first two notes literally, and leaves every other measure intact at this step. The inserted notes retain the restored pitches, durations and paired slurs, with automatic placement in the baseline bar. The native MIDI comes directly from the corrected project.
+
+In the prepared MXL the 20 bracketed dynamic marks keep their f or p. The three bass parts gain the missing fermata symbols at m. 71 after p. 109. The final notes already fill the bar. The Studio tempo change covers the ensemble. The score closes on a B-major chord with the violone sounding B1 below B2 in the cello and continuo.
+
+**III. Presto.** Rust p. 110 and the [manuscript transition, PDF p. 24](https://s9.imslp.org/files/imglnks/usimg/a/af/IMSLP247189-PMLP82081-D_B_Am._B._78_%28BWV_1049%29.pdf#page=24) give the quarter rests in the cello and continuo. The second ripieno violin sounds D5 once from tick 8,640 through 10,079. PDMX #5382631 reattacks at 9,600. The Studio project has the tie. The final G-major chord fills m. 244, with a fermata in each part as in Rust p. 124 and the autograph's last page. The rejected combined #5855137 lacks the opening rests and final chord and has 42 unmatched releases in III.
+
+The Rust PDF has SHA-256 `0e9a4acbdc73939bdb39065b735826454d223b6fe369ea7f7e8e81e83c05c90a`. The 40-page Am.B. 78 scan, IMSLP #247189, has SHA-256 `ff9f4530e65d1be09f1aa0cc5f8f70f75cc5c18afbadb6fa9a43d44a7606edc8`.
+
+### Reproducing the Studio export
+
+Run the preparation recipe against the checked-in score-only inputs using the repository's Node dependencies. It recreates the corrected project, the measure-local Andante MusicXML, and both playable score and MIDI pairs. The corresponding source archive contains these inputs and recipes.
+
+```sh
+node corpus/bwv1049/prepare-movements.mjs /tmp/bwv1049-rebuild
+```
+
+MuseScore Studio 4.7.7 build `b750c43` independently exported the Andante revision and Presto before the analysis layer was removed. The score-only copies of the direct exports are `andante-m41-studio.mxl` with `andante-m41.mid` and `studio-presto.mxl` with `studio-presto.mid`. A fresh Studio export from a score-only project can change page geometry and export dates. Compare pitches, durations, slurs, and the absolute MIDI messages. The archive retains the observed clean exports so the Node rebuild needs no Studio installation.
+
+### Nine physical tracks
+
+| Part / MIDI track | II principal / native | III principal / native |
+| --- | ---: | ---: |
+| Principal violin / 0 | 234 / 363 | 1,311 / 1,322 |
+| Recorder I / 1 | 310 / 401 | 554 / 576 |
+| Recorder II / 2 | 290 / 467 | 547 / 569 |
+| Ripieno violin I / 3 | 172 / 256 | 521 / 532 |
+| Ripieno violin II / 4 | 201 / 263 | 747 / 747 |
+| Viola / 5 | 132 / 132 | 612 / 612 |
+| Violoncello / 6 | 173 / 173 | 651 / 651 |
+| Violone / 7 | 173 / 173 | 462 / 462 |
+| Continuo / 8 | 173 / 173 | 671 / 671 |
+| Total | 1,858 / 2,401 | 6,076 / 6,142 |
+
+The Studio edition specifies an octave down on P8 only. Tracks 0–6 are on port 0, tracks 7–8 on port 1. The [native interval tests](../test/bwv1049-holds.test.ts) project every onset, gate and release on the assigned track. The 25 and six trills produce 543 and 66 additional attacks at nominal steps of 30 and 60 ticks, respectively. Studio quantizes onset and gate separately to thousandths of the written duration. The other shortened notes all carry staccatissimo, ten in II mm. 59–60 and 37 in III mm. 220–223, 229, 231 and 233. The recorder gate is 30% and the other gates 33%. The reference releases one tick before the projected end. Playback follows the written principal notes and durations at 50 and 230 quarter notes per minute. The native references slow to half speed in their last bars.
 
 The release checks above treat the nine physical tracks separately. Overlapping simultaneous pitches on different tracks do not excuse a missing note or pair an otherwise orphaned release.
 

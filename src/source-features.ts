@@ -34,6 +34,8 @@ function paths(parent: string, fields: readonly string[]): string[] {
 const layoutPaths = new Set([
   ...paths(score, ["credit/@page", "credit/credit-words/@underline", "defaults"]),
   `${partList}/score-part/part-abbreviation`,
+  `${partList}/score-part/part-abbreviation/@print-object`,
+  `${notation}/@print-object`,
   ...paths(`${partList}/part-group`, ["group-name", "group-abbreviation", "group-symbol", "group-barline"]),
   ...paths(partList, ["part-group", "part-group/@type", "part-group/@number"]),
   ...paths(defaults, ["lyric-font", "word-font", "music-font", "page-layout", "scaling", "appearance"]),
@@ -43,6 +45,7 @@ const layoutPaths = new Set([
   ...paths(`${defaults}/scaling`, ["millimeters", "tenths"]),
   ...paths(measure, ["@width", "print"]),
   ...paths(print, ["@new-page", "@new-system", "@page-number", "staff-layout", "system-layout"]),
+  ...paths(print, ["measure-layout", "measure-layout/measure-distance"]),
   ...paths(`${print}/staff-layout`, ["@number", "staff-distance"]),
   ...paths(`${print}/system-layout`, ["system-distance", "system-margins", "top-system-distance"]),
   ...paths(`${print}/system-layout/system-margins`, ["left-margin", "right-margin"]),
@@ -65,7 +68,9 @@ const deferredGroups: [string[], string][] = [
     "identification/rights/@type", "identification/source", "identification/encoding", "identification/encoding/encoding-date",
     "identification/encoding/software", "identification/encoding/supports", "identification/encoding/supports/@attribute",
     "identification/encoding/supports/@element", "identification/encoding/supports/@type", "identification/encoding/supports/@value",
-    "identification/miscellaneous", "work", "work/work-number", "work/work-title", "movement-title", "movement-number",
+    "identification/miscellaneous", "identification/miscellaneous/miscellaneous-field",
+    "identification/miscellaneous/miscellaneous-field/@name",
+    "work", "work/work-number", "work/work-title", "movement-title", "movement-number",
   ]), "Embedded credits and bibliographic metadata are only partially represented. Corpus provenance comes from the source manifest."],
   [[partList, ...paths(partList, [
     "score-part", "score-part/@id", "score-part/part-name", "score-part/score-instrument", "score-part/score-instrument/@id",
@@ -136,7 +141,8 @@ export function createSourceFeatureInventory(root: Element) {
   function report(): SourceFeatureReport {
     const counts = new Map<string, SourceFeatureEntry>();
 
-    function include(path: string, observed: boolean, example: SourceFeatureEntry["example"], attribute?: string): void {
+    function include(path: string, observed: boolean, example: SourceFeatureEntry["example"], attribute?: string,
+      printedParenthesis = false): void {
       const deferred = deferredReasons.get(path);
       let disposition: SourceFeatureDisposition = "unreviewed";
       let reason: string | undefined;
@@ -144,7 +150,7 @@ export function createSourceFeatureInventory(root: Element) {
       else if (deferred !== undefined) {
         disposition = "deferred";
         reason = deferred;
-      } else if (layoutPaths.has(path) || (attribute !== undefined && layoutAttributes.has(attribute))) {
+      } else if (printedParenthesis || layoutPaths.has(path) || (attribute !== undefined && layoutAttributes.has(attribute))) {
         disposition = "layout-drop";
         reason = "Engraving and presentation are outside the playback score model.";
       }
@@ -159,7 +165,11 @@ export function createSourceFeatureInventory(root: Element) {
       const path = `${parentPath}/${element.tagName}`;
       if (path === `${score}/part`) context = { partId: element.getAttribute("id") ?? undefined };
       if (path === measure) context = { ...context, measureNumber: element.getAttribute("number") ?? undefined };
-      include(path, retained.has(element), context);
+      // Studio surrounds editorial f/p marks with two separate text elements.
+      // Other text in this open-ended MusicXML field still needs review.
+      const printedParenthesis = path === `${direction}/direction-type/dynamics/other-dynamics` &&
+        (element.textContent === "(" || element.textContent === ")");
+      include(path, retained.has(element), context, undefined, printedParenthesis);
 
       const attributeNames = retainedAttributes.get(element);
       for (const { name } of Array.from(element.attributes)) {

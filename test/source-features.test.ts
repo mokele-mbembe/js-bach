@@ -151,6 +151,41 @@ test("source feature reporting does not inherit retention from a parsed note or 
   assert.equal(dispositions.get(`${root}/notations/ornaments/trill-mark/custom-playback`), "unreviewed");
 });
 
+test("Studio print fields and editorial parentheses leave unknown text and attributes visible to the audit", () => {
+  const xml = `<score-partwise version="4.0">
+    <identification><miscellaneous><miscellaneous-field name="platform">Linux</miscellaneous-field></miscellaneous></identification>
+    <part-list><score-part id="P1"><part-name>Cello</part-name><part-abbreviation print-object="no">Vc.</part-abbreviation></score-part></part-list>
+    <part id="P1"><measure number="1">
+      <print><measure-layout><measure-distance>20</measure-distance><extra/></measure-layout></print>
+      <attributes><divisions>1</divisions></attributes>
+      <direction><direction-type><dynamics>
+        <other-dynamics>(</other-dynamics><f/><other-dynamics>)</other-dynamics>
+        <other-dynamics timing="1">subito</other-dynamics>
+      </dynamics></direction-type></direction>
+      <note><pitch><step>D</step><octave>3</octave></pitch><duration>1</duration>
+        <notations print-object="no"><ornaments><trill-mark/></ornaments></notations>
+      </note>
+    </measure></part></score-partwise>`;
+  let report: SourceFeatureReport | undefined;
+  const score = importMusicXml(xml, { onSourceFeatures: (inventory) => { report = inventory; } });
+  assert.ok(report);
+  const entries = report.features;
+  const fields = (suffix: string) => entries.filter(({ path }) => path.endsWith(suffix))
+    .map(({ disposition, count }) => [disposition, count]);
+  for (const name of ["miscellaneous-field", "miscellaneous-field/@name"]) {
+    assert.deepEqual(fields("/identification/miscellaneous/" + name), [["deferred", 1]]);
+  }
+  for (const name of ["part-abbreviation/@print-object", "notations/@print-object",
+    "print/measure-layout", "print/measure-layout/measure-distance"]) {
+    assert.deepEqual(fields("/" + name), [["layout-drop", 1]]);
+  }
+  assert.deepEqual(fields("/dynamics/other-dynamics"), [["layout-drop", 2], ["unreviewed", 1]]);
+  assert.deepEqual(fields("/other-dynamics/@timing"), [["unreviewed", 1]]);
+  assert.deepEqual(fields("/measure-layout/extra"), [["unreviewed", 1]]);
+  assert.deepEqual(fields("/ornaments/trill-mark"), [["retained", 1]]);
+  assert.deepEqual(score, importMusicXml(xml.replaceAll(' print-object="no"', "")));
+});
+
 test("printed dynamics and staccato are explicitly deferred without hiding unknown marks", () => {
   const xml = `<score-partwise version="4.0"><part id="P1"><measure number="1">
     <attributes><divisions>1</divisions></attributes>

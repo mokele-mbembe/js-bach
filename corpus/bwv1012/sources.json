@@ -20,32 +20,101 @@
   ],
   "attribution": "authentic",
   "survival": "complete",
-  "availability": "unavailable",
+  "availability": "playable",
+  "defaultMovementId": "prelude",
   "movements": [
     {
       "id": "bwv1012-prelude",
       "movementId": "prelude",
       "kind": "prelude",
       "title": "Prelude",
-      "availability": "unavailable",
-      "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
-          "source": "https://s9.imslp.org/files/imglnks/usimg/b/b9/IMSLP01303-BWV1012.pdf"
-        },
-        "pending": [
-          {
-            "kind": "edition",
-            "measure": "9, 71",
-            "description": "The BGA print switches from bass clef to alto in m. 9 and uses soprano C clef from m. 71. PDMX #1107501 prints only bass clef. The digital candidates with clef changes need a clean MIDI reference."
+      "availability": "playable",
+      "score": {
+        "file": "prelude.mxl",
+        "edition": "OpenScore Transcriptions, MuseScore #5073039, Studio 4.7.7 export",
+        "source": "https://musescore.com/openscore-transcriptions/scores/5073039",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "upstream": "https://musescore.com/openscore-transcriptions/scores/5073039",
+        "sha256": "f01479918586af88839d995de8507f1108cd622747339b39cdb5fcb984b8395f",
+        "licenseNotes": "The native project and exported MusicXML identify OpenScore (CC0) and the same score URL. The source listing records CC0 1.0. This pair is a direct Studio export of the archived project.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
           },
-          {
-            "kind": "reference",
-            "measure": "opening",
-            "description": "The D-major cello editions #4601476 and #5073039 have malformed full-suite MIDI. The piano Prelude #5974190 has matched attacks in its own edition and is a separate arrangement."
-          }
-        ]
+          "sources": [
+            {
+              "file": "studio-5073039.mscz",
+              "sha256": "73e59869a7e0aacdf810a2455c9c304f12ed9ff351641a91df2393bc95920428",
+              "url": "https://musescore.com/openscore-transcriptions/scores/5073039"
+            },
+            {
+              "file": "studio-5073039.mxl",
+              "sha256": "af33475f9397b4d717ff5e6b82e13b5e2d9456d2162ce1516d44f11556b907cc",
+              "url": "https://musescore.com/openscore-transcriptions/scores/5073039"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-movements.mjs",
+            "sha256": "95447dc715755e1b7f0f00ec53869109b2f782a10eed4b201b87de3614192499"
+          },
+          "steps": [
+            "Use the locked MusicXML exported from the unchanged MuseScore 3.3.0 project by MuseScore Studio 4.7.7 (build b750c43) with default repeat settings.",
+            "Extract MusicXML measure slots [0, 104). The following Allemande repeat lies outside this movement. Retain all nine parenthesized dynamic marks and their sound directions.",
+            "Set the movement title and correct the printed C minor subtitle to D major, as recorded in the original metadata. Preserve all note events, clef changes, directions and timing."
+          ]
+        },
+        "editionNotes": "Dörffel, BGA pp. 87–89, confirms 12/8, the m. 9 alto clef before E4–F-sharp4–G-sharp4, the soprano C clef at m. 71, G5 in m. 73 and the final D4 with fermata. The player follows the written 150 BPM. The reference retains the native fermata slowdown. The original project subtitle incorrectly says C minor, while its movement title and two-sharp score identify D major."
+      },
+      "referenceMidi": {
+        "file": "prelude.reference.mid",
+        "edition": "OpenScore Transcriptions, MuseScore #5073039, Studio 4.7.7 export",
+        "source": "https://musescore.com/openscore-transcriptions/scores/5073039",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "upstream": "https://musescore.com/openscore-transcriptions/scores/5073039",
+        "sha256": "7742e7964c79171c78224ee6425a4c9a02147546021695f20f513ff76c0cf868",
+        "typesetter": "OpenScore Transcriptions",
+        "repeatMode": "performed",
+        "conversion": {
+          "tool": {
+            "name": "Node.js with midi-file",
+            "version": "22.23.5 / 1.2.4"
+          },
+          "sources": [
+            {
+              "file": "studio-5073039.mscz",
+              "sha256": "73e59869a7e0aacdf810a2455c9c304f12ed9ff351641a91df2393bc95920428",
+              "url": "https://musescore.com/openscore-transcriptions/scores/5073039"
+            },
+            {
+              "file": "studio-5073039.mid",
+              "sha256": "ded4d86b30f66b9096b04e00b8f4e3a03b483bb58e680ecfc4d30ee9ede5d980",
+              "url": "https://musescore.com/openscore-transcriptions/scores/5073039"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-movements.mjs",
+            "sha256": "95447dc715755e1b7f0f00ec53869109b2f782a10eed4b201b87de3614192499"
+          },
+          "steps": [
+            "Use the locked MIDI exported from the unchanged MuseScore 3.3.0 project by MuseScore Studio 4.7.7 (build b750c43) with default repeat settings.",
+            "Select native ticks [0, 299520) at 480 PPQ, including the fermata tempo changes at 298800 and 299519. The subsequent 120-tick pause contains only a tempo event.",
+            "Keep all setup, controller and note events and close the track at tick 299520. All 1349 note intervals agree."
+          ]
+        }
+      },
+      "expected": {
+        "measures": 104,
+        "attacks": 1349,
+        "collapsedMidiUnisons": []
+      },
+      "verification": {
+        "tier": 1
       }
     },
     {
@@ -74,20 +143,93 @@
       "movementId": "courante",
       "kind": "courante",
       "title": "Courante",
-      "availability": "unavailable",
-      "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Dörffel / Bach-Gesellschaft, Leipzig, 1879 (comparison print)",
-          "source": "https://s9.imslp.org/files/imglnks/usimg/b/b9/IMSLP01303-BWV1012.pdf"
+      "availability": "playable",
+      "score": {
+        "file": "courante.mxl",
+        "edition": "OpenScore Transcriptions, MuseScore #5073039, Studio 4.7.7 export",
+        "source": "https://musescore.com/openscore-transcriptions/scores/5073039",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "upstream": "https://musescore.com/openscore-transcriptions/scores/5073039",
+        "sha256": "f88d0719ed3590c26c1341d04fe80ea18773aafccb20e81906eafbbc531c86d5",
+        "licenseNotes": "The native project and exported MusicXML identify OpenScore (CC0) and the same score URL. The source listing records CC0 1.0. This pair is a direct Studio export of the archived project.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "studio-5073039.mscz",
+              "sha256": "73e59869a7e0aacdf810a2455c9c304f12ed9ff351641a91df2393bc95920428",
+              "url": "https://musescore.com/openscore-transcriptions/scores/5073039"
+            },
+            {
+              "file": "studio-5073039.mxl",
+              "sha256": "af33475f9397b4d717ff5e6b82e13b5e2d9456d2162ce1516d44f11556b907cc",
+              "url": "https://musescore.com/openscore-transcriptions/scores/5073039"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-movements.mjs",
+            "sha256": "95447dc715755e1b7f0f00ec53869109b2f782a10eed4b201b87de3614192499"
+          },
+          "steps": [
+            "Use the locked MusicXML exported from the unchanged MuseScore 3.3.0 project by MuseScore Studio 4.7.7 (build b750c43) with default repeat settings.",
+            "Extract MusicXML measure slots [126, 200). Restate the active bass clef from Allemande m. 19 at the D4 pickup. Retain both repeat barlines and the separate A4 pickup before m. 29.",
+            "Set the movement title and correct the printed C minor subtitle to D major, as recorded in the original metadata. Preserve all note events, clef changes, directions and timing."
+          ]
         },
-        "pending": [
-          {
-            "kind": "reference",
-            "measure": "28–29",
-            "description": "Written-order comparison with Mutopia #1504 diverges at the second-reprise pickup. The PDMX cello MIDI pairs fail reference validation, and PDMX #5939790 is a flute arrangement."
-          }
-        ]
+        "editionNotes": "Dörffel, BGA pp. 91–92, confirms 3/4 and two reprises. Each starts with an eighth pickup (D4 then A4) and ends with a half note and eighth rest (A2 then D2). The m. 28 repeat ends before the A4 pickup. The 639 written principal attacks occur twice, with no shifts or extras."
+      },
+      "referenceMidi": {
+        "file": "courante.reference.mid",
+        "edition": "OpenScore Transcriptions, MuseScore #5073039, Studio 4.7.7 export",
+        "source": "https://musescore.com/openscore-transcriptions/scores/5073039",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "upstream": "https://musescore.com/openscore-transcriptions/scores/5073039",
+        "sha256": "3ffc70baa90ae45438046431ee8c70735151506947b10e3cde5757afcf3828fc",
+        "typesetter": "OpenScore Transcriptions",
+        "repeatMode": "performed",
+        "conversion": {
+          "tool": {
+            "name": "Node.js with midi-file",
+            "version": "22.23.5 / 1.2.4"
+          },
+          "sources": [
+            {
+              "file": "studio-5073039.mscz",
+              "sha256": "73e59869a7e0aacdf810a2455c9c304f12ed9ff351641a91df2393bc95920428",
+              "url": "https://musescore.com/openscore-transcriptions/scores/5073039"
+            },
+            {
+              "file": "studio-5073039.mid",
+              "sha256": "ded4d86b30f66b9096b04e00b8f4e3a03b483bb58e680ecfc4d30ee9ede5d980",
+              "url": "https://musescore.com/openscore-transcriptions/scores/5073039"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-movements.mjs",
+            "sha256": "95447dc715755e1b7f0f00ec53869109b2f782a10eed4b201b87de3614192499"
+          },
+          "steps": [
+            "Use the locked MIDI exported from the unchanged MuseScore 3.3.0 project by MuseScore Studio 4.7.7 (build b750c43) with default repeat settings.",
+            "Select native ticks [376440, 583800) at 480 PPQ and rebase to zero. Inherit the initial track name, port, programs and controller setup. Keep the new meter, key and tempo at the pickup and all note and controller events in the window.",
+            "The A4 pickup is at native ticks 457080 and 520440. Both eighth pickups and the shortened closing measures are included on each pass. The 1278 note intervals agree."
+          ]
+        }
+      },
+      "expected": {
+        "measures": 74,
+        "attacks": 1278,
+        "collapsedMidiUnisons": []
+      },
+      "verification": {
+        "tier": 1
       }
     },
     {
