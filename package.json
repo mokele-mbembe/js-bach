@@ -1,6 +1,6 @@
 {
   "name": "js-bach",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "Offline browser player and compact J.S. Bach catalogue with 108 works, 234 playable movements (233 Tier 1) and 83 pending movements",
   "keywords": [
     "bach",
