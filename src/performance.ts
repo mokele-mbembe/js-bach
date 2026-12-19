@@ -34,6 +34,7 @@ interface NoteSpan extends Pick<PerformanceNote, "midiPitch" | "voice" | "partId
   endTick: number;
   principal: NoteEvent;
   bar: MeasureIR;
+  tail?: { bar: MeasureIR; note: NoteEvent };
 }
 
 export type ResolveVoice = (measure: string, scoreVoice: string, note: Readonly<NoteEvent>) => string | undefined;
@@ -132,6 +133,7 @@ function joinTies(score: ScoreIR, resolveVoice?: ResolveVoice, staffRoles?: Retu
       continuations.delete(previousVoice);
       if (continuations.size === 0) pending.delete(key);
       previous.endTick = endTick;
+      if (!tieStart && note.notations.some(n => n.source === "ornaments")) previous.tail = { bar, note };
       span = previous;
     } else {
       span = { startTick, endTick, bar, principal: note, midiPitch: soundingPitch, voice,
@@ -219,13 +221,13 @@ export function toPerformance(writtenScore: ScoreIR, resolveVoice?: ResolveVoice
   if (!Number.isFinite(durationSeconds)) throw new RangeError("Playback duration is not finite");
   const render = options?.ornaments && ornamentRenderer(writtenScore, score, secondsAt);
   const notes: PerformanceNote[] = [];
-  for (const { startTick, endTick, bar, principal, ...note } of joinTies(score, mixer?.resolveVoice ?? resolveVoice, staffRoles)) {
+  for (const { startTick, endTick, bar, principal, tail, ...note } of joinTies(score, mixer?.resolveVoice ?? resolveVoice, staffRoles)) {
     const startSeconds = secondsAt(startTick);
     const endSeconds = secondsAt(endTick);
     if (endSeconds <= startSeconds) throw new RangeError(`Playback note has no duration at tick ${startTick}`);
     const played = { ...note, startSeconds, endSeconds };
     if (render) {
-      render(bar, principal, played, notes);
+      render(bar, principal, played, notes, tail);
       if (notes.length > maxExpandedEvents) throw new RangeError("Too many ornamented playback events");
     } else notes.push(played);
   }

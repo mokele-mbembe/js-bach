@@ -37,6 +37,11 @@ const firstPartitaOpenings = {
   praeludium: [62, 58, 70], allemande: [77, 77, 46], courante: [70, 70, 58],
   sarabande: [74, 65, 70, 62, 58], menuet: [74, 58, 70], gigue: [77, 62, 70],
 };
+const secondPartita = `${packageName}/works/bwv826`;
+const secondPartitaOpenings = {
+  sinfonia: [72, 75, 67, 51, 55, 60, 48], allemande: [80, 79, 77], courante: [72, 72, 63],
+  sarabande: [67, 67, 48], rondeau: [84, 72, 74], capriccio: [51, 48, 67],
+};
 const fifthPartita = `${packageName}/works/bwv829`;
 const fifthPartitaOpenings = {
   preambule: [74, 72, 71], allemande: [79, 79, 71, 74, 55], courante: [74, 76, 78], sarabande: [74, 71],
@@ -209,6 +214,13 @@ const scenarios = {
   "keyboard-partita-first-all": {
     movements: Object.keys(firstPartitaOpenings).map((id) => `${firstPartita}/${id}`),
     pitches: Object.values(firstPartitaOpenings), all: `${firstPartita}/all`,
+  },
+  "keyboard-partita-second-sinfonia": {
+    movements: [`${secondPartita}/sinfonia`], pitches: [secondPartitaOpenings.sinfonia],
+  },
+  "keyboard-partita-second-all": {
+    movements: Object.keys(secondPartitaOpenings).map((id) => `${secondPartita}/${id}`),
+    pitches: Object.values(secondPartitaOpenings), all: `${secondPartita}/all`,
   },
   "keyboard-partita-minuetto": {
     movements: [`${fifthPartita}/tempo-di-minuetto`], pitches: [fifthPartitaOpenings["tempo-di-minuetto"]],

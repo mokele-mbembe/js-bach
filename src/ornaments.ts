@@ -229,7 +229,15 @@ export function ornamentRenderer(written: ScoreIR, score: ScoreIR, secondsAt: (t
   }
   graceRuns(score, decorate);
 
-  return (bar: MeasureIR, note: NoteEvent, principal: PerformanceNote, output: PerformanceNote[]) => {
+  return (bar: MeasureIR, note: NoteEvent, principal: PerformanceNote, output: PerformanceNote[],
+    tail?: { bar: MeasureIR; note: NoteEvent }) => {
+    // A measured upper mordent on the last tied segment starts there.
+    // Never displace a grace or ornament already attached to the attack.
+    if (tail && !plans.get(bar)?.has(note) && tail.note.notations.some(n =>
+      n.source === "ornaments" && n.kind === "inverted-mordent" && n.attributes.long === "yes" &&
+      n.attributes["start-note"] === "upper" && n.attributes.beats === "4")) {
+      ({ bar, note } = tail);
+    }
     const plan = plans.get(bar)?.get(note);
     if (!plan) {
       output.push(principal);
@@ -252,13 +260,14 @@ export function ornamentRenderer(written: ScoreIR, score: ScoreIR, secondsAt: (t
       run.chords.forEach((chord, i) => chord.forEach(key => play(key, at(i), at(i + 1))));
     }
     if (plan.leading) grace(plan.leading, startSeconds, start);
-    const seconds = attackEnd - start;
     const trill = note.notations.find(n => n.source === "ornaments" && n.kind === "trill-mark");
-    // A measured trill can end on its neighbour. A tie still requires
-    // the principal to carry through to the next written note.
+    // With a trill extension the count covers the whole tied sound.
+    // Without one, hold the principal into the next written note.
     const beats = Number(trill?.attributes.beats);
-    const measured = trill?.attributes["start-note"] === "main" && !note.tieStart &&
+    const extended = note.tieStart && note.notations.some(n => n.kind === "wavy-line" && n.attributes.type === "start");
+    const measured = trill?.attributes["start-note"] === "main" && (!note.tieStart || extended) &&
       Number.isInteger(beats) && beats >= 2 && beats <= 64 && plan.neighbours;
+    const seconds = (extended && measured ? end : attackEnd) - start;
     const steps = measured
       ? Array.from({ length: beats - 1 }, (_, i) => i % 2 ? measured.above : 0)
       : plan.combinedSteps ?? (plan.neighbours ? pattern(note, plan.neighbours, seconds) : []);
@@ -269,6 +278,10 @@ export function ornamentRenderer(written: ScoreIR, score: ScoreIR, secondsAt: (t
     // MusicXML gives the second and last attack as percentages of the span.
     const timed = second > 0 && second < lastBeat && lastBeat < 100 &&
       steps.length > 1 && Number(mordent?.attributes.beats ?? 3) === steps.length + 1;
+    if (note.tieStop && !timed) {
+      output.push(principal);
+      return;
+    }
     const span = mordent?.attributes.approach ? end - start : seconds;
     const slice = !timed ? Math.min(trill ? Infinity : 0.067, seconds / (steps.length + 1))
       : second * steps.length === lastBeat ? span * second / 100
@@ -277,6 +290,8 @@ export function ornamentRenderer(written: ScoreIR, score: ScoreIR, secondsAt: (t
     let cursor = start;
     const last = measured && beats % 2 === 0 ? pitch + measured.above : pitch;
     if (Math.min(initial, slice) >= 0.018 && last >= 0 && last <= 127 && steps.every(delta => pitch + delta >= 0 && pitch + delta <= 127)) {
+      // Sustain the tied pitch until its first reattack under the upper neighbour.
+      if (note.tieStop) play(pitch, startSeconds, start + initial);
       for (const [i, delta] of steps.entries()) {
         const next = start + (initial === slice ? (i + 1) * slice : initial + i * slice);
         play(pitch + delta, cursor, next);
@@ -284,7 +299,7 @@ export function ornamentRenderer(written: ScoreIR, score: ScoreIR, secondsAt: (t
       }
       play(last, cursor, end);
     } else {
-      play(pitch, cursor, end);
+      play(pitch, note.tieStop ? startSeconds : cursor, end);
     }
     if (plan.trailing) grace(plan.trailing, end, endSeconds);
   };

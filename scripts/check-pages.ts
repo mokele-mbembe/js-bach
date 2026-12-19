@@ -251,6 +251,34 @@ async function checkPages(url: URL, local: boolean) {
     assert.deepEqual(externalRequests, [], "The Menuet return should reuse its local score");
 
     corpusRequests.length = 0;
+    await page.goto(new URL("?work=bwv826", url).href);
+    assert.equal(await play(page, "Sinfonia"), 72);
+    await stop(page);
+    // Seven bars at 66, then 22 bars of four quarters and 62 bars of three at 92.
+    const sinfoniaSeconds = 7 * 4 * 60 / 66 + (22 * 4 + 62 * 3) * 60 / 92;
+    assert.ok(Math.abs(Number(await seek.getAttribute("max")) - sinfoniaSeconds) < 1e-6);
+    await seek.fill(String(sinfoniaSeconds - 1));
+    await play(page, "Sinfonia");
+    await page.getByText("Finished Sinfonia", { exact: true }).waitFor();
+    assert.deepEqual(await page.evaluate(() => window.jsBachPagesPitches), [72, 63, 67, 36]);
+    await page.locator('#movement-choices label:has(input[value="allemande"])').click();
+    await page.getByText("Ready", { exact: true }).waitFor();
+    for (const start of [0, 16 * 4 * 60 / 92 + 0.01]) {
+      await seek.fill(String(start));
+      await play(page, "Allemande");
+      await page.waitForFunction(() => window.jsBachPagesPitches.length >= 3);
+      assert.deepEqual(await page.evaluate(() => window.jsBachPagesPitches.slice(0, 3)), [80, 79, 77],
+        "The first repeat must go back to the Allemande pickup");
+      await stop(page);
+    }
+    await page.locator('#movement-choices label:has(input[value="rondeau"])').click();
+    assert.equal(await play(page, "Rondeau"), 84);
+    assert.equal(Number(await seek.getAttribute("max")), 84, "The Rondeau plays its 112 written bars once");
+    await stop(page);
+    checkCorpus(["catalog.js", "works/bwv826/sinfonia.js", "works/bwv826/allemande.js", "works/bwv826/rondeau.js"]);
+    assert.deepEqual(externalRequests, [], "BWV 826 repeats should use only the local movement score");
+
+    corpusRequests.length = 0;
     await page.goto(new URL("?work=bwv829", url).href);
     assert.equal(await play(page, "Preambule"), 74);
     await stop(page);

@@ -1,6 +1,6 @@
 # js-bach 0.9.0 npm preview
 
-The development catalog contains **116 works** in **16 collections**, with playback for **106 works**. Of **336 listed movements**, **258 are playable**, including **257 Tier 1** and one Tier 3 preview. The remaining **78 movements** are pending verification. The published 0.9.0 preview has 234 playable movements. The source build adds Keyboard Partitas Nos. 1 and 5 (BWV 825 and 829) and all Six Little Preludes (BWV 933–938). It also completes Cello Suite No. 5 (BWV 1011) and Brandenburg Concerto No. 3 (BWV 1048). Compact scores use the frozen Schema v1. [Schema v1 specification](https://github.com/mokele-mbembe/js-bach/blob/main/docs/compact-score-ir.md)
+The development catalog contains **117 works** in **16 collections**, with playback for **107 works**. Of **342 listed movements**, **264 are playable**, including **263 Tier 1** and one Tier 3 preview. The remaining **78 movements** are pending verification. The published 0.9.0 preview has 234 playable movements. The source build adds Keyboard Partitas Nos. 1, 2 and 5 (BWV 825, 826 and 829) and all Six Little Preludes (BWV 933–938). It also completes Cello Suite No. 5 (BWV 1011) and Brandenburg Concerto No. 3 (BWV 1048). Compact scores use the frozen Schema v1. [Schema v1 specification](https://github.com/mokele-mbembe/js-bach/blob/main/docs/compact-score-ir.md)
 
 The offline player requires Node.js 22 or later and a browser with Web Audio. Install the npm preview and run the player from the same directory.
 
@@ -19,7 +19,7 @@ Append one of these queries to the player address to jump to a playable movement
 | The Well-Tempered Clavier, Book II · BWV 870–893 | 24 | 48 / 48 | `?work=bwv870&movement=prelude` | — |
 | Two-Part Inventions · BWV 772–786 | 15 | 14 / 15 | `?work=bwv772&movement=invention` | [772–786](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv772-786-sources.md) |
 | Three-Part Sinfonias · BWV 787–801 | 15 | 10 / 15 | `?work=bwv787&movement=sinfonia` | [787–801](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv787-801-sources.md) |
-| Keyboard Partitas · BWV 825 and 829 | 2 | 13 / 13 | `?work=bwv825` opens Praeludium | [825](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv825-sources.md) · [829](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv829-sources.md) |
+| Keyboard Partitas · BWV 825, 826 and 829 | 3 | 19 / 19 | `?work=bwv825` opens Praeludium | [825](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv825-sources.md) · [826](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv826-sources.md) · [829](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv829-sources.md) |
 | Six Little Preludes · BWV 933–938 | 6 | 6 / 6 | `?work=bwv937&movement=prelude` | [933–938](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv933-938-sources.md) |
 | Goldberg Variations · BWV 988 | 1 | 27 / 32 | `?work=bwv988` opens Aria | [988](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv988-sources.md) |
 | Sonatas and Partitas for Solo Violin · BWV 1001–1006 | 6 | 21 / 31 | `?work=bwv1001&movement=adagio` | [1001–1003](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1001-1003-sources.md) · [1004–1006](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1004-1006-sources.md) |
@@ -31,9 +31,11 @@ Append one of these queries to the player address to jump to a playable movement
 | Orgelbüchlein · BWV 639 excerpt | 1 | 1 / 1 | `?work=bwv639&movement=chorale` | [639](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv639-sources.md) |
 | The Musical Offering · BWV 1079 | 1 | 2 / 16 | `?work=bwv1079&movement=ricercar-a-6` | [1079](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1079-sources.md) |
 | The Art of Fugue · BWV 1080 | 1 | 17 / 22 | `?work=bwv1080&movement=contrapunctus-1` | [1080](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1080-sources.md) |
-| **Total (16 collections)** | **116** | **258 / 336** | | |
+| **Total (16 collections)** | **117** | **264 / 342** | | |
 
 **BWV 825, Partita No. 1 in B-flat major**, opens on Praeludium. Use `?work=bwv825&movement=menuet` to hear Menuet I and II as a single movement. Both dances play their repeats, then Menuet I returns once with the second endings. [BWV 825 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv825-sources.md)
+
+**BWV 826, Partita No. 2 in C minor**, opens on Sinfonia. Its 91 measures play once. In **Allemande** each repeat returns to its own pickup. The 112 bars of **Rondeau** include the written returns of the refrain. [BWV 826 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv826-sources.md)
 
 **BWV 829, Partita No. 5 in G major**, opens on Preambule. Use `?work=bwv829&movement=tempo-di-minuetto` to hear both voices enter on D4. Solo **Upper** or **Lower** to follow each line as it crosses between staves. [BWV 829 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv829-sources.md)
 

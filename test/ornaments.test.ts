@@ -152,3 +152,23 @@ test("explicit uniform tremblement timing leaves the remainder of the note for t
     [62, 0, 0.125], [60, 0.125, 0.25], [62, 0.25, 0.375], [60, 0.375, 1],
   ]);
 });
+
+test("a measured trill with a wavy line spans the tied duration", () => {
+  const notations = [ornament("trill-mark", { "start-note": "main", beats: "4" }),
+    ornament("wavy-line", { type: "start" }), ornament("wavy-line", { type: "stop" })];
+  const s = score({ events: [tone("C", { tieStart: true, notations })] },
+    { events: [tone("C", { tieStop: true })] });
+  assert.deepEqual(play(s).notes.map(n => [n.midiPitch, n.startSeconds, n.endSeconds]),
+    [[60, 0, 0.5], [62, 0.5, 1], [60, 1, 1.5], [62, 1.5, 2]]);
+});
+
+test("an upper mordent on a tie continuation holds the earlier pitch until its reattack", () => {
+  const sign = ornament("inverted-mordent", {
+    long: "yes", "start-note": "upper", beats: "4", "second-beat": "12.5", "last-beat": "37.5",
+  });
+  const s = score({ events: [tone("C", { tieStart: true })] },
+    { events: [tone("C", { tieStop: true, notations: [sign] })] });
+  assert.deepEqual(toPerformance(s).notes.map(n => [n.midiPitch, n.startSeconds, n.endSeconds]), [[60, 0, 2]]);
+  assert.deepEqual(play(s).notes.map(n => [n.midiPitch, n.startSeconds, n.endSeconds]),
+    [[60, 0, 1.125], [62, 1, 1.125], [60, 1.125, 1.25], [62, 1.25, 1.375], [60, 1.375, 2]]);
+});

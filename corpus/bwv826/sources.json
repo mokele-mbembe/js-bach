@@ -1,0 +1,878 @@
+{
+  "workId": "bwv826",
+  "catalogue": {
+    "number": "826",
+    "label": "BWV 826",
+    "sortKey": 826
+  },
+  "title": "Partita No. 2 in C minor",
+  "key": "C minor",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Keyboard Partitas",
+  "genre": "partita",
+  "instrumentation": [
+    "keyboard"
+  ],
+  "aliases": [
+    "BWV 826",
+    "Keyboard Partita No. 2",
+    "Keyboard Partita II",
+    "Partita in c-Moll",
+    "Clavier-Übung I No. 2",
+    "第二键盘帕蒂塔"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "sinfonia",
+  "movements": [
+    {
+      "id": "bwv826-sinfonia",
+      "movementId": "sinfonia",
+      "kind": "sinfonia",
+      "title": "Sinfonia",
+      "key": "C minor",
+      "availability": "playable",
+      "voices": [
+        {
+          "name": "Upper",
+          "ids": [
+            "1",
+            "2",
+            "3"
+          ]
+        },
+        {
+          "name": "Lower",
+          "ids": [
+            "5",
+            "6",
+            "7"
+          ]
+        }
+      ],
+      "score": {
+        "file": "partita.mxl",
+        "sha256": "5b3302f5f0c4e21f925eb0686d31759b10bb67a2e33ccd91fc5224127ab672d3",
+        "edition": "OpenScore Transcriptions, MuseScore #41175867, checked against the first edition and Becker, BGA III",
+        "source": "https://musescore.com/openscore-transcriptions/scores/41175867",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "measureRange": [
+          0,
+          91
+        ],
+        "upstream": "https://musescore.com/openscore-transcriptions/scores/41175867",
+        "licenseNotes": "The listing recorded CC0 1.0 on 2026-12-14. The project and MusicXML carry the CC0 1.0 waiver. This adaptation restores printed pitches, ties and local repeats.",
+        "editionNotes": "Play all 91 bars once. Restore the E-natural5 quarter in m. 3, E-flat3 in m. 5, the C4 tie in m. 62 and both D-flat3 notes in m. 75. Carry the measured trill through the tie in m. 5.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "studio-41175867.mscz",
+              "sha256": "ec3fef3dffa9d58d52c85ac2ebf4e6b5b7f09f56c30c1c85cca57e4365c86f65",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            },
+            {
+              "file": "studio-41175867.mxl",
+              "sha256": "f4b400e9f958f2affeb5a131081fbd302c14fc532d6b546d6c2b027a2206d673",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            },
+            {
+              "file": "studio-41175867.mid",
+              "sha256": "f4bfef1e159187f1b72d2a38caa49ab7c18185638c1db11454b2fe67136447a1",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            },
+            {
+              "file": "partita.mscz",
+              "sha256": "890ab57a29a454c7cd610d26e8e2e5d791f711f27b40ec38bff864a1c03ae459",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            },
+            {
+              "file": "partita-studio.mxl",
+              "sha256": "62459ccdcf1931afb92c0e4ea7b649060318d2171ee13e49613856fabe518713",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            },
+            {
+              "file": "partita-studio.mid",
+              "sha256": "608e0f1cbd2e3c2eb4bce6677973297fde95e12bfaf58b3334b37868efdd0d06",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            },
+            {
+              "file": "routed.mscz",
+              "sha256": "f74bfb80b00d01a03e967b12ca53d9bb71d1d96638a5e50a944261df17aac58d",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-partita.mjs",
+            "sha256": "9bad6d78ef3dec5b6ca90c3b62de137a6846d3a2dca6d26b557aaf6638879327"
+          },
+          "steps": [
+            "Keep the CC0 MuseScore 3.6.2 source and both Studio 4.7.7 exports. The Studio 4.7.8 control MIDI is byte-identical.",
+            "Run node prepare-partita.mjs to restore the printed pitches, ties and local repeats in partita.mscz. For MIDI verification only, routed.mscz assigns each note to one of two harpsichord channels.",
+            "Export partita.mscz to compressed MusicXML and MIDI and routed.mscz to MIDI in Studio 4.7.8 (f40e076), fresh profile, default repeats. Keep the four-track routed MIDI unchanged.",
+            "From the locked two-staff export, prepare-partita.mjs identifies BWV 826 and specifies the native grace, trill and mordent settings. Slice the score before repeat expansion."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "partita.reference.mid",
+        "sha256": "f844ade25a2b2f8dbf63b2de8870750638469320441515159e9a15b3a14301b2",
+        "edition": "OpenScore Transcriptions, MuseScore #41175867, Studio 4.7.8 export of the corrected edition on two independent harpsichord channels",
+        "source": "https://musescore.com/openscore-transcriptions/scores/41175867",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "typesetter": "OpenScore Transcriptions",
+        "tickRange": [
+          0,
+          144960
+        ],
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 91,
+        "attacks": 1931,
+        "shiftedMidiAttacks": [
+          {
+            "scoreTick": 12432,
+            "midiTick": 124379,
+            "midiPitch": 76
+          },
+          {
+            "scoreTick": 14304,
+            "midiTick": 143099,
+            "midiPitch": 71
+          }
+        ],
+        "realizedOrnamentAttacks": 25
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv826-allemande",
+      "movementId": "allemande",
+      "kind": "allemande",
+      "title": "Allemande",
+      "key": "C minor",
+      "availability": "playable",
+      "voices": [
+        {
+          "name": "Upper",
+          "ids": [
+            "1",
+            "2",
+            "3"
+          ]
+        },
+        {
+          "name": "Lower",
+          "ids": [
+            "5",
+            "6"
+          ]
+        }
+      ],
+      "score": {
+        "file": "partita.mxl",
+        "sha256": "5b3302f5f0c4e21f925eb0686d31759b10bb67a2e33ccd91fc5224127ab672d3",
+        "edition": "OpenScore Transcriptions, MuseScore #41175867, checked against the first edition and Becker, BGA III",
+        "source": "https://musescore.com/openscore-transcriptions/scores/41175867",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "measureRange": [
+          91,
+          125
+        ],
+        "upstream": "https://musescore.com/openscore-transcriptions/scores/41175867",
+        "licenseNotes": "The listing recorded CC0 1.0 on 2026-12-14. The project and MusicXML carry the CC0 1.0 waiver. This adaptation restores printed pitches, ties and local repeats.",
+        "editionNotes": "Start the first repeat at the three-sixteenth pickup. Restore B-natural3 in m. 4. Write both sustained Gs in m. 16 as a quarter tied to a sixteenth.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "studio-41175867.mscz",
+              "sha256": "ec3fef3dffa9d58d52c85ac2ebf4e6b5b7f09f56c30c1c85cca57e4365c86f65",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            },
+            {
+              "file": "studio-41175867.mxl",
+              "sha256": "f4b400e9f958f2affeb5a131081fbd302c14fc532d6b546d6c2b027a2206d673",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            },
+            {
+              "file": "studio-41175867.mid",
+              "sha256": "f4bfef1e159187f1b72d2a38caa49ab7c18185638c1db11454b2fe67136447a1",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            },
+            {
+              "file": "partita.mscz",
+              "sha256": "890ab57a29a454c7cd610d26e8e2e5d791f711f27b40ec38bff864a1c03ae459",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            },
+            {
+              "file": "partita-studio.mxl",
+              "sha256": "62459ccdcf1931afb92c0e4ea7b649060318d2171ee13e49613856fabe518713",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            },
+            {
+              "file": "partita-studio.mid",
+              "sha256": "608e0f1cbd2e3c2eb4bce6677973297fde95e12bfaf58b3334b37868efdd0d06",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            },
+            {
+              "file": "routed.mscz",
+              "sha256": "f74bfb80b00d01a03e967b12ca53d9bb71d1d96638a5e50a944261df17aac58d",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-partita.mjs",
+            "sha256": "9bad6d78ef3dec5b6ca90c3b62de137a6846d3a2dca6d26b557aaf6638879327"
+          },
+          "steps": [
+            "Keep the CC0 MuseScore 3.6.2 source and both Studio 4.7.7 exports. The Studio 4.7.8 control MIDI is byte-identical.",
+            "Run node prepare-partita.mjs to restore the printed pitches, ties and local repeats in partita.mscz. For MIDI verification only, routed.mscz assigns each note to one of two harpsichord channels.",
+            "Export partita.mscz to compressed MusicXML and MIDI and routed.mscz to MIDI in Studio 4.7.8 (f40e076), fresh profile, default repeats. Keep the four-track routed MIDI unchanged.",
+            "From the locked two-staff export, prepare-partita.mjs identifies BWV 826 and specifies the native grace, trill and mordent settings. Slice the score before repeat expansion."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "partita.reference.mid",
+        "sha256": "f844ade25a2b2f8dbf63b2de8870750638469320441515159e9a15b3a14301b2",
+        "edition": "OpenScore Transcriptions, MuseScore #41175867, Studio 4.7.8 export of the corrected edition on two independent harpsichord channels",
+        "source": "https://musescore.com/openscore-transcriptions/scores/41175867",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "typesetter": "OpenScore Transcriptions",
+        "tickRange": [
+          144960,
+          268080
+        ],
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 34,
+        "attacks": 1690,
+        "shiftedMidiAttacks": [
+          {
+            "scoreTick": 8868,
+            "midiTick": 88739,
+            "midiPitch": 78
+          },
+          {
+            "scoreTick": 9084,
+            "midiTick": 90864,
+            "midiPitch": 72
+          },
+          {
+            "scoreTick": 9084,
+            "midiTick": 90888,
+            "midiPitch": 75
+          },
+          {
+            "scoreTick": 9084,
+            "midiTick": 90912,
+            "midiPitch": 79
+          },
+          {
+            "scoreTick": 11952,
+            "midiTick": 119579,
+            "midiPitch": 78
+          },
+          {
+            "scoreTick": 12168,
+            "midiTick": 121704,
+            "midiPitch": 72
+          },
+          {
+            "scoreTick": 12168,
+            "midiTick": 121728,
+            "midiPitch": 75
+          },
+          {
+            "scoreTick": 12168,
+            "midiTick": 121752,
+            "midiPitch": 79
+          }
+        ],
+        "realizedOrnamentAttacks": 22
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv826-courante",
+      "movementId": "courante",
+      "kind": "courante",
+      "title": "Courante",
+      "key": "C minor",
+      "availability": "playable",
+      "voices": [
+        {
+          "name": "Upper",
+          "ids": [
+            "1",
+            "2",
+            "3"
+          ]
+        },
+        {
+          "name": "Lower",
+          "ids": [
+            "5",
+            "6",
+            "7"
+          ]
+        }
+      ],
+      "score": {
+        "file": "partita.mxl",
+        "sha256": "5b3302f5f0c4e21f925eb0686d31759b10bb67a2e33ccd91fc5224127ab672d3",
+        "edition": "OpenScore Transcriptions, MuseScore #41175867, checked against the first edition and Becker, BGA III",
+        "source": "https://musescore.com/openscore-transcriptions/scores/41175867",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "measureRange": [
+          125,
+          151
+        ],
+        "upstream": "https://musescore.com/openscore-transcriptions/scores/41175867",
+        "licenseNotes": "The listing recorded CC0 1.0 on 2026-12-14. The project and MusicXML carry the CC0 1.0 waiver. This adaptation restores printed pitches, ties and local repeats.",
+        "editionNotes": "Take both repeats. Keep the tied G4 across mm. 4–5 without a second attack. Restore A-natural3, D3 and E-flat4 in mm. 7, 10 and 14. Start the upper mordents on the tied continuations in mm. 11 and 23.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "studio-41175867.mscz",
+              "sha256": "ec3fef3dffa9d58d52c85ac2ebf4e6b5b7f09f56c30c1c85cca57e4365c86f65",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            },
+            {
+              "file": "studio-41175867.mxl",
+              "sha256": "f4b400e9f958f2affeb5a131081fbd302c14fc532d6b546d6c2b027a2206d673",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            },
+            {
+              "file": "studio-41175867.mid",
+              "sha256": "f4bfef1e159187f1b72d2a38caa49ab7c18185638c1db11454b2fe67136447a1",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            },
+            {
+              "file": "partita.mscz",
+              "sha256": "890ab57a29a454c7cd610d26e8e2e5d791f711f27b40ec38bff864a1c03ae459",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            },
+            {
+              "file": "partita-studio.mxl",
+              "sha256": "62459ccdcf1931afb92c0e4ea7b649060318d2171ee13e49613856fabe518713",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            },
+            {
+              "file": "partita-studio.mid",
+              "sha256": "608e0f1cbd2e3c2eb4bce6677973297fde95e12bfaf58b3334b37868efdd0d06",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            },
+            {
+              "file": "routed.mscz",
+              "sha256": "f74bfb80b00d01a03e967b12ca53d9bb71d1d96638a5e50a944261df17aac58d",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-partita.mjs",
+            "sha256": "9bad6d78ef3dec5b6ca90c3b62de137a6846d3a2dca6d26b557aaf6638879327"
+          },
+          "steps": [
+            "Keep the CC0 MuseScore 3.6.2 source and both Studio 4.7.7 exports. The Studio 4.7.8 control MIDI is byte-identical.",
+            "Run node prepare-partita.mjs to restore the printed pitches, ties and local repeats in partita.mscz. For MIDI verification only, routed.mscz assigns each note to one of two harpsichord channels.",
+            "Export partita.mscz to compressed MusicXML and MIDI and routed.mscz to MIDI in Studio 4.7.8 (f40e076), fresh profile, default repeats. Keep the four-track routed MIDI unchanged.",
+            "From the locked two-staff export, prepare-partita.mjs identifies BWV 826 and specifies the native grace, trill and mordent settings. Slice the score before repeat expansion."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "partita.reference.mid",
+        "sha256": "f844ade25a2b2f8dbf63b2de8870750638469320441515159e9a15b3a14301b2",
+        "edition": "OpenScore Transcriptions, MuseScore #41175867, Studio 4.7.8 export of the corrected edition on two independent harpsichord channels",
+        "source": "https://musescore.com/openscore-transcriptions/scores/41175867",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "typesetter": "OpenScore Transcriptions",
+        "tickRange": [
+          268080,
+          406320
+        ],
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 26,
+        "attacks": 1036,
+        "shiftedMidiAttacks": [
+          {
+            "scoreTick": 1752,
+            "midiTick": 17568,
+            "midiPitch": 75
+          },
+          {
+            "scoreTick": 1752,
+            "midiTick": 17616,
+            "midiPitch": 79
+          },
+          {
+            "scoreTick": 1752,
+            "midiTick": 17664,
+            "midiPitch": 82
+          },
+          {
+            "scoreTick": 2616,
+            "midiTick": 26219,
+            "midiPitch": 78
+          },
+          {
+            "scoreTick": 5208,
+            "midiTick": 52128,
+            "midiPitch": 75
+          },
+          {
+            "scoreTick": 5208,
+            "midiTick": 52176,
+            "midiPitch": 79
+          },
+          {
+            "scoreTick": 5208,
+            "midiTick": 52224,
+            "midiPitch": 82
+          },
+          {
+            "scoreTick": 6072,
+            "midiTick": 60779,
+            "midiPitch": 78
+          },
+          {
+            "scoreTick": 8808,
+            "midiTick": 88139,
+            "midiPitch": 74
+          },
+          {
+            "scoreTick": 9528,
+            "midiTick": 95339,
+            "midiPitch": 71
+          },
+          {
+            "scoreTick": 12264,
+            "midiTick": 122699,
+            "midiPitch": 74
+          },
+          {
+            "scoreTick": 12984,
+            "midiTick": 129899,
+            "midiPitch": 71
+          }
+        ],
+        "realizedOrnamentAttacks": 62
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv826-sarabande",
+      "movementId": "sarabande",
+      "kind": "sarabande",
+      "title": "Sarabande",
+      "key": "C minor",
+      "availability": "playable",
+      "voices": [
+        {
+          "name": "Upper",
+          "ids": [
+            "1",
+            "2"
+          ]
+        },
+        {
+          "name": "Lower",
+          "ids": [
+            "5"
+          ]
+        }
+      ],
+      "score": {
+        "file": "partita.mxl",
+        "sha256": "5b3302f5f0c4e21f925eb0686d31759b10bb67a2e33ccd91fc5224127ab672d3",
+        "edition": "OpenScore Transcriptions, MuseScore #41175867, checked against the first edition and Becker, BGA III",
+        "source": "https://musescore.com/openscore-transcriptions/scores/41175867",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "measureRange": [
+          151,
+          175
+        ],
+        "upstream": "https://musescore.com/openscore-transcriptions/scores/41175867",
+        "licenseNotes": "The listing recorded CC0 1.0 on 2026-12-14. The project and MusicXML carry the CC0 1.0 waiver. This adaptation restores printed pitches, ties and local repeats.",
+        "editionNotes": "Keep independent short and long unisons in mm. 1–3. Restore the four lower ties in mm. 9–12.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "studio-41175867.mscz",
+              "sha256": "ec3fef3dffa9d58d52c85ac2ebf4e6b5b7f09f56c30c1c85cca57e4365c86f65",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            },
+            {
+              "file": "studio-41175867.mxl",
+              "sha256": "f4b400e9f958f2affeb5a131081fbd302c14fc532d6b546d6c2b027a2206d673",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            },
+            {
+              "file": "studio-41175867.mid",
+              "sha256": "f4bfef1e159187f1b72d2a38caa49ab7c18185638c1db11454b2fe67136447a1",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            },
+            {
+              "file": "partita.mscz",
+              "sha256": "890ab57a29a454c7cd610d26e8e2e5d791f711f27b40ec38bff864a1c03ae459",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            },
+            {
+              "file": "partita-studio.mxl",
+              "sha256": "62459ccdcf1931afb92c0e4ea7b649060318d2171ee13e49613856fabe518713",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            },
+            {
+              "file": "partita-studio.mid",
+              "sha256": "608e0f1cbd2e3c2eb4bce6677973297fde95e12bfaf58b3334b37868efdd0d06",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            },
+            {
+              "file": "routed.mscz",
+              "sha256": "f74bfb80b00d01a03e967b12ca53d9bb71d1d96638a5e50a944261df17aac58d",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-partita.mjs",
+            "sha256": "9bad6d78ef3dec5b6ca90c3b62de137a6846d3a2dca6d26b557aaf6638879327"
+          },
+          "steps": [
+            "Keep the CC0 MuseScore 3.6.2 source and both Studio 4.7.7 exports. The Studio 4.7.8 control MIDI is byte-identical.",
+            "Run node prepare-partita.mjs to restore the printed pitches, ties and local repeats in partita.mscz. For MIDI verification only, routed.mscz assigns each note to one of two harpsichord channels.",
+            "Export partita.mscz to compressed MusicXML and MIDI and routed.mscz to MIDI in Studio 4.7.8 (f40e076), fresh profile, default repeats. Keep the four-track routed MIDI unchanged.",
+            "From the locked two-staff export, prepare-partita.mjs identifies BWV 826 and specifies the native grace, trill and mordent settings. Slice the score before repeat expansion."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "partita.reference.mid",
+        "sha256": "f844ade25a2b2f8dbf63b2de8870750638469320441515159e9a15b3a14301b2",
+        "edition": "OpenScore Transcriptions, MuseScore #41175867, Studio 4.7.8 export of the corrected edition on two independent harpsichord channels",
+        "source": "https://musescore.com/openscore-transcriptions/scores/41175867",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "typesetter": "OpenScore Transcriptions",
+        "tickRange": [
+          406320,
+          475440
+        ],
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 24,
+        "attacks": 840,
+        "realizedOrnamentAttacks": 4
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv826-rondeau",
+      "movementId": "rondeau",
+      "kind": "rondeau",
+      "title": "Rondeau",
+      "key": "C minor",
+      "availability": "playable",
+      "voices": [
+        {
+          "name": "Upper",
+          "ids": [
+            "1",
+            "2"
+          ]
+        },
+        {
+          "name": "Lower",
+          "ids": [
+            "5"
+          ]
+        }
+      ],
+      "score": {
+        "file": "partita.mxl",
+        "sha256": "5b3302f5f0c4e21f925eb0686d31759b10bb67a2e33ccd91fc5224127ab672d3",
+        "edition": "OpenScore Transcriptions, MuseScore #41175867, checked against the first edition and Becker, BGA III",
+        "source": "https://musescore.com/openscore-transcriptions/scores/41175867",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "measureRange": [
+          175,
+          287
+        ],
+        "upstream": "https://musescore.com/openscore-transcriptions/scores/41175867",
+        "licenseNotes": "The listing recorded CC0 1.0 on 2026-12-14. The project and MusicXML carry the CC0 1.0 waiver. This adaptation restores printed pitches, ties and local repeats.",
+        "editionNotes": "Follow the 1731 final barline and play the 112 written bars once. Becker ends with repeat dots. Take the D5 grace in m. 85 from C5.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "studio-41175867.mscz",
+              "sha256": "ec3fef3dffa9d58d52c85ac2ebf4e6b5b7f09f56c30c1c85cca57e4365c86f65",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            },
+            {
+              "file": "studio-41175867.mxl",
+              "sha256": "f4b400e9f958f2affeb5a131081fbd302c14fc532d6b546d6c2b027a2206d673",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            },
+            {
+              "file": "studio-41175867.mid",
+              "sha256": "f4bfef1e159187f1b72d2a38caa49ab7c18185638c1db11454b2fe67136447a1",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            },
+            {
+              "file": "partita.mscz",
+              "sha256": "890ab57a29a454c7cd610d26e8e2e5d791f711f27b40ec38bff864a1c03ae459",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            },
+            {
+              "file": "partita-studio.mxl",
+              "sha256": "62459ccdcf1931afb92c0e4ea7b649060318d2171ee13e49613856fabe518713",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            },
+            {
+              "file": "partita-studio.mid",
+              "sha256": "608e0f1cbd2e3c2eb4bce6677973297fde95e12bfaf58b3334b37868efdd0d06",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            },
+            {
+              "file": "routed.mscz",
+              "sha256": "f74bfb80b00d01a03e967b12ca53d9bb71d1d96638a5e50a944261df17aac58d",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-partita.mjs",
+            "sha256": "9bad6d78ef3dec5b6ca90c3b62de137a6846d3a2dca6d26b557aaf6638879327"
+          },
+          "steps": [
+            "Keep the CC0 MuseScore 3.6.2 source and both Studio 4.7.7 exports. The Studio 4.7.8 control MIDI is byte-identical.",
+            "Run node prepare-partita.mjs to restore the printed pitches, ties and local repeats in partita.mscz. For MIDI verification only, routed.mscz assigns each note to one of two harpsichord channels.",
+            "Export partita.mscz to compressed MusicXML and MIDI and routed.mscz to MIDI in Studio 4.7.8 (f40e076), fresh profile, default repeats. Keep the four-track routed MIDI unchanged.",
+            "From the locked two-staff export, prepare-partita.mjs identifies BWV 826 and specifies the native grace, trill and mordent settings. Slice the score before repeat expansion."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "partita.reference.mid",
+        "sha256": "f844ade25a2b2f8dbf63b2de8870750638469320441515159e9a15b3a14301b2",
+        "edition": "OpenScore Transcriptions, MuseScore #41175867, Studio 4.7.8 export of the corrected edition on two independent harpsichord channels",
+        "source": "https://musescore.com/openscore-transcriptions/scores/41175867",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "typesetter": "OpenScore Transcriptions",
+        "tickRange": [
+          475440,
+          556080
+        ],
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 112,
+        "attacks": 781,
+        "graceNotes": 1,
+        "shiftedMidiAttacks": [
+          {
+            "scoreTick": 6048,
+            "midiTick": 60599,
+            "midiPitch": 72
+          }
+        ],
+        "midiOnlyAttacks": [
+          {
+            "tick": 60480,
+            "midiPitch": 74
+          }
+        ],
+        "realizedOrnamentAttacks": 2
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv826-capriccio",
+      "movementId": "capriccio",
+      "kind": "capriccio",
+      "title": "Capriccio",
+      "key": "C minor",
+      "availability": "playable",
+      "voices": [
+        {
+          "name": "Upper",
+          "ids": [
+            "1",
+            "2",
+            "3"
+          ]
+        },
+        {
+          "name": "Lower",
+          "ids": [
+            "5",
+            "6"
+          ]
+        }
+      ],
+      "score": {
+        "file": "partita.mxl",
+        "sha256": "5b3302f5f0c4e21f925eb0686d31759b10bb67a2e33ccd91fc5224127ab672d3",
+        "edition": "OpenScore Transcriptions, MuseScore #41175867, checked against the first edition and Becker, BGA III",
+        "source": "https://musescore.com/openscore-transcriptions/scores/41175867",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "measureRange": [
+          287,
+          383
+        ],
+        "upstream": "https://musescore.com/openscore-transcriptions/scores/41175867",
+        "licenseNotes": "The listing recorded CC0 1.0 on 2026-12-14. The project and MusicXML carry the CC0 1.0 waiver. This adaptation restores printed pitches, ties and local repeats.",
+        "editionNotes": "Take both 48-bar reprises twice. Preserve overlapping E-flat3 notes and the inherited quarter = 120.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "studio-41175867.mscz",
+              "sha256": "ec3fef3dffa9d58d52c85ac2ebf4e6b5b7f09f56c30c1c85cca57e4365c86f65",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            },
+            {
+              "file": "studio-41175867.mxl",
+              "sha256": "f4b400e9f958f2affeb5a131081fbd302c14fc532d6b546d6c2b027a2206d673",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            },
+            {
+              "file": "studio-41175867.mid",
+              "sha256": "f4bfef1e159187f1b72d2a38caa49ab7c18185638c1db11454b2fe67136447a1",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            },
+            {
+              "file": "partita.mscz",
+              "sha256": "890ab57a29a454c7cd610d26e8e2e5d791f711f27b40ec38bff864a1c03ae459",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            },
+            {
+              "file": "partita-studio.mxl",
+              "sha256": "62459ccdcf1931afb92c0e4ea7b649060318d2171ee13e49613856fabe518713",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            },
+            {
+              "file": "partita-studio.mid",
+              "sha256": "608e0f1cbd2e3c2eb4bce6677973297fde95e12bfaf58b3334b37868efdd0d06",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            },
+            {
+              "file": "routed.mscz",
+              "sha256": "f74bfb80b00d01a03e967b12ca53d9bb71d1d96638a5e50a944261df17aac58d",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41175867"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-partita.mjs",
+            "sha256": "9bad6d78ef3dec5b6ca90c3b62de137a6846d3a2dca6d26b557aaf6638879327"
+          },
+          "steps": [
+            "Keep the CC0 MuseScore 3.6.2 source and both Studio 4.7.7 exports. The Studio 4.7.8 control MIDI is byte-identical.",
+            "Run node prepare-partita.mjs to restore the printed pitches, ties and local repeats in partita.mscz. For MIDI verification only, routed.mscz assigns each note to one of two harpsichord channels.",
+            "Export partita.mscz to compressed MusicXML and MIDI and routed.mscz to MIDI in Studio 4.7.8 (f40e076), fresh profile, default repeats. Keep the four-track routed MIDI unchanged.",
+            "From the locked two-staff export, prepare-partita.mjs identifies BWV 826 and specifies the native grace, trill and mordent settings. Slice the score before repeat expansion."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "partita.reference.mid",
+        "sha256": "f844ade25a2b2f8dbf63b2de8870750638469320441515159e9a15b3a14301b2",
+        "edition": "OpenScore Transcriptions, MuseScore #41175867, Studio 4.7.8 export of the corrected edition on two independent harpsichord channels",
+        "source": "https://musescore.com/openscore-transcriptions/scores/41175867",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "typesetter": "OpenScore Transcriptions",
+        "tickRange": [
+          556080,
+          740400
+        ],
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 96,
+        "attacks": 2376,
+        "shiftedMidiAttacks": [
+          {
+            "scoreTick": 4464,
+            "midiTick": 44700,
+            "midiPitch": 44
+          },
+          {
+            "scoreTick": 9072,
+            "midiTick": 90780,
+            "midiPitch": 44
+          }
+        ],
+        "realizedOrnamentAttacks": 6
+      },
+      "verification": {
+        "tier": 1
+      }
+    }
+  ]
+}
