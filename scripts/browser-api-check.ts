@@ -103,7 +103,7 @@ function checkConsumerImport(packageRoot: string): Record<string, string> {
     const instrument: Instrument = "harpsichord";
     const options: PlayOptions = {
       movement: "fugue", voice: "Bass", muted, onNote, pan, startSeconds: 0.125, tempoRate: 1.5, transpose: 5,
-      temperament, a4: 432.25, instrument,
+      temperament, a4: 432.25, instrument, ornaments: true,
     };
     const playback: Promise<MixedPlayback> = play("bwv846", options);
     void playback.then(handle => { handle.position(); handle.stop(); });
@@ -198,7 +198,7 @@ async function checkRenderedPanLevels(page: Page): Promise<void> {
 }
 
 async function checkRenderedInstruments(page: Page): Promise<void> {
-  const { triangle, harpsichord } = await page.evaluate(async () => {
+  const { triangle, harpsichord, presets } = await page.evaluate(async () => {
     const url = new URL("./dist/src/oscillator-player.js", location.href).href;
     const { playPerformance } = await import(url) as typeof import("../src/oscillator-player.js");
     const sampleRate = 48_000;
@@ -246,8 +246,22 @@ async function checkRenderedInstruments(page: Page): Promise<void> {
       }
     }
 
-    return { triangle: await render("triangle"), harpsichord: await render("harpsichord") };
+    const presets = {
+      piano: await render("piano"), organ: await render("organ"),
+      violin: await render("violin"), cello: await render("cello"), flute: await render("flute"),
+    };
+    return { triangle: await render("triangle"), harpsichord: await render("harpsichord"), presets };
   });
+  for (const [name, { earlyLevel, afterRelease }] of Object.entries(presets)) {
+    assert.ok(earlyLevel > 0.003, `${name} should render an audible attack`);
+    assert.ok(afterRelease < 1e-6, `${name} must finish at the scheduled release`);
+  }
+  const { piano, organ, violin, cello, flute } = presets;
+  assert.ok(piano.lateToEarly < 0.85, "The piano should decay during the held note");
+  assert.ok(Math.abs(organ.lateToEarly - 1) < 0.03, "The organ should sustain the held note");
+  assert.ok(violin.lateHighPartialShare > cello.lateHighPartialShare, "The violin should retain brighter upper partials");
+  assert.ok(cello.secondHarmonic > violin.secondHarmonic, "The cello should emphasize the second harmonic");
+  assert.ok(flute.lateHighPartialShare < 0.025, "The flute should sustain a near-pure tone");
   assert.ok(triangle.earlyLevel > 0.003 && harpsichord.earlyLevel > 0.003, "Both instruments must render an audible attack");
   assert.ok(triangle.secondHarmonic < 0.02, "Triangle should retain its odd-harmonic spectrum");
   assert.ok(harpsichord.secondHarmonic > 0.1, "The synthesized pluck should add a distinct second harmonic");
@@ -631,7 +645,7 @@ export async function checkBrowserApi(browser: Browser, address: string, package
               await expectRangeError(() => play("bwv846", { ...options, transpose }));
             }
             await expectRangeError(() => play("bwv846", { ...options, temperament: "meantone" }));
-            await expectRangeError(() => play("bwv846", { ...options, instrument: "piano" }));
+            await expectRangeError(() => play("bwv846", { ...options, instrument: "unknown" }));
             for (const a4 of [379.99, 500.01, Infinity, "415"]) {
               await expectRangeError(() => play("bwv846", { ...options, a4 }));
             }

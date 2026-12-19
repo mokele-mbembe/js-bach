@@ -3,7 +3,7 @@ A verified, music-aware compiler and JavaScript runtime for the works of J.S. Ba
 
 [Listen online](https://mokele-mbembe.github.io/js-bach/)
 
-The `@mokele-mbembe/js-bach` 0.8.1 npm preview catalogues **108 works** in **14 collections**. Of **317 listed movements**, **234 are playable**, including **233 Tier 1** and one Tier 3 preview. The remaining **83 movements** are pending verification. Compact scores use the frozen Schema v1. [Schema v1 specification](docs/compact-score-ir.md) · [Stage 1 benchmark](docs/schema-v1-baseline.md)
+The `@mokele-mbembe/js-bach` 0.9.0 npm preview catalogues **108 works** in **14 collections**. Of **317 listed movements**, **234 are playable**, including **233 Tier 1** and one Tier 3 preview. The remaining **83 movements** are pending verification. Compact scores use the frozen Schema v1. [Schema v1 specification](docs/compact-score-ir.md) · [Stage 1 benchmark](docs/schema-v1-baseline.md)
 
 With `@mokele-mbembe/js-bach@preview` installed in your browser app, attach the B–A–C–H motif to a button.
 
@@ -52,7 +52,7 @@ Append a query to the player address to open a playable movement directly.
 
 In BWV 846–849 and BWV 855, choose **Fugue → All voices** to see the parts together or choose a solo. Notes brighten while they sound. The mixer groups large ensembles into collapsible sections and **Reset mixer** unmutes and centres all channels. In BWV 846–848, the dashed markers identify the opening subject and answer entrances. [Ebenezer Prout's analysis, Fugues 1–3](https://waltercosand.com/CosandScores/Composers%20L-P/Composers_P/Prout%2C%20Ebenezer/Prout-Analysis_of_Bach%27s_48_Fugues.pdf)
 
-The player follows written repeats and numbered alternate endings, and resolves machine-readable D.C. and D.S. instructions with Fine and Coda. Playback and reference-MIDI checks use the same performed measure sequence. At a jump, a tie continues when the next performed measure supplies its matching continuation. A tie stop whose start was skipped sounds as a new note. Playback uses the selected score's tempo and plays the main written notes at ornaments. The Score IR preserves grace notes as zero-duration events, which the demo skips during playback. [Performance conversion](src/performance.ts) · [Navigation](src/score-navigation.ts) · [Web Audio scheduler](src/oscillator-player.ts)
+The player follows written repeats and numbered alternate endings, and resolves machine-readable D.C. and D.S. instructions with Fine and Coda. Playback and reference-MIDI checks use the same performed measure sequence. At a jump, a tie continues when the next performed measure supplies its matching continuation. A tie stop whose start was skipped sounds as a new note. The default performance uses written principal notes and the score's tempo. The player also offers [optional ornament playback](docs/npm-preview.md#ornament-playback). [Performance conversion](src/performance.ts) · [Navigation](src/score-navigation.ts) · [Web Audio scheduler](src/oscillator-player.ts)
 
 The player loads the catalogue and selects the BWV 846 prelude by default. It requests one compact score at a time, cancels an unfinished download on selection changes, and keeps completed movements available for return visits. The default solo view defers the piano roll until **Show score and mixer** and loads loop logic on the first marker. Run `npm run build:analysis` and then `npm run demo:serve -- --analysis` to see the analysis panels for movements with published research data.
 
@@ -114,13 +114,15 @@ Use **Tempo** and **Transpose** in the demo to change the speed and sounding pit
 
 Use the **Temperament** and **Concert pitch (A4)** controls to compare twelve-tone equal temperament, Werckmeister III, Kirnberger III, and Vallotti. Equal temperament at A4 = 440 Hz is the default. [Historical temperaments](docs/npm-preview.md#historical-temperaments)
 
-Choose **Harpsichord** in the demo or pass `instrument: "harpsichord"` to `play()` for zero-sample plucked-string synthesis. The pluck softens as it rings and low notes ring longer than high notes. The triangle wave remains the default. [Instruments](docs/npm-preview.md#instruments)
+Open `?work=bwv988&movement=aria` and choose **Harpsichord**. Loop the first six seconds and switch **Ornaments** between **Main notes only** and **Play ornaments**. Listen for A5–G5–A5 in bar 1 and the G5 and E5 grace notes in bar 2. The note count shows the additional attacks in the selected movement or solo. The piano roll follows the selected performance.
+
+Choose **Triangle** (default), **Harpsichord**, **Piano**, **Organ**, **Violin**, **Cello** or **Flute**. All seven sounds use offline synthesis. Use the channel mixer to assign a different instrument to each voice. **Pause** keeps your place while you change sounds or ornament settings. **Resume** continues there and **Stop** rewinds. [Instruments](docs/npm-preview.md#instruments)
 
 ## Pack the npm preview
 
 Run `npm run pack:preview` to build the tarball in `dist/npm/`. It includes the compact corpus, player, and per-movement licensing. Run `npm run pack:source:built` to create the corresponding source and original score archive in `dist/source/`, then run `npm run verify:source:built` to reproduce the package from that archive. After installation, run `npm exec --offline -- js-bach`. [Installed preview guide](docs/npm-preview.md)
 
-The `0.8.1` package's `CORRESPONDING-SOURCE.md` points to the archive on the immutable `v0.8.1` GitHub Release. Publish the verified archive from the exact `main` commit and confirm its public download before publishing to npm. [js-bach-0.8.1-source.tar.gz](https://github.com/mokele-mbembe/js-bach/releases/download/v0.8.1/js-bach-0.8.1-source.tar.gz)
+The `0.9.0` package's `CORRESPONDING-SOURCE.md` points to the archive on the immutable `v0.9.0` GitHub Release. Publish the verified archive from the exact `main` commit and confirm its public download before publishing to npm. [js-bach-0.9.0-source.tar.gz](https://github.com/mokele-mbembe/js-bach/releases/download/v0.9.0/js-bach-0.9.0-source.tar.gz)
 
 ### Release a preview on npm
 

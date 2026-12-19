@@ -1,9 +1,16 @@
-import { scoreStaffRoles, soundingNotes, type NoteEvent, type ScoreIR } from "./score-ir.js";
+import { scoreStaffRoles, soundingNotes, type MeasureIR, type NoteEvent, type ScoreIR } from "./score-ir.js";
+import { ornamentRenderer } from "./ornaments.js";
+import { maxExpandedEvents } from "./score-navigation.js";
 import { expandWrittenRepeats } from "./score-repeats.js";
 import { soleInstrumentsByPart, tieKey, tieStartVoice } from "./score-ties.js";
 import type { Voice } from "./playback-asset.js";
 
 export { soloVoice } from "./playback-asset.js";
+
+export interface PerformanceOptions {
+  /** Interpret written grace notes and ornaments. Off by default for score verification. */
+  ornaments?: boolean;
+}
 
 export interface PerformanceNote {
   startSeconds: number;
@@ -25,6 +32,8 @@ export interface Performance {
 interface NoteSpan extends Pick<PerformanceNote, "midiPitch" | "voice" | "partId" | "staff" | "voiceId"> {
   startTick: number;
   endTick: number;
+  principal: NoteEvent;
+  bar: MeasureIR;
 }
 
 export type ResolveVoice = (measure: string, scoreVoice: string, note: Readonly<NoteEvent>) => string | undefined;
@@ -93,14 +102,15 @@ function checkWrittenTimeline({ ticksPerQuarter, measures, tempoChanges, partId,
 
 function joinTies(score: ScoreIR, resolveVoice?: ResolveVoice, staffRoles?: ReturnType<typeof scoreStaffRoles>): NoteSpan[] {
   const segments = Array.from(soundingNotes(score), ({ measure, note, pitch }) =>
-    ({ note, measure: measure.number, startTick: measure.startTick + note.offsetTicks, pitch }))
+    ({ note, bar: measure, startTick: measure.startTick + note.offsetTicks, pitch }))
     .filter(({ note }) => !note.grace).sort((a, b) => a.startTick - b.startTick);
 
   const spans: NoteSpan[] = [];
   const pending = new Map<string, Map<string, NoteSpan>>();
   const soleInstruments = soleInstrumentsByPart(score.parts);
 
-  for (const { note, startTick, measure, pitch: soundingPitch } of segments) {
+  for (const { note, startTick, bar, pitch: soundingPitch } of segments) {
+    const measure = bar.number;
     const { durationTicks, pitch, voice, partId, tieStart, tieStop } = note;
     const scope = partId ?? score.partId;
     const instrumentId = note.instrumentId ?? soleInstruments.get(scope);
@@ -124,7 +134,7 @@ function joinTies(score: ScoreIR, resolveVoice?: ResolveVoice, staffRoles?: Retu
       previous.endTick = endTick;
       span = previous;
     } else {
-      span = { startTick, endTick, midiPitch: soundingPitch, voice,
+      span = { startTick, endTick, bar, principal: note, midiPitch: soundingPitch, voice,
         ...(score.staffRoles ? { partId: scope, staff: note.staff } : partId !== undefined && { partId }),
         ...(voiceId !== undefined && { voiceId }) };
       spans.push(span);
@@ -196,7 +206,8 @@ function staffMixer(score: ScoreIR, roles: ReturnType<typeof scoreStaffRoles>) {
     .filter(({ partId }) => partId === id).sort((a, b) => (a.staff ?? 0) - (b.staff ?? 0))) };
 }
 
-export function toPerformance(writtenScore: ScoreIR, resolveVoice?: ResolveVoice): Performance {
+export function toPerformance(writtenScore: ScoreIR, resolveVoice?: ResolveVoice, options?: PerformanceOptions): Performance {
+  if (options?.ornaments !== undefined && typeof options.ornaments !== "boolean") throw new TypeError("ornaments must be a boolean.");
   checkWrittenTimeline(writtenScore);
   const staffRoles = writtenScore.staffRoles && scoreStaffRoles(writtenScore);
   if (staffRoles && resolveVoice) throw new RangeError("Manual voice mappings are unsupported on staff-role scores");
@@ -206,12 +217,19 @@ export function toPerformance(writtenScore: ScoreIR, resolveVoice?: ResolveVoice
   const lastMeasure = score.measures.at(-1);
   const durationSeconds = lastMeasure ? secondsAt(lastMeasure.startTick + lastMeasure.durationTicks) : 0;
   if (!Number.isFinite(durationSeconds)) throw new RangeError("Playback duration is not finite");
-  const notes = joinTies(score, mixer?.resolveVoice ?? resolveVoice, staffRoles).map(({ startTick, endTick, ...note }) => {
+  const render = options?.ornaments && ornamentRenderer(writtenScore, score, secondsAt);
+  const notes: PerformanceNote[] = [];
+  for (const { startTick, endTick, bar, principal, ...note } of joinTies(score, mixer?.resolveVoice ?? resolveVoice, staffRoles)) {
     const startSeconds = secondsAt(startTick);
     const endSeconds = secondsAt(endTick);
     if (endSeconds <= startSeconds) throw new RangeError(`Playback note has no duration at tick ${startTick}`);
-    return { ...note, startSeconds, endSeconds };
-  });
+    const played = { ...note, startSeconds, endSeconds };
+    if (render) {
+      render(bar, principal, played, notes);
+      if (notes.length > maxExpandedEvents) throw new RangeError("Too many ornamented playback events");
+    } else notes.push(played);
+  }
+  if (render) notes.sort((a, b) => a.startSeconds - b.startSeconds);
   const voices = mixer?.voices() ?? score.parts?.map(({ id, name }) => Object.freeze({ id, name: name ?? id, partId: id }));
   return { notes, durationSeconds, ...(voices && { voices: Object.freeze(voices) }) };
 }

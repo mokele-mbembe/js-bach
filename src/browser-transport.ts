@@ -1,8 +1,8 @@
 import {
-  playPerformance, validateVoicePan, type Playback, type MixedPlayback, type ScheduledNote,
+  playPerformance, validateInstrument, validateVoicePan, type Instrument, type Playback, type MixedPlayback, type ScheduledNote,
   type PlayOptions as SchedulerOptions,
 } from "./oscillator-player.js";
-import type { Performance } from "./performance.js";
+import type { Performance, PerformanceOptions } from "./performance.js";
 import { describeVoices, soloMusicalVoice, type Voice } from "./playback-asset.js";
 import type { VoiceGroup } from "./score-voices.js";
 
@@ -15,13 +15,15 @@ const signaturePerformance: Performance = {
   })),
 };
 
-export interface PlayOptions extends Pick<SchedulerOptions, "tempoRate" | "transpose" | "temperament" | "a4" | "instrument"> {
+export interface PlayOptions extends PerformanceOptions, Pick<SchedulerOptions, "tempoRate" | "transpose" | "temperament" | "a4" | "instrument"> {
   /** A solo voice by its name or ID, such as "Alto" or "alto". Defaults to all voices. */
   voice?: string;
   /** Voice names or IDs to mute from the start. During a solo, only the selected voice is available. */
   muted?: readonly string[];
   /** Initial stereo positions from -1 to 1 by voice name or ID. During a solo, only that voice is available. */
   pan?: Readonly<Record<string, number>>;
+  /** Override instrument by voice name or ID. During a solo, only that voice is available. */
+  voiceInstruments?: Readonly<Record<string, Instrument>>;
   /** Start on the full movement timeline. Omit for the usual solo playback starting at its first entrance. */
   startSeconds?: number;
   /**
@@ -35,7 +37,7 @@ export interface PlayOptions extends Pick<SchedulerOptions, "tempoRate" | "trans
 export interface MovementPlayback {
   readonly id: string;
   readonly voices?: VoiceGroup[];
-  compile(): Performance | Promise<Performance>;
+  compile(options?: PerformanceOptions): Performance | Promise<Performance>;
 }
 
 export async function getMovementVoices(asset: MovementPlayback): Promise<readonly Voice[]> {
@@ -143,12 +145,12 @@ export function createPlaybackSession() {
   }
 
   function playMovement(load: (signal: AbortSignal) => MovementPlayback | Promise<MovementPlayback>, {
-    voice, muted = [], pan = {}, startSeconds, tempoRate, transpose, temperament, a4, instrument, onNote,
+    voice, muted = [], pan = {}, voiceInstruments = {}, startSeconds, tempoRate, transpose, temperament, a4, instrument, ornaments, onNote,
   }: PlayOptions = {}): Promise<MixedPlayback> {
     return startPlayback(async (signal) => {
       const asset = await load(signal);
       signal.throwIfAborted();
-      const fullPerformance = await asset.compile();
+      const fullPerformance = await asset.compile({ ornaments });
       signal.throwIfAborted();
       const voices = fullPerformance.voices ?? describeVoices(asset.voices).voices;
       function voiceId(label: string, available: readonly Voice[]): string {
@@ -168,12 +170,17 @@ export function createPlaybackSession() {
         validateVoicePan(value);
         return [voiceId(name, available), value];
       }));
+      const instrumentsById = Object.fromEntries(Object.entries(voiceInstruments).map(([name, value]) => {
+        validateInstrument(value);
+        return [voiceId(name, available), value];
+      }));
       const performance = soloId === undefined ? fullPerformance
         : soloMusicalVoice(fullPerformance, soloId, startSeconds === undefined ? "solo" : "movement");
 
       const options = {
         muted: mutedIds,
         pan: panById,
+        voiceInstruments: instrumentsById,
         startSeconds,
         tempoRate,
         transpose,

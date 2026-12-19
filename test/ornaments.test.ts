@@ -1,0 +1,97 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { movements, readMovementScore } from "../scripts/corpus.js";
+import { decodeScoreIR, encodeScoreIR } from "../src/compact-score.js";
+import { toPerformance } from "../src/performance.js";
+import type { MeasureIR, NoteEvent, NotationMark, ScoreIR, WrittenPitch } from "../src/score-ir.js";
+
+const ornament = (kind: string, attributes: Record<string, string> = {}, text = ""): NotationMark =>
+  ({ kind, attributes, text, source: "ornaments" });
+const tone = (step: WrittenPitch["step"], extra: Partial<NoteEvent> = {}): NoteEvent => ({
+  kind: "note", pitch: { step, octave: 4, alter: 0 }, offsetTicks: 0, durationTicks: 480,
+  voice: "1", staff: 1, tieStart: false, tieStop: false, notations: [], ...extra,
+});
+const grace = (step: WrittenPitch["step"], attributes: Record<string, string> = {}) =>
+  tone(step, { durationTicks: 0, grace: { attributes } });
+const score = (...bars: (Partial<MeasureIR> & Pick<MeasureIR, "events">)[]): ScoreIR => ({
+  partId: "P1", ticksPerQuarter: 480, tempoChanges: [{ tick: 0, beatsPerMinute: 60 }],
+  measures: bars.map((bar, i) => ({ number: String(i + 1), startTick: 480 * i, durationTicks: 480, ...bar })),
+});
+const play = (s: ScoreIR) => toPerformance(s, undefined, { ornaments: true });
+
+test("both compact Goldberg Arias play the opening mordent and on-beat graces at their own tempi", () => {
+  for (const id of ["bwv988-aria", "bwv988-aria-da-capo"]) {
+    const movement = movements.find(m => m.id === id)!;
+    const decoded = decodeScoreIR(encodeScoreIR(readMovementScore(movement)));
+    const original = structuredClone(decoded);
+    const plain = toPerformance(decoded);
+    const decorated = play(decoded);
+    assert.deepEqual(toPerformance(decoded, undefined, { ornaments: false }), plain);
+    assert.deepEqual(decoded, original);
+    assert.equal(decorated.durationSeconds, plain.durationSeconds);
+    assert.equal(plain.notes.length, 798);
+    const quarter = 60 / decoded.tempoChanges[0].beatsPerMinute;
+    const top = decorated.notes.filter(n => n.voice === "1");
+    assert.deepEqual(top.slice(0, 11).map(n => n.midiPitch), [79, 79, 81, 79, 81, 83, 81, 79, 78, 76, 74]);
+    for (const [i, beat] of [[7, 3.5], [8, 3.75], [9, 4], [10, 4.5]]) {
+      assert.ok(Math.abs(top[i].startSeconds - quarter * beat) < 1e-8);
+    }
+    // The turn in m. 6 ends on F sharp.
+    const at = (beat: number, length: number) => top.filter(n => n.startSeconds >= beat * quarter - 1e-8 &&
+      n.startSeconds < (beat + length) * quarter - 1e-8).map(n => n.midiPitch);
+    assert.deepEqual(at(17.5, 0.5), [79, 78, 76, 78]);
+    assert.ok(decorated.notes.length > plain.notes.length);
+  }
+});
+
+test("accidentals, key signatures, transposition and repeat visits determine the sounding neighbour", () => {
+  const trill = ornament("trill-mark");
+  const s = score(
+    { attributeChanges: [{ offsetTicks: 0, keys: [{ fifths: 1 }], transposes: [{ chromatic: -2 }] }], events: [] },
+    { repeatStart: true, events: [tone("E", { notations: [trill, trill] })] },
+    { repeatEnd: 2, attributeChanges: [{ offsetTicks: 0, keys: [{ fifths: 0 }] }],
+      events: [tone("E", { notations: [trill] })] },
+    { events: [tone("E", { notations: [trill, ornament("accidental-mark", { placement: "above" }, "sharp")] })] },
+  );
+  const { notes, durationSeconds } = play(s);
+  assert.equal(durationSeconds, 6);
+  for (const [i, neighbour] of [64, 63, 64, 63, 64].entries()) {
+    const row = notes.filter(n => n.startSeconds >= i + 1 && n.startSeconds < i + 2);
+    assert.equal(row.length, 14);
+    assert.ok(row.every((n, j) => n.midiPitch === (j % 2 ? 62 : neighbour) && n.endSeconds === (row[j + 1]?.startSeconds ?? i + 2)));
+  }
+});
+
+test("a leading D sharp informs the mordent, and a tie extends the final principal without a second attack", () => {
+  const d = { ...grace("D"), pitch: { step: "D" as const, octave: 4, alter: 1 } };
+  const s = score({ events: [d, tone("E", { tieStart: true, notations: [ornament("mordent")] })] },
+    { events: [tone("E", { tieStop: true })] });
+  const notes = toPerformance(s, () => "alto", { ornaments: true }).notes;
+  assert.deepEqual(notes.map(n => n.midiPitch), [63, 64, 63, 64]);
+  assert.equal(notes[0].endSeconds, 0.5);
+  assert.equal(notes.at(-1)?.endSeconds, 2);
+  assert.ok(notes.every(n => n.voiceId === "alto"));
+});
+
+test("explicit cross-bar grace chords borrow from the linked side, even with a tempo change", () => {
+  const s = score({
+    events: [tone("C"), { ...grace("D", { "steal-time-following": "25" }), offsetTicks: 480 },
+      { ...grace("F"), offsetTicks: 480, chord: true }],
+    graceGroups: [{ eventIndices: [1, 2], anchorEvent: 2, anchorMeasureOffset: 1 }],
+  }, {
+    events: [grace("A", { "steal-time-previous": "20" }), { ...grace("G"), chord: true }, tone("E")],
+    graceGroups: [{ eventIndices: [0, 1], anchorEvent: 0, anchorMeasureOffset: -1 }],
+  });
+  s.tempoChanges.push({ tick: 480, beatsPerMinute: 120 });
+  const rendered = play(decodeScoreIR(encodeScoreIR(s)));
+  assert.deepEqual(rendered.notes.map(n => [n.midiPitch, n.startSeconds, n.endSeconds]), [
+    [60, 0, 0.8], [69, 0.8, 1], [67, 0.8, 1], [62, 1, 1.125], [65, 1, 1.125], [64, 1.125, 1.5],
+  ]);
+});
+
+test("unanchored graces stay silent and unsupported signs preserve the principal", () => {
+  const s = score({ events: [grace("D"), tone("G", { voice: "2", notations: [ornament("wavy-line")] })] });
+  assert.deepEqual(play(s), toPerformance(s));
+  const slide = score({ events: [grace("E"), grace("F"), tone("G", { notations: [ornament("schleifer")] })] });
+  assert.deepEqual(play(slide).notes.map(n => n.midiPitch), [64, 65, 67]);
+});

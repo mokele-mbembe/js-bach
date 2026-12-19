@@ -1,4 +1,4 @@
-import { toPerformance, type Performance, type ResolveVoice } from "./performance.js";
+import { toPerformance, type Performance, type PerformanceOptions, type ResolveVoice } from "./performance.js";
 import { describeVoices } from "./playback-asset.js";
 import { midiPitch, type ScoreIR } from "./score-ir.js";
 
@@ -106,6 +106,6 @@ export function resolveVoiceForMovement(
 }
 
 /** Compiles a written score using the verified voice mappings from its movement manifest. */
-export function performanceForMovement(score: ScoreIR, mapping: MovementVoiceMapping): Performance {
-  return toPerformance(score, resolveVoiceForMovement(score, mapping));
+export function performanceForMovement(score: ScoreIR, mapping: MovementVoiceMapping, options?: PerformanceOptions): Performance {
+  return toPerformance(score, resolveVoiceForMovement(score, mapping), options);
 }

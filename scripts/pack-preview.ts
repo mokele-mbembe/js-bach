@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildSync, transformSync } from "esbuild";
 import { compactExports, compactRuntimeFiles, readCompactCorpus, readCompactFile, verifyOriginalScores } from "./compact-package.js";
 import { works } from "./corpus.js";
 import { demoAssets, withDemoSourceLinks } from "./demo-assets.js";
@@ -61,7 +62,27 @@ try {
   const runtime = new Set([cliEntry, "dist/scripts/demo-assets.js", "dist/scripts/corpus-output.js",
     "LICENSE", ...Object.values(demoAssets), ...compactRuntimeFiles]);
   for (const file of runtime) {
+    if (file === demoAssets["/demo/main.js"]) {
+      // Inline the scheduler only in the CLI demo. Preserve lazy imports and
+      // the shared playback-asset module at their existing browser URLs.
+      const bundle = buildSync({
+        absWorkingDir: dirname(fileURLToPath(new URL(file, projectRoot))),
+        entryPoints: [basename(file)],
+        external: ["./*.js", "../src/compact-performance.js", "../src/playback-asset.js"],
+        format: "esm", target: "es2022", bundle: true, minify: true, write: false,
+      });
+      write(file, bundle.outputFiles[0].contents);
+      continue;
+    }
     const data = readFileSync(new URL(file, projectRoot));
+    if (file === "dist/src/ornaments.js") {
+      write(file, transformSync(data, { format: "esm", target: "es2022", minify: true }).code);
+      continue;
+    }
+    if (file === demoAssets["/demo.css"]) {
+      write(file, transformSync(data, { loader: "css", minify: true }).code);
+      continue;
+    }
     write(file, file === "demo/index.html" ? withDemoSourceLinks(data.toString("utf8"), sourceArchiveURL) : data,
       file === cliEntry ? 0o755 : 0o644);
   }

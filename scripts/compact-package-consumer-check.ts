@@ -613,6 +613,13 @@ function checkInstalledApi(directory: string) {
     assert.deepEqual(voices.map(({ id }) => id), ["soprano", "alto", "tenor", "bass"]);
     assert.deepEqual(await root.getVoices(all[1]), voices);
     assert.deepEqual(await legacy.getPerformance("bwv846"), await root.getPerformance(prelude));
+    const { default: aria } = await import(packageName + "/works/bwv988/aria");
+    const written = await root.getPerformance(aria);
+    const ornamented = await root.getPerformance(aria, { ornaments: true });
+    assert.equal(ornamented.durationSeconds, written.durationSeconds);
+    assert.ok(ornamented.notes.length > written.notes.length);
+    assert.deepEqual(await legacy.getPerformance("bwv988", { movement: "aria", ornaments: true }), ornamented);
+    assert.deepEqual(await legacy.getPerformance("bwv988", { movement: "aria" }), written);
     const { default: concerto } = await import(${JSON.stringify(concertoTarget)});
     const concertoVoices = await root.getVoices(concerto);
     assert.equal(concertoVoices.length, 6);
@@ -741,7 +748,7 @@ function checkTypes(directory: string): void {
   writeFileSync(join(directory, "consumer.ts"), `
     import { createPlayer, getPerformance, getVoices, play, signature, stop,
       type AssetLoader, type AssetPlayer, type CompactMovementAsset, type CompactWorkMetadata, type MixedPlayback,
-      type MovementVerification, type PackagedCompactMovementAsset, type PerformanceTimeline, type Playback,
+      type MovementVerification, type PackagedCompactMovementAsset, type PerformanceOptions, type PerformanceTimeline, type Playback,
       type PlayOptions, type Voice } from ${JSON.stringify(packageName)};
     import catalog from ${JSON.stringify(`${packageName}/catalog`)};
     import work from ${JSON.stringify(`${packageName}/works/bwv846`)};
@@ -788,7 +795,12 @@ function checkTypes(directory: string): void {
     const courantePerformance: Promise<PerformanceTimeline> = getPerformance(secondSuiteCourante);
     const variations: CompactWorkMetadata = goldbergWork;
     const goldbergMovements: readonly PackagedCompactMovementAsset[] = goldbergAll;
-    const goldbergPerformance: Promise<PerformanceTimeline> = getPerformance(goldberg);
+    const ornaments: PerformanceOptions = { ornaments: true };
+    const goldbergPerformance: Promise<PerformanceTimeline> = getPerformance(goldberg, ornaments);
+    const aria: library.PerformanceOptions = { movement: "aria", ...ornaments };
+    const libraryPerformance: Promise<PerformanceTimeline> = library.getPerformance("bwv988", aria);
+    // @ts-expect-error Ornament playback is an optional boolean.
+    getPerformance(goldberg, { ornaments: "false" });
     const originalGoldbergPerformance: Promise<PerformanceTimeline> = getPerformance(originalGoldberg);
     const concerto: CompactWorkMetadata = concertoWork;
     const concertoMovements: readonly PackagedCompactMovementAsset[] = concertoAll;
@@ -806,7 +818,7 @@ function checkTypes(directory: string): void {
     const kyrieLicenseNotes: string | undefined = kyrie.metadata.score.licenseNotes;
     const kyriePerformance: Promise<PerformanceTimeline> = getPerformance(kyrie);
     const editionReview: MovementVerification = cello.metadata.verification;
-    const options: PlayOptions = { tempoRate: 1.5, onNote(note) {
+    const options: PlayOptions = { ...ornaments, instrument: "piano", tempoRate: 1.5, onNote(note) {
       const pitch: number = note.midiPitch;
       const partId: string | undefined = note.partId;
       const staff: number | undefined = note.staff;
@@ -815,6 +827,7 @@ function checkTypes(directory: string): void {
     } };
     const loader: AssetLoader = async (id, { signal }) => { signal.throwIfAborted(); return asset; };
     const custom: AssetPlayer = createPlayer({ loadAsset: loader });
+    const loadedPerformance: Promise<PerformanceTimeline> = custom.getPerformance(goldberg.id, ornaments);
     const playback: Promise<MixedPlayback> = play(asset, options);
     const loaded: Promise<MixedPlayback> = custom.play("bwv846-prelude", options);
     const motif: Promise<Playback> = signature();

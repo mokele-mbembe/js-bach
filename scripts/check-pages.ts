@@ -8,7 +8,10 @@ import { chromium, type Page, type Request } from "playwright";
 import { checkPendingWorkMetadata } from "./preview-races.js";
 
 declare global {
-  interface Window { jsBachPagesPitches: number[] }
+  interface Window {
+    jsBachPagesPitches: number[];
+    jsBachPagesFirstWave: OscillatorType;
+  }
 }
 
 const staticRoot = fileURLToPath(new URL("../pages", import.meta.url));
@@ -74,6 +77,7 @@ async function checkPages(url: URL, local: boolean) {
       const start = OscillatorNode.prototype.start;
       OscillatorNode.prototype.start = function (when) {
         start.call(this, when);
+        if (!window.jsBachPagesPitches.length) window.jsBachPagesFirstWave = this.type;
         window.jsBachPagesPitches.push(Math.round(69 + 12 * Math.log2(this.frequency.value / 440)));
       };
     });
@@ -104,6 +108,20 @@ async function checkPages(url: URL, local: boolean) {
     await page.getByText("Fugue", { exact: true }).click();
     await page.locator("#polyphony canvas").waitFor();
     assert.equal(await page.locator("#fugue-entrances li").count(), 4);
+    const instruments = page.locator("#mute-choices select");
+    const channelSettings = () => instruments.evaluateAll((selects: HTMLSelectElement[]) => selects.map(({ value }) => value));
+    assert.deepEqual(await channelSettings(), ["", "", "", ""]);
+    const alto = page.locator('#mute-choices .mixer-channel:has(input[value="alto"]) select');
+    await alto.selectOption("cello");
+    assert.equal(await alto.inputValue(), "cello");
+    assert.equal(await play(page, "Fugue"), 60);
+    assert.equal(await page.evaluate(() => window.jsBachPagesFirstWave), "custom", "The opening alto should use the cello wave");
+    await stop(page);
+    await page.locator("#reset-mixer").click();
+    assert.deepEqual(await channelSettings(), ["", "", "", ""]);
+    await play(page, "Fugue");
+    assert.equal(await page.evaluate(() => window.jsBachPagesFirstWave), "triangle", "Reset should restore the global instrument");
+    await stop(page);
     await page.getByText("Bass", { exact: true }).click();
     assert.equal(await play(page, "Fugue · Bass"), 48, "The BWV 846 fugue bass should begin on MIDI pitch 48");
     await stop(page);
@@ -141,6 +159,54 @@ async function checkPages(url: URL, local: boolean) {
     await stop(page);
     checkCorpus(["catalog.js", "works/bwv1007/gigue.js"]);
     assert.deepEqual(externalRequests, [], "The deep link should only request local assets");
+
+    corpusRequests.length = 0;
+    await page.goto(new URL("?work=bwv988&movement=aria", url).href);
+    const ornaments = page.locator("#ornaments");
+    assert.equal(await ornaments.inputValue(), "off");
+    await page.locator("#show-score").click();
+    const pan = page.locator("#mute-choices input[type=range]").first();
+    await pan.fill("0.5");
+    await page.locator("#loop-set-a").click();
+    await page.locator("#loop-set-b").waitFor();
+    await page.waitForFunction(() => !document.querySelector<HTMLButtonElement>("#loop-set-b")!.disabled);
+    await page.locator("#seek-position").fill("8");
+    await page.locator("#loop-set-b").click();
+    await page.locator("#loop-toggle").click();
+    await page.locator("#instrument").selectOption("piano");
+    await play(page, "Aria");
+    const position = () => page.locator("#progress").evaluate((progress: HTMLProgressElement) => progress.value);
+    await page.waitForFunction(() => document.querySelector<HTMLProgressElement>("#progress")!.value > 0.15);
+    const before = await position();
+    await ornaments.selectOption("on");
+    assert.match(await page.locator("#ornament-count").innerText(), /^\+\d+ notes$/);
+    assert.ok(await position() >= before);
+    assert.equal(await pan.inputValue(), "0.5");
+    assert.equal(await page.locator("#loop-toggle").getAttribute("aria-pressed"), "true");
+    const pause = page.locator("#pause");
+    await pause.click();
+    const paused = await position();
+    assert.ok(paused >= before);
+    assert.ok(await pause.isDisabled());
+    assert.ok(await page.locator("#stop").isEnabled());
+    assert.equal(await page.locator("#play").innerText(), "Resume");
+    const starts = await page.evaluate(() => window.jsBachPagesPitches.length);
+    await ornaments.selectOption("off");
+    assert.equal(await page.locator("#ornament-count").innerText(), "");
+    await page.locator("#instrument").selectOption("flute");
+    await page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+    assert.equal(await position(), paused, "Changing playback options while paused should keep the playhead still");
+    assert.equal(await page.evaluate(() => window.jsBachPagesPitches.length), starts);
+    assert.equal(await page.locator("#play").innerText(), "Resume");
+    await play(page, "Aria");
+    assert.ok(await position() >= paused, "Resume should continue from the paused position");
+    await page.waitForFunction((start) => document.querySelector<HTMLProgressElement>("#progress")!.value > start, paused);
+    await stop(page);
+    assert.equal(await position(), 0);
+    assert.equal(await page.locator("#play").innerText(), "Play");
+    assert.ok(await pause.isDisabled());
+    checkCorpus(["catalog.js", "works/bwv988/aria.js"]);
+    assert.deepEqual(externalRequests, [], "Changing the performance must use local assets only");
 
     if (local) {
       for (const path of ["corpus/catalog.json", "corpus/bwv846/bwv846-prelude.playback.json"]) {

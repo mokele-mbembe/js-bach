@@ -20,8 +20,8 @@ export const compactExports = {
 
 export const compactRuntimeFiles = [
   "asset-player", "browser-player", "browser-transport", "compact-library", "compact-performance", "compact-score",
-  "compact-score-bytes", "default-player", "oscillator-player", "performance", "playback-asset", "score-ir", "score-navigation", "score-repeats", "score-ties", "score-voices",
-  "work-catalog",
+  "compact-score-bytes", "default-player", "ornaments", "oscillator-player", "performance", "playback-asset", "score-ir",
+  "score-navigation", "score-repeats", "score-ties", "score-voices", "work-catalog",
 ].flatMap((module) => [`dist/src/${module}.js`, `dist/src/${module}.d.ts`]);
 
 export const compactManifestPath = "dist/compact-corpus-manifest.json";
@@ -232,7 +232,7 @@ export function writeCompactModules(
   ].join("\n"));
   write("dist/library.d.ts", [
     'import type { BrowserPlayer } from "./src/browser-player.js";',
-    'export type { BrowserPlayer, Instrument, MovementOptions, PlayOptions, ScheduledNote, PerformanceEvent, PerformanceTimeline, Temperament, Voice } from "./src/browser-player.js";',
+    'export type { BrowserPlayer, Instrument, MovementOptions, PlayOptions, ScheduledNote, PerformanceEvent, PerformanceOptions, PerformanceTimeline, Temperament, Voice } from "./src/browser-player.js";',
     'export type { Playback, MixedPlayback } from "./src/oscillator-player.js";',
     ...["play", "signature", "stop", "getVoices", "getPerformance"].map((name) => `export declare const ${name}: BrowserPlayer["${name}"];`),
     "",

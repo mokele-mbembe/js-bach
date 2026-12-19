@@ -16,18 +16,67 @@ const LEGACY_MAX_VOICES = 5;
 const PURE_FIFTH_CENTS = 1200 * Math.log2(3 / 2);
 const PYTHAGOREAN_COMMA = 12 * PURE_FIFTH_CENTS - 7 * 1200;
 const SYNTONIC_COMMA = 1200 * Math.log2(81 / 80);
-const harpsichordWaves = new WeakMap<BaseAudioContext, PeriodicWave>();
 
-function harpsichordWave(context: BaseAudioContext): PeriodicWave {
-  const cached = harpsichordWaves.get(context);
-  if (cached) return cached;
-  const harmonics = new Float32Array(25);
-  for (let partial = 1; partial < harmonics.length; partial++) {
-    // A pluck a seventh of the way along the string, with extra high-frequency rolloff.
-    harmonics[partial] = Math.sin(Math.PI * partial / 7) / (partial * (1 + partial / 6));
+export type Instrument = "triangle" | "harpsichord" | "piano" | "organ" | "violin" | "cello" | "flute";
+
+interface Timbre {
+  attack: number;
+  release: number;
+  /** Relative sine amplitudes starting at the fundamental. */
+  harmonics?: number[];
+  /** Lowpass cutoffs in multiples of the tuned fundamental. */
+  sweep?: [from: number, to: number, seconds: number];
+  /** Two decay stages for struck or plucked strings. */
+  decay?: [transition: number, initialTime: number, ringTimeAtC4: number];
+}
+
+const timbres = {
+  triangle: { attack: 0.008, release: 0.018 },
+  harpsichord: {
+    attack: 0.003, release: 0.016, sweep: [16, 2.25, 0.18], decay: [0.11, 0.07, 0.75],
+    harmonics: Array.from({ length: 24 }, (_, index) => {
+      // A pluck a seventh of the way along the string, with extra high-frequency rolloff.
+      const n = index + 1;
+      return Math.sin(Math.PI * n / 7) / (n * (1 + n / 6));
+    }),
+  },
+  piano: {
+    attack: 0.005, release: 0.055, sweep: [12, 2.5, 0.35], decay: [0.15, 0.29, 1.35],
+    harmonics: [1, 0.52, 0.31, 0.21, 0.14, 0.075, 0.04, 0, -0.03, -0.04, -0.03, -0.02],
+  },
+  organ: {
+    attack: 0.012, release: 0.028,
+    harmonics: [1, 0.66, 0.2, 0.36, 0.04, 0.09, 0, 0.08],
+  },
+  // Bowed strings brighten during the attack. Emphasize lower partials for the cello.
+  violin: {
+    attack: 0.025, release: 0.033, sweep: [3, 13, 0.045],
+    harmonics: [1, 0.62, 0.44, 0.23, 0.38, 0.33, 0.26, 0.2, 0.13, 0.1, 0.09, 0.08, 0.06, 0.05],
+  },
+  cello: {
+    attack: 0.04, release: 0.05, sweep: [2.5, 8, 0.065],
+    harmonics: [0.85, 1, 0.47, 0.34, 0.18, 0.15, 0.12, 0.08, 0.06, 0.04],
+  },
+  flute: {
+    attack: 0.032, release: 0.04, sweep: [6, 2, 0.09],
+    harmonics: [1, 0.17, 0.09, 0.042, 0.014],
+  },
+} satisfies Record<Instrument, Timbre>;
+
+const waves = new WeakMap<BaseAudioContext, Map<Instrument, PeriodicWave>>();
+
+function instrumentWave(context: BaseAudioContext, instrument: Instrument): PeriodicWave | undefined {
+  if (instrument === "triangle") return;
+  let cache = waves.get(context);
+  if (!cache) {
+    cache = new Map();
+    waves.set(context, cache);
   }
+  const cached = cache.get(instrument);
+  if (cached) return cached;
+  const harmonics = new Float32Array([0, ...timbres[instrument].harmonics]);
   const wave = context.createPeriodicWave(new Float32Array(harmonics.length), harmonics);
-  harpsichordWaves.set(context, wave);
+  cache.set(instrument, wave);
   return wave;
 }
 
@@ -56,7 +105,6 @@ const temperamentOffsets = {
 };
 
 export type Temperament = keyof typeof temperamentOffsets;
-export type Instrument = "triangle" | "harpsichord";
 
 export interface Playback {
   position(): number;
@@ -94,6 +142,8 @@ export interface PlayOptions {
   a4?: number;
   /** Oscillator timbre. Defaults to the triangle wave. */
   instrument?: Instrument;
+  /** Override the default instrument for individual voice IDs. */
+  voiceInstruments?: Readonly<Record<string, Instrument>>;
   /** Called within the 150 ms lookahead, including for muted notes. A rejected callback stops playback. */
   onNote?: (note: ScheduledNote) => void;
 }
@@ -104,13 +154,19 @@ export function validateVoicePan(value: number): void {
   }
 }
 
-type VoiceBus = { gain: GainNode; panner?: StereoPannerNode; muted: boolean };
+export function validateInstrument(instrument: Instrument): void {
+  if (typeof instrument !== "string" || !Object.hasOwn(timbres, instrument)) {
+    throw new RangeError(`Unknown instrument. Choose one of ${Object.keys(timbres).join(", ")}.`);
+  }
+}
+
+type VoiceBus = { gain: GainNode; panner?: StereoPannerNode; muted: boolean; instrument: Instrument };
 
 function ensembleGain(notes: Performance["notes"], buses: ReadonlyMap<string, VoiceBus>): number {
   if (notes.length <= LEGACY_MAX_SIMULTANEOUS_NOTES && buses.size <= LEGACY_MAX_VOICES) return MASTER_GAIN;
 
-  // The scheduler and envelopes share [start, end). Both instruments are damped by end;
-  // the harpsichord's filter sits before the envelope so its tail also ends there.
+  // All envelopes end at the scheduled release. Filters precede the
+  // envelope so their tails also stay inside the interval.
   const byEnd = notes.filter(({ startSeconds, endSeconds }) => startSeconds < endSeconds)
     .sort((left, right) => left.endSeconds - right.endSeconds);
   let endIndex = 0;
@@ -159,7 +215,7 @@ export function playPerformance(
   voiceIds?: readonly string[],
   {
     muted, pan, startSeconds: seek = 0, tempoRate = 1, transpose = 0,
-    temperament = "12-tet", a4 = 440, instrument = "triangle", onNote,
+    temperament = "12-tet", a4 = 440, instrument = "triangle", voiceInstruments, onNote,
   }: PlayOptions = {},
 ): Playback | MixedPlayback {
   if (!Number.isFinite(seek) || seek < 0 || seek > performance.durationSeconds) {
@@ -175,13 +231,12 @@ export function playPerformance(
     throw new RangeError(`Unknown temperament. Choose one of ${Object.keys(temperamentOffsets).join(", ")}.`);
   }
   if (!Number.isFinite(a4) || a4 < 380 || a4 > 500) throw new RangeError("a4 must be between 380 and 500 Hz.");
-  if (instrument !== "triangle" && instrument !== "harpsichord") {
-    throw new RangeError("instrument must be triangle or harpsichord.");
-  }
+  validateInstrument(instrument);
   const offsets = temperamentOffsets[temperament];
   const ids = new Set(voiceIds);
   const initiallyMuted = new Set(muted);
   const initialPan = new Map(Object.entries(pan ?? {}));
+  const instruments = new Map(Object.entries(voiceInstruments ?? {}));
   function checkVoice(id: string): void {
     if (!ids.has(id)) throw new RangeError(`Unknown playback voice "${id}".`);
   }
@@ -190,8 +245,11 @@ export function playPerformance(
     checkVoice(id);
     validateVoicePan(value);
   }
+  for (const [id, value] of instruments) {
+    checkVoice(id);
+    validateInstrument(value);
+  }
 
-  const wave = instrument === "harpsichord" ? harpsichordWave(context) : undefined;
   const master = context.createGain();
   const voices = new Map<string, VoiceBus>();
   for (const id of ids) {
@@ -203,7 +261,7 @@ export function playPerformance(
       panner.pan.value = initialPan.get(id) ?? 0;
       gain.connect(panner);
     }
-    voices.set(id, { gain, panner, muted: isMuted });
+    voices.set(id, { gain, panner, muted: isMuted, instrument: instruments.get(id) ?? instrument });
   }
 
   // Analyze the full movement so seek, mute, and pan never move its gain baseline.
@@ -260,10 +318,14 @@ export function playPerformance(
     if (!stopped) voices.get(voiceId)?.panner?.pan.setTargetAtTime(value, context.currentTime, VOICE_PAN_TIME_CONSTANT);
   }
 
-  function schedule(pitch: number, onset: number, end: number, output: GainNode, peak: number): void {
+  function schedule(pitch: number, onset: number, end: number, bus: VoiceBus | undefined, peak: number): void {
+    const sound = bus?.instrument ?? instrument;
+    const timbre: Timbre = timbres[sound];
+    const wave = instrumentWave(context, sound);
     const oscillator = context.createOscillator();
     const envelope = context.createGain();
-    const filter = wave ? context.createBiquadFilter?.() : undefined;
+    const { attack, release, sweep, decay } = timbre;
+    const filter = sweep ? context.createBiquadFilter?.() : undefined;
     if (wave) oscillator.setPeriodicWave(wave);
     else oscillator.type = "triangle";
     const pitchClass = (pitch % 12 + 12) % 12;
@@ -272,30 +334,31 @@ export function playPerformance(
     oscillator.frequency.value = frequency;
 
     const quarterDuration = (end - onset) / 4;
-    const attackEnd = onset + Math.min(wave ? 0.003 : 0.008, quarterDuration);
-    const releaseStart = end - Math.min(wave ? 0.016 : 0.018, quarterDuration);
-    if (filter) {
+    const attackEnd = onset + Math.min(attack, quarterDuration);
+    const releaseStart = end - Math.min(release, quarterDuration);
+    if (filter && sweep) {
+      const [from, to, seconds] = sweep;
       const nyquist = context.sampleRate / 2;
       filter.type = "lowpass";
       // Keep the cutoff from boosting partials as it sweeps past them.
       filter.Q.value = -3;
-      filter.frequency.setValueAtTime(Math.min(nyquist, 16 * frequency), onset);
+      filter.frequency.setValueAtTime(Math.min(nyquist, from * frequency), onset);
       filter.frequency.exponentialRampToValueAtTime(
-        Math.min(nyquist, 2.25 * frequency), Math.min(onset + 0.18, releaseStart),
+        Math.min(nyquist, to * frequency), Math.min(onset + seconds, releaseStart),
       );
       filter.connect(envelope);
     }
     oscillator.connect(filter ?? envelope);
-    envelope.connect(output);
+    envelope.connect(bus?.gain ?? mix);
     envelope.gain.setValueAtTime(0, onset);
     envelope.gain.linearRampToValueAtTime(peak, attackEnd);
-    if (wave) {
-      // Let the pluck decay into a quieter ring, then damp it at the written release.
+    if (decay) {
+      const [transition, initialTime, ringTimeAtC4] = decay;
       const hold = releaseStart - attackEnd;
-      const pluckDuration = Math.min(0.11, hold / 2);
-      const ringStart = attackEnd + pluckDuration;
-      const ringLevel = peak * Math.exp(-pluckDuration / 0.07);
-      const ringTime = 0.75 * 2 ** ((60 - pitch) / 36);
+      const initialDuration = Math.min(transition, hold / 2);
+      const ringStart = attackEnd + initialDuration;
+      const ringLevel = peak * Math.exp(-initialDuration / initialTime);
+      const ringTime = ringTimeAtC4 * 2 ** ((60 - pitch) / 36);
       const floor = peak * 0.0001;
       const floorTime = ringStart + ringTime * Math.log(ringLevel / floor);
       envelope.gain.exponentialRampToValueAtTime(ringLevel, ringStart);
@@ -303,7 +366,7 @@ export function playPerformance(
         envelope.gain.exponentialRampToValueAtTime(floor, floorTime);
         envelope.gain.setValueAtTime(floor, releaseStart);
       } else {
-        const releaseLevel = ringLevel * Math.exp(-(hold - pluckDuration) / ringTime);
+        const releaseLevel = ringLevel * Math.exp(-(hold - initialDuration) / ringTime);
         envelope.gain.exponentialRampToValueAtTime(Math.max(floor, releaseLevel), releaseStart);
       }
     } else {
@@ -357,7 +420,7 @@ export function playPerformance(
         const peak = bus?.panner ? NOTE_PEAK_GAIN * Math.SQRT2 : NOTE_PEAK_GAIN;
         const audioStartTime = Math.max(now, onset);
         const pitch = midiPitch + transpose;
-        schedule(pitch, audioStartTime, end, bus?.gain ?? mix, peak);
+        schedule(pitch, audioStartTime, end, bus, peak);
         const result: unknown = onNote?.({ midiPitch: pitch, startSeconds, endSeconds, voiceId: voiceId ?? null, scoreVoice: voice,
           ...(partId === undefined ? {} : { partId }), ...(staff === undefined ? {} : { staff }), audioStartTime, audioEndTime: end });
         if (result !== null && (typeof result === "object" || typeof result === "function")) {

@@ -15,6 +15,8 @@ interface Movement {
   work: DemoWork;
   entry: DemoMovement;
   performance: Performance;
+  written: Performance;
+  ornamented(): Performance;
   showMixerByDefault: boolean;
 }
 
@@ -48,6 +50,7 @@ const voices = element<HTMLFieldSetElement>("#voices");
 const voiceChoices = element("#voice-choices");
 const voiceLegend = element("#voice-legend");
 const play = element<HTMLButtonElement>("#play");
+const pause = element<HTMLButtonElement>("#pause");
 const stop = element<HTMLButtonElement>("#stop");
 const retry = element<HTMLButtonElement>("#retry");
 const rateInput = element<HTMLInputElement>("#tempo-rate");
@@ -56,6 +59,8 @@ const temperamentInput = element<HTMLSelectElement>("#temperament");
 const a4Input = element<HTMLSelectElement>("#a4");
 const customA4 = element<HTMLInputElement>("#a4-custom");
 const instrumentInput = element<HTMLSelectElement>("#instrument");
+const ornaments = element<HTMLSelectElement>("#ornaments");
+const ornamentCount = element<HTMLOutputElement>("#ornament-count");
 const playbackOptionInputs = [rateInput, transposeInput, temperamentInput, a4Input, customA4, instrumentInput];
 const status = element("#status");
 const progress = element<HTMLProgressElement>("#progress");
@@ -81,7 +86,7 @@ let pendingMovement: { id: string; controller: AbortController; promise: Promise
 let pendingReview: { workId: string; controller: AbortController; promise: Promise<DemoWork> } | undefined;
 let selected: Movement | undefined;
 let selectionAttempt = 0;
-let current: { performance: Performance; label: string; voiceIds: string[] } | undefined;
+let current: { performance: Performance; label: string; voiceIds: string[]; solo?: string } | undefined;
 let audio: AudioContext | undefined;
 let playback: MixedPlayback | undefined;
 let polyphony: ReturnType<typeof createPolyphony> | undefined;
@@ -114,9 +119,15 @@ function showPosition(position: number): void {
   }
 }
 
-function setTransport(isPlaying: boolean, message: string): void {
-  play.disabled = isPlaying || !current;
-  stop.disabled = !isPlaying;
+type TransportState = "idle" | "playing" | "paused";
+let transport: TransportState = "idle";
+
+function setTransport(state: TransportState, message: string): void {
+  transport = state;
+  play.disabled = state === "playing" || !current;
+  play.textContent = state === "paused" ? "Resume" : "Play";
+  pause.disabled = state !== "playing";
+  stop.disabled = state === "idle";
   status.textContent = message;
 }
 
@@ -313,6 +324,7 @@ function showMovement(movement: Movement): void {
   );
 
   selected = movement;
+  ornaments.disabled = false;
   polyphonyPanel.hidden = false;
   updateVoice();
 }
@@ -320,6 +332,26 @@ function showMovement(movement: Movement): void {
 function selectableVoices({ performance, asset }: Movement) {
   return performance.voices ?? describeVoices(asset.voices).voices;
 }
+
+function performanceForVoice(movement: Movement, voice: string): Performance {
+  const performance = voice ? soloMusicalVoice(movement.performance, voice) : movement.performance;
+  if (ornaments.value === "on") {
+    const count = voice ? movement.written.notes.filter(n => n.voiceId === voice).length : movement.written.notes.length;
+    const added = performance.notes.length - count;
+    ornamentCount.value = added ? `+${added} notes` : "No added notes";
+  } else ornamentCount.value = "";
+  return performance;
+}
+
+ornaments.addEventListener("change", () => {
+  if (!selected || !current) return;
+  selected.performance = ornaments.value === "on" ? selected.ornamented() : selected.written;
+  const voice = element<HTMLInputElement>('input[name="voice"]:checked').value;
+  current.performance = performanceForVoice(selected, voice);
+  if (visualized === selected) polyphony?.updateNotes(selected.performance);
+  // The ornamented timeline shares the original bar boundaries, seek position and A–B marks.
+  restartIfPlaying();
+});
 
 function updateVoice(): void {
   if (!selected) return;
@@ -330,8 +362,9 @@ function updateVoice(): void {
   const group = groups.find(({ id }) => id === voice);
   const label = movementLabel(selected.work, selected.entry);
   current = {
-    performance: group ? soloMusicalVoice(selected.performance, group.id) : selected.performance,
+    performance: performanceForVoice(selected, voice),
     label: group ? `${label} · ${group.name}` : label,
+    solo: group?.id,
     voiceIds: group ? [] : groups.map(({ id }) => id),
   };
   const showVisuals = visualized === selected && !group;
@@ -341,7 +374,11 @@ function updateVoice(): void {
   seekPosition.max = String(progress.max);
   seekPosition.disabled = current.performance.durationSeconds === 0;
   duration.textContent = formatTime(current.performance.durationSeconds);
-  setTransport(false, "Ready");
+  setTransport("idle", "Ready");
+}
+
+function restartIfPlaying(): void {
+  if (transport === "playing") void startPlayback(playback?.position() ?? startSeconds);
 }
 
 function updateProgress(): void {
@@ -366,12 +403,13 @@ function readPlaybackOptions() {
 
 async function startPlayback(position = startSeconds): Promise<void> {
   if (!current) return;
-  const { performance, label, voiceIds } = current;
-  const mixer = voiceIds.length && visualized === selected ? polyphony : undefined;
+  const { performance, label, voiceIds, solo } = current;
+  const view = visualized === selected ? polyphony : undefined;
+  const mixer = voiceIds.length ? view : undefined;
   const loop = practice?.prepare(performance, position);
   stopPlayback(loop?.position ?? position);
   const request = attempt;
-  setTransport(true, "Starting audio…");
+  setTransport("playing", "Starting audio…");
   try {
     audio ??= new AudioContext();
     if (audio.state !== "running") await audio.resume();
@@ -386,27 +424,29 @@ async function startPlayback(position = startSeconds): Promise<void> {
       startSeconds = 0;
       cancelAnimationFrame(frame);
       showPosition(performance.durationSeconds);
-      setTransport(false, `Finished ${label}`);
+      setTransport("idle", `Finished ${label}`);
     };
     playback = playPerformance(audio, loop?.performance ?? performance, onEnded, voiceIds, {
       ...playbackOptions, muted: mixer && [...mixer.muted], pan: mixer?.pan, startSeconds,
+      instrument: (solo && view?.instrumentFor(solo)) || playbackOptions.instrument,
+      voiceInstruments: mixer?.voiceInstruments,
     });
-    setTransport(true, `Playing ${label}`);
+    setTransport("playing", `Playing ${label}`);
     updateProgress();
   } catch (error) {
     if (request !== attempt) return;
     const message = error instanceof Error ? error.message : "Unknown audio error";
-    setTransport(false, `Could not play audio. ${message}`);
+    setTransport("idle", `Could not play audio. ${message}`);
   }
 }
 
 function seek(seconds: number): void {
-  if (!stop.disabled && !playbackOptionsAreValid()) return;
+  if (transport === "playing" && !playbackOptionsAreValid()) return;
   if (practice && practice.positionForPlayback(seconds) !== seconds) {
     practice.disable();
     updateLoopControls();
   }
-  if (stop.disabled) stopPlayback(seconds);
+  if (transport !== "playing") stopPlayback(seconds);
   else void startPlayback(seconds);
 }
 
@@ -430,7 +470,7 @@ function changeLoop(boundary?: "a" | "b", position = playback?.position() ?? pro
   if (!changed) return;
   updateLoopControls();
   if (!wasEnabled && !practice.points.enabled) return;
-  if (!stop.disabled) void startPlayback(position);
+  if (transport === "playing") void startPlayback(position);
   else {
     const target = practice.positionForPlayback(position);
     if (target !== position) stopPlayback(target);
@@ -461,7 +501,7 @@ function updatePlaybackOptions(): void {
     && next.instrument === playbackOptions.instrument) return;
   playbackOptions = next;
   polyphony?.setTranspose(next.transpose);
-  if (!stop.disabled) void startPlayback(playback?.position() ?? startSeconds);
+  restartIfPlaying();
 }
 
 a4Input.addEventListener("change", () => {
@@ -482,9 +522,13 @@ setLoopA.addEventListener("click", () => { void markLoopPoint("a"); });
 setLoopB.addEventListener("click", () => { void markLoopPoint("b"); });
 loopToggle.addEventListener("click", () => changeLoop());
 play.addEventListener("click", () => { if (playbackOptionsAreValid()) void startPlayback(); });
+pause.addEventListener("click", () => {
+  stopPlayback(playback?.position() ?? startSeconds);
+  setTransport("paused", "Paused");
+});
 stop.addEventListener("click", () => {
   stopPlayback();
-  setTransport(false, "Stopped");
+  setTransport("idle", "Stopped");
 });
 
 selection.addEventListener("change", ({ target }) => {
@@ -580,13 +624,19 @@ async function fetchMovement(work: DemoWork, entry: DemoMovement): Promise<Movem
     if (asset.id !== id || asset.workId !== work.workId || asset.movementId !== movementId) throw new Error(`Unexpected score for ${id}`);
     const performance = compileCompactMovement(asset);
     const showMixerByDefault = (performance.voices?.length ?? asset.voices?.length ?? 0) > 0;
-    const movement = { asset, work, entry, showMixerByDefault, performance };
-    if (!showMixerByDefault) {
+    function forMixer(timeline: Performance): Performance {
+      if (showMixerByDefault) return timeline;
       const voice = { id: "score", name: work.instrumentation?.length === 1 ? work.instrumentation[0] : "Score" };
-      movement.performance = {
-        ...performance, voices: [voice], notes: performance.notes.map((note) => ({ ...note, voiceId: voice.id })),
+      return {
+        ...timeline, voices: [voice], notes: timeline.notes.map((note) => ({ ...note, voiceId: voice.id })),
       };
     }
+    const written = forMixer(performance);
+    let ornamented: Performance | undefined;
+    const movement: Movement = {
+      asset, work, entry, showMixerByDefault, written, performance: written,
+      ornamented: () => ornamented ??= forMixer(compileCompactMovement(asset, { ornaments: true })),
+    };
     movements.set(id, movement);
     return movement;
   }).finally(() => {
@@ -604,6 +654,8 @@ async function loadScoreView(movement: Movement, request: number): Promise<void>
   polyphony ??= roll.createPolyphony(polyphonyPanel, {
     mute: (id, muted) => playback?.setVoiceMuted(id, muted),
     pan: (id, pan) => playback?.setVoicePan(id, pan),
+    presets: instrumentInput,
+    instrumentsChanged: restartIfPlaying,
     seek,
   });
   polyphony.setTranspose(playbackOptions.transpose);
@@ -665,6 +717,8 @@ async function loadSelection(updateUrl = false): Promise<void> {
   resetPractice();
   current = undefined;
   selected = undefined;
+  ornaments.disabled = true;
+  ornamentCount.value = "";
   visualized = undefined;
   seekPosition.disabled = true;
   voices.hidden = true;
@@ -681,32 +735,33 @@ async function loadSelection(updateUrl = false): Promise<void> {
     pendingMovement?.controller.abort();
     pendingMovement = undefined;
     const label = work.availability === "playable" && entry ? movementLabel(work, entry) : work.title;
-    setTransport(false, `${label} is unavailable for playback.`);
+    setTransport("idle", `${label} is unavailable for playback.`);
     if (entry?.availability === "unavailable") await showUnavailableReview(work.workId, entry, request);
     return;
   }
   const label = movementLabel(work, entry);
-  setTransport(false, `Loading ${work.catalogue.label} ${label}…`);
+  setTransport("idle", `Loading ${work.catalogue.label} ${label}…`);
   try {
     const movement = await fetchMovement(work, entry);
     if (request !== selectionAttempt) return;
+    movement.performance = ornaments.value === "on" ? movement.ornamented() : movement.written;
     if (movement.showMixerByDefault) await loadScoreView(movement, request);
     if (request !== selectionAttempt) return;
     showMovement(movement);
-    if (movement.showMixerByDefault && visualized !== movement) setTransport(false, "Ready. Piano roll unavailable.");
+    if (movement.showMixerByDefault && visualized !== movement) setTransport("idle", "Ready. Piano roll unavailable.");
     if (availableAnalysis.size) void loadAnalysis(movement.asset, request);
   } catch (error) {
     if (request !== selectionAttempt) return;
     movements.delete(entry.id);
     const message = error instanceof Error ? error.message : "Could not read the score";
-    setTransport(false, `${message}. Select another movement or retry.`);
+    setTransport("idle", `${message}. Select another movement or retry.`);
     retry.hidden = false;
   }
 }
 
 async function loadCatalog(): Promise<void> {
   retry.hidden = true;
-  setTransport(false, "Loading catalog…");
+  setTransport("idle", "Loading catalog…");
   try {
     const catalog = await fetchModuleData<DemoWork[]>("catalog.js");
     for (const work of catalog) {
@@ -728,7 +783,7 @@ async function loadCatalog(): Promise<void> {
     await initial;
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not read the catalog";
-    setTransport(false, `${message}. Retry to load the catalog.`);
+    setTransport("idle", `${message}. Retry to load the catalog.`);
     retry.hidden = false;
   }
 }

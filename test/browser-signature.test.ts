@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test, { type TestContext } from "node:test";
-import { createPlayer, type CompactMovementAsset, type Playback } from "../src/asset-player.js";
+import { createPlayer, getPerformance, type CompactMovementAsset, type PerformanceEvent, type Playback } from "../src/asset-player.js";
 import { createBrowserLibrary } from "../src/browser-player.js";
 import { createCompactLibrary } from "../src/compact-library.js";
 import { encodeScoreIRBase64 } from "../src/compact-score.js";
@@ -14,6 +14,7 @@ class FakeOscillator extends EventTarget {
 
   connect(): void {}
   disconnect(): void {}
+  setPeriodicWave(): void { this.type = "custom"; }
   start(time: number): void { this.onset = time; }
   stop(time: number): void { this.stops.push(time); }
 }
@@ -36,6 +37,7 @@ function fakeBrowserAudio(t: TestContext) {
       oscillatorStarts.push(oscillator);
       return oscillator;
     },
+    createPeriodicWave() { return {}; },
     createGain() {
       return { gain: { value: 1, setValueAtTime() {}, linearRampToValueAtTime() {} }, connect() {}, disconnect() {} };
     },
@@ -141,6 +143,75 @@ test("an asset player accepts direct assets and validates the IDs returned by it
   assert.deepEqual(await player.getPerformance(compactMovement.id), direct);
   await assert.rejects(player.getVoices("wrong-id"), /Unexpected playback asset for wrong-id/);
   assert.deepEqual(requests, [compactMovement.id, "wrong-id"]);
+});
+
+test("voice instruments accept names and IDs and only the selected voice during a solo", async (t) => {
+  const { resumeAudio, oscillatorStarts } = fakeBrowserAudio(t);
+  const asset = { ...compactMovement, voices: [{ name: "Soprano", ids: ["1"] }, { name: "Bass", ids: ["2"] }] };
+  const player = createPlayer({ loadAsset: () => asset });
+  resumeAudio();
+  for (const label of ["Soprano", "soprano"]) {
+    const handle = await player.play(asset, { voice: "Soprano", voiceInstruments: { [label]: "organ" } });
+    handle.stop();
+  }
+  assert.deepEqual(oscillatorStarts.map(({ type }) => type), ["custom", "custom"]);
+  await assert.rejects(player.play(asset, { voiceInstruments: { Tenor: "flute" } }), /Unknown voice/);
+  await assert.rejects(player.play(asset, { voice: "Soprano", voiceInstruments: { Bass: "cello" } }), /Unknown voice/);
+  await assert.rejects(player.play(asset, { voiceInstruments: { Soprano: "invalid" as never } }), /Unknown instrument/);
+});
+
+test("ornament playback, loader and library queries share one timeline and preserve the plain default", async (t) => {
+  const { context, resumeAudio } = fakeBrowserAudio(t);
+  const note = {
+    kind: "note", voice: "1", staff: 1, offsetTicks: 0, tieStart: false, tieStop: false,
+  } as const;
+  const asset: CompactMovementAsset = {
+    ...compactMovement,
+    voices: [{ name: "Soprano", ids: ["1"] }],
+    score: encodeScoreIRBase64({
+      partId: "P1", ticksPerQuarter: 480, tempoChanges: [],
+      measures: [{ number: "1", startTick: 0, durationTicks: 480, events: [
+        { ...note, durationTicks: 0, pitch: { step: "D", octave: 4, alter: 0 }, grace: { attributes: {} }, notations: [] },
+        { ...note, durationTicks: 480, pitch: { step: "C", octave: 4, alter: 0 }, notations: [] },
+      ] }],
+    }),
+  };
+  const player = createPlayer({ loadAsset: () => asset });
+  const library = createCompactLibrary([{
+    workId: asset.workId, defaultMovementId: asset.movementId,
+    movements: [{ id: asset.id, movementId: asset.movementId, load: async () => asset }],
+  }]);
+  const plain = await getPerformance(asset);
+  assert.deepEqual(plain.notes.map(({ midiPitch }) => midiPitch), [60]);
+  const ornaments = { ornaments: true };
+  const expanded = await getPerformance(asset, ornaments);
+  assert.equal(expanded.durationSeconds, plain.durationSeconds);
+  assert.deepEqual(expanded.notes.map(({ midiPitch, voiceId }) => [midiPitch, voiceId]), [[62, "soprano"], [60, "soprano"]]);
+  assert.deepEqual(await player.getPerformance(asset.id, ornaments), expanded);
+  assert.deepEqual(await library.getPerformance(asset.workId, { movement: asset.movementId, ...ornaments }), expanded);
+  assert.deepEqual(await library.getPerformance(asset.workId, { ornaments: false }), plain);
+
+  const scheduled: PerformanceEvent[] = [];
+  resumeAudio();
+  const handle = await player.play(asset.id, {
+    ...ornaments, voice: "Soprano",
+    onNote({ audioStartTime, audioEndTime, ...event }) {
+      scheduled.push(event);
+    },
+  });
+  try {
+    for (let ms = 25; ms <= 500; ms += 25) {
+      context.currentTime = ms / 1_000;
+      t.mock.timers.tick(25);
+    }
+    assert.deepEqual(scheduled, expanded.notes);
+  } finally {
+    handle.stop();
+  }
+  const invalid = { ornaments: "false" as unknown as boolean };
+  await assert.rejects(player.play(asset, invalid), TypeError);
+  await assert.rejects(library.getPerformance(asset.workId, invalid), TypeError);
+  assert.deepEqual(await getPerformance(asset), plain);
 });
 
 test("signature cancels an in-progress asset lookup and ignores its late arrival", async (t) => {
