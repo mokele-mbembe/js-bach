@@ -302,6 +302,28 @@ async function checkPages(url: URL, local: boolean) {
     assert.deepEqual(externalRequests, [], "BWV 827 should load Burlesca and Scherzo as separate local scores");
 
     corpusRequests.length = 0;
+    await page.goto(new URL("?work=bwv828", url).href);
+    assert.equal(await play(page, "Ouverture"), 74);
+    await stop(page);
+    // On a seek, held notes resume before the new attacks. E4 carries
+    // into both endings. D5 carries only into the 9/8 second ending.
+    const ouvertureBar = 4 * 60 / 58;
+    for (const [bars, pitches] of [[17, [64, 81, 73, 57]], [18, [74, 78, 69, 38, 50]], [35, [74, 64, 81, 57]]] as const) {
+      await seek.fill(String(bars * ouvertureBar + 0.01));
+      await play(page, "Ouverture");
+      assert.deepEqual(await page.evaluate((n) => window.jsBachPagesPitches.slice(0, n), pitches.length), pitches);
+      await stop(page);
+    }
+    await page.locator('#movement-choices label:has(input[value="gigue"])').click();
+    await page.getByText("Ready", { exact: true }).waitFor();
+    // The lower voice begins m. 49 on C sharp after two passes through mm. 1–48.
+    await seek.fill(String(2 * 48 * (9 / 4) * 60 / 90 + 0.01));
+    assert.equal(await play(page, "Gigue"), 61);
+    await stop(page);
+    checkCorpus(["catalog.js", "works/bwv828/ouverture.js", "works/bwv828/gigue.js"]);
+    assert.deepEqual(externalRequests, [], "BWV 828 should play both reprises from the local scores");
+
+    corpusRequests.length = 0;
     await page.goto(new URL("?work=bwv829", url).href);
     assert.equal(await play(page, "Preambule"), 74);
     await stop(page);

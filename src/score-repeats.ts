@@ -32,12 +32,16 @@ function dropSkippedGraceAnchors(measure: MeasureIR, direction: -1 | 1): void {
   else delete measure.graceGroups;
 }
 
-function followRepeatJump(previous: MeasureIR, next: MeasureIR, partId: string, soleInstruments: ReadonlyMap<string, string>,
+type BoundaryMode = "jump" | "alternate" | "first";
+
+function matchBoundaryTies(previous: MeasureIR, next: MeasureIR, partId: string, soleInstruments: ReadonlyMap<string, string>,
   staffRoles: ReturnType<typeof scoreStaffRoles>,
+  mode: BoundaryMode, alternateStarts: Set<NoteEvent>,
   previousPitches?: ReadonlyMap<NoteEvent, number>, nextPitches?: Map<NoteEvent, number>) {
-  // A jump can skip a written tie partner. Preserve every tie outside that boundary.
-  dropSkippedGraceAnchors(previous, 1);
-  dropSkippedGraceAnchors(next, -1);
+  if (mode !== "first") {
+    dropSkippedGraceAnchors(previous, 1);
+    dropSkippedGraceAnchors(next, -1);
+  }
   const boundary = next.startTick;
   const keyAtBoundary = (note: NoteEvent, pitch: number | undefined) => {
     const scope = note.partId ?? partId;
@@ -57,19 +61,23 @@ function followRepeatJump(previous: MeasureIR, next: MeasureIR, partId: string, 
     if (note.kind !== "note" || note.grace || !note.tieStop || note.offsetTicks !== 0) return note;
     const voices = starts.get(keyAtBoundary(note, nextPitches?.get(note)));
     const voice = tieStartVoice(voices, note.voice);
-    if (voice === undefined) {
+    const start = voice === undefined ? undefined : voices?.get(voice);
+    if (!start) {
+      if (mode === "first") return note;
       const detached = { ...note, tieStop: false };
-      // A one-measure repeat may detach the incoming stop before it reuses the same segment's outgoing start.
+      // Preserve the outgoing pitch in a one-bar repeat.
       const pitch = nextPitches?.get(note);
       if (pitch !== undefined) nextPitches?.set(detached, pitch);
       return detached;
     }
-    voices?.delete(voice);
+    if (mode === "alternate") alternateStarts.add(start);
+    voices?.delete(start.voice);
     return note;
   });
   const unmatched = new Set([...starts.values()].flatMap((voices) => [...voices.values()]));
   previous.events = previous.events.map((note) =>
-    note.kind === "note" && unmatched.has(note) ? { ...note, tieStart: false } : note,
+    note.kind === "note" && unmatched.has(note) && (mode !== "first" || alternateStarts.has(note))
+      ? { ...note, tieStart: false } : note,
   );
 }
 
@@ -89,7 +97,7 @@ function repeatTranspositions(score: ScoreIR, visits: readonly ScoreVisit[], per
   for (const [index, row] of changes.entries()) {
     const replays = entries.get(index);
     if (replays !== undefined) {
-      // Each replay needs one change, one default transpose, and every staff-specific transpose per part.
+      // Count the change, default and staff transpositions.
       let overlayEvents = parts.size * 2;
       for (const partId of parts) {
         const staves = state.get(partId);
@@ -110,7 +118,7 @@ function repeatTranspositions(score: ScoreIR, visits: readonly ScoreVisit[], per
   return prefixes;
 }
 
-/** Keep the written score intact and produce a separate timeline for playback and MIDI comparison. */
+/** Expand repeats without mutating the written score. */
 export function expandWrittenRepeats(score: ScoreIR): ScoreIR {
   if (!hasScoreNavigation(score.measures)) return score;
   const visits = planScoreVisits(score.measures);
@@ -128,7 +136,8 @@ export function expandWrittenRepeats(score: ScoreIR): ScoreIR {
 
   const measures: MeasureIR[] = [];
   const tempoChanges: ScoreIR["tempoChanges"] = [];
-  const boundaries: { previous: MeasureIR; next: MeasureIR }[] = [];
+  type Boundary = { previous: MeasureIR; next: MeasureIR; mode: BoundaryMode };
+  const jumps: Boundary[] = [], firstEndings: Boundary[] = [];
   for (const { measureIndex, startTick, restoreState } of visits) {
     const { repeatStart, repeatEnd, repeatAfterJump, endings, navigation, ...written } = score.measures[measureIndex];
     const { startTempo, endTempo } = ranges[measureIndex];
@@ -147,13 +156,18 @@ export function expandWrittenRepeats(score: ScoreIR): ScoreIR {
     const measure = { ...written, startTick,
       ...(prefix && { attributeChanges: [...prefix, ...(written.attributeChanges ?? [])] }) };
     const previousVisit = visits[measures.length - 1];
-    if (previousVisit && (restoreState || previousVisit.measureIndex + 1 !== measureIndex)) {
-      boundaries.push({ previous: measures[measures.length - 1], next: measure });
+    if (previousVisit) {
+      const previous = measures[measures.length - 1];
+      const ending = endings?.some(({ type }) => type === "start");
+      if (restoreState || previousVisit.measureIndex + 1 !== measureIndex) {
+        jumps.push({ previous, next: measure, mode: ending ? "alternate" : "jump" });
+      } else if (ending) firstEndings.push({ previous, next: measure, mode: "first" });
     }
     measures.push(measure);
   }
 
   const expanded = { ...score, measures, tempoChanges };
+  const boundaries = jumps.concat(firstEndings);
   const pitches = new Map<MeasureIR, Map<NoteEvent, number>>();
   if (score.measures.some((measure) => transpositionChanges(measure).length)) {
     for (const { previous, next } of boundaries) {
@@ -162,8 +176,12 @@ export function expandWrittenRepeats(score: ScoreIR): ScoreIR {
     }
     for (const { measure, note, pitch } of soundingNotes(expanded)) pitches.get(measure)?.set(note, pitch);
   }
-  for (const { previous, next } of boundaries) {
-    followRepeatJump(previous, next, score.partId, soleInstruments, staffRoles, pitches.get(previous), pitches.get(next));
+  // Match second-ending ties before releasing them on the first pass.
+  const alternateStarts = new Set<NoteEvent>();
+  for (const { previous, next, mode } of boundaries) {
+    if (mode === "first" && !alternateStarts.size) break;
+    matchBoundaryTies(previous, next, score.partId, soleInstruments, staffRoles,
+      mode, alternateStarts, pitches.get(previous), pitches.get(next));
   }
   if (measures.length && visits[0].measureIndex !== 0) {
     const first = measures[0];
