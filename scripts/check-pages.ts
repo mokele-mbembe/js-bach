@@ -227,6 +227,30 @@ async function checkPages(url: URL, local: boolean) {
     assert.deepEqual(externalRequests, [], "Changing the performance must use local assets only");
 
     corpusRequests.length = 0;
+    await page.goto(new URL("?work=bwv825", url).href);
+    assert.equal(await play(page, "Praeludium"), 62);
+    await stop(page);
+    const seek = page.locator("#seek-position");
+    await seek.fill(String(Math.floor(Number(await seek.getAttribute("max"))) - 1));
+    await play(page, "Praeludium");
+    await page.getByText("Finished Praeludium", { exact: true }).waitFor();
+    assert.deepEqual(await page.evaluate(() => window.jsBachPagesPitches), [82, 70, 74, 77, 46, 34],
+      "The entire final chord should sustain without the Allemande pickup");
+    await page.locator('#movement-choices label:has(input[value="menuet"])').click();
+    await page.getByText("Ready", { exact: true }).waitFor();
+    // At 160 quarters per minute, Menuet I takes 76 bars, II takes 32, and the return takes 38.
+    const barSeconds = 3 * 60 / 160;
+    assert.equal(Number(await seek.getAttribute("max")), (76 + 32 + 38) * barSeconds);
+    for (const [bars, opening] of [[0, [74, 58]], [76, [70, 58]], [108, [74, 58]]] as const) {
+      await seek.fill(String(bars * barSeconds));
+      await play(page, "Menuet I & II");
+      assert.deepEqual(await page.evaluate(() => window.jsBachPagesPitches.slice(0, 2)), opening);
+      await stop(page);
+    }
+    checkCorpus(["catalog.js", "works/bwv825/praeludium.js", "works/bwv825/menuet.js"]);
+    assert.deepEqual(externalRequests, [], "The Menuet return should reuse its local score");
+
+    corpusRequests.length = 0;
     await page.goto(new URL("?work=bwv829", url).href);
     assert.equal(await play(page, "Preambule"), 74);
     await stop(page);

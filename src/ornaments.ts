@@ -136,6 +136,18 @@ function graceRuns(score: ScoreIR, decorate: (bar: MeasureIR, note: NoteEvent) =
       if (!anchor) continue;
       attach([e], bar, anchor);
 
+      // A single timed appoggiatura can displace a chord. Sound the
+      // grace once and reserve the same interval for each chord member.
+      if (next === anchor && e.grace.attributes["steal-time-following"] && !anchor.tieStop) {
+        const run = decorate(bar, anchor).leading;
+        for (let j = i + 2; run && j < events.length; j++) {
+          const n = events[j];
+          if (n.kind !== "note" || !n.chord || n.grace || n.tieStop ||
+              n.voice !== anchor.voice || n.offsetTicks !== anchor.offsetTicks || n.partId !== anchor.partId) break;
+          decorate(bar, n).leading = { chords: [], fraction: run.fraction };
+        }
+      }
+
       // In a slurred turn or short upper mordent the written grace can
       // supply the ornament's upper neighbour (BWV 933, m. 4). Keep
       // grouped, explicitly timed and tied graces independent.
@@ -174,9 +186,14 @@ function pattern(note: NoteEvent, { above, below }: Neighbours, seconds: number)
         }
         // A counted upper mordent may already have its leading grace
         // written separately. The final attack always lands on the main note.
-        if (inverted && !attributes.approach && !attributes.departure) {
-          if (attributes.beats === "4" && attributes["start-note"] === "upper") return [above, 0, above];
-          if (attributes.beats === "3" && attributes["start-note"] === "main") return [0, above];
+        const count = Number(attributes.beats);
+        const first = attributes["start-note"];
+        if (!attributes.departure && Number.isInteger(count) && count >= 3 && count <= 128) {
+          if (count === 3 && first === "main") return [0, inverted ? above : below];
+          if (count % 2 === 0 && (first === "upper" || first === "below")) {
+            return Array.from({ length: count - 1 }, (_, i) => i === 0 ? first === "below" ? below : above
+              : i % 2 ? 0 : inverted ? above : below);
+          }
         }
         const approach = attributes.approach === "below" ? below : above;
         const prefix = [approach, 0, inverted ? above : below, 0, above];
@@ -248,13 +265,20 @@ export function ornamentRenderer(written: ScoreIR, score: ScoreIR, secondsAt: (t
     const mordent = note.notations.find(n => n.source === "ornaments" && (n.kind === "mordent" || n.kind === "inverted-mordent"));
     const second = Number(mordent?.attributes["second-beat"]);
     const lastBeat = Number(mordent?.attributes["last-beat"]);
-    const uniform = second > 0 && lastBeat < 100 && second * steps.length === lastBeat;
-    const slice = uniform ? seconds * second / 100 : Math.min(trill ? Infinity : 0.067, seconds / (steps.length + 1));
+    // Measured compound figures can span a tie and have a slower approach.
+    // MusicXML gives the second and last attack as percentages of the span.
+    const timed = second > 0 && second < lastBeat && lastBeat < 100 &&
+      steps.length > 1 && Number(mordent?.attributes.beats ?? 3) === steps.length + 1;
+    const span = mordent?.attributes.approach ? end - start : seconds;
+    const slice = !timed ? Math.min(trill ? Infinity : 0.067, seconds / (steps.length + 1))
+      : second * steps.length === lastBeat ? span * second / 100
+      : span * (lastBeat - second) / (100 * (steps.length - 1));
+    const initial = timed ? span * second / 100 : slice;
     let cursor = start;
     const last = measured && beats % 2 === 0 ? pitch + measured.above : pitch;
-    if (slice >= 0.018 && last >= 0 && last <= 127 && steps.every(delta => pitch + delta >= 0 && pitch + delta <= 127)) {
+    if (Math.min(initial, slice) >= 0.018 && last >= 0 && last <= 127 && steps.every(delta => pitch + delta >= 0 && pitch + delta <= 127)) {
       for (const [i, delta] of steps.entries()) {
-        const next = start + (i + 1) * slice;
+        const next = start + (initial === slice ? (i + 1) * slice : initial + i * slice);
         play(pitch + delta, cursor, next);
         cursor = next;
       }

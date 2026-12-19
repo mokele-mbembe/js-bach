@@ -32,8 +32,13 @@ const sinfonia = sinfonias.find(({ workId }) => workId === "bwv787") ??
 assert.equal(sinfonia.defaultMovementId, "sinfonia");
 const sinfoniaTarget = `${packageName}/works/${sinfonia.workId}/${sinfonia.defaultMovementId}`;
 const auditedSinfoniaTarget = `${packageName}/works/bwv788/sinfonia`;
-const keyboardPartita = `${packageName}/works/bwv829`;
-const partitaOpenings = {
+const firstPartita = `${packageName}/works/bwv825`;
+const firstPartitaOpenings = {
+  praeludium: [62, 58, 70], allemande: [77, 77, 46], courante: [70, 70, 58],
+  sarabande: [74, 65, 70, 62, 58], menuet: [74, 58, 70], gigue: [77, 62, 70],
+};
+const fifthPartita = `${packageName}/works/bwv829`;
+const fifthPartitaOpenings = {
   preambule: [74, 72, 71], allemande: [79, 79, 71, 74, 55], courante: [74, 76, 78], sarabande: [74, 71],
   "tempo-di-minuetto": [62, 62, 55], passepied: [62, 43], gigue: [74, 76],
 };
@@ -198,12 +203,19 @@ const scenarios = {
   "sinfonia-movement": { movements: [sinfoniaTarget], pitches: [[48]] },
   // Mutopia BWV 788 opens with the middle voice on C5.
   "sinfonia-with-unisons": { movements: [auditedSinfoniaTarget], pitches: [[72]] },
+  "keyboard-partita-first-menuet": {
+    movements: [`${firstPartita}/menuet`], pitches: [firstPartitaOpenings.menuet],
+  },
+  "keyboard-partita-first-all": {
+    movements: Object.keys(firstPartitaOpenings).map((id) => `${firstPartita}/${id}`),
+    pitches: Object.values(firstPartitaOpenings), all: `${firstPartita}/all`,
+  },
   "keyboard-partita-minuetto": {
-    movements: [`${keyboardPartita}/tempo-di-minuetto`], pitches: [partitaOpenings["tempo-di-minuetto"]],
+    movements: [`${fifthPartita}/tempo-di-minuetto`], pitches: [fifthPartitaOpenings["tempo-di-minuetto"]],
   },
   "keyboard-partita-all": {
-    movements: Object.keys(partitaOpenings).map((id) => `${keyboardPartita}/${id}`),
-    pitches: Object.values(partitaOpenings), all: `${keyboardPartita}/all`,
+    movements: Object.keys(fifthPartitaOpenings).map((id) => `${fifthPartita}/${id}`),
+    pitches: Object.values(fifthPartitaOpenings), all: `${fifthPartita}/all`,
   },
   "cello-movement": { movements: [celloTarget], pitches: [[43, 50, 59, 57]] },
   "cello-all": { movements: celloMovementSpecs, pitches: celloMovements.map((movement) => [firstPitch(movement)]), all: `${celloWork}/all` },

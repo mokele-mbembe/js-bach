@@ -5,6 +5,12 @@ import type { OrchestralScore } from "./orchestral-audio-check.js";
 
 // First written pitches checked against the printed editions, with the source's sounding interval.
 const openingPitches: Record<string, Record<string, { written: number; transpose: number }>> = {
+  "bwv825-praeludium": { upper: { written: 62, transpose: 0 }, lower: { written: 58, transpose: 0 } },
+  "bwv825-allemande": { upper: { written: 77, transpose: 0 }, lower: { written: 46, transpose: 0 } },
+  "bwv825-courante": { upper: { written: 70, transpose: 0 }, lower: { written: 58, transpose: 0 } },
+  "bwv825-sarabande": { upper: { written: 74, transpose: 0 }, lower: { written: 62, transpose: 0 } },
+  "bwv825-menuet": { upper: { written: 74, transpose: 0 }, lower: { written: 58, transpose: 0 } },
+  "bwv825-gigue": { upper: { written: 77, transpose: 0 }, lower: { written: 62, transpose: 0 } },
   "bwv829-preambule": { upper: { written: 74, transpose: 0 }, lower: { written: 55, transpose: 0 } },
   "bwv829-allemande": { upper: { written: 79, transpose: 0 }, lower: { written: 55, transpose: 0 } },
   "bwv829-courante": { upper: { written: 74, transpose: 0 }, lower: { written: 55, transpose: 0 } },
@@ -87,12 +93,13 @@ const soloStringAudioCases = new Set([
 
 export function catalogueAudioCases(): OrchestralScore[] {
   const collections = new Set(["Brandenburg Concertos", "Orchestral Suites", "Violin Concertos"]);
+  const partitas = new Set(works.filter(({ collection }) => collection === "Keyboard Partitas").map(({ workId }) => workId));
   // BWV 1043 has separate hard-coded PCM and mix checks for all three movements.
   const orchestralWorks = new Set(works.filter(({ workId, collection }) =>
     workId !== "bwv1043" && collections.has(collection)).map(({ workId }) => workId));
   return movements.filter(({ id, workId, movementId }) => orchestralWorks.has(workId) ||
     (workId === "bwv988" && goldbergAudioCases.has(movementId)) || soloStringAudioCases.has(id) ||
-    workId === "bwv829" || workId === "bwv1079" ||
+    partitas.has(workId) || workId === "bwv1079" ||
     (workId === "bwv1080" && artOfFugueAudioCases.has(movementId))).map((movement) => {
     const score = readMovementScore(movement);
     const performance = performanceForMovement(score, movement);
@@ -105,7 +112,7 @@ export function catalogueAudioCases(): OrchestralScore[] {
       assert.ok(!score.parts && !performance.voices, movement.id);
       return { ...selection, parts: [], soloNotes: performance.notes.length, usesCompressor: false };
     }
-    const manualVoices = movement.workId === "bwv829";
+    const manualVoices = partitas.has(movement.workId);
     const voices = manualVoices ? describeVoices(movement.voices).voices : performance.voices;
     assert.ok(voices && (manualVoices ? !score.parts : score.parts), movement.id);
     const partPitches = openingPitches[movement.id];
