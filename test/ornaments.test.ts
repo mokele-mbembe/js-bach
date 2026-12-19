@@ -95,3 +95,17 @@ test("unanchored graces stay silent and unsupported signs preserve the principal
   const slide = score({ events: [grace("E"), grace("F"), tone("G", { notations: [ornament("schleifer")] })] });
   assert.deepEqual(play(slide).notes.map(n => n.midiPitch), [64, 65, 67]);
 });
+
+test("only a matching slurred upper grace joins a short figure without explicit timing", () => {
+  const start = { kind: "slur", attributes: { type: "start", number: "1" }, text: "" };
+  const stop = { ...start, attributes: { ...start.attributes, type: "stop" } };
+  const principal = tone("C", { notations: [stop, ornament("turn")] });
+  const upper = { ...grace("D"), notations: [start] };
+  const pitches = (prefix: NoteEvent[]) => play(score({ events: [...prefix, principal] })).notes.map(n => n.midiPitch);
+  assert.deepEqual(pitches([upper]), [62, 60, 59, 60]);
+  assert.deepEqual(pitches([grace("D")]), [62, 62, 60, 59, 60]);
+  assert.deepEqual(pitches([{ ...grace("E"), notations: [start] }]), [64, 62, 60, 59, 60]);
+  assert.deepEqual(pitches([grace("E"), upper]), [64, 62, 62, 60, 59, 60]);
+  const timed = { ...grace("D", { "steal-time-following": "25" }), notations: [start] };
+  assert.equal(play(score({ events: [timed, principal] })).notes[0].endSeconds, 0.25);
+});

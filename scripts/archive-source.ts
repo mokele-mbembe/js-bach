@@ -22,6 +22,7 @@ function include(file: string, expected?: string): void {
 
 for (const file of ["LICENSE", "README.md", ".gitignore", "package.json", "package-lock.json", "tsconfig.json",
   "demo/index.html", "demo/demo.css", "scripts/prepare-studio.mjs", "scripts/prepare-studio-violin.mjs",
+  "scripts/prepare-little-preludes.mjs",
   "corpus/wtc-semantic-baseline.json", "corpus/non-wtc-performance-baseline.json"]) include(file);
 for (const [directory, extension] of [["src", ".ts"], ["scripts", ".ts"], ["test", ".ts"], ["demo", ".ts"],
   ["docs", ".md"], [".github/workflows", ".yml"]]) {

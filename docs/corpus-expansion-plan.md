@@ -1,6 +1,6 @@
-# Corpus expansion plan · 2026-12-15
+# Corpus expansion plan · 2026-12-20
 
-**Batch 4A is complete in the source build.** [BWV 936 and 935](bwv933-938-sources.md) add two Tier 1 works after 0.9.0. The build has 15 collections, 110 works, 100 works with playback and 236 of 319 movements playable. The next batch covers BWV 934, 933 and 938. In parallel, investigate two readings in BWV 1048 and find a sounding-pitch reference for BWV 1011. Continue with the Partitas if either investigation needs more material.
+**Batches 4A and 4B are complete in the source build.** [BWV 933–936 and 938](bwv933-938-sources.md) add five Tier 1 works after 0.9.0. The build has 15 collections, 113 works, 103 works with playback and 239 of 322 movements playable. For 4C, investigate the E5 collision in BWV 937 before admitting the last prelude. In parallel, investigate two readings in BWV 1048 and find a sounding-pitch reference for BWV 1011. Continue with the Partitas if either investigation needs more material.
 
 ## Release baseline and counting
 
@@ -12,7 +12,7 @@ Of the **83 pending movements**, 28 have candidates in the two inventories, six 
 | --- | ---: | ---: | ---: | ---: |
 | 0.8.1 and 0.9.0 | 14 / 108 | 234 / 317 | 233 | 83 |
 | 4A · BWV 936 and 935 verified | 15 / 110 | 236 / 319 | 235 | 83 |
-| 4B · add BWV 934, 933 and 938 | 15 / 113 | 239 / 322 | 238 | 83 |
+| 4B · BWV 934, 933 and 938 verified | 15 / 113 | 239 / 322 | 238 | 83 |
 | 4C · add BWV 937 to complete the set | 15 / 114 | 240 / 323 | 239 | 83 |
 | 5 · also clear BWV 1048 I and III | 15 / 114 | 242 / 323 | 241 | 81 |
 | 6 · also clear all three pending BWV 1011 movements | 15 / 114 | 245 / 323 | 244 | 78 |
@@ -27,12 +27,12 @@ Use the December 15 keyboard exports from Studio 4.7.8 throughout. Keep the earl
 | --- | --- | ---: | ---: | ---: | --- |
 | 4A.1 | 936 · #5737550 | 48 → 96 | 948 | 0 / 0 | Verified against BGA p. 131. All 544 upper and 404 lower intervals match, including four cross-staff notes in mm. 9–10. |
 | 4A.2 | 935 · #5737548 | 48 → 96 | 886 | 2 / 34 | Verified against BGA p. 130. Two delayed A4s and 32 additional attacks in mm. 4 and 23 account for the differences. |
-| 4B.1 | 934 · #5737547 | 40 → 80 | 704 | 6 / 12 | Resolve the muted A♮4 cue and sounding A♭4 neighbour at m. 32 against the print. |
-| 4B.2 | 933 · #4794827 | 16 → 32 | 776 | 6 / 60 | Check the muted F♯4 cue at m. 9, grace timing and ornaments. |
-| 4B.3 | 938 · #5737553 | 50 → 96 | 890 | 14 / 52 | Pin both pairs of endings. Written mm. 20, 21, 49 and 50 occur at visits 20, 40, 68 and 96. Check nine muted cues and the ornament pitches. |
+| 4B.1 | 934 · #5737547 | 40 → 80 | 704 | 6 / 12 | Verified against BGA pp. 128–129. A♮4 in m. 32 is a silent accidental carrier. The reference plays A♭4. |
+| 4B.2 | 933 · #4794827 | 16 → 32 | 776 | 6 / 60 | Verified against BGA p. 128. Checked both tones of four dyads, the combined ornaments in m. 4 and the silent F♯4 carrier in m. 9. |
+| 4B.3 | 938 · #5737553 | 50 → 96 | 890 | 14 / 52 | Verified against BGA p. 133. Restored B3 in m. 3, checked nine silent carriers and confirmed the endings on visits 20, 40, 68 and 96. |
 | 4C | 937 · #5737552 | 20 → 40 | 958 | 2 / 12 | Resolve the E5 collision in m. 19, the shortened E4 in m. 2 and ornaments in mm. 10 and 19. |
 
-The difference columns count distinct performed tick and pitch pairs from the unmodified [attack comparison](../scripts/source-attacks.ts). Shared pairs have matching multiplicities. A cue marked `play=0` in the project can still appear as a note with `notehead=none` in MusicXML. Confirm each occurrence before excluding anything from playback. Preserve the written ornaments and test any treatment of muted notes locally.
+The difference columns retain the original intake counts of distinct performed tick and pitch pairs from the unmodified [attack comparison](../scripts/source-attacks.ts). Shared pairs have matching multiplicities. A cue marked `play=0` in the project can still appear as a note with `notehead=none` in MusicXML. Confirm each occurrence before excluding anything from playback. Preserve the written ornaments and test any treatment of muted notes locally.
 
 Use physical track, port, channel and pitch for releases. At 480 PPQ the 948 releases in BWV 936 precede the written endpoints by one tick. In BWV 937 the two zero-length E5s are the same site on visits 29 and 39 (ticks 55,200 and 74,400). Concurrent 960- and 240-tick voices produce 959 and 0 ticks. Seek a same-edition export that preserves both voices. Defer 937 alone if this remains unresolved.
 

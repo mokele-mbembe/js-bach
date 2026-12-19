@@ -3,7 +3,7 @@ A verified, music-aware compiler and JavaScript runtime for the works of J.S. Ba
 
 [Listen online](https://mokele-mbembe.github.io/js-bach/)
 
-The development catalog contains **110 works** in **15 collections**. Of **319 listed movements**, **236 are playable**, including **235 Tier 1** and one Tier 3 preview. The remaining **83 movements** are pending verification. The published 0.9.0 preview has 234 playable movements. BWV 935 and 936 are available in the source build. Compact scores use the frozen Schema v1. [Schema v1 specification](docs/compact-score-ir.md) · [Stage 1 benchmark](docs/schema-v1-baseline.md)
+The development catalog contains **113 works** in **15 collections**. Of **322 listed movements**, **239 are playable**, including **238 Tier 1** and one Tier 3 preview. The remaining **83 movements** are pending verification. The published 0.9.0 preview has 234 playable movements. BWV 933–936 and 938 are available in the source build. Compact scores use the frozen Schema v1. [Schema v1 specification](docs/compact-score-ir.md) · [Stage 1 benchmark](docs/schema-v1-baseline.md)
 
 With `@mokele-mbembe/js-bach@preview` installed in your browser app, attach the B–A–C–H motif to a button.
 
@@ -38,7 +38,7 @@ Append a query to the player address to open a playable movement directly.
 | The Well-Tempered Clavier, Book II · BWV 870–893 | 24 | 48 / 48 | `?work=bwv870&movement=prelude` | — |
 | Two-Part Inventions · BWV 772–786 | 15 | 14 / 15 | `?work=bwv772&movement=invention` | [772–786](docs/bwv772-786-sources.md) |
 | Three-Part Sinfonias · BWV 787–801 | 15 | 10 / 15 | `?work=bwv787&movement=sinfonia` | [787–801](docs/bwv787-801-sources.md) |
-| Six Little Preludes · BWV 935–936 | 2 | 2 / 2 | `?work=bwv935&movement=prelude` | [935–936](docs/bwv933-938-sources.md) |
+| Six Little Preludes · BWV 933–936, 938 | 5 | 5 / 5 | `?work=bwv935&movement=prelude` | [933–938](docs/bwv933-938-sources.md) |
 | Goldberg Variations · BWV 988 | 1 | 27 / 32 | `?work=bwv988` opens Aria | [988](docs/bwv988-sources.md) |
 | Sonatas and Partitas for Solo Violin · BWV 1001–1006 | 6 | 21 / 31 | `?work=bwv1001&movement=adagio` | [1001–1003](docs/bwv1001-1003-sources.md) · [1004–1006](docs/bwv1004-1006-sources.md) |
 | Cello Suites · BWV 1007–1012 | 6 | 27 / 36 | `?work=bwv1012` opens Prelude | [1007](docs/bwv1007-sources.md) · [1008–1010](docs/bwv1008-1010-sources.md) · [1011](docs/bwv1011-sources.md) · [1012](docs/bwv1012-sources.md) |
@@ -49,7 +49,7 @@ Append a query to the player address to open a playable movement directly.
 | Orgelbüchlein · BWV 639 excerpt | 1 | 1 / 1 | `?work=bwv639&movement=chorale` | [639](docs/bwv639-sources.md) |
 | The Musical Offering · BWV 1079 | 1 | 2 / 16 | `?work=bwv1079&movement=ricercar-a-6` | [1079](docs/bwv1079-sources.md) |
 | The Art of Fugue · BWV 1080 | 1 | 17 / 22 | `?work=bwv1080&movement=contrapunctus-1` | [1080](docs/bwv1080-sources.md) |
-| **Total (15 collections)** | **110** | **236 / 319** | | |
+| **Total (15 collections)** | **113** | **239 / 322** | | |
 
 In BWV 846–849 and BWV 855, choose **Fugue → All voices** to see the parts together or choose a solo. Notes brighten while they sound. The mixer groups large ensembles into collapsible sections and **Reset mixer** unmutes and centres all channels. In BWV 846–848, the dashed markers identify the opening subject and answer entrances. [Ebenezer Prout's analysis, Fugues 1–3](https://waltercosand.com/CosandScores/Composers%20L-P/Composers_P/Prout%2C%20Ebenezer/Prout-Analysis_of_Bach%27s_48_Fugues.pdf)
 

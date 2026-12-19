@@ -1,0 +1,124 @@
+{
+  "workId": "bwv938",
+  "catalogue": {
+    "number": "938",
+    "label": "BWV 938",
+    "sortKey": 938
+  },
+  "title": "Little Prelude No. 6 in E minor",
+  "key": "E minor",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Six Little Preludes",
+  "genre": "prelude",
+  "instrumentation": [
+    "keyboard"
+  ],
+  "aliases": [
+    "BWV 938",
+    "Little Prelude No. 6",
+    "Kleines Präludium 6"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "prelude",
+  "movements": [
+    {
+      "id": "bwv938-prelude",
+      "movementId": "prelude",
+      "kind": "prelude",
+      "title": "Prelude",
+      "key": "E minor",
+      "availability": "playable",
+      "voices": [
+        {
+          "name": "Upper",
+          "ids": [
+            "1"
+          ]
+        },
+        {
+          "name": "Lower",
+          "ids": [
+            "5"
+          ]
+        }
+      ],
+      "score": {
+        "file": "prelude.mxl",
+        "edition": "OpenScore Transcriptions, MuseScore #5737553, Studio 4.7.8 export with the m. 3 correction",
+        "source": "https://musescore.com/openscore-transcriptions/scores/5737553",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "upstream": "https://musescore.com/openscore-transcriptions/scores/5737553",
+        "sha256": "ee442a9c23d00c56d97ab8df1d4c45b0e46d651bb6744fb190f89f99aeed319d",
+        "licenseNotes": "The project credits OpenScore (CC0) and links to MuseScore #5737553. The listing recorded CC0 1.0 on 2026-12-15. The bracketed sharp in bar 3 was moved from the sounding B to the silent cue before export.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "original-5737553.mscz",
+              "sha256": "180638e8013619e60073397d391f5287efaed31bcd508429ec7fd54096b20743",
+              "url": "https://musescore.com/openscore-transcriptions/scores/5737553"
+            },
+            {
+              "file": "original-5737553.mxl",
+              "sha256": "fbf808dbd79bd9a6e2df2d3e7dadf20269f1d9fcf826841c581250a84686b80f",
+              "url": "https://musescore.com/openscore-transcriptions/scores/5737553"
+            },
+            {
+              "file": "original-5737553.mid",
+              "sha256": "8960707e3f323b035449b3b7c44832b54e7c71c4328f0f6bd9f67d6168db5ba9",
+              "url": "https://musescore.com/openscore-transcriptions/scores/5737553"
+            },
+            {
+              "file": "studio-5737553.mscz",
+              "sha256": "e1368cf6225cb3efd755fecd3ad2232ea9b94d747cfb737bb02442cb682a57c3",
+              "url": "https://musescore.com/openscore-transcriptions/scores/5737553"
+            },
+            {
+              "file": "studio-5737553.mxl",
+              "sha256": "8be599b7b407f8733a56573fbe16201d2dfe34917d2fa4e03733d15bed985fb5",
+              "url": "https://musescore.com/openscore-transcriptions/scores/5737553"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-prelude.mjs",
+            "sha256": "be3e833336db26dee8c038c891e04574af3979c7fe6c20d688602715501cc17b"
+          },
+          "steps": [
+            "Keep the original project and both original exports. Run node prepare-prelude.mjs --project studio-5737553.mscz to place the small bracketed sharp on the silent A3 cue in m. 3, restoring B3. The same two notes occur in m. 22.",
+            "Use the archived Studio 4.7.8 (f40e076) exports of the corrected project, studio-5737553.mxl and prelude.reference.mid. The MIDI changes only the four B3 note-on and note-off pairs across both visits.",
+            "Replace the nine silent accidental cues with equal rests. Preserve both pairs of numbered endings.",
+            "Run node prepare-prelude.mjs to compare all written notes against the project, check the exact muted sites and produce prelude.mxl. Keep the complete Studio reference MIDI."
+          ]
+        },
+        "editionNotes": "Naumann, BGA XXXVI, p. 133. In m. 3 the bracketed sharp belongs to the lower neighbour of B3. The original project misplaced it on the principal. The two pairs of endings occupy bars 20–21 and 49–50 in 3/8."
+      },
+      "referenceMidi": {
+        "file": "prelude.reference.mid",
+        "edition": "OpenScore Transcriptions, MuseScore #5737553, Studio 4.7.8 export with the m. 3 correction",
+        "source": "https://musescore.com/openscore-transcriptions/scores/5737553",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "sha256": "31d375cf15476211da2140f11c9ad9c85e93c6ee05dd3056f2a5e43331b6453d",
+        "typesetter": "OpenScore Transcriptions",
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 50,
+        "attacks": 838,
+        "realizedOrnamentAttacks": 52
+      },
+      "verification": {
+        "tier": 1
+      }
+    }
+  ]
+}

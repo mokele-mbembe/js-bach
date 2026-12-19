@@ -155,7 +155,7 @@ async function checkCollectionDeepLinks(page: Page, address: string, requests: R
       const scorePaths = [catalog];
       if (movement.availability === "playable") {
         await play(page, label);
-        if (work.workId === "bwv935" || work.workId === "bwv936") {
+        if (collection === "Six Little Preludes") {
           const mixer = page.locator("#mute-choices");
           assert.deepEqual(await mixer.locator('input[type="checkbox"]').evaluateAll(
             (inputs: HTMLInputElement[]) => inputs.map(({ value }) => value)), ["upper", "lower"]);

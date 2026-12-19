@@ -208,9 +208,13 @@ async function checkPages(url: URL, local: boolean) {
     checkCorpus(["catalog.js", "works/bwv988/aria.js"]);
     assert.deepEqual(externalRequests, [], "Changing the performance must use local assets only");
 
+    const addedNotes = /^\+[1-9]\d* notes$/;
     for (const [work, title, additions] of [
-      ["bwv935", "Little Prelude No. 3 in D minor", /^\+[1-9]\d* notes$/],
+      ["bwv933", "Little Prelude No. 1 in C major", addedNotes],
+      ["bwv934", "Little Prelude No. 2 in C minor", addedNotes],
+      ["bwv935", "Little Prelude No. 3 in D minor", addedNotes],
       ["bwv936", "Little Prelude No. 4 in D major", /^No added notes$/],
+      ["bwv938", "Little Prelude No. 6 in E minor", addedNotes],
     ] as const) {
       corpusRequests.length = 0;
       await page.goto(new URL(`?work=${work}&movement=prelude`, url).href);

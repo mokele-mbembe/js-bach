@@ -8,6 +8,7 @@ interface Decoration {
   neighbours?: Neighbours;
   leading?: GraceRun;
   trailing?: GraceRun;
+  combinedSteps?: number[];
 }
 
 const steps = ["C", "D", "E", "F", "G", "A", "B"] as const;
@@ -120,7 +121,23 @@ function graceRuns(score: ScoreIR, decorate: (bar: MeasureIR, note: NoteEvent) =
       if (next?.kind === "note" && next.grace && next.chord) continue;
       const previous = "steal-time-previous" in e.grace.attributes && !("steal-time-following" in e.grace.attributes);
       const anchor = (previous ? releases : leaders).get(key(e, e.offsetTicks));
-      if (anchor) attach([e], bar, anchor);
+      if (!anchor) continue;
+      attach([e], bar, anchor);
+
+      // In a slurred turn or short upper mordent the written grace can
+      // supply the ornament's upper neighbour (BWV 933, m. 4). Keep
+      // grouped, explicitly timed and tied graces independent.
+      if (next !== anchor || anchor.tieStart || anchor.tieStop || Object.keys(e.grace.attributes).length) continue;
+      const plan = decorate(bar, anchor);
+      if (!plan.neighbours || plan.leading?.chords.length !== 1 || e.instrumentId !== anchor.instrumentId ||
+          midiPitch(e.pitch) !== midiPitch(anchor.pitch) + plan.neighbours.above) continue;
+      const slur = e.notations.find(n => n.kind === "slur" && n.attributes.type === "start");
+      if (!slur || !anchor.notations.some(n => n.kind === "slur" && n.attributes.type === "stop" &&
+        n.attributes.number === slur.attributes.number)) continue;
+      const sign = anchor.notations.find(n => n.source === "ornaments" && n.kind !== "accidental-mark");
+      if (sign?.kind === "inverted-mordent" && sign.attributes.long !== "yes") plan.combinedSteps = [0, plan.neighbours.above];
+      else if (sign?.kind !== "turn") continue;
+      delete plan.leading;
     }
   }
 }
@@ -198,7 +215,7 @@ export function ornamentRenderer(written: ScoreIR, score: ScoreIR, secondsAt: (t
     }
     if (plan.leading) grace(plan.leading, startSeconds, start);
     const seconds = attackEnd - start;
-    const steps = plan.neighbours ? pattern(note, plan.neighbours, seconds) : [];
+    const steps = plan.combinedSteps ?? (plan.neighbours ? pattern(note, plan.neighbours, seconds) : []);
     const trill = note.notations.some(n => n.source === "ornaments" && n.kind === "trill-mark");
     const slice = Math.min(trill ? Infinity : 0.067, seconds / (steps.length + 1));
     let cursor = start;
