@@ -214,6 +214,7 @@ async function checkPages(url: URL, local: boolean) {
       ["bwv934", "Little Prelude No. 2 in C minor", addedNotes],
       ["bwv935", "Little Prelude No. 3 in D minor", addedNotes],
       ["bwv936", "Little Prelude No. 4 in D major", /^No added notes$/],
+      ["bwv937", "Little Prelude No. 5 in E major", addedNotes],
       ["bwv938", "Little Prelude No. 6 in E minor", addedNotes],
     ] as const) {
       corpusRequests.length = 0;

@@ -1,6 +1,6 @@
 # Six Little Preludes · BWV 933–938
 
-BWV 933–936 and 938 each have a `prelude` movement, a Tier 1 reference and two mixer channels. The remaining prelude, BWV 937, awaits [a check of the simultaneous E5 releases](corpus-expansion-plan.md#batch-4--six-little-preludes-bwv-933938).
+All six works have a playable `prelude` movement, a Tier 1 reference and two mixer channels.
 
 | Work | OpenScore project | Print | Written sections | Principal notes | Studio MIDI |
 | --- | --- | --- | --- | ---: | ---: |
@@ -8,17 +8,18 @@ BWV 933–936 and 938 each have a `prelude` movement, a Tier 1 reference and two
 | [No. 2 in C minor](../corpus/bwv934/sources.json) | [#5737547](https://musescore.com/openscore-transcriptions/scores/5737547) | [pp. 128–129](https://s9.imslp.org/files/imglnks/usimg/7/7f/IMSLP03296-Bach_-_BGA_-_BWV_933-938.pdf#page=1) | 1–20, 21–40 | 696 | 704 |
 | [No. 3 in D minor](../corpus/bwv935/sources.json) | [#5737548](https://musescore.com/openscore-transcriptions/scores/5737548) | [p. 130](https://s9.imslp.org/files/imglnks/usimg/7/7f/IMSLP03296-Bach_-_BGA_-_BWV_933-938.pdf#page=3) | 1–24, 25–48 | 854 | 886 |
 | [No. 4 in D major](../corpus/bwv936/sources.json) | [#5737550](https://musescore.com/openscore-transcriptions/scores/5737550) | [p. 131](https://s9.imslp.org/files/imglnks/usimg/7/7f/IMSLP03296-Bach_-_BGA_-_BWV_933-938.pdf#page=4) | 1–20, 21–48 | 948 | 948 |
+| [No. 5 in E major](../corpus/bwv937/sources.json) | [#5737552](https://musescore.com/openscore-transcriptions/scores/5737552) | [p. 132](https://s9.imslp.org/files/imglnks/usimg/7/7f/IMSLP03296-Bach_-_BGA_-_BWV_933-938.pdf#page=5) | 1–10, 11–20 | 948 | 958 |
 | [No. 6 in E minor](../corpus/bwv938/sources.json) | [#5737553](https://musescore.com/openscore-transcriptions/scores/5737553) | [p. 133](https://s9.imslp.org/files/imglnks/usimg/7/7f/IMSLP03296-Bach_-_BGA_-_BWV_933-938.pdf#page=6) | 1–21, 22–50 with endings | 838 | 890 |
 
 ## Source and replication
 
-All five original MuseScore 3.2.3 projects credit OpenScore (CC0). Their embedded source links point to user 16916841 and the same score IDs as the OpenScore Transcriptions listings. The listings recorded CC0 1.0 on December 14, 2026 for BWV 936 and December 15 for the other four works. The independent reading is Ernst Naumann’s 1890 edition, [Bach-Gesellschaft Ausgabe XXXVI, pp. 128–133, IMSLP #03296](https://imslp.org/wiki/6_Kleine_Pr%C3%A4ludien,_BWV_933-938_(Bach,_Johann_Sebastian)). The six-page scan has SHA-256 `3bd472518cb3aa3498ecb584bb4b8cf199acf7424a9022198efb13b12de517b4`. The print serves only for comparison.
+All six original MuseScore 3.2.3 projects credit OpenScore (CC0). Their embedded source links point to user 16916841 and the same score IDs as the OpenScore Transcriptions listings. The listings recorded CC0 1.0 on December 14, 2026 for BWV 936 and 937 and December 15 for the other four works. The independent reading is Ernst Naumann’s 1890 edition, [Bach-Gesellschaft Ausgabe XXXVI, pp. 128–133, IMSLP #03296](https://imslp.org/wiki/6_Kleine_Pr%C3%A4ludien,_BWV_933-938_(Bach,_Johann_Sebastian)). The six-page scan has SHA-256 `3bd472518cb3aa3498ecb584bb4b8cf199acf7424a9022198efb13b12de517b4`. The print serves only for comparison.
 
-All five scores use one harpsichord part on two staves. **Upper** and **Lower** follow the physical MIDI tracks across staff changes. Each can carry more than one written voice. The [4A](../test/bwv935-936.test.ts) and [4B](../test/little-preludes-midi.test.ts) tests check each performed bar, pitch, attack and release on its own track at 480 ticks per quarter. Ordinary releases occur one tick before the written end. The scores retain final fermatas. Tempi come from MuseScore Studio 4.7.8 (f40e076).
+All six scores use one harpsichord part on two staves. **Upper** and **Lower** follow the written voices across staff changes. Each can carry more than one voice. The [4A](../test/bwv935-936.test.ts), [4B](../test/little-preludes-midi.test.ts) and [4C](../test/bwv937.test.ts) tests check performed bars, pitches, attacks and releases by track at 480 ticks per quarter. Ordinary releases occur one tick before the written end. The scores retain final fermatas. Tempi come from MuseScore Studio 4.7.8 (f40e076).
 
 - BWV 935 and 936 use complete unedited exports. Run Studio with `-j export.json` in a clean copy of either source directory to repeat the export.
 - For BWV 933, 934 and 938, run `node corpus/bwv933/prepare-prelude.mjs <output-directory>` with the corresponding BWV number. The [shared preparation script](../scripts/prepare-little-preludes.mjs) checks the locked native project against the complete MusicXML export, including positions, durations, voices, pitches, spelling and ties. It replaces only the eleven verified silent accidental carriers with rests of identical duration. Each has a hidden notehead in MusicXML and both visibility and playback disabled in the project. The [source tests](../test/little-preludes-sources.test.ts) check every resulting note and regenerate each MXL byte for byte.
-- The 4B tests also check that **Play ornaments** follows the MIDI pitch sequence separately on each channel. Web Audio uses its own timing inside each principal. All three pieces keep the same duration in both modes.
+- For BWV 937, use the [separate-channel export below](#bwv-937). The 4B and 4C tests check that **Play ornaments** follows the MIDI pitch sequence on each track. Web Audio uses its own timing inside each principal. The duration stays the same in both modes.
 
 ## BWV 933
 
@@ -50,6 +51,21 @@ The raw comparison finds two score-only and 34 MIDI-only onsets. Matching the tw
 Page 131 has two sharps, 2/4 and repeats after bars 20 and 48. The opening D5 is tied into bar 2. In bars 9–10 the descending line crosses to the lower staff for G3–F♯3–E3–F♯3 and returns to the upper staff. All four notes remain in voice 1 on track 0. The final D5 holds above the A4–F♯4 figure and the bass D3–A3–D4.
 
 At quarter = 80, the two reprises last 144 seconds. The written score contains 32 tie starts and 32 matching stops. Voices 1 and 2 account for 544 intervals on track 0 and voices 5 and 6 for 404 on track 1. All 948 agree with the reference at their original pitch, including the repeated cross-staff passage. Turning on ornament playback adds no notes.
+
+## BWV 937
+
+Page 132 shows E major in common time, with reprises after bars 10 and 20. At quarter = 96 the 40 visits last 100 seconds. Voices 1 and 2 share **Upper** and voice 5 plays on **Lower**. Their 432, 20 and 496 sustained or single notes yield 948 principal attacks. Two pairs share a pitch and tick, giving 946 distinct attack positions. Both notes of each pair sound in both playback modes.
+
+**Reference export.** The original project puts both staves on one MIDI channel. Re-exporting it reproduced the original MIDI byte for byte, including the truncated E4s and zero-length E5s. The [recipe](../corpus/bwv937/prepare-prelude.mjs) assigns each voice its own harpsichord channel in an export copy. It moves the complete second voices in bars 10, 19 and 20, including their original offsets and ties. Studio exported 442, 20 and 496 intervals on three separate tracks. All 958 onsets, pitches and attack velocities agree with the original. The four changed releases are shown below. Every interval now has a positive duration and exactly one release.
+
+| Bar and voice | Attack ticks on the two passes | Original duration | New duration | Other sounding voice |
+| --- | --- | ---: | ---: | --- |
+| 2 · E4 in voice 1 | 1,920 and 21,120 | 120 | 239 | Voice 5 enters 120 ticks later and lasts 119 ticks. |
+| 19 · E5 in voice 2 | 55,200 and 74,400 | 0 | 239 | Voice 1 begins at the same instant and holds for 959 ticks across the tie into bar 20. |
+
+**Ornaments.** In bar 10 both Studio exports play C♯5–D♯5–C♯5. The only change to the original two-staff MusicXML is an explicit `start-note="main"` on the [short upper mordent](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/inverted-mordent/). The turn in bar 19 plays E5–D♯5–C♯5–D♯5 in four 60-tick slots. It delays the first D♯5 by 60 ticks on each pass. The two figures together add ten attacks across both repeats.
+
+**Replication.** Run `node corpus/bwv937/prepare-prelude.mjs <output-directory>` to recreate `prelude.mxl` and `routed-5737552.mscz`. In that directory, use a fresh Studio 4.7.8 profile and default repeats to run `mscore -o prelude.reference.mid routed-5737552.mscz`. Retain the entire MIDI export. The source archive includes both projects, both MIDI files, the original MusicXML and the prepared score.
 
 ## BWV 938
 

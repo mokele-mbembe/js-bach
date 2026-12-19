@@ -1,0 +1,132 @@
+{
+  "workId": "bwv937",
+  "catalogue": {
+    "number": "937",
+    "label": "BWV 937",
+    "sortKey": 937
+  },
+  "title": "Little Prelude No. 5 in E major",
+  "key": "E major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Six Little Preludes",
+  "genre": "prelude",
+  "instrumentation": [
+    "keyboard"
+  ],
+  "aliases": [
+    "BWV 937",
+    "Little Prelude No. 5",
+    "Kleines Präludium 5"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "prelude",
+  "movements": [
+    {
+      "id": "bwv937-prelude",
+      "movementId": "prelude",
+      "kind": "prelude",
+      "title": "Prelude",
+      "key": "E major",
+      "availability": "playable",
+      "voices": [
+        {
+          "name": "Upper",
+          "ids": [
+            "1",
+            "2"
+          ]
+        },
+        {
+          "name": "Lower",
+          "ids": [
+            "5"
+          ]
+        }
+      ],
+      "score": {
+        "file": "prelude.mxl",
+        "edition": "OpenScore Transcriptions, MuseScore #5737552, Studio 4.7.8 two-staff export with explicit main-note start in m. 10",
+        "source": "https://musescore.com/openscore-transcriptions/scores/5737552",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "upstream": "https://musescore.com/openscore-transcriptions/scores/5737552",
+        "sha256": "c1d43eaa9428cd69adf36464d043c45489fb1b2cfece75a741cbdf6f5a881aa1",
+        "licenseNotes": "The project credits OpenScore (CC0) and links to MuseScore #5737552. The listing recorded CC0 1.0 on 2026-12-14. The score specifies the starting note of the upper mordent in m. 10. The reference uses a separate channel per voice.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "studio-5737552.mscz",
+              "sha256": "0d75728a87f63a60f4c3f802e6d1d2ae1fe3f2ba0f0aa5cc1058313c922426a6",
+              "url": "https://musescore.com/openscore-transcriptions/scores/5737552"
+            },
+            {
+              "file": "studio-5737552.mxl",
+              "sha256": "271b2839b944e283de4fc70d65bd8e247519a51446ccb08a8ed097605e2b75f2",
+              "url": "https://musescore.com/openscore-transcriptions/scores/5737552"
+            },
+            {
+              "file": "original-5737552.mid",
+              "sha256": "fdbc5d2c7520dda476d97aef69e6c2f03cb8b9a96ff34f296af2899779752827",
+              "url": "https://musescore.com/openscore-transcriptions/scores/5737552"
+            },
+            {
+              "file": "routed-5737552.mscz",
+              "sha256": "9071611e5e8df0d7c28a5416f9709e798d859b36b767fff13bc3248653dce8e4",
+              "url": "https://musescore.com/openscore-transcriptions/scores/5737552"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-prelude.mjs",
+            "sha256": "bea2ada391978a6b43590cf53362f9b34b3886383e09af7149994cecd708d378"
+          },
+          "steps": [
+            "Keep the unchanged MuseScore 3.2.3 project and both original exports made by MuseScore Studio 4.7.8 (f40e076) with default repeats.",
+            "Run node prepare-prelude.mjs to regenerate prelude.mxl and routed-5737552.mscz. The original two-staff export gains only start-note=main on the short inverted mordent in m. 10.",
+            "For the MIDI export only, the recipe separates voices 1, 2 and 5 into three harpsichord parts. Each sounding voice retains all its original notes and ties.",
+            "Export routed-5737552.mscz with Studio 4.7.8 using a fresh profile and default repeats. Keep the complete output as prelude.reference.mid. Compare both exports including the releases in mm. 2 and 19 on both passes."
+          ]
+        },
+        "editionNotes": "Naumann, BGA XXXVI, p. 132. E major, common time, repeats after mm. 10 and 20. In m. 2 the E4 in voice 1 overlaps the E4 in voice 5. In m. 19 the tied E5 in voice 1 starts together with an eighth-note E5 in voice 2."
+      },
+      "referenceMidi": {
+        "file": "prelude.reference.mid",
+        "edition": "OpenScore Transcriptions, MuseScore #5737552, Studio 4.7.8 export with voices 1, 2 and 5 on separate harpsichord channels",
+        "source": "https://musescore.com/openscore-transcriptions/scores/5737552",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "sha256": "36369509850ef30e70eac31102095608d27bbe9ecc8c1b2faf46c382a428a87f",
+        "typesetter": "OpenScore Transcriptions",
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 20,
+        "attacks": 946,
+        "shiftedMidiAttacks": [
+          {
+            "scoreTick": 458,
+            "midiTick": 55020,
+            "midiPitch": 75
+          },
+          {
+            "scoreTick": 618,
+            "midiTick": 74220,
+            "midiPitch": 75
+          }
+        ],
+        "realizedOrnamentAttacks": 10
+      },
+      "verification": {
+        "tier": 1
+      }
+    }
+  ]
+}

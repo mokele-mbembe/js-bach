@@ -1,6 +1,6 @@
 # Corpus expansion plan · 2026-12-20
 
-**Batches 4A and 4B are complete in the source build.** [BWV 933–936 and 938](bwv933-938-sources.md) add five Tier 1 works after 0.9.0. The build has 15 collections, 113 works, 103 works with playback and 239 of 322 movements playable. For 4C, investigate the E5 collision in BWV 937 before admitting the last prelude. In parallel, investigate two readings in BWV 1048 and find a sounding-pitch reference for BWV 1011. Continue with the Partitas if either investigation needs more material.
+**Batch 4 is complete in the source build.** All [six Little Preludes, BWV 933–938](bwv933-938-sources.md), have Tier 1 references. The build has 15 collections, 114 works, 104 works with playback and 240 of 323 movements playable. Next, investigate two readings in BWV 1048 and find a sounding-pitch reference for BWV 1011. Continue with the Partitas if either investigation needs more material.
 
 ## Release baseline and counting
 
@@ -13,15 +13,15 @@ Of the **83 pending movements**, 28 have candidates in the two inventories, six 
 | 0.8.1 and 0.9.0 | 14 / 108 | 234 / 317 | 233 | 83 |
 | 4A · BWV 936 and 935 verified | 15 / 110 | 236 / 319 | 235 | 83 |
 | 4B · BWV 934, 933 and 938 verified | 15 / 113 | 239 / 322 | 238 | 83 |
-| 4C · add BWV 937 to complete the set | 15 / 114 | 240 / 323 | 239 | 83 |
+| 4C · BWV 937 verified, set complete | 15 / 114 | 240 / 323 | 239 | 83 |
 | 5 · also clear BWV 1048 I and III | 15 / 114 | 242 / 323 | 241 | 81 |
 | 6 · also clear all three pending BWV 1011 movements | 15 / 114 | 245 / 323 | 244 | 78 |
 
-These scenarios count one new work and one listed movement per admitted prelude, in a single new collection. A blocked prelude stays outside the forecast until admitted. Each verified movement within an existing gap reduces the backlog by one. Upgrading Kyrie II changes the tier count only. Batches 7 and 8 have provisional grouping and are excluded from these projections.
+Batch 4 added six works and six playable movements in one new collection. Each verified movement within an existing gap reduces the backlog by one. Upgrading Kyrie II changes the tier count only. Batches 7 and 8 have provisional grouping and are excluded from these projections.
 
 ## Batch 4 · Six Little Preludes, BWV 933–938
 
-Use the December 15 keyboard exports from Studio 4.7.8 throughout. Keep the earlier PDMX pairs, harp #131308 and Studio 4.7.7 exports for comparison. The six direct CC0 1.0 projects all import. Five MIDI files have clean note pairing. Only BWV 936 also matches every written interval in the initial comparison.
+All six CC0 1.0 projects use Studio 4.7.8. The December 15 exports provided the initial comparison. Five MIDI files had clean note pairing. Only BWV 936 matched every written interval immediately. BWV 937 needed separate channels for the reference and BWV 938 needed a correction to the project before re-export.
 
 | Order | BWV · OpenScore ID | Written bars → visits | MIDI attacks | Score-only / MIDI-only | Result or next check |
 | --- | --- | ---: | ---: | ---: | --- |
@@ -30,11 +30,11 @@ Use the December 15 keyboard exports from Studio 4.7.8 throughout. Keep the earl
 | 4B.1 | 934 · #5737547 | 40 → 80 | 704 | 6 / 12 | Verified against BGA pp. 128–129. A♮4 in m. 32 is a silent accidental carrier. The reference plays A♭4. |
 | 4B.2 | 933 · #4794827 | 16 → 32 | 776 | 6 / 60 | Verified against BGA p. 128. Checked both tones of four dyads, the combined ornaments in m. 4 and the silent F♯4 carrier in m. 9. |
 | 4B.3 | 938 · #5737553 | 50 → 96 | 890 | 14 / 52 | Verified against BGA p. 133. Restored B3 in m. 3, checked nine silent carriers and confirmed the endings on visits 20, 40, 68 and 96. |
-| 4C | 937 · #5737552 | 20 → 40 | 958 | 2 / 12 | Resolve the E5 collision in m. 19, the shortened E4 in m. 2 and ornaments in mm. 10 and 19. |
+| 4C | 937 · #5737552 | 20 → 40 | 958 | 2 / 12 | Verified against BGA p. 132. Studio exported all three voices independently. Checked all releases, the mordent in m. 10 and the turn in m. 19. |
 
 The difference columns retain the original intake counts of distinct performed tick and pitch pairs from the unmodified [attack comparison](../scripts/source-attacks.ts). Shared pairs have matching multiplicities. A cue marked `play=0` in the project can still appear as a note with `notehead=none` in MusicXML. Confirm each occurrence before excluding anything from playback. Preserve the written ornaments and test any treatment of muted notes locally.
 
-Use physical track, port, channel and pitch for releases. At 480 PPQ the 948 releases in BWV 936 precede the written endpoints by one tick. In BWV 937 the two zero-length E5s are the same site on visits 29 and 39 (ticks 55,200 and 74,400). Concurrent 960- and 240-tick voices produce 959 and 0 ticks. Seek a same-edition export that preserves both voices. Defer 937 alone if this remains unresolved.
+The [BWV 937 check](bwv933-938-sources.md#bwv-937) uses physical track, port, channel and pitch for releases. The fresh export preserved all 958 attacks and corrected four releases. Both visits to m. 2 retain the overlapping E4s. On visits 29 and 39 the simultaneous E5s now last 959 and 239 MIDI ticks, matching the tied and untied voices with the usual one-tick release gap.
 
 ## Batches 5 and 6 · existing gaps
 

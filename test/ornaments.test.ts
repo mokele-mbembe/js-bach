@@ -96,6 +96,15 @@ test("unanchored graces stay silent and unsupported signs preserve the principal
   assert.deepEqual(play(slide).notes.map(n => n.midiPitch), [64, 65, 67]);
 });
 
+test("an explicit main-note start gives a short upper mordent three attacks", () => {
+  const figure = (attributes: Record<string, string>) => play(score({
+    events: [tone("C", { notations: [ornament("inverted-mordent", attributes)] })],
+  })).notes.map(n => n.midiPitch);
+  assert.deepEqual(figure({ "start-note": "main" }), [60, 62, 60]);
+  assert.deepEqual(figure({ "start-note": "upper" }), [62, 60, 62, 60]);
+  assert.deepEqual(figure({}), [62, 60, 62, 60]);
+});
+
 test("only a matching slurred upper grace joins a short figure without explicit timing", () => {
   const start = { kind: "slur", attributes: { type: "start", number: "1" }, text: "" };
   const stop = { ...start, attributes: { ...start.attributes, type: "stop" } };

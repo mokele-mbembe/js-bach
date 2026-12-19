@@ -156,7 +156,10 @@ function pattern(note: NoteEvent, { above, below }: Neighbours, seconds: number)
       case "mordent":
       case "inverted-mordent": {
         const inverted = kind === "inverted-mordent";
-        if (attributes.long !== "yes") return inverted ? [above, 0, above] : [0, below];
+        if (attributes.long !== "yes") {
+          if (!inverted) return [0, below];
+          return attributes["start-note"] === "main" ? [0, above] : [above, 0, above];
+        }
         const approach = attributes.approach === "below" ? below : above;
         const prefix = [approach, 0, inverted ? above : below, 0, above];
         if (attributes.departure === "below") prefix.push(0, below);
