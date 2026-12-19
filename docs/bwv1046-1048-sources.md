@@ -10,7 +10,7 @@ Each release candidate needs a redistributable score and a same-edition referenc
 | --- | --- | --- |
 | 1046 | PDMX #5856348, CC0, 12 written parts and 12 native tracks | Admit I, II and IV. III needs an intact piccolo track. |
 | 1047 | PDMX #4572781, CC0, nine parts in I and III and four sounding lines in II. Mutopia #1680, Public Domain. | Retain three pending entries. Both source families differ from Rust at specific pitches. Mutopia also plays the trumpet an octave low. |
-| 1048 | PDMX #4927174, CC0, 11 exported tracks for 10 printed staves. OpenScore also has a score-only edition. | Admit the two-chord Adagio. The outer movements need corrected readings or a new open-license, same-edition source pair. |
+| 1048 | OpenScore #5090058 for I and III, PDMX #4927174 for II. Both editions are CC0. | All three movements are playable at Tier 1. The two outer movements keep both realizations of the shared bass line. |
 | 1049 | OpenScore Orchestra / Hauptstimme, nine physical tracks per movement. | [II and III admitted](bwv1049-1051-sources.md). I retains a disputed recorder pitch in m. 162. |
 | 1050 | PDMX #5859127, CC0, seven parts and eight tracks. Public-domain Mutopia #548 covers III. | Audit Mutopia's finale first. Resolve the full-score tempo conflict and preserve the two keyboard tracks for I and II. |
 | 1051 | PDMX #4566751, CC0, six parts and six tracks | Begin with the finale. The other movements need per-track ornamental and pitch evidence. |
@@ -102,9 +102,25 @@ The ten written staves are Violino I–III, Viola I–III, Violoncello I–III a
 
 | Movement | Reference comparison and independent print check | Decision |
 | --- | --- | --- |
-| I. [Allegro] | Rust p. 59 gives an eighth-note pickup and alla breve. At m. 11 p. 60 shows D4 as the first written note in all three cello parts. OpenScore #4927174 and its native track for Violoncello III give D3. The same export has 28 additional performed trill attacks across the violin tracks in mm. 72 and 77. #3508116 matches its own ten native tracks but ends m. 136 with a half-note G2 in Violoncello I, where p. 74 and the autograph give a dotted quarter with fermata. | Unavailable, Tier 3 pending |
-| II. Adagio | #4927174 source m. 137, ordinal 138, matches the p. 74 and autograph cadence on all ten staves. Independent per-part comparison against the same-edition MIDI yields 20 attacks, 12 distinct tick/pitch positions and zero count differences. | Playable, Tier 1 |
-| III. Allegro | Rust pp. 75–82 gives 48 written 12/8 bars with reprises over mm. 1–12 and 13–48. #4927174 matches its ten native tracks over all 96 visits. At the first sixteenth of the second compound beat in m. 15, Violin I has C5 in Rust p. 77, while both the candidate MusicXML and MIDI use C♯5. The #3508116 alternate has 60 played bars, omitting the second reprise, and uses E5 in Violin I at m. 9 + 2640 ticks at 480 PPQ, where Rust p. 76 gives D5. | Unavailable, Tier 3 pending |
+| I. [Allegro] | Rust pp. 59–74. The eighth-note pickup precedes the first full bar. In m. 11, all three cellos begin on D4. In m. 136, Cello I ends on a dotted-quarter G2 with fermata. | Playable, Tier 1 |
+| II. Adagio | #4927174 source m. 137, ordinal 138, matches the p. 74 and autograph cadence on all ten staves. The 20 attacks occupy 12 distinct tick/pitch positions. | Playable, Tier 1 |
+| III. Allegro | Rust pp. 75–82. Both sections repeat, mm. 1–12 and 13–48. Violin I plays C5 on the second compound beat of m. 15. | Playable, Tier 1 |
+
+### Outer movements · OpenScore #5090058
+
+The [OpenScore project](https://musescore.com/openscore/scores/5090058) credits Roberto Frigato (frirobi48) and identifies Rust, IMSLP #2041, as its model. The listing recorded CC0 1.0 on December 15, 2026. The project and MusicXML credit OpenScore (CC0). The [source manifest](../corpus/bwv1048/sources.json) locks the original project once, the original MIDI, the two revised exports and each movement file. The checked scan hashes are `3d79bc704bd726c01a368a1a7b3243fd3d7613449ec36bad96ff1433979173ba` for Rust and `71d50608537c416b79e483b66e66ab0e7037f4dea0f424108a7a6d636ebd52f2` for the autograph linked above.
+
+| Passage | Independent readings | Action in the native project |
+| --- | --- | --- |
+| I m. 11, first quarter | Rust p. 60 and Am.B. 78 PDF p. 2 place the three cellos together above the bass staff. | In Cello III change D3 to D4 at tick 19,440. This is XML bar 12 after counting the pickup. |
+| I m. 136, last note | Rust p. 74 and Am.B. 78 PDF p. 16 give a dotted quarter with fermata in Cello I. | Keep G2. The final 7/8 bar complements the pickup. All eleven exported parts carry the fermata. |
+| III m. 15, second compound beat | Rust p. 77 and Am.B. 78 PDF p. 18 give C natural in Violin I. The preceding sharp applies to D. | Change the seventh sixteenth from C♯5 to C5. This affects visits 27 and 63 at original ticks 343,440 and 447,120. |
+
+**Replication.** From the source directory run `node prepare-outer.mjs --project rust-5090058.mscz`. The [recipe](../corpus/bwv1048/prepare-outer.mjs) removes the cover, thumbnail, logo and dedication and changes the two pitches above. Export both MusicXML and MIDI in MuseScore Studio 4.7.8 (f40e076) with a fresh profile and default repeats. An additional export of the original project reproduced the intake MIDI byte for byte. The revised MIDI changes only the six pitch bytes for the three note-on/off pairs. The earlier PDMX #4927174 and Hauptstimme copies share the two disputed pitches. The #3508116 alternative has a half note in Cello I at the end of I and omits the second reprise in III.
+
+Run `node prepare-outer.mjs <output-directory>` with the locked exports to recreate both standalone pairs. The recipe selects MusicXML slots [0,137) and [138,186) before expanding repeats, retaining the inherited clefs at the start of III. It drops only layout brackets around dynamics, the hidden staff layout, page credits and the hidden inter-movement pause. It clarifies the keyboard label. MIDI windows [0,261120) and [267840,544320) use absolute 480-PPQ ticks. Track setup carries into the finale, with its own 12/8 meter and tempo. Neither window includes the Adagio or a gap between movements.
+
+**Playback and verification.** Parts P1–P9 carry the three violin, viola and cello lines. The edition realizes the single printed bass on two tracks. P10 (Violone) already sounds an octave lower than P11 (Harpsichord). All 1,015 bass intervals in I and 1,204 in III match an octave apart. The [regression tests](../test/bwv1048-outer.test.ts) check every track, including MIDI port, channel, pitch, attack, release and multiplicity. I has 12,429 principals at quarter = 100. Studio shortens 18 staccatissimo notes to 78 ticks and adds 28 attacks across the violin trills in mm. 72 and 77. The six [trill marks](https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/trill-mark/) specify a main-note start and four or six attacks. III has 14,912 notes across 96 visits at quarter = 130. Optional ornament playback reproduces the pitch sequence of each track. The player uses written durations and its own ornament timing. Studio slows the final fermata of I in the reference MIDI.
 
 ### Adagio source and physical-track checks
 
@@ -130,7 +146,7 @@ The Node preparation recipe checks the original files by SHA-256, isolates m. 13
 | P9 · Violoncello III | 8 | C3, B2 | 48, 47 |
 | P10 · Violone e Cembalo staff | 9 | C3, B2 | 36, 35 |
 
-The #130041 alternative substitutes a separately written Andante and uses an arranged harp-family ensemble. #4511671 supplies a cello part alone. The OpenScore archive otherwise offers a useful score-only comparison, including the public MuseScore #5090058 upload. A native same-edition per-track MIDI would have to be located and independently audited before using that witness for the outer movements. [PDMX candidate archive](https://zenodo.org/records/15571083) · [OpenScore score-only comparison](https://musescore.com/openscore/scores/5090058)
+The #130041 alternative substitutes a separately written Andante and uses an arranged harp-family ensemble. #4511671 supplies a cello part alone.
 
 ## Batch 2B prospects · BWV 1049–1051
 

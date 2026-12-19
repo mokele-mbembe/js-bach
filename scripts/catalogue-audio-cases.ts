@@ -27,7 +27,19 @@ const openingPitches: Record<string, Record<string, { written: number; transpose
     P6: { written: 57, transpose: 0 }, P7: { written: 69, transpose: 3 }, P8: { written: 72, transpose: 0 },
     P9: { written: 69, transpose: 0 }, P10: { written: 65, transpose: 0 }, P11: { written: 57, transpose: 0 },
     P12: { written: 45, transpose: 0 } },
-  "bwv1048-adagio": { P10: { written: 48, transpose: -12 } },
+  // The outer movements encode the violone at sounding pitch and the harpsichord an octave above it.
+  "bwv1048-allegro": { P1: { written: 67, transpose: 0 }, P2: { written: 67, transpose: 0 },
+    P3: { written: 67, transpose: 0 }, P4: { written: 55, transpose: 0 }, P5: { written: 55, transpose: 0 },
+    P6: { written: 55, transpose: 0 }, P7: { written: 43, transpose: 0 }, P8: { written: 43, transpose: 0 },
+    P9: { written: 43, transpose: 0 }, P10: { written: 31, transpose: 0 }, P11: { written: 43, transpose: 0 } },
+  "bwv1048-adagio": { P1: { written: 69, transpose: 0 }, P2: { written: 64, transpose: 0 },
+    P3: { written: 64, transpose: 0 }, P4: { written: 69, transpose: 0 }, P5: { written: 60, transpose: 0 },
+    P6: { written: 48, transpose: 0 }, P7: { written: 48, transpose: 0 }, P8: { written: 48, transpose: 0 },
+    P9: { written: 48, transpose: 0 }, P10: { written: 48, transpose: -12 } },
+  "bwv1048-allegro-finale": { P1: { written: 67, transpose: 0 }, P2: { written: 67, transpose: 0 },
+    P3: { written: 67, transpose: 0 }, P4: { written: 67, transpose: 0 }, P5: { written: 67, transpose: 0 },
+    P6: { written: 67, transpose: 0 }, P7: { written: 55, transpose: 0 }, P8: { written: 55, transpose: 0 },
+    P9: { written: 55, transpose: 0 }, P10: { written: 43, transpose: 0 }, P11: { written: 55, transpose: 0 } },
   "bwv1049-andante": { P1: { written: 83, transpose: 0 }, P2: { written: 83, transpose: 0 },
     P3: { written: 83, transpose: 0 }, P4: { written: 83, transpose: 0 }, P5: { written: 79, transpose: 0 },
     P6: { written: 64, transpose: 0 }, P7: { written: 40, transpose: 0 }, P8: { written: 40, transpose: -12 },
@@ -86,7 +98,8 @@ export function catalogueAudioCases(): OrchestralScore[] {
     }
     assert.ok(score.parts && performance.voices, movement.id);
     const partPitches = openingPitches[movement.id];
-    if (movement.workId === "bwv1049" && partPitches) {
+    if (movement.workId === "bwv1048" || movement.workId === "bwv1049") {
+      assert.ok(partPitches, movement.id);
       assert.deepEqual(performance.voices.map(({ id }) => id), Object.keys(partPitches), movement.id);
     }
     const counts = new Map<string, number>();

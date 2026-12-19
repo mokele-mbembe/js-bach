@@ -235,6 +235,31 @@ async function checkPages(url: URL, local: boolean) {
       assert.deepEqual(externalRequests, [], `${work} should use only local assets`);
     }
 
+    for (const [movement, label, bass] of [
+      ["allegro", "I. [Allegro]", 31],
+      ["adagio", "Adagio", 36],
+      ["allegro-finale", "III. Allegro", 43],
+    ] as const) {
+      corpusRequests.length = 0;
+      await page.goto(new URL(`?work=bwv1048&movement=${movement}`, url).href);
+      await play(page, label);
+      await stop(page);
+      const adagio = movement === "adagio";
+      assert.equal(await instruments.count(), adagio ? 10 : 11);
+      const voices = page.locator("#voice-choices");
+      for (const summary of await voices.locator("details summary").all()) await summary.click();
+      await voices.getByText("Violone", { exact: true }).click();
+      assert.equal(await play(page, `${label} · Violone`), bass);
+      await stop(page);
+      if (!adagio) {
+        await voices.getByText("Harpsichord", { exact: true }).click();
+        assert.equal(await play(page, `${label} · Harpsichord`), bass + 12);
+        await stop(page);
+      }
+      checkCorpus(["catalog.js", `works/bwv1048/${movement}.js`]);
+      assert.deepEqual(externalRequests, [], "BWV 1048 playback and solos should share one local score");
+    }
+
     if (local) {
       for (const path of ["corpus/catalog.json", "corpus/bwv846/bwv846-prelude.playback.json"]) {
         assert.equal((await page.request.get(new URL(path, url).href)).status(), 404);

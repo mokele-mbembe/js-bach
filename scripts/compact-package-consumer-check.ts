@@ -76,8 +76,20 @@ const eMajorPartita = `${packageName}/works/bwv1006`;
 const eMajorMovements = scoredMovements.filter(({ workId }) => workId === "bwv1006");
 const brandenburgWork = `${packageName}/works/bwv1046`;
 const brandenburgMovements = scoredMovements.filter(({ workId }) => workId === "bwv1046");
-const cadence = scoredMovements.find(({ id }) => id === "bwv1048-adagio") ??
-  assert.fail("BWV 1048 Adagio is missing from the source catalogue");
+const thirdConcerto = works.find(({ workId }) => workId === "bwv1048") ??
+  assert.fail("BWV 1048 is missing from the source catalogue");
+assert.deepEqual(thirdConcerto.movements.map(({ movementId, availability }) => [movementId, availability]), [
+  ["allegro", "playable"], ["adagio", "playable"], ["allegro-finale", "playable"],
+]);
+assert.equal(thirdConcerto.defaultMovementId, "allegro");
+const thirdConcertoWork = `${packageName}/works/${thirdConcerto.workId}`;
+const thirdConcertoAllegro = `${thirdConcertoWork}/allegro`;
+const thirdConcertoAdagio = `${thirdConcertoWork}/adagio`;
+const thirdConcertoFinale = `${thirdConcertoWork}/allegro-finale`;
+const thirdConcertoOpening = [67, 67, 67, 55, 55, 55, 43, 43, 43, 31, 43];
+const cadenceOpening = [69, 64, 64, 69, 60, 48, 48, 48, 48, 36];
+// Only Violin 1 and the three violas enter on the first beat of the finale.
+const thirdConcertoFinaleOpening = [67, 67, 67, 67];
 const fourthConcerto = works.find(({ workId }) => workId === "bwv1049") ??
   assert.fail("BWV 1049 is missing from the source catalogue");
 assert.deepEqual(fourthConcerto.movements.map(({ movementId, availability }) => [movementId, availability]), [
@@ -259,7 +271,13 @@ const scenarios = {
     movements: eMajorConcertoMovements.map(({ movementId }) => `${eMajorConcerto}/${movementId}`),
     pitches: eMajorConcertoMovements.map((movement) => [firstPitch(movement)]), all: `${eMajorConcerto}/all`,
   },
-  "brandenburg-adagio": { movements: [`${packageName}/works/bwv1048/adagio`], pitches: [[firstPitch(cadence)]] },
+  "brandenburg-third-allegro": { movements: [thirdConcertoAllegro], pitches: [thirdConcertoOpening] },
+  "brandenburg-adagio": { movements: [thirdConcertoAdagio], pitches: [cadenceOpening] },
+  "brandenburg-third-finale": { movements: [thirdConcertoFinale], pitches: [thirdConcertoFinaleOpening] },
+  "brandenburg-third-all": {
+    movements: [thirdConcertoAllegro, thirdConcertoAdagio, thirdConcertoFinale],
+    pitches: [thirdConcertoOpening, cadenceOpening, thirdConcertoFinaleOpening], all: `${thirdConcertoWork}/all`,
+  },
   "brandenburg-menuetto": { movements: [`${brandenburgWork}/menuetto`], pitches: [[53, 72, 69, 65]] },
   "brandenburg-all": {
     movements: brandenburgMovements.map(({ movementId }) => `${brandenburgWork}/${movementId}`),
@@ -594,7 +612,7 @@ function checkInstalledApi(directory: string) {
     Object.defineProperty(globalThis, "AudioContext", { get() { throw new Error("Touched Web Audio during import or query"); } });
 
     const packageName = ${JSON.stringify(packageName)};
-    const nonWtcIds = new Set(${JSON.stringify([...celloSuites, goldberg, concerto, fourthConcerto, mass, organ, ...inventions, ...sinfonias]
+    const nonWtcIds = new Set(${JSON.stringify([...celloSuites, goldberg, concerto, thirdConcerto, fourthConcerto, mass, organ, ...inventions, ...sinfonias]
       .map(({ workId }) => workId))});
     const root = await import(packageName);
     const { default: catalog } = await import(packageName + "/catalog");

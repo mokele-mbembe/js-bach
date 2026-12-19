@@ -24,32 +24,310 @@
   "attribution": "authentic",
   "survival": "complete",
   "availability": "playable",
-  "defaultMovementId": "adagio",
+  "defaultMovementId": "allegro",
   "movements": [
     {
       "id": "bwv1048-allegro",
       "movementId": "allegro",
       "kind": "allegro",
       "title": "I. [Allegro]",
-      "availability": "unavailable",
+      "availability": "playable",
       "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "PDMX v9, MuseScore #4927174 and #3508116",
-          "source": "https://zenodo.org/records/15571083"
+        "tier": 1
+      },
+      "key": "G major",
+      "score": {
+        "file": "allegro.mxl",
+        "sha256": "d147fbe445af32f6e53033b0f59dcca599b9b432b4101f3881cd896cc48c67be",
+        "edition": "OpenScore #5090058, MuseScore Studio 4.7.8, Rust I m. 11 correction",
+        "source": "https://musescore.com/openscore/scores/5090058",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore / Roberto Frigato (frirobi48) / MuseScore",
+        "upstream": "https://musescore.com/openscore/scores/5090058",
+        "licenseNotes": "The OpenScore listing recorded CC0 1.0 on 2026-12-15. The original and both Studio scores credit OpenScore (CC0). The derived edition corrects two pitches against Rust and the autograph and omits cover material.",
+        "editionNotes": "Rust, BGA XIX, pp. 59–74 and Bach, Am.B. 78. Preserve the eighth pickup, the three D4s at m. 11, the six violin trills in mm. 72 and 77 and the dotted-quarter G2 with fermata in Violoncello I at m. 136.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "studio-5090058.mscz",
+              "sha256": "82ee9defdffe84113b735c33e947e861badbb4d4d575339772a7610ea8c20cb7",
+              "url": "https://musescore.com/openscore/scores/5090058"
+            },
+            {
+              "file": "rust-5090058.mxl",
+              "sha256": "518460b124f4df23184e95102c64ecce1b92e0e4c9c76a6bd6ce5e617496843c",
+              "url": "https://musescore.com/openscore/scores/5090058"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-outer.mjs",
+            "sha256": "c4b3accc1811c3d359d56efde706c74149b880c9982d64d16d4dc86c2a22b3e2"
+          },
+          "steps": [
+            "Use node prepare-outer.mjs --project rust-5090058.mscz with the unchanged OpenScore 2.2.1 project. Omit the front matter and pictures. Restore the octave in Violoncello III at I m. 11 and C natural in Violin I at III m. 15.",
+            "Export MusicXML and MIDI from the same revised project in MuseScore Studio 4.7.8 (f40e076) with a fresh profile and default repeats. Keep the locked complete exports.",
+            "Run node prepare-outer.mjs to select zero-based bars [0, 137) before expanding repeats. Keep all eleven parts, including the sounding violone and the harpsichord one octave higher. Clarify the keyboard label and remove editorial dynamics brackets and hidden staff layout.",
+            "Mark the six violin trills with the main-note starts and attack counts heard in both Studio exports. Remove the hidden inter-movement caesura and keep all fermatas."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "allegro.reference.mid",
+        "sha256": "b75dc93a060d75d7c7d72c8d1ae91e25250ffcd752542c5bcbdcd3cf7c3834d6",
+        "edition": "OpenScore #5090058, MuseScore Studio 4.7.8, Rust I m. 11 correction",
+        "source": "https://musescore.com/openscore/scores/5090058",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore / Roberto Frigato (frirobi48) / MuseScore",
+        "typesetter": "OpenScore / Roberto Frigato (frirobi48)",
+        "repeatMode": "performed",
+        "conversion": {
+          "tool": {
+            "name": "Node.js with midi-file",
+            "version": "22.23.5 / 1.2.4"
+          },
+          "sources": [
+            {
+              "file": "studio-5090058.mid",
+              "sha256": "1d198acd316eeee28cf464b1bac0841dfa75b7e600a1847c120d6fa96b48df42",
+              "url": "https://musescore.com/openscore/scores/5090058"
+            },
+            {
+              "file": "rust-5090058.mid",
+              "sha256": "967c3fc4fe9d8617185e9a02ba5d32f7c9cc489201861a4a92a607516f4acacc",
+              "url": "https://musescore.com/openscore/scores/5090058"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-outer.mjs",
+            "sha256": "c4b3accc1811c3d359d56efde706c74149b880c9982d64d16d4dc86c2a22b3e2"
+          },
+          "steps": [
+            "Compare both complete native MIDI exports. The corrected pitches change only three note-on and note-off pairs including the finale repeat.",
+            "Run node prepare-outer.mjs to retain all eleven tracks over [0, 261120) at 480 PPQ. Rebase to zero with track setup, preserving all notes, releases and tempo events within the movement."
+          ]
         },
-        "pending": [
+        "partTracks": [
           {
-            "kind": "comparison",
-            "measure": "11",
-            "description": "Rust p. 60 has a written D4 in all three violoncellos at the opening of m. 11. The #4927174 third violoncello score and MIDI both give D3 instead. Its native MIDI also adds trill attacks in mm. 72 and 77."
+            "partId": "P1",
+            "track": 0,
+            "attacks": 1418,
+            "ornaments": [
+              {
+                "anchorTick": 137040,
+                "anchorPitch": 76,
+                "attacks": [
+                  {
+                    "tick": 137099,
+                    "midiPitch": 78
+                  },
+                  {
+                    "tick": 137159,
+                    "midiPitch": 76
+                  },
+                  {
+                    "tick": 137220,
+                    "midiPitch": 78
+                  },
+                  {
+                    "tick": 137279,
+                    "midiPitch": 76
+                  },
+                  {
+                    "tick": 137339,
+                    "midiPitch": 78
+                  }
+                ]
+              },
+              {
+                "anchorTick": 146640,
+                "anchorPitch": 73,
+                "attacks": [
+                  {
+                    "tick": 146699,
+                    "midiPitch": 74
+                  },
+                  {
+                    "tick": 146759,
+                    "midiPitch": 73
+                  },
+                  {
+                    "tick": 146820,
+                    "midiPitch": 74
+                  },
+                  {
+                    "tick": 146879,
+                    "midiPitch": 73
+                  },
+                  {
+                    "tick": 146939,
+                    "midiPitch": 74
+                  }
+                ]
+              }
+            ]
           },
           {
-            "kind": "comparison",
-            "measure": "136",
-            "description": "Rust p. 74 closes with a fermata on a dotted-quarter G2 in Violoncello I. The #3508116 ten-track export matches its own MusicXML but gives a half note without a fermata. A verified same-edition pair is pending."
+            "partId": "P2",
+            "track": 1,
+            "attacks": 1306,
+            "ornaments": [
+              {
+                "anchorTick": 137040,
+                "anchorPitch": 76,
+                "attacks": [
+                  {
+                    "tick": 137099,
+                    "midiPitch": 78
+                  },
+                  {
+                    "tick": 137159,
+                    "midiPitch": 76
+                  },
+                  {
+                    "tick": 137220,
+                    "midiPitch": 78
+                  },
+                  {
+                    "tick": 137279,
+                    "midiPitch": 76
+                  },
+                  {
+                    "tick": 137339,
+                    "midiPitch": 78
+                  }
+                ]
+              },
+              {
+                "anchorTick": 146640,
+                "anchorPitch": 70,
+                "attacks": [
+                  {
+                    "tick": 146699,
+                    "midiPitch": 71
+                  },
+                  {
+                    "tick": 146759,
+                    "midiPitch": 70
+                  },
+                  {
+                    "tick": 146820,
+                    "midiPitch": 71
+                  },
+                  {
+                    "tick": 146879,
+                    "midiPitch": 70
+                  },
+                  {
+                    "tick": 146939,
+                    "midiPitch": 71
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "partId": "P3",
+            "track": 2,
+            "attacks": 1175,
+            "ornaments": [
+              {
+                "anchorTick": 137040,
+                "anchorPitch": 76,
+                "attacks": [
+                  {
+                    "tick": 137099,
+                    "midiPitch": 78
+                  },
+                  {
+                    "tick": 137159,
+                    "midiPitch": 76
+                  },
+                  {
+                    "tick": 137220,
+                    "midiPitch": 78
+                  },
+                  {
+                    "tick": 137279,
+                    "midiPitch": 76
+                  },
+                  {
+                    "tick": 137339,
+                    "midiPitch": 78
+                  }
+                ]
+              },
+              {
+                "anchorTick": 146640,
+                "anchorPitch": 66,
+                "attacks": [
+                  {
+                    "tick": 146700,
+                    "midiPitch": 67
+                  },
+                  {
+                    "tick": 146760,
+                    "midiPitch": 66
+                  },
+                  {
+                    "tick": 146820,
+                    "midiPitch": 67
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "partId": "P4",
+            "track": 3,
+            "attacks": 1151
+          },
+          {
+            "partId": "P5",
+            "track": 4,
+            "attacks": 1133
+          },
+          {
+            "partId": "P6",
+            "track": 5,
+            "attacks": 1110
+          },
+          {
+            "partId": "P7",
+            "track": 6,
+            "attacks": 1038
+          },
+          {
+            "partId": "P8",
+            "track": 7,
+            "attacks": 1035
+          },
+          {
+            "partId": "P9",
+            "track": 8,
+            "attacks": 1033
+          },
+          {
+            "partId": "P10",
+            "track": 9,
+            "attacks": 1015
+          },
+          {
+            "partId": "P11",
+            "track": 10,
+            "attacks": 1015
           }
         ]
+      },
+      "expected": {
+        "measures": 137,
+        "attacks": 6933
       }
     },
     {
@@ -193,20 +471,149 @@
       "movementId": "allegro-finale",
       "kind": "allegro",
       "title": "III. Allegro",
-      "availability": "unavailable",
+      "availability": "playable",
       "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "PDMX v9, MuseScore #4927174 and #3508116",
-          "source": "https://zenodo.org/records/15571083"
+        "tier": 1
+      },
+      "key": "G major",
+      "score": {
+        "file": "allegro-finale.mxl",
+        "sha256": "814da35094a5b18d041e21dd0b709a3426e1094fa2985fd27ffb002320091df4",
+        "edition": "OpenScore #5090058, MuseScore Studio 4.7.8, Rust III m. 15 correction",
+        "source": "https://musescore.com/openscore/scores/5090058",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore / Roberto Frigato (frirobi48) / MuseScore",
+        "upstream": "https://musescore.com/openscore/scores/5090058",
+        "licenseNotes": "The OpenScore listing recorded CC0 1.0 on 2026-12-15. The original and both Studio scores credit OpenScore (CC0). The derived edition corrects two pitches against Rust and the autograph and omits cover material.",
+        "editionNotes": "Rust, BGA XIX, pp. 75–82 and Bach, Am.B. 78. Preserve both reprises of mm. 1–12 and 13–48. Violin I plays C5 on the second compound beat of m. 15 on both passes.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "studio-5090058.mscz",
+              "sha256": "82ee9defdffe84113b735c33e947e861badbb4d4d575339772a7610ea8c20cb7",
+              "url": "https://musescore.com/openscore/scores/5090058"
+            },
+            {
+              "file": "rust-5090058.mxl",
+              "sha256": "518460b124f4df23184e95102c64ecce1b92e0e4c9c76a6bd6ce5e617496843c",
+              "url": "https://musescore.com/openscore/scores/5090058"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-outer.mjs",
+            "sha256": "c4b3accc1811c3d359d56efde706c74149b880c9982d64d16d4dc86c2a22b3e2"
+          },
+          "steps": [
+            "Use node prepare-outer.mjs --project rust-5090058.mscz with the unchanged OpenScore 2.2.1 project. Omit the front matter and pictures. Restore the octave in Violoncello III at I m. 11 and C natural in Violin I at III m. 15.",
+            "Export MusicXML and MIDI from the same revised project in MuseScore Studio 4.7.8 (f40e076) with a fresh profile and default repeats. Keep the locked complete exports.",
+            "Run node prepare-outer.mjs to select zero-based bars [138, 186) before expanding repeats. Keep all eleven parts, including the sounding violone and the harpsichord one octave higher. Clarify the keyboard label and remove editorial dynamics brackets and hidden staff layout.",
+            "Inherit the clefs in P1–P10. Retain 12/8 and both written repeat boundaries."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "allegro-finale.reference.mid",
+        "sha256": "eab60c54205476ebeb87969c70e4b2dd393466c6d24dee4cc25801a0b82e8cfd",
+        "edition": "OpenScore #5090058, MuseScore Studio 4.7.8, Rust III m. 15 correction",
+        "source": "https://musescore.com/openscore/scores/5090058",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore / Roberto Frigato (frirobi48) / MuseScore",
+        "typesetter": "OpenScore / Roberto Frigato (frirobi48)",
+        "repeatMode": "performed",
+        "conversion": {
+          "tool": {
+            "name": "Node.js with midi-file",
+            "version": "22.23.5 / 1.2.4"
+          },
+          "sources": [
+            {
+              "file": "studio-5090058.mid",
+              "sha256": "1d198acd316eeee28cf464b1bac0841dfa75b7e600a1847c120d6fa96b48df42",
+              "url": "https://musescore.com/openscore/scores/5090058"
+            },
+            {
+              "file": "rust-5090058.mid",
+              "sha256": "967c3fc4fe9d8617185e9a02ba5d32f7c9cc489201861a4a92a607516f4acacc",
+              "url": "https://musescore.com/openscore/scores/5090058"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-outer.mjs",
+            "sha256": "c4b3accc1811c3d359d56efde706c74149b880c9982d64d16d4dc86c2a22b3e2"
+          },
+          "steps": [
+            "Compare both complete native MIDI exports. The corrected pitches change only three note-on and note-off pairs including the finale repeat.",
+            "Run node prepare-outer.mjs to retain all eleven tracks over [267840, 544320) at 480 PPQ. Rebase to zero with track setup, preserving all notes, releases and tempo events within the movement."
+          ]
         },
-        "pending": [
+        "partTracks": [
           {
-            "kind": "comparison",
-            "measure": "15",
-            "description": "The #4927174 MusicXML and ten native MIDI tracks agree through both reprises, but Violin I plays C-sharp5 on beat 2 of m. 15. Rust p. 77 prints C-natural5 there. The #3508116 alternate omits the second reprise and disagrees with the printed Violin I in m. 9. A verified same-edition pair is pending."
+            "partId": "P1",
+            "track": 0,
+            "attacks": 1740
+          },
+          {
+            "partId": "P2",
+            "track": 1,
+            "attacks": 1384
+          },
+          {
+            "partId": "P3",
+            "track": 2,
+            "attacks": 1324
+          },
+          {
+            "partId": "P4",
+            "track": 3,
+            "attacks": 1570
+          },
+          {
+            "partId": "P5",
+            "track": 4,
+            "attacks": 1476
+          },
+          {
+            "partId": "P6",
+            "track": 5,
+            "attacks": 1398
+          },
+          {
+            "partId": "P7",
+            "track": 6,
+            "attacks": 1204
+          },
+          {
+            "partId": "P8",
+            "track": 7,
+            "attacks": 1204
+          },
+          {
+            "partId": "P9",
+            "track": 8,
+            "attacks": 1204
+          },
+          {
+            "partId": "P10",
+            "track": 9,
+            "attacks": 1204
+          },
+          {
+            "partId": "P11",
+            "track": 10,
+            "attacks": 1204
           }
         ]
+      },
+      "expected": {
+        "measures": 48,
+        "attacks": 7612
       }
     }
   ]

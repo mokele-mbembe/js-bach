@@ -218,18 +218,28 @@ export function ornamentRenderer(written: ScoreIR, score: ScoreIR, secondsAt: (t
     }
     if (plan.leading) grace(plan.leading, startSeconds, start);
     const seconds = attackEnd - start;
-    const steps = plan.combinedSteps ?? (plan.neighbours ? pattern(note, plan.neighbours, seconds) : []);
-    const trill = note.notations.some(n => n.source === "ornaments" && n.kind === "trill-mark");
+    const trill = note.notations.find(n => n.source === "ornaments" && n.kind === "trill-mark");
+    // A measured trill can end on its neighbour. A tie still requires
+    // the principal to carry through to the next written note.
+    const beats = Number(trill?.attributes.beats);
+    const measured = trill?.attributes["start-note"] === "main" && !note.tieStart &&
+      Number.isInteger(beats) && beats >= 2 && beats <= 64 && plan.neighbours;
+    const steps = measured
+      ? Array.from({ length: beats - 1 }, (_, i) => i % 2 ? measured.above : 0)
+      : plan.combinedSteps ?? (plan.neighbours ? pattern(note, plan.neighbours, seconds) : []);
     const slice = Math.min(trill ? Infinity : 0.067, seconds / (steps.length + 1));
     let cursor = start;
-    if (slice >= 0.018 && steps.every(delta => pitch + delta >= 0 && pitch + delta <= 127)) {
+    const last = measured && beats % 2 === 0 ? pitch + measured.above : pitch;
+    if (slice >= 0.018 && last >= 0 && last <= 127 && steps.every(delta => pitch + delta >= 0 && pitch + delta <= 127)) {
       for (const [i, delta] of steps.entries()) {
         const next = start + (i + 1) * slice;
         play(pitch + delta, cursor, next);
         cursor = next;
       }
+      play(last, cursor, end);
+    } else {
+      play(pitch, cursor, end);
     }
-    play(pitch, cursor, end);
     if (plan.trailing) grace(plan.trailing, end, endSeconds);
   };
 }

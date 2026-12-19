@@ -96,6 +96,18 @@ test("unanchored graces stay silent and unsupported signs preserve the principal
   assert.deepEqual(play(slide).notes.map(n => n.midiPitch), [64, 65, 67]);
 });
 
+test("a measured main-note trill honours its count and leaves a tied principal sounding", () => {
+  const trill = (beats: string) => ornament("trill-mark", { "start-note": "main", beats });
+  const figure = (beats: string) => play(score({ events: [tone("C", { notations: [trill(beats)] })] })).notes;
+  assert.deepEqual(figure("4").map(n => [n.midiPitch, n.startSeconds, n.endSeconds]),
+    [[60, 0, 0.25], [62, 0.25, 0.5], [60, 0.5, 0.75], [62, 0.75, 1]]);
+  assert.deepEqual(figure("3").map(n => n.midiPitch), [60, 62, 60]);
+  const tied = play(score({ events: [tone("C", { tieStart: true, notations: [trill("4")] })] },
+    { events: [tone("C", { tieStop: true })] })).notes;
+  assert.equal(tied.at(-1)?.midiPitch, 60);
+  assert.equal(tied.at(-1)?.endSeconds, 2);
+});
+
 test("an explicit main-note start gives a short upper mordent three attacks", () => {
   const figure = (attributes: Record<string, string>) => play(score({
     events: [tone("C", { notations: [ornament("inverted-mordent", attributes)] })],
