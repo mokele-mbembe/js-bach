@@ -11,6 +11,8 @@ export { attackKey } from "./source-attack-anchors.js";
 export interface MidiReferenceTiming {
   tickRange?: [start: number, end: number];
   repeatMode?: typeof midiRepeatModes[number];
+  /** Quantize absolute onsets only when the reference export requires it. */
+  tickRounding?: "nearest";
 }
 
 export interface ShiftedMidiAttack {
@@ -98,12 +100,16 @@ function beforeDaCapo(written: ScoreIR, performed: ScoreIR) {
   return sliceScore(performed, [0, visits.length], "Dances before da capo");
 }
 
-export function compareSourceAttacks(writtenScore: ScoreIR, midi: Uint8Array, { tickRange, repeatMode = "performed" }: MidiReferenceTiming = {}) {
+export function compareSourceAttacks(writtenScore: ScoreIR, midi: Uint8Array,
+  { tickRange, repeatMode = "performed", tickRounding }: MidiReferenceTiming = {}) {
   const performedScore = expandWrittenRepeats(writtenScore);
   const comparisonScore = repeatMode === "written" ? writtenScore :
     repeatMode === "before-da-capo" ? beforeDaCapo(writtenScore, performedScore) : performedScore;
   const reference = readReference(midi, tickRange);
-  const toMidiTick = (tick: number) => tick * reference.ticksPerQuarter / comparisonScore.ticksPerQuarter;
+  const toMidiTick = (tick: number) => {
+    const projected = tick * reference.ticksPerQuarter / comparisonScore.ticksPerQuarter;
+    return tickRounding === "nearest" ? Math.round(projected) : projected;
+  };
   if (repeatMode === "before-da-capo") {
     const last = comparisonScore.measures.at(-1)!;
     assert.equal(reference.end, toMidiTick(last.startTick + last.durationTicks), "Native MIDI must cover both repeated dances exactly");
@@ -111,6 +117,10 @@ export function compareSourceAttacks(writtenScore: ScoreIR, midi: Uint8Array, { 
   const projected = getScoreAttackMultiset(comparisonScore);
   const attacks = projected.map(({ tick, midiPitch }) => ({ tick, midiPitch }));
   const midiGrid = projected.map(({ tick, midiPitch }) => ({ tick: toMidiTick(tick), midiPitch, scoreTick: tick }));
+  if (tickRounding) {
+    assert.equal(new Set(midiGrid.map(a => a.tick)).size, new Set(midiGrid.map(a => a.scoreTick)).size,
+      "Reference tick rounding merges distinct written onsets");
+  }
   const scoreAttackCounts = new Map(midiGrid.map((attack, index) => [attackKey(attack), projected[index].count]));
   const scoreKeys = new Set(midiGrid.map(attackKey));
   const scoreOnly = midiGrid.filter((attack) => !reference.attacks.has(attackKey(attack)));
@@ -308,7 +318,9 @@ export function describeMidiDifferences(score: ScoreIR, toMidiTick: (tick: numbe
         measure: measure.number, kind: ornament.kind,
         augmented: augmentedSecond(note, ornament, attack, end - attack.tick),
         approachBelow: longPrall && ornament.attributes.approach === "below",
-        departure: longPrall && ornament.attributes.departure === "below" ? prallDownDeparture(attack, end, beforeShifts) : undefined,
+        departure: longPrall && (ornament.attributes.departure === "below" ||
+          (ornament.attributes.departure === "above" && ornament.attributes.beats === "12" && ornament.attributes["start-note"] === "upper"))
+          ? prallDownDeparture(attack, end, beforeShifts) : undefined,
         compound: ornament.kind === "turn" || (ornament.kind === "mordent" && ornament.attributes.long === "yes") });
     }
   }

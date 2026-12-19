@@ -363,6 +363,7 @@ function midiSource(value: unknown, id: string): ReferenceMidiSource {
     ...(midi.engraving !== undefined && { engraving: text(midi.engraving, `${id} reference MIDI engraving`) }),
     ...(midi.tickRange !== undefined && { tickRange: range(midi.tickRange, `${id} reference MIDI tick range`) }),
     ...(midi.repeatMode !== undefined && { repeatMode: oneOf(midi.repeatMode, midiRepeatModes, `${id} repeat mode`) }),
+    ...(midi.tickRounding !== undefined && { tickRounding: oneOf(midi.tickRounding, ["nearest"] as const, `${id} tick rounding`) }),
     ...(midi.conversion !== undefined && { conversion: sourceConversion(midi.conversion, `${id} MIDI conversion`) }),
     ...(partTracks && { partTracks }),
     ...(dancePair && secondDance && danceAttacks && { dancePair: {

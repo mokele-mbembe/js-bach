@@ -1,6 +1,6 @@
 # Corpus expansion plan · 2026-12-20
 
-**Batch 7E is complete in the source build.** All seven movements of [Keyboard Partita No. 4](bwv828-sources.md) are playable at Tier 1. The build has 16 collections, 119 works, 109 works with playback and **278 of 356 movements playable**. Next up is [BWV 830](#batch-7--keyboard-partitas-bwv-825830).
+**Batch 7F completes the Keyboard Partitas in the source build.** All seven movements of [Keyboard Partita No. 6](bwv830-sources.md) are playable at Tier 1, bringing the collection to **40 of 40 movements**. The build has 16 collections, 120 works, 110 works with playback and **285 of 363 movements playable**. Next, map the 24 files of the [Mass in B minor](#batch-8--mass-in-b-minor-bwv-232) to movements and pilot *Credo in unum Deum*.
 
 ## Release baseline and counting
 
@@ -21,8 +21,9 @@ The release had **83 pending movements**. Batches 5 and 6 resolved five of the 2
 | 7C · BWV 826 verified, partita complete | 16 / 117 | 264 / 342 | 263 | 78 |
 | 7D · BWV 827 verified, partita complete | 16 / 118 | 271 / 349 | 270 | 78 |
 | 7E · BWV 828 verified, partita complete | 16 / 119 | 278 / 356 | 277 | 78 |
+| 7F · BWV 830 verified, collection complete | 16 / 120 | 285 / 363 | 284 | 78 |
 
-Batch 4 added six works and six playable movements in one new collection. Each verified movement within an existing gap reduces the backlog by one. Upgrading Kyrie II changes the tier count only. The remaining two partitas and Batch 8 have provisional grouping and are excluded from the totals.
+Batch 4 added six works and six playable movements in one new collection. Batch 7 added six partitas with 40 playable movements in another. Each verified movement within an existing gap reduces the backlog by one. The totals include only Kyrie II from the Mass. Upgrading that preview changes the tier count only.
 
 ## Batch 4 · Six Little Preludes, BWV 933–938
 
@@ -78,16 +79,18 @@ The [pitch checks](../test/bwv1011-sounding.test.ts) cover 1,240 written notehea
 
 **[BWV 828 · 7/7 verified](bwv828-sources.md).** The Ouverture returns after m. 18, then skips to m. 19 from m. 17 with D5 and E4 still sounding. The second ending covers all nine eighths. The project ends halfway through the Gigue. Restoring mm. 49–96 from the 1731 print brings the full work to 429 written measures and 762 visits. All 13,099 reference intervals are accounted for.
 
-**Next, BWV 830.** Five partitas now account for 33 playable movements. Check all seven sections of the remaining project against the prints, starting with the Toccata meter. Compare the final cadence with the printed ending before setting the score ranges. All six Studio 4.7.7 exports had zero orphan releases and at least one zero-length note. The table uses the original project slots.
+**[BWV 830 · 7/7 verified](bwv830-sources.md).** All three prints confirm cut time (2/2) at the opening of the Toccata. The non-numeric meter appears at the start of the Gigue, slot 356. Exporting its underlying 2/1 preserves eight quarters per bar. Restoring the repeat of mm. 25–52 gives the Gigue 104 visits. Across the partita, 408 score slots expand to 700 visits. The [interval tests](../test/bwv830-intervals.test.ts) verify all 12,661 reference attacks and releases.
 
-| BWV · OpenScore ID | Zero-based section starts, then exclusive end | Original zero-length pairs | Status or first task |
+All six original Studio 4.7.7 exports had zero orphan releases and at least one zero-length note. The table uses the original project slots and counts before corrections.
+
+| BWV · OpenScore ID | Zero-based section starts, then exclusive end | Original zero-length pairs | Verification result |
 | --- | --- | ---: | --- |
 | 825 · #6288912 | 0, 21, 61, 123, 151, 191, 207 → 255 | 35 | Complete. All 38 zero-length pairs after repeat restoration and nine early releases are fixed. The Menuets have 76 + 32 + 38 visits. |
 | 826 · #41175867 | 0, 91, 125, 151, 175, 287 → 383 | 27 | Complete. Restoring the Courante repeat brings the count to 30. The routed reference fixes all 30 and 15 early releases. |
 | 827 · #41177931 | 0, 120, 138, 196, 226, 267, 301 → 353 | 72 | Complete. Restored the sustained unisons at the Courante cadence and removed one duplicate F5 in the Burlesca. All 100 release corrections are verified. |
 | 828 · #41179380 | 0, 113, 171, 213, 267, 305, 333 → 381 | 104 | Complete. Closed the second ending and restored the missing Gigue reprise through slot 428. The full control has 120 zero-length pairs and 18 other incorrect releases, all fixed. |
 | 829 · #41179629 | 0, 95, 125, 191, 233, 285, 335 → 401 | 185 | Complete. Both B3 releases at m. 39 and all 132 short articulations in the Preambule are covered by interval tests. |
-| 830 · #41179776 | 0, 108, 130, 248, 283, 321, 356 → 408 | 80 | Verify the non-numeric opening meter against the print before interpreting the Toccata. |
+| 830 · #41179776 | 0, 108, 130, 248, 283, 321, 356 → 408 | 80 | Complete. The corrected score exported with the original routing has 85 zero-length pairs and 41 other incorrect releases. The two-channel reference fixes all 126. |
 
 ## Batch 8 · Mass in B minor, BWV 232
 
@@ -104,7 +107,7 @@ Adapt the [PR #74 stripping recipe](../corpus/bwv1049/strip-annotations.mjs) to 
 
 ## Remaining backlog
 
-After Batch 7E, 78 entries remain pending. The first four groups account for the 23 with December candidates.
+After Batch 7F, 78 entries remain pending. The first four groups account for the 23 with December candidates.
 
 - **[BWV 988](bwv988-sources.md) · 5 movements.** Start with #48072 for Variation 2. After supplying a diagnostic name for the empty instrument and isolating the movements, the two endings unfold. Variation 2 has 800 principals and eight additional attacks, Variation 4 has 505 and four. Investigate eight and two zero-length notes respectively. In Variation 4 the last first ending (source m. 33, +600 ticks) gives C♮4 against the printed C♯4. Keep it behind Variation 2. Variation 6 lacks two attacks at relative ticks 12240 and 35280. Variation 16 skips the first reprise and has an unclosed ending. Variation 25 fails the tie check in m. 2. Keep #15911 as an Aria comparison only.
 - **[BWV 1012](bwv1012-sources.md) · 4 movements.** Check the Sarabande's four disputed pitches in mm. 11, 24 and 29. The MIDI returns to Gavotte II where the score calls for I. Allemande m. 8 and Gigue m. 54 retain A3 failures.

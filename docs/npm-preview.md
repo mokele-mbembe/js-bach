@@ -1,6 +1,6 @@
 # js-bach 0.9.0 npm preview
 
-The development catalog contains **119 works** in **16 collections**, with playback for **109 works**. Of **356 listed movements**, **278 are playable**, including **277 Tier 1** and one Tier 3 preview. The remaining **78 movements** are pending verification. The published 0.9.0 preview has 234 playable movements. The source build adds Keyboard Partitas Nos. 1–5 (BWV 825–829) and all Six Little Preludes (BWV 933–938). It also completes Cello Suite No. 5 (BWV 1011) and Brandenburg Concerto No. 3 (BWV 1048). Compact scores use the frozen Schema v1. [Schema v1 specification](https://github.com/mokele-mbembe/js-bach/blob/main/docs/compact-score-ir.md)
+The development catalog contains **120 works** in **16 collections**, with playback for **110 works**. Of **363 listed movements**, **285 are playable**, including **284 Tier 1** and one Tier 3 preview. The remaining **78 movements** are pending verification. The published 0.9.0 preview has 234 playable movements. The source build adds all six Keyboard Partitas (BWV 825–830) and all Six Little Preludes (BWV 933–938). It also completes Cello Suite No. 5 (BWV 1011) and Brandenburg Concerto No. 3 (BWV 1048). Compact scores use the frozen Schema v1. [Schema v1 specification](https://github.com/mokele-mbembe/js-bach/blob/main/docs/compact-score-ir.md)
 
 The offline player requires Node.js 22 or later and a browser with Web Audio. Install the npm preview and run the player from the same directory.
 
@@ -19,7 +19,7 @@ Append one of these queries to the player address to jump to a playable movement
 | The Well-Tempered Clavier, Book II · BWV 870–893 | 24 | 48 / 48 | `?work=bwv870&movement=prelude` | — |
 | Two-Part Inventions · BWV 772–786 | 15 | 14 / 15 | `?work=bwv772&movement=invention` | [772–786](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv772-786-sources.md) |
 | Three-Part Sinfonias · BWV 787–801 | 15 | 10 / 15 | `?work=bwv787&movement=sinfonia` | [787–801](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv787-801-sources.md) |
-| Keyboard Partitas · BWV 825–829 | 5 | 33 / 33 | `?work=bwv825` opens Praeludium | [825](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv825-sources.md) · [826](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv826-sources.md) · [827](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv827-sources.md) · [828](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv828-sources.md) · [829](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv829-sources.md) |
+| Keyboard Partitas · BWV 825–830 | 6 | 40 / 40 | `?work=bwv825` opens Praeludium | [825](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv825-sources.md) · [826](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv826-sources.md) · [827](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv827-sources.md) · [828](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv828-sources.md) · [829](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv829-sources.md) · [830](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv830-sources.md) |
 | Six Little Preludes · BWV 933–938 | 6 | 6 / 6 | `?work=bwv937&movement=prelude` | [933–938](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv933-938-sources.md) |
 | Goldberg Variations · BWV 988 | 1 | 27 / 32 | `?work=bwv988` opens Aria | [988](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv988-sources.md) |
 | Sonatas and Partitas for Solo Violin · BWV 1001–1006 | 6 | 21 / 31 | `?work=bwv1001&movement=adagio` | [1001–1003](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1001-1003-sources.md) · [1004–1006](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1004-1006-sources.md) |
@@ -31,7 +31,7 @@ Append one of these queries to the player address to jump to a playable movement
 | Orgelbüchlein · BWV 639 excerpt | 1 | 1 / 1 | `?work=bwv639&movement=chorale` | [639](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv639-sources.md) |
 | The Musical Offering · BWV 1079 | 1 | 2 / 16 | `?work=bwv1079&movement=ricercar-a-6` | [1079](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1079-sources.md) |
 | The Art of Fugue · BWV 1080 | 1 | 17 / 22 | `?work=bwv1080&movement=contrapunctus-1` | [1080](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1080-sources.md) |
-| **Total (16 collections)** | **119** | **278 / 356** | | |
+| **Total (16 collections)** | **120** | **285 / 363** | | |
 
 **BWV 825, Partita No. 1 in B-flat major**, opens on Praeludium. Use `?work=bwv825&movement=menuet` to hear Menuet I and II as a single movement. Both dances play their repeats, then Menuet I returns once with the second endings. [BWV 825 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv825-sources.md)
 
@@ -42,6 +42,8 @@ Append one of these queries to the player address to jump to a playable movement
 **BWV 828, Partita No. 4 in D major**, opens on Ouverture. The first ending returns to the opening, and the second leads into 9/8 at m. 19. Choose `?work=bwv828&movement=gigue` to hear both halves of the Gigue, including mm. 49–96 restored from the 1731 print. [BWV 828 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv828-sources.md)
 
 **BWV 829, Partita No. 5 in G major**, opens on Preambule. Use `?work=bwv829&movement=tempo-di-minuetto` to hear both voices enter on D4. Solo **Upper** or **Lower** to follow each line as it crosses between staves. [BWV 829 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv829-sources.md)
+
+**BWV 830, Partita No. 6 in E minor**, opens on Toccata in cut time. Listen for the septuplets in m. 3. Choose `?work=bwv830&movement=gigue` to hear the two repeated sections in 2/1. [BWV 830 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv830-sources.md)
 
 **BWV 1048, Brandenburg Concerto No. 3**, opens on the first Allegro. Use `?work=bwv1048&movement=adagio` for the two-chord Adagio or `?work=bwv1048&movement=allegro-finale` for the finale. Each outer movement has eleven mixer channels. Solo **Violone** and **Harpsichord** to hear the bass line an octave apart. The Adagio retains its ten channels. [Source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1046-1048-sources.md#bwv-1048--brandenburg-concerto-no-3-in-g-major)
 

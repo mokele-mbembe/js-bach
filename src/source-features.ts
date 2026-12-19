@@ -121,6 +121,8 @@ const deferredGroups: [string[], string][] = [
   [paths(notation, ["tied", "tied/@type"]), "Playback tie elements preserve sounded continuity. Engraved tie marks can carry additional notation variants."],
   [paths(notation, ["articulations/staccato"]),
     "The source staccato mark is preserved. The current performance uses written note durations without articulation shortening."],
+  [paths(notation, ["articulations/tenuto"]),
+    "Tenuto is retained in the edition. Playback holds the written duration without additional emphasis."],
   [paths(notation, ["articulations/accent", "articulations/strong-accent"]),
     "Printed accents remain in the source. The player does not derive per-note gain from them."],
   [paths(notation, ["articulations/breath-mark"]),

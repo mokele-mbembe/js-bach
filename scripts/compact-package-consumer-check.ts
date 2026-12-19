@@ -57,6 +57,11 @@ const fifthPartitaOpenings = {
   preambule: [74, 72, 71], allemande: [79, 79, 71, 74, 55], courante: [74, 76, 78], sarabande: [74, 71],
   "tempo-di-minuetto": [62, 62, 55], passepied: [62, 43], gigue: [74, 76],
 };
+const sixthPartita = `${packageName}/works/bwv830`;
+const sixthPartitaOpenings = {
+  toccata: [52, 55, 59, 64], allemande: [79, 79, 71, 76, 52], courante: [71, 71, 52],
+  air: [64, 55, 59, 52], sarabande: [67, 59, 64, 55, 52], "tempo-di-gavotta": [76, 52], gigue: [64, 66],
+};
 const celloSuites = works.filter(({ collection }) => collection === "Cello Suites");
 const cello = celloSuites.find(({ workId }) => workId === "bwv1007") ?? assert.fail("BWV 1007 is missing from the source catalogue");
 assert.deepEqual(cello.movements.map(({ movementId }) => movementId), [
@@ -252,6 +257,13 @@ const scenarios = {
   "keyboard-partita-all": {
     movements: Object.keys(fifthPartitaOpenings).map((id) => `${fifthPartita}/${id}`),
     pitches: Object.values(fifthPartitaOpenings), all: `${fifthPartita}/all`,
+  },
+  "keyboard-partita-sixth-toccata": {
+    movements: [`${sixthPartita}/toccata`], pitches: [sixthPartitaOpenings.toccata],
+  },
+  "keyboard-partita-sixth-all": {
+    movements: Object.keys(sixthPartitaOpenings).map((id) => `${sixthPartita}/${id}`),
+    pitches: Object.values(sixthPartitaOpenings), all: `${sixthPartita}/all`,
   },
   "cello-movement": { movements: [celloTarget], pitches: [[43, 50, 59, 57]] },
   "cello-all": { movements: celloMovementSpecs, pitches: celloMovements.map((movement) => [firstPitch(movement)]), all: `${celloWork}/all` },

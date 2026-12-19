@@ -193,7 +193,7 @@ test("printed dynamics, accents and staccato are deferred without hiding unknown
     <note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration>
       <notehead filled="yes">normal</notehead>
       <notations><tied type="start" orientation="under"/><articulations>
-        <staccato/><accent/><strong-accent type="down" vendor-gain="2"/><custom-articulation/>
+        <staccato/><tenuto/><accent/><strong-accent type="down" vendor-gain="2"/><custom-articulation/>
       </articulations></notations>
     </note>
   </measure></part></score-partwise>`;
@@ -204,7 +204,8 @@ test("printed dynamics, accents and staccato are deferred without hiding unknown
   const measure = "/score-partwise/part/measure";
   for (const field of [
     "direction/direction-type/dynamics", "direction/direction-type/dynamics/p", "direction/direction-type/dynamics/f",
-    "note/notations/articulations/staccato", "note/notations/articulations/accent", "note/notations/articulations/strong-accent",
+    "note/notations/articulations/staccato", "note/notations/articulations/tenuto",
+    "note/notations/articulations/accent", "note/notations/articulations/strong-accent",
   ]) {
     const entry = entries.get(`${measure}/${field}`);
     assert.equal(entry?.disposition, "deferred", field);

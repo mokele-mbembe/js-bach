@@ -181,3 +181,12 @@ test("a measured six-note lower approach uses both neighbours before the lower m
     [[66, 0], [67, 0.125], [69, 0.25], [67, 0.375], [66, 0.5], [67, 0.625]]);
   assert.equal(notes.at(-1)?.endSeconds, 1);
 });
+
+test("a counted upper trill can close with a lower neighbour and return to the principal", () => {
+  const marks = [ornament("inverted-mordent", { long: "yes", departure: "above", "start-note": "upper",
+    beats: "12", "second-beat": "8", "last-beat": "88" })];
+  const notes = play(score({ events: [tone("G", { notations: marks })] })).notes;
+  assert.deepEqual(notes.map(n => n.midiPitch), [69, 67, 69, 67, 69, 67, 69, 67, 69, 67, 65, 67]);
+  assert.equal(notes.at(-1)?.startSeconds, 0.88);
+  assert.equal(notes.at(-1)?.endSeconds, 1);
+});

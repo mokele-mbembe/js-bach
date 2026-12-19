@@ -341,6 +341,28 @@ async function checkPages(url: URL, local: boolean) {
     checkCorpus(["catalog.js", "works/bwv829/preambule.js", "works/bwv829/tempo-di-minuetto.js"]);
     assert.deepEqual(externalRequests, [], "BWV 829 solos should use the same local score");
 
+    corpusRequests.length = 0;
+    await page.goto(new URL("?work=bwv830", url).href);
+    assert.equal(await play(page, "Toccata"), 52);
+    await stop(page);
+    // Two cut-time bars lead to the first group of seven equal notes.
+    await seek.fill(String(2 * 4 * 60 / 90 + 0.01));
+    await play(page, "Toccata");
+    await page.waitForFunction(() => window.jsBachPagesPitches.length >= 7);
+    assert.deepEqual(await page.evaluate(() => window.jsBachPagesPitches.slice(0, 7)), [64, 67, 71, 72, 74, 72, 71]);
+    await stop(page);
+    await page.locator('#movement-choices label:has(input[value="gigue"])').click();
+    await page.getByText("Ready", { exact: true }).waitFor();
+    const gigueBar = 8 * 60 / 160;
+    assert.equal(Number(await seek.getAttribute("max")), 2 * (24 + 28) * gigueBar);
+    for (const [bars, pitch] of [[24, 64], [48, 59], [76, 59]]) {
+      await seek.fill(String(bars * gigueBar));
+      assert.equal(await play(page, "Gigue"), pitch);
+      await stop(page);
+    }
+    checkCorpus(["catalog.js", "works/bwv830/toccata.js", "works/bwv830/gigue.js"]);
+    assert.deepEqual(externalRequests, [], "BWV 830 should play the local Toccata and Gigue");
+
     const addedNotes = /^\+[1-9]\d* notes$/;
     for (const [work, title, additions] of [
       ["bwv933", "Little Prelude No. 1 in C major", addedNotes],

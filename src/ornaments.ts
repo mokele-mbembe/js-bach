@@ -184,10 +184,13 @@ function pattern(note: NoteEvent, { above, below }: Neighbours, seconds: number)
           if (!inverted) return [0, below];
           return attributes["start-note"] === "main" ? [0, above] : [above, 0, above];
         }
-        // A counted upper mordent may already have its leading grace
-        // written separately. The final attack always lands on the main note.
+        // A counted mordent may have a separate leading grace.
         const count = Number(attributes.beats);
         const first = attributes["start-note"];
+        // The measured upper trill in BWV 830 ends with a lower neighbour.
+        if (inverted && attributes.departure === "above" && first === "upper" && count === 12) {
+          return [...Array.from({ length: 10 }, (_, i) => i % 2 ? 0 : above), below];
+        }
         if (!attributes.departure && Number.isInteger(count) && count >= 3 && count <= 128) {
           if (count === 3 && first === "main") return [0, inverted ? above : below];
           // The six-note lower approach circles the principal before the mordent.
@@ -265,8 +268,7 @@ export function ornamentRenderer(written: ScoreIR, score: ScoreIR, secondsAt: (t
     }
     if (plan.leading) grace(plan.leading, startSeconds, start);
     const trill = note.notations.find(n => n.source === "ornaments" && n.kind === "trill-mark");
-    // With a trill extension the count covers the whole tied sound.
-    // Without one, hold the principal into the next written note.
+    // Only an extended trill continues across the tie.
     const beats = Number(trill?.attributes.beats);
     const extended = note.tieStart && note.notations.some(n => n.kind === "wavy-line" && n.attributes.type === "start");
     const measured = trill?.attributes["start-note"] === "main" && (!note.tieStart || extended) &&
