@@ -18,6 +18,7 @@ export const demoAssets = {
   "/src/compact-score.js": "dist/src/compact-score.js",
   "/src/compact-score-bytes.js": "dist/src/compact-score-bytes.js",
   "/src/performance.js": "dist/src/performance.js",
+  "/src/ornaments.js": "dist/src/ornaments.js",
   "/src/score-voices.js": "dist/src/score-voices.js",
   "/src/score-ir.js": "dist/src/score-ir.js",
   "/src/score-ties.js": "dist/src/score-ties.js",

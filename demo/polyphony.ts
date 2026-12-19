@@ -1,10 +1,13 @@
 import type { CompactMovementAsset } from "../src/asset-player.js";
+import type { Instrument } from "../src/oscillator-player.js";
 import type { Performance } from "../src/performance.js";
-import { describeVoices, performanceTimeline } from "../src/playback-asset.js";
+import { describeVoices } from "../src/playback-asset.js";
 import type { getFugueEntrances } from "./fugue-entrances.js";
 import { createPianoRoll, createPianoRollPalette } from "./piano-roll.js";
 
 interface MixerControls {
+  presets: HTMLSelectElement;
+  instrumentsChanged(): void;
   mute(id: string, muted: boolean): void;
   pan(id: string, position: number): void;
   seek(seconds: number): void;
@@ -40,6 +43,10 @@ export async function loadEntranceAnnotations(id: string): Promise<typeof getFug
   return import("./fugue-entrances.js").then((module) => module.getFugueEntrances).catch(() => undefined);
 }
 
+function rollNotes(performance: Performance) {
+  return performance.notes.flatMap(note => note.voiceId === undefined ? [] : [{ ...note, voiceId: note.voiceId }]);
+}
+
 export function createPolyphony(panel: HTMLElement, controls: MixerControls) {
   const canvas = panel.querySelector("canvas")!;
   const roll = createPianoRoll(canvas, controls.seek);
@@ -53,6 +60,7 @@ export function createPolyphony(panel: HTMLElement, controls: MixerControls) {
   const mutes = new Map<string, HTMLInputElement>();
   const panners = new Map<string, HTMLInputElement>();
   const pan = new Map<string, number>();
+  const instruments = new Map<string, Instrument>();
   let voiceIds: readonly string[] = [];
   let title = "";
 
@@ -78,6 +86,11 @@ export function createPolyphony(panel: HTMLElement, controls: MixerControls) {
     for (const id of pan.keys()) setPan(id, 0);
     spread.setAttribute("aria-pressed", "false");
     roll.setMutedVoices(muted);
+    if (instruments.size) {
+      instruments.clear();
+      choices.querySelectorAll("select").forEach(select => { select.value = ""; });
+      controls.instrumentsChanged();
+    }
   });
 
   function show(performance: Performance, asset: CompactMovementAsset, workLabel: string, movementLabel: string,
@@ -89,12 +102,12 @@ export function createPolyphony(panel: HTMLElement, controls: MixerControls) {
     mutes.clear();
     panners.clear();
     pan.clear();
+    instruments.clear();
     spread.disabled = voiceIds.length < 2;
     spread.setAttribute("aria-pressed", "false");
-    const timeline = performanceTimeline(performance);
-    const notes = timeline.notes.flatMap((note) => note.voiceId === null ? [] : [{ ...note, voiceId: note.voiceId }]);
+    const notes = rollNotes(performance);
     const entries = entranceAnnotations?.(asset.id, notes) ?? [];
-    roll.setMovement({ ...timeline, notes, entries, voiceColor });
+    roll.setMovement({ durationSeconds: performance.durationSeconds, notes, entries, voiceColor });
     title = `${workLabel} ${movementLabel} · piano roll`;
     canvas.setAttribute("aria-label", `Playback position in the ${movementLabel} piano roll`);
 
@@ -129,6 +142,18 @@ export function createPolyphony(panel: HTMLElement, controls: MixerControls) {
       });
       panners.set(id, panner);
       channel.append(label, panner);
+      if (voices.length > 1) {
+        const select = document.createElement("select");
+        select.setAttribute("aria-label", `Instrument for ${name}`);
+        select.append(new Option("Use global", ""));
+        for (const option of Array.from(controls.presets.options)) select.add(new Option(option.text, option.value));
+        select.addEventListener("change", () => {
+          if (select.value) instruments.set(id, select.value as Instrument);
+          else instruments.delete(id);
+          controls.instrumentsChanged();
+        });
+        channel.append(select);
+      }
       return channel;
     })));
 
@@ -147,6 +172,7 @@ export function createPolyphony(panel: HTMLElement, controls: MixerControls) {
 
   return {
     show,
+    updateNotes: (performance: Performance) => roll.updateNotes(rollNotes(performance)),
     groupControls,
     setVisible(visible: boolean) {
       visuals.hidden = !visible;
@@ -154,6 +180,8 @@ export function createPolyphony(panel: HTMLElement, controls: MixerControls) {
     },
     setPosition: roll.setPosition,
     setTranspose: roll.setTranspose,
+    instrumentFor: (id: string) => instruments.get(id),
+    get voiceInstruments() { return instruments.size ? Object.fromEntries(instruments) : undefined; },
     get muted(): ReadonlySet<string> { return muted; },
     get pan() { return pan.size ? Object.fromEntries(pan) : undefined; },
   };

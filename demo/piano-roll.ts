@@ -266,6 +266,12 @@ export function createPianoRoll(canvas: HTMLCanvasElement, onSeek?: (seconds: nu
   }
 
   return {
+    updateNotes(notes: readonly RollNote[]): void {
+      if (!movement) return;
+      movement = { ...movement, notes };
+      dirty = true;
+      paint();
+    },
     setMovement(next: PianoRollMovement | undefined): void {
       movement = next;
       muted = new Set();

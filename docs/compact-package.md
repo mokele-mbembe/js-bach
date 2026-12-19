@@ -37,6 +37,8 @@ document.querySelector("#stop").addEventListener("click", stop);
 
 `play(asset, options)` resolves to a playback handle. You can use the usual playback options, including `voice`, `muted`, `pan`, `startSeconds`, `tempoRate`, and `onNote`. `getVoices(asset)` and `getPerformance(asset)` provide the verified voices and the performed timeline without starting Web Audio. `signature()` plays B–A–C–H from the runtime without loading a movement. These methods share the default player. Starting another movement replaces the current playback, and `stop()` cancels a pending start with `AbortError`.
 
+For an ornamented timeline, use `getPerformance(asset, { ornaments: true })` and pass the same option to `play(asset, { ornaments: true, instrument: "harpsichord" })`. The loader and `/library` APIs accept the same option. The default preserves the verified principal-note timeline. [Ornament playback](npm-preview.md#ornament-playback)
+
 ## Choose what to import
 
 | Subpath | Default export |

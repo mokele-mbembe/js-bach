@@ -38,9 +38,9 @@ export function createCompactLibrary(registry: readonly CompactLibraryWork[]): B
         return {
           id: asset.id,
           voices: asset.voices,
-          async compile() {
+          async compile(options) {
             const { compileCompactMovement } = await import("./compact-performance.js");
-            return compileCompactMovement(asset);
+            return compileCompactMovement(asset, options);
           },
         };
       },

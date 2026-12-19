@@ -71,10 +71,19 @@ try {
           medianDecodeMs: median(decodeTimings), medianCompileMs: median(compileTimings), medianDecodeCompileMs: median(totalTimings),
         };
       }
-      const compiled = performanceForMovement(decodeScoreIRBase64(score), mapping);
+      const decoded = decodeScoreIRBase64(score);
+      const compiled = performanceForMovement(decoded, mapping);
+      const realized = performanceForMovement(decoded, mapping, { ornaments: true });
+      if (realized.durationSeconds !== compiled.durationSeconds || realized.notes.length < compiled.notes.length ||
+          realized.notes.some(({ startSeconds, endSeconds, midiPitch }, i, notes) =>
+            !(startSeconds >= 0 && startSeconds < endSeconds && endSeconds <= compiled.durationSeconds) ||
+            (i > 0 && startSeconds < notes[i - 1].startSeconds) ||
+            !Number.isInteger(midiPitch) || midiPitch < 0 || midiPitch > 127)) {
+        throw new Error(`Invalid ornamented timeline for ${mapping.id}`);
+      }
       const digest = await crypto.subtle.digest("SHA-256", encoder.encode(canonicalJson(compiled)));
       const performanceSha256 = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
-      results.push({ id: mapping.id, notes: compiled.notes.length, performanceSha256, ...timings });
+      results.push({ id: mapping.id, notes: compiled.notes.length, ornamentedNotes: realized.notes.length, performanceSha256, ...timings });
     }
     return results;
   }, { samples, benchmark, samplesPerMovement, warmupsPerMovement, origin });

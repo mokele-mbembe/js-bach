@@ -1,0 +1,215 @@
+import type { PerformanceNote } from "./performance.js";
+import { midiPitch, soundingNotes, type MeasureIR, type NoteEvent, type ScoreIR, type WrittenPitch } from "./score-ir.js";
+import { planScoreVisits } from "./score-navigation.js";
+
+type Neighbours = { above: number; below: number };
+type GraceRun = { chords: number[][]; fraction: number };
+interface Decoration {
+  neighbours?: Neighbours;
+  leading?: GraceRun;
+  trailing?: GraceRun;
+}
+
+const steps = ["C", "D", "E", "F", "G", "A", "B"] as const;
+const alterations = new Map([["flat", -1], ["natural", 0], ["sharp", 1], ["double-sharp", 2], ["flat-flat", -2]]);
+
+function keyAlteration(step: WrittenPitch["step"], fifths: number): number {
+  const order = fifths < 0 ? "BEADGCF" : "FCGDAEB";
+  return order.indexOf(step) < Math.abs(fifths) ? Math.sign(fifths) : 0;
+}
+
+// Resolve auxiliary intervals in written order. A later key change must not leak
+// back through a repeat. Adding intervals to the sounding principal transposes once.
+function writtenNeighbours(score: ScoreIR) {
+  const keys = new Map<string, Map<number, number>>();
+  return score.measures.map(({ attributeChanges = [], events }) => {
+    const result = new Map<number, Neighbours>();
+    const changes = attributeChanges.filter(c => c.keys?.length).sort((a, b) => a.offsetTicks - b.offsetTicks);
+    const local = new Map<string, number>();
+    let cursor = 0;
+    function advance(tick: number) {
+      while (cursor < changes.length && changes[cursor].offsetTicks <= tick) {
+        const change = changes[cursor++];
+        const part = change.partId ?? score.partId;
+        const staffKeys = keys.get(part) ?? new Map<number, number>();
+        for (const { staff, fifths } of change.keys!) {
+          if (!staff) staffKeys.clear();
+          staffKeys.set(staff ?? 0, fifths);
+          for (const id of local.keys()) if (id.startsWith(staff ? part + ":" + staff + ":" : part + ":")) local.delete(id);
+        }
+        keys.set(part, staffKeys);
+      }
+    }
+    // Most measures have no ornament at all. Only key changes carry across bars.
+    if (events.some(e => e.notations.some(n => n.source === "ornaments"))) {
+      const ordered = [...events.entries()].sort(([, a], [, b]) => a.offsetTicks - b.offsetTicks);
+      for (const [i, e] of ordered) {
+        if (e.kind !== "note") continue;
+        advance(e.offsetTicks);
+        const part = e.partId ?? score.partId;
+        const staffKeys = keys.get(part);
+        const fifths = staffKeys?.get(e.staff) ?? staffKeys?.get(0) ?? 0;
+        const scope = part + ":" + e.staff + ":";
+        const pitch = e.pitch;
+        local.set(scope + pitch.step + pitch.octave, pitch.alter);
+        if (!e.notations.some(n => n.source === "ornaments")) continue;
+        const interval = (direction: number) => {
+          const degree = steps.indexOf(pitch.step) + direction;
+          const step = steps[(degree + 7) % 7];
+          const octave = pitch.octave + Math.floor(degree / 7);
+          const accidental = e.notations.find(n => n.source === "ornaments" && n.kind === "accidental-mark" &&
+            (n.attributes.placement ?? "above") === (direction > 0 ? "above" : "below"));
+          const alter = alterations.get(accidental?.text ?? "") ?? local.get(scope + step + octave) ?? keyAlteration(step, fifths);
+          return midiPitch({ step, octave, alter }) - midiPitch(pitch);
+        };
+        result.set(i, { above: interval(1), below: interval(-1) });
+      }
+    }
+    advance(Infinity);
+    return result;
+  });
+}
+
+function graceRuns(score: ScoreIR, decorate: (bar: MeasureIR, note: NoteEvent) => Decoration) {
+  const pitches = new Map<MeasureIR, Map<NoteEvent, number>>();
+  for (const { measure, note, pitch } of soundingNotes(score)) {
+    if (!note.grace) continue;
+    if (!pitches.has(measure)) pitches.set(measure, new Map());
+    pitches.get(measure)!.set(note, pitch);
+  }
+  for (const [index, bar] of score.measures.entries()) {
+    const native = pitches.get(bar);
+    if (!native) continue;
+    const { events } = bar;
+    function attach(tones: NoteEvent[], target: MeasureIR, anchor: NoteEvent) {
+      const before = bar.startTick + tones[0].offsetTicks === target.startTick + anchor.offsetTicks;
+      if (before ? anchor.tieStop : anchor.tieStart) return;
+      const key = before ? "leading" : "trailing";
+      const attributes = tones[0].grace!.attributes;
+      const percent = Number(attributes[before ? "steal-time-following" : "steal-time-previous"]);
+      const beats = attributes.slash === "yes" ? 1 / 8 : 1 / 2;
+      const fraction = percent > 0 && percent < 100 ? percent / 100 :
+        Math.min(0.5, beats * score.ticksPerQuarter / anchor.durationTicks);
+      const run = decorate(target, anchor)[key] ??= { chords: [], fraction };
+      for (const tone of tones) {
+        if (!tone.chord || !run.chords.length) run.chords.push([]);
+        run.chords.at(-1)!.push(native!.get(tone)!);
+      }
+    }
+
+    const linked = new Set<number>();
+    for (const group of bar.graceGroups ?? []) {
+      const target = score.measures[index + (group.anchorMeasureOffset ?? 0)];
+      const anchor = target?.events[group.anchorEvent];
+      for (const i of group.eventIndices) linked.add(i);
+      if (anchor?.kind === "note") attach(group.eventIndices.map(i => events[i] as NoteEvent), target, anchor);
+    }
+
+    // Simple graces have no group in Schema v1. Match an actual principal
+    // in the same part, staff and voice. Never infer a chord link lost at a jump.
+    const leaders = new Map<string, NoteEvent>();
+    const releases = new Map<string, NoteEvent>();
+    const key = (e: NoteEvent, tick: number) => JSON.stringify([e.partId, e.staff, e.voice, tick]);
+    for (const e of events) if (e.kind === "note" && !e.grace && !e.chord) {
+      leaders.set(key(e, e.offsetTicks), e);
+      releases.set(key(e, e.offsetTicks + e.durationTicks), e);
+    }
+    for (const [i, e] of events.entries()) {
+      if (linked.has(i) || e.kind !== "note" || !e.grace || e.chord) continue;
+      const next = events[i + 1];
+      if (next?.kind === "note" && next.grace && next.chord) continue;
+      const previous = "steal-time-previous" in e.grace.attributes && !("steal-time-following" in e.grace.attributes);
+      const anchor = (previous ? releases : leaders).get(key(e, e.offsetTicks));
+      if (anchor) attach([e], bar, anchor);
+    }
+  }
+}
+
+// Steps preceding the final principal. The last attack holds through any tie.
+function pattern(note: NoteEvent, { above, below }: Neighbours, seconds: number): number[] {
+  for (const { kind, attributes, source, text } of note.notations) {
+    if (source !== "ornaments") continue;
+    switch (kind) {
+      case "turn": return [above, 0, below];
+      case "inverted-turn": return [below, 0, above];
+      case "trill-mark": {
+        const pairs = Math.max(1, Math.min(32, Math.round(seconds / 0.14)));
+        return Array.from({ length: pairs * 2 - 1 }, (_, i) => i % 2 ? 0 : above);
+      }
+      case "mordent":
+      case "inverted-mordent": {
+        const inverted = kind === "inverted-mordent";
+        if (attributes.long !== "yes") return inverted ? [above, 0, above] : [0, below];
+        const approach = attributes.approach === "below" ? below : above;
+        const prefix = [approach, 0, inverted ? above : below, 0, above];
+        if (attributes.departure === "below") prefix.push(0, below);
+        return prefix;
+      }
+      case "other-ornament":
+        if (text === "prallprall") return [0, above, 0, above];
+        if (text === "prall") return [0, above];
+    }
+  }
+  return [];
+}
+
+/** Expand only inside the principal's time slot. All generated notes inherit
+ * its resolved mixer channel. No written or reference data is changed. */
+export function ornamentRenderer(written: ScoreIR, score: ScoreIR, secondsAt: (tick: number) => number) {
+  const plans = new Map<MeasureIR, Map<NoteEvent, Decoration>>();
+  function decorate(bar: MeasureIR, note: NoteEvent) {
+    if (!plans.has(bar)) plans.set(bar, new Map());
+    const row = plans.get(bar)!;
+    if (!row.has(note)) row.set(note, {});
+    return row.get(note)!;
+  }
+
+  const neighbours = writtenNeighbours(written);
+  const visits = written === score ? undefined : planScoreVisits(written.measures);
+  for (const [i, bar] of score.measures.entries()) {
+    for (const [index, intervals] of neighbours[visits?.[i].measureIndex ?? i]) {
+      const note = bar.events[index];
+      if (note.kind === "note") decorate(bar, note).neighbours = intervals;
+    }
+  }
+  graceRuns(score, decorate);
+
+  return (bar: MeasureIR, note: NoteEvent, principal: PerformanceNote, output: PerformanceNote[]) => {
+    const plan = plans.get(bar)?.get(note);
+    if (!plan) {
+      output.push(principal);
+      return;
+    }
+    const { startSeconds, endSeconds, midiPitch: pitch } = principal;
+    const tick = bar.startTick + note.offsetTicks;
+    const leading = plan.leading?.fraction ?? 0;
+    const trailing = plan.trailing?.fraction ?? 0;
+    const scale = Math.max(1, (leading + trailing) / 0.8);
+    const start = secondsAt(tick + note.durationTicks * leading / scale);
+    const end = plan.trailing ? secondsAt(tick + note.durationTicks * (1 - trailing / scale)) : endSeconds;
+    const attackEnd = Math.min(end, secondsAt(tick + note.durationTicks));
+    function play(key: number, from: number, to: number) {
+      if (to > from && key >= 0 && key <= 127) output.push({ ...principal, midiPitch: key, startSeconds: from, endSeconds: to });
+    }
+    function grace(run: GraceRun, from: number, to: number) {
+      const count = run.chords.length;
+      const at = (i: number) => i === count ? to : from + (to - from) * i / count;
+      run.chords.forEach((chord, i) => chord.forEach(key => play(key, at(i), at(i + 1))));
+    }
+    if (plan.leading) grace(plan.leading, startSeconds, start);
+    const seconds = attackEnd - start;
+    const steps = plan.neighbours ? pattern(note, plan.neighbours, seconds) : [];
+    const trill = note.notations.some(n => n.source === "ornaments" && n.kind === "trill-mark");
+    const slice = Math.min(trill ? Infinity : 0.067, seconds / (steps.length + 1));
+    let cursor = start;
+    if (slice >= 0.018 && steps.every(delta => pitch + delta >= 0 && pitch + delta <= 127)) {
+      for (const [i, delta] of steps.entries()) {
+        const next = start + (i + 1) * slice;
+        play(pitch + delta, cursor, next);
+        cursor = next;
+      }
+    }
+    play(pitch, cursor, end);
+    if (plan.trailing) grace(plan.trailing, end, endSeconds);
+  };
+}

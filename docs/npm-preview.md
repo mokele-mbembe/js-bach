@@ -1,6 +1,6 @@
-# js-bach 0.8.1 npm preview
+# js-bach 0.9.0 npm preview
 
-The `@mokele-mbembe/js-bach` 0.8.1 npm preview catalogues **108 works** in **14 collections**. Of **317 listed movements**, **234 are playable**, including **233 Tier 1** and one Tier 3 preview. The remaining **83 movements** are pending verification. Compact scores use the frozen Schema v1. [Schema v1 specification](https://github.com/mokele-mbembe/js-bach/blob/main/docs/compact-score-ir.md)
+The `@mokele-mbembe/js-bach` 0.9.0 npm preview catalogues **108 works** in **14 collections**. Of **317 listed movements**, **234 are playable**, including **233 Tier 1** and one Tier 3 preview. The remaining **83 movements** are pending verification. Compact scores use the frozen Schema v1. [Schema v1 specification](https://github.com/mokele-mbembe/js-bach/blob/main/docs/compact-score-ir.md)
 
 The offline player requires Node.js 22 or later and a browser with Web Audio. Install the npm preview and run the player from the same directory.
 
@@ -9,7 +9,7 @@ npm install @mokele-mbembe/js-bach@preview
 npm exec --offline -- js-bach
 ```
 
-Open the loopback address printed in the terminal. Choose a work and a movement, then click **Play**. Changing the selection stops playback. The default address is `http://127.0.0.1:4173/`. Set `PORT` to use another port.
+Open the loopback address printed in the terminal. Choose a work and a movement, then click **Play**. **Pause** holds your place while you adjust instruments, ornaments or the loop. **Resume** plays from the current position. **Stop** rewinds. Changing the movement or solo stops playback. The default address is `http://127.0.0.1:4173/`. Set `PORT` to use another port.
 
 Append one of these queries to the player address to jump to a playable movement.
 
@@ -175,7 +175,45 @@ Multipart assets expose one mixer channel per part via `getVoices()`. Use the re
 - **Kirnberger III** uses the modern equal division of the syntonic comma across C–G, G–D, D–A, and A–E, giving a pure C–E. The F♯–C♯ fifth absorbs the schisma and the remaining fifths are pure. [Kirnberger's letter to Forkel](https://harpsichords.pbworks.com/f/K_III.html) · [Full transcription](https://harpsichords.pbworks.com/f/Kirn_1871.html)
 - **Vallotti** follows the modern recipe for the six-fifth chain described in Book II, chapter IV of Vallotti's treatise. It narrows each fifth along F–C–G–D–A–E–B by one sixth of the Pythagorean comma and leaves the other six fifths pure. [Vallotti's treatise](https://it.scribd.com/document/693453148/Trattato-Della-Moderna-Musica) · [Scala's Vallotti recipe](https://www.huygens-fokker.org/scala/help.htm#:~:text=For%20example%20to%20get%20a%20Vallotti%20temperament)
 
+### Ornament playback
+
+Select **Ornaments → Play ornaments** to hear a score-based interpretation. Switch back to **Main notes only** for the default verification timeline. Changing modes keeps the playback position, loop points and mixer settings. The displayed count is the increase in scheduled notes for the active movement or solo.
+
+```js
+import { getPerformance, play } from "@mokele-mbembe/js-bach";
+import aria from "@mokele-mbembe/js-bach/works/bwv988/aria";
+
+const options = { ornaments: true };
+const timeline = await getPerformance(aria, options);
+document.querySelector("#bach-play").onclick = () =>
+  play(aria, { ...options, instrument: "harpsichord" });
+```
+
+Use the same `ornaments` boolean for `getPerformance` and `play` to match `onNote` callbacks. With the string API, pass `{ movement: "aria", ornaments: true }` as the second argument to both methods. The player expands the notes locally when preparing the timeline. No MIDI download or schema change is needed.
+
+The interpretation uses the following rules.
+
+- Ordinary graces borrow time from a principal at the same position in the same part, staff and voice. Explicit grace groups keep their chord tones simultaneous and may point across a barline. The renderer uses the indicated borrow direction and percentage when present, limits the share to keep the principal audible and shortens slashed graces. Unattached graces stay silent.
+- Trills, mordents, inverted mordents, turns and recognized prall signs use written neighbours, including key signatures, local accidentals and instrument transposition. A written grace sequence already supplies the notes of a slide. Unrecognized marks leave the principal unchanged.
+- Timing is an interpretation. Schema v1 preserves the notation but omits custom MuseScore playback programs. Ornament attacks share the principal's channel and fit inside its duration. The final principal retains its tied release. Musical tempo changes, repeats and total movement length are shared by both modes. Verification and reference comparisons continue to use the default.
+
 ### Instruments
+
+Version 0.9.0 adds `piano`, `organ`, `violin`, `cello` and `flute` to `triangle` and `harpsichord`. Piano decays after the attack, organ sustains, and the bowed strings brighten as the note begins. Flute emphasizes the fundamental. All are offline synthesized approximations. The global instrument applies to every channel set to **Use global**. In the channel mixer, choose a separate sound for any voice. The choice follows that voice into solo playback. **Reset mixer** clears instrument overrides, mute and pan settings.
+
+For example, to hear the bass against a harpsichord in the BWV 846 fugue, use the library entry point.
+
+```js
+import { play } from "@mokele-mbembe/js-bach/library";
+
+await play("bwv846", {
+  movement: "fugue",
+  instrument: "harpsichord",
+  voiceInstruments: { Bass: "cello" },
+});
+```
+
+Keys in `voiceInstruments` are channel IDs or unique display names from `getVoices`. A solo accepts only its own channel. Pass the mapping when starting playback.
 
 The `0.1.5` preview introduced `instrument: "triangle" | "harpsichord"`. The triangle wave is the default. The harpsichord uses a synthesized harmonic waveform, a short attack, and a two-stage decay that damps at note release. Each note uses one Web Audio oscillator. [Web Audio PeriodicWave](https://www.w3.org/TR/webaudio/#PeriodicWave)
 
@@ -194,6 +232,6 @@ The instrument uses the selected tuning and transposition with the same note tim
 
 ## Rebuild and licenses
 
-The installed package's `CORRESPONDING-SOURCE.md` points to the archive on the immutable `v0.8.1` GitHub Release. The archive contains the TypeScript source, locked dependencies and build instructions, the MusicXML build inputs, reference MIDI, and upstream notation and conversion recipes for locally converted scores. Extract it and follow `REBUILD.md` to reproduce the npm package byte for byte. [js-bach-0.8.1-source.tar.gz](https://github.com/mokele-mbembe/js-bach/releases/download/v0.8.1/js-bach-0.8.1-source.tar.gz)
+The installed package's `CORRESPONDING-SOURCE.md` points to the archive on the immutable `v0.9.0` GitHub Release. The archive contains the TypeScript source, locked dependencies and build instructions, the MusicXML build inputs, reference MIDI, and upstream notation and conversion recipes for locally converted scores. Extract it and follow `REBUILD.md` to reproduce the npm package byte for byte. [js-bach-0.9.0-source.tar.gz](https://github.com/mokele-mbembe/js-bach/releases/download/v0.9.0/js-bach-0.9.0-source.tar.gz)
 
 The player code is licensed under [GPL-3.0-only](LICENSE). The [score licenses and credits](SCORE-LICENSES.md) apply to the bundled score data and the original MusicXML and MIDI files.

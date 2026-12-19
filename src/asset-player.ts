@@ -3,11 +3,13 @@ import { compileCompactMovement } from "./compact-performance.js";
 import { defaultPlaybackSession } from "./default-player.js";
 import { performanceTimeline, type PlaybackAsset, type PerformanceTimeline, type Voice } from "./playback-asset.js";
 import type { MixedPlayback, Playback } from "./oscillator-player.js";
+import type { PerformanceOptions } from "./performance.js";
 import type { MovementVoiceMapping } from "./score-voices.js";
 import type { MovementMetadata, MovementVerification, WorkMetadata } from "./work-catalog.js";
 
 export type { PlayOptions } from "./browser-transport.js";
 export type { Instrument, MixedPlayback, Playback, ScheduledNote, Temperament } from "./oscillator-player.js";
+export type { PerformanceOptions } from "./performance.js";
 export type { PerformanceEvent, PerformanceTimeline, Voice } from "./playback-asset.js";
 export type {
   CatalogueReference, MidiVerificationCounts, MidiVerificationDifferences, MovementMetadata, MovementVerification,
@@ -65,11 +67,11 @@ export interface AssetPlayer {
   signature(): Promise<Playback>;
   stop(): void;
   getVoices(asset: CompactMovementAsset | string): Promise<readonly Voice[]>;
-  getPerformance(asset: CompactMovementAsset | string): Promise<PerformanceTimeline>;
+  getPerformance(asset: CompactMovementAsset | string, options?: PerformanceOptions): Promise<PerformanceTimeline>;
 }
 
 function playable(asset: CompactMovementAsset): MovementPlayback {
-  return { id: asset.id, voices: asset.voices, compile: () => compileCompactMovement(asset) };
+  return { id: asset.id, voices: asset.voices, compile: (options) => compileCompactMovement(asset, options) };
 }
 
 /** Start playback from a browser user gesture. */
@@ -81,8 +83,8 @@ export async function getVoices(asset: CompactMovementAsset): Promise<readonly V
   return getMovementVoices(playable(asset));
 }
 
-export async function getPerformance(asset: CompactMovementAsset): Promise<PerformanceTimeline> {
-  return performanceTimeline(compileCompactMovement(asset));
+export async function getPerformance(asset: CompactMovementAsset, options?: PerformanceOptions): Promise<PerformanceTimeline> {
+  return performanceTimeline(compileCompactMovement(asset, options));
 }
 
 /** Create an independent player with a loader for the optional string entry points. */
@@ -104,8 +106,8 @@ export function createPlayer({ loadAsset }: { readonly loadAsset: AssetLoader })
     async getVoices(asset) {
       return getVoices(await resolve(asset, new AbortController().signal));
     },
-    async getPerformance(asset) {
-      return getPerformance(await resolve(asset, new AbortController().signal));
+    async getPerformance(asset, options) {
+      return getPerformance(await resolve(asset, new AbortController().signal), options);
     },
   };
 }

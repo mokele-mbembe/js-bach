@@ -420,13 +420,15 @@ test("rejects invalid playback options before creating an audio graph", (t) => {
   const performance = { durationSeconds: 2, notes: [] };
   const invalidOptions: unknown[] = [
     { pan: { bass: 0 } },
+    { voiceInstruments: { bass: "organ" } },
+    ...["unknown", "__proto__", ["piano"], null].map((alto) => ({ voiceInstruments: { alto } })),
     ...[-1.01, 1.01, NaN, -Infinity, Infinity].map((alto) => ({ pan: { alto } })),
     ...[-0.01, 2.01, NaN, -Infinity, Infinity].map((startSeconds) => ({ startSeconds })),
     ...[-1, 0, 0.49, 2.01, NaN, -Infinity, Infinity].map((tempoRate) => ({ tempoRate })),
     ...[-13, 13, 0.5, NaN, -Infinity, Infinity].map((transpose) => ({ transpose })),
     ...["meantone", "__proto__", null].map((temperament) => ({ temperament })),
     ...[379.99, 500.01, "440", NaN, -Infinity, Infinity, null].map((a4) => ({ a4 })),
-    ...["piano", "__proto__", null].map((instrument) => ({ instrument })),
+    ...["unknown", "__proto__", ["piano"], null].map((instrument) => ({ instrument })),
   ];
   for (const options of invalidOptions) {
     assert.throws(() => playPerformance(audio, performance, () => {}, ["alto"], options as PlayOptions), RangeError);
@@ -551,6 +553,94 @@ test("keeps triangle as the default and reuses the harpsichord wave within an au
   assert.equal(other.waves.length, 1);
   assert.notEqual(other.waves[0], waves[0]);
   assert.equal(other.oscillators[0].wave, other.waves[0]);
+});
+
+test("shares waves across voices and uses the global instrument for unassigned and ungrouped notes", (t) => {
+  t.mock.timers.enable({ apis: ["setInterval"] });
+  const { audio, oscillators, filters, waves } = fakeAudio({ lowpass: true });
+  const ids = ["soprano", "alto", "tenor", "bass"];
+  const notes = [...ids, undefined].map((voiceId, index) => ({
+    voiceId, voice: String(index), midiPitch: 72 - index * 3, startSeconds: 0, endSeconds: 1,
+  }));
+  playPerformance(audio, { durationSeconds: 1, notes }, () => {}, ids, {
+    instrument: "organ", voiceInstruments: { soprano: "violin", alto: "violin", bass: "triangle" },
+    muted: ["alto"], startSeconds: 0.25,
+  }).stop();
+  assert.equal(waves.length, 2);
+  assert.equal(filters.length, 2);
+  assert.deepEqual(oscillators.map(({ wave }) => wave), [waves[0], waves[0], waves[1], undefined, waves[1]]);
+  assert.equal(oscillators[3].type, "triangle");
+});
+
+const additionalInstruments = ["piano", "organ", "violin", "cello", "flute"] as const;
+
+test("each synthesized timbre reuses a distinct wave and preserves tuning and the mixer on short notes", (t) => {
+  t.mock.timers.enable({ apis: ["setInterval"] });
+  const { audio, oscillators, waves } = fakeAudio({ stereo: true, lowpass: true });
+  const performance = {
+    durationSeconds: 1.024,
+    notes: [0, 1.012].map((startSeconds, i) => ({
+      midiPitch: 57, startSeconds, endSeconds: 1.012 + i * 0.012, voice: "1", voiceId: "upper",
+    })),
+  };
+  for (const instrument of additionalInstruments) {
+    const before = oscillators.length;
+    const playback = playPerformance(audio, performance, () => {}, ["upper"], {
+      startSeconds: 1, tempoRate: 2, transpose: 12, a4: 415, muted: ["upper"], pan: { upper: 0.5 }, instrument,
+    });
+    const pair = oscillators.slice(before);
+    assert.equal(pair.length, 2);
+    assert.equal(pair[0].wave, pair[1].wave);
+    for (const [index, oscillator] of pair.entries()) {
+      assert.equal(oscillator.wave, waves.at(-1));
+      assert.equal(oscillator.frequency.value, 415);
+      const note = performance.notes[index];
+      const onset = 0.05 + Math.max(0, note.startSeconds - 1) / 2;
+      const end = 0.05 + (note.endSeconds - 1) / 2;
+      assert.equal(oscillator.onset, onset);
+      assert.deepEqual(oscillator.stops, [end]);
+      const envelope = oscillator.output instanceof FakeBiquadFilter ? oscillator.output.output : oscillator.output;
+      assert.ok(envelope instanceof FakeGain && envelope.output instanceof FakeGain);
+      const bus = envelope.output;
+      assert.equal(bus.gain.value, 0);
+      assert.ok(bus.output instanceof FakeStereoPanner);
+      assert.equal(bus.output.pan.value, 0.5);
+      const points = envelope.automation;
+      assert.deepEqual(points[0], { kind: "set", time: onset, value: 0 });
+      assert.deepEqual(points.at(-1), { kind: "linear", time: end, value: 0 });
+      assert.ok(points.slice(1, -1).every(({ time, value }, i) =>
+        time > points[i].time && time < end && Number.isFinite(value) && value > 0));
+    }
+    playback.stop();
+    for (const oscillator of pair) oscillator.dispatchEvent(new Event("ended"));
+  }
+  assert.equal(waves.length, additionalInstruments.length);
+  assert.equal(new Set(waves.map(({ imag }) => imag.join(","))).size, additionalInstruments.length);
+});
+
+test("piano strings decay, bowed strings brighten, and wind and organ notes sustain", (t) => {
+  t.mock.timers.enable({ apis: ["setInterval"] });
+  for (const instrument of additionalInstruments) {
+    const { audio, filters, gains, oscillators } = fakeAudio({ lowpass: true });
+    const playback = playPerformance(audio, {
+      durationSeconds: 2, notes: [{ midiPitch: 69, startSeconds: 0, endSeconds: 2, voice: "1" }],
+    }, () => {}, undefined, { instrument });
+    const [, attack, ...tail] = gains[1].automation;
+    const sustain = tail.at(-2)!;
+    if (instrument === "piano") assert.ok(sustain.value < attack.value / 4);
+    else assert.equal(sustain.value, attack.value);
+    if (instrument === "organ") {
+      assert.equal(filters.length, 0);
+    } else {
+      const [start, finish] = filters[0].cutoffs;
+      assert.ok(start.time < finish.time && finish.time < sustain.time);
+      if (instrument === "violin" || instrument === "cello") assert.ok(finish.value > start.value);
+      else assert.ok(finish.value < start.value);
+    }
+    playback.stop();
+    oscillators[0].dispatchEvent(new Event("ended"));
+    assert.ok([...gains, ...filters].every((node) => !node.output));
+  }
 });
 
 test("sweeps a lowpass per harpsichord note and disconnects it on ended", (t) => {

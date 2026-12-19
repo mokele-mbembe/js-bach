@@ -87,7 +87,20 @@
             <select id="instrument" required>
               <option value="triangle">Triangle</option>
               <option value="harpsichord">Harpsichord</option>
+              <option value="piano">Piano</option>
+              <option value="organ">Organ</option>
+              <option value="violin">Violin</option>
+              <option value="cello">Cello</option>
+              <option value="flute">Flute</option>
             </select>
+          </div>
+          <div class="playback-option">
+            <label for="ornaments">Ornaments</label>
+            <select id="ornaments" disabled aria-describedby="ornament-count">
+              <option value="off">Main notes only</option>
+              <option value="on">Play ornaments</option>
+            </select>
+            <output id="ornament-count" for="ornaments"></output>
           </div>
         </div>
 
@@ -99,6 +112,7 @@
 
         <div class="transport">
           <button id="play" type="button" disabled>Play</button>
+          <button id="pause" type="button" disabled>Pause</button>
           <button id="stop" type="button" disabled>Stop</button>
           <button id="retry" type="button" hidden>Retry</button>
           <p id="status" role="status">Loading catalog…</p>
