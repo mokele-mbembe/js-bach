@@ -1,23 +1,23 @@
 # Corpus expansion plan · 2026-12-20
 
-**Batch 5 is complete in the source build.** [Brandenburg Concerto No. 3](bwv1046-1048-sources.md#bwv-1048--brandenburg-concerto-no-3-in-g-major) now has three Tier 1 movements. The build has 15 collections, 114 works, 104 works with playback and 242 of 323 movements playable. Batch 6 needs a sounding-pitch reference for BWV 1011. Continue with the Partitas if that investigation needs more material.
+**Batch 6 is complete in the source build.** [Cello Suite No. 5](bwv1011-sources.md) now has six Tier 1 movements. The build has 15 collections, 114 works, 104 works with playback and **245 of 323 movements playable**. Next up is [Batch 7](#batch-7--keyboard-partitas-bwv-825830), starting with BWV 829 and then BWV 825.
 
 ## Release baseline and counting
 
 [0.8.1](../README.md) includes the eight Tier 1 admissions from [batches 1–3](#release-history) in PR #74. The 0.9.0 playback update retains the same catalogue. There are **14 collections, 108 works and 234/317 playable movements**. Of these, 233 meet Tier 1 and BWV 232 Kyrie II is a Tier 3 preview. There are 98 works with playback. The new intake changes none of these figures.
 
-The release had **83 pending movements**. Batch 5 resolved two of the 28 with candidates in the December inventories. Of the **81 still pending**, 26 have candidates there, six have only earlier candidates and 49 still need files. The new keyboard works and the rest of the Mass fall outside the original 83.
+The release had **83 pending movements**. Batches 5 and 6 resolved five of the 28 with candidates in the December inventories. Of the **78 still pending**, 23 have candidates there, six have only earlier candidates and 49 still need files. The new keyboard works and the rest of the Mass fall outside the original 83.
 
-| Milestone, assuming every listed admission passes | Collections / works | Playable / listed | Tier 1 | Pending |
+| Verified milestone | Collections / works | Playable / listed | Tier 1 | Pending |
 | --- | ---: | ---: | ---: | ---: |
 | 0.8.1 and 0.9.0 | 14 / 108 | 234 / 317 | 233 | 83 |
 | 4A · BWV 936 and 935 verified | 15 / 110 | 236 / 319 | 235 | 83 |
 | 4B · BWV 934, 933 and 938 verified | 15 / 113 | 239 / 322 | 238 | 83 |
 | 4C · BWV 937 verified, set complete | 15 / 114 | 240 / 323 | 239 | 83 |
 | 5 · BWV 1048 I and III verified | 15 / 114 | 242 / 323 | 241 | 81 |
-| 6 · also clear all three pending BWV 1011 movements | 15 / 114 | 245 / 323 | 244 | 78 |
+| 6 · BWV 1011 verified, suite complete | 15 / 114 | 245 / 323 | 244 | 78 |
 
-Batch 4 added six works and six playable movements in one new collection. Each verified movement within an existing gap reduces the backlog by one. Upgrading Kyrie II changes the tier count only. Batches 7 and 8 have provisional grouping and are excluded from these projections.
+Batch 4 added six works and six playable movements in one new collection. Each verified movement within an existing gap reduces the backlog by one. Upgrading Kyrie II changes the tier count only. Batches 7 and 8 have provisional grouping and are excluded from the totals.
 
 ## Batch 4 · Six Little Preludes, BWV 933–938
 
@@ -51,13 +51,15 @@ Both formats were exported again from one corrected project. The [11-track tests
 
 ### 6 · BWV 1011, Cello Suite No. 5
 
-The new verits99 #1109671 opens in C minor and has clean MIDI pairing. The project lowers 1,007 notes by 200 cents. MusicXML applies that tuning, while the MIDI uses fingered pitches. The same ID's archived PDMX MIDI has **5,108** actual attacks against **5,022** in Studio 4.7.8, a difference of 86. The archive field `n_notes=5169` is a different measure. Keep the fingered OpenScore #5073026 PDMX export separate.
+[Batch 6 verification](bwv1011-sources.md#batch-6--sounding-pitch-dances) covers three new Tier 1 entries. The original [verits99 #1109671](https://musescore.com/user/13172/scores/1109671) project identifies the lowered string note by note. Studio applies these adjustments to MusicXML and leaves MIDI at fingered pitch. We rebuilt the pitches in the project, checked them against independent editions and exported fresh references. The Prelude remains the default. Its data and those of the Sarabande and Gigue are unchanged.
 
-Compare with the [fingered and sounding witnesses](bwv1011-sources.md). Require independent sounding-pitch evidence for each movement. A global transposition would change unaffected notes.
+| Movement | Written records / visits | Main notes / native attacks | Verified reading |
+| --- | ---: | ---: | --- |
+| Allemande | 38 / 76 | 794 / 884 | Eighth pickups, tied B♭3 in m. 6, full final F2 sixteenth in m. 10 and E♭4 grace in m. 11. |
+| Courante | 26 / 52 | 532 / 624 | Two G3s at m. 12 with distinct 480- and 600-tick durations. |
+| Gavotte I & II | 62 / 162 | 1,409 / 1,409 | C3 bass, both G3s in II m. 8 and one straight return to I. Stop at Fine. |
 
-1. **Allemande** · Confirm the eighth-note pickup (C4 sounding, D4 in MIDI), full final F2 sixteenth in m. 10 and grace timing in m. 11.
-2. **Gavotte I & II** · Preserve the C3 bass and I–II–I return. Account for the 960-tick gaps after Gavotte I. Of 1,409 attacks aligned to the fingered part, 397 differ from the sounding pitches.
-3. **Courante** · Check the printed accidentals at m. 12 and preserve two separately timed G3s. The new MIDI gives G3 and A3. Keep the three already playable movements unchanged.
+The [pitch checks](../test/bwv1011-sounding.test.ts) cover 1,240 written noteheads. The [interval checks](../test/bwv1011-dances.test.ts) cover 2,917 performed attacks and releases at 480 PPQ, including 953 lowered notes. The cello collection now plays 30 of 36 movements.
 
 ## Batch 7 · Keyboard Partitas, BWV 825–830
 
@@ -87,7 +89,7 @@ Adapt the [PR #74 stripping recipe](../corpus/bwv1049/strip-annotations.mjs) to 
 
 ## Remaining backlog
 
-After Batch 5, three BWV 1011 movements are under review in Batch 6. The following groups account for the other 78 pending entries.
+After Batch 6, 78 entries remain pending. The first four groups account for the 23 with December candidates.
 
 - **[BWV 988](bwv988-sources.md) · 5 movements.** Start with #48072 for Variation 2. After supplying a diagnostic name for the empty instrument and isolating the movements, the two endings unfold. Variation 2 has 800 principals and eight additional attacks, Variation 4 has 505 and four. Investigate eight and two zero-length notes respectively. In Variation 4 the last first ending (source m. 33, +600 ticks) gives C♮4 against the printed C♯4. Keep it behind Variation 2. Variation 6 lacks two attacks at relative ticks 12240 and 35280. Variation 16 skips the first reprise and has an unclosed ending. Variation 25 fails the tie check in m. 2. Keep #15911 as an Aria comparison only.
 - **[BWV 1012](bwv1012-sources.md) · 4 movements.** Check the Sarabande's four disputed pitches in mm. 11, 24 and 29. The MIDI returns to Gavotte II where the score calls for I. Allemande m. 8 and Gigue m. 54 retain A3 failures.

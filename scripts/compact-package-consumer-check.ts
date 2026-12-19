@@ -48,19 +48,23 @@ const secondSuiteCourante = `${secondSuite}/courante`;
 const secondSuiteMovements = scoredMovements.filter(({ workId }) => workId === "bwv1008");
 const thirdSuite = `${packageName}/works/bwv1009`;
 const couranteTarget = `${packageName}/works/bwv1009/courante`;
-const gigueTarget = `${packageName}/works/bwv1010/gigue`;
-const scordaturaTarget = `${packageName}/works/bwv1011/sarabande`;
-const fourthSuiteAllemande = `${packageName}/works/bwv1010/allemande`;
+const fourthSuite = `${packageName}/works/bwv1010`;
+const fourthSuiteMovements = scoredMovements.filter(({ workId }) => workId === "bwv1010");
+const gigueTarget = `${fourthSuite}/gigue`;
+const fourthSuiteAllemande = `${fourthSuite}/allemande`;
+const fifthSuite = celloSuites.find(({ workId }) => workId === "bwv1011") ??
+  assert.fail("BWV 1011 is missing from the source catalogue");
+const fifthSuiteWork = `${packageName}/works/${fifthSuite.workId}`;
+const scordaturaTarget = `${fifthSuiteWork}/sarabande`;
+// Sounding pitches in score-voice order, including the retuned top string.
+const fifthSuiteOpenings = {
+  prelude: [48, 36], allemande: [60, 60, 36, 51, 43], courante: [48, 48, 36],
+  sarabande: [55, 51, 47], gavotte: [55, 48, 51, 60], gigue: [55],
+};
+assert.deepEqual(fifthSuite.movements.map(({ movementId, availability }) => [movementId, availability]),
+  Object.keys(fifthSuiteOpenings).map((id) => [id, "playable"]));
+assert.equal(fifthSuite.defaultMovementId, "prelude");
 const sixthSuite = `${packageName}/works/bwv1012`;
-const batchACelloSuites = ["bwv1010", "bwv1011"].map((workId) => {
-  const work = `${packageName}/works/${workId}`;
-  const scores = scoredMovements.filter((movement) => movement.workId === workId);
-  return {
-    work,
-    movements: scores.map(({ movementId }) => `${work}/${movementId}`),
-    pitches: scores.map((movement) => [firstPitch(movement)]),
-  };
-});
 const siciliana = scoredMovements.find(({ id }) => id === "bwv1001-siciliana") ??
   assert.fail("BWV 1001 Siciliana is missing from the source catalogue");
 const violinSonata = `${packageName}/works/bwv1001`;
@@ -204,13 +208,22 @@ const scenarios = {
     all: `${thirdSuite}/all`,
   },
   "cello-gigue": { movements: [gigueTarget], pitches: [[51]] },
-  "cello-scordatura": { movements: [scordaturaTarget], pitches: [[55, 51, 47]] },
+  "cello-scordatura": { movements: [scordaturaTarget], pitches: [fifthSuiteOpenings.sarabande] },
   "cello-allemande": { movements: [fourthSuiteAllemande], pitches: [[58, 63, 62, 60]] },
-  "cello-fourth-suite-courante": { movements: [`${batchACelloSuites[0].work}/courante`], pitches: [[51]] },
-  "cello-fourth-suite-sarabande": { movements: [`${batchACelloSuites[0].work}/sarabande`], pitches: [[58, 51, 60, 61]] },
-  "cello-fourth-suite-all": { ...batchACelloSuites[0], all: `${batchACelloSuites[0].work}/all` },
-  "cello-fifth-suite-prelude": { movements: [`${batchACelloSuites[1].work}/prelude`], pitches: [[48, 36]] },
-  "cello-fifth-suite-all": { ...batchACelloSuites[1], all: `${batchACelloSuites[1].work}/all` },
+  "cello-fourth-suite-courante": { movements: [`${fourthSuite}/courante`], pitches: [[51]] },
+  "cello-fourth-suite-sarabande": { movements: [`${fourthSuite}/sarabande`], pitches: [[58, 51, 60, 61]] },
+  "cello-fourth-suite-all": {
+    movements: fourthSuiteMovements.map(({ movementId }) => `${fourthSuite}/${movementId}`),
+    pitches: fourthSuiteMovements.map((movement) => [firstPitch(movement)]), all: `${fourthSuite}/all`,
+  },
+  "cello-fifth-suite-prelude": { movements: [`${fifthSuiteWork}/prelude`], pitches: [fifthSuiteOpenings.prelude] },
+  "cello-fifth-suite-allemande": { movements: [`${fifthSuiteWork}/allemande`], pitches: [fifthSuiteOpenings.allemande] },
+  "cello-fifth-suite-courante": { movements: [`${fifthSuiteWork}/courante`], pitches: [fifthSuiteOpenings.courante] },
+  "cello-fifth-suite-gavotte": { movements: [`${fifthSuiteWork}/gavotte`], pitches: [fifthSuiteOpenings.gavotte] },
+  "cello-fifth-suite-all": {
+    movements: Object.keys(fifthSuiteOpenings).map((id) => `${fifthSuiteWork}/${id}`),
+    pitches: Object.values(fifthSuiteOpenings), all: `${fifthSuiteWork}/all`,
+  },
   "cello-sixth-suite-prelude": { movements: [`${sixthSuite}/prelude`], pitches: [celloSixthPreludeOpening] },
   "cello-sixth-suite-all": {
     movements: [`${sixthSuite}/prelude`, `${sixthSuite}/courante`],

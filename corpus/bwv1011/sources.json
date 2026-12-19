@@ -104,25 +104,104 @@
       "movementId": "allemande",
       "kind": "allemande",
       "title": "Allemande",
-      "availability": "unavailable",
-      "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Werner Icking, sounding-pitch cello edition (Mutopia #2215) / BGA Vol. 27.1, p. 84",
-          "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2215"
-        },
-        "pending": [
+      "availability": "playable",
+      "score": {
+        "file": "allemande.mxl",
+        "sha256": "1feb010060c13e7985c117aeff6c08eb276804be95b18b9e9470146daa338f58",
+        "edition": "verits99, MuseScore #1109671, sounding-pitch cello edition",
+        "source": "https://musescore.com/user/13172/scores/1109671",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "upstream": "https://musescore.com/user/13172/scores/1109671",
+        "licenseNotes": "The verits99 listing recorded CC0 1.0 on 2026-12-15. The embedded source points to the same listing and the project has no separate rights notice. This adaptation writes the retuned string at sounding pitch.",
+        "editionNotes": "Dörffel, BGA p. 84. Both pickups are eighths. Carry the retuned B-flat3 through its tied sixteenth at m. 6. Preserve the full final F2 sixteenth of m. 10 and the E-flat4 appoggiatura in m. 11.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "studio-1109671.mscz",
+              "sha256": "02f4c72b1219360d8a12f17969feeea7f0d27072a5fa0f03ed69cc2b6e68243c",
+              "url": "https://musescore.com/user/13172/scores/1109671"
+            },
+            {
+              "file": "studio-1109671.mxl",
+              "sha256": "d3ae8b17ae62e8ef0251cafa69c5a14f5a7b8eff459efd9de3af9837e902941d",
+              "url": "https://musescore.com/user/13172/scores/1109671"
+            },
+            {
+              "file": "studio-1109671.mid",
+              "sha256": "dc2d0d8ba8c7dc8f4cc442b63ae3c68eb80f58664ac5295f98dde3d897d71d5e",
+              "url": "https://musescore.com/user/13172/scores/1109671"
+            },
+            {
+              "file": "allemande.mscz",
+              "sha256": "205e09a7b2c14480937ba04d9866dfbc6e7df720cc865d8edfa24c29f46d1256",
+              "url": "https://musescore.com/user/13172/scores/1109671"
+            },
+            {
+              "file": "allemande-studio.mxl",
+              "sha256": "ea9fed6ef3ce43d35b118909ed0711271a5c07b33a348b46aab8d0ebe138413b",
+              "url": "https://musescore.com/user/13172/scores/1109671"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-dances.mjs",
+            "sha256": "8e23d255d13baa9e6a927fcdcd5d7eeb889052f50b9342dc2347d199e713e8c3"
+          },
+          "steps": [
+            "Retain the original MuseScore 3.2.3 project and both unmodified Studio 4.7.8 (f40e076) exports. The MIDI uses fingered pitches. The MusicXML includes the per-note tuning.",
+            "Run node prepare-dances.mjs to extract zero-based measures [223, 261). Lower pitch and tonal pitch class by two only on notes marked -200 cents and remove the applied adjustment.",
+            "Extend the tuning to the missing tie continuation in m. 6. Export the one-staff project to MusicXML and MIDI.",
+            "Use Studio 4.7.8 with a fresh profile and default repeats. From the locked MusicXML export, prepare-dances.mjs marks the on-beat grace at 25% and eight measured trills."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "allemande.reference.mid",
+        "sha256": "4b425970df16d1895b1a8904160d651e9a410ed0216a30308483cfb9847a3ac2",
+        "edition": "verits99, MuseScore #1109671, sounding-pitch cello edition, Studio 4.7.8",
+        "source": "https://musescore.com/user/13172/scores/1109671",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "typesetter": "verits99",
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 38,
+        "attacks": 794,
+        "graceNotes": 2,
+        "shiftedMidiAttacks": [
           {
-            "kind": "rhythm",
-            "measure": "pickup",
-            "description": "BGA p. 84 and Mutopia #2219 give a fingered D4 eighth. The #2215 sounding-pitch edition uses a C4 sixteenth."
+            "scoreTick": 340,
+            "midiTick": 20520,
+            "midiPitch": 62
           },
           {
-            "kind": "midi",
-            "measure": "10–11",
-            "description": "The plain closing F2 sixteenth in m. 10 releases 22 ticks early in Mutopia #2215 track 1 (tick 15,434 instead of 15,456 at 384 PPQ). The E-flat4 appoggiatura in m. 11 starts at tick 16,202 and releases at 16,223, immediately before the D4 principal. Intervening sounding notes rule out treating the F2 release as adjacent grace timing."
+            "scoreTick": 916,
+            "midiTick": 55080,
+            "midiPitch": 62
           }
-        ]
+        ],
+        "midiOnlyAttacks": [
+          {
+            "tick": 20400,
+            "midiPitch": 63
+          },
+          {
+            "tick": 54960,
+            "midiPitch": 63
+          }
+        ],
+        "realizedOrnamentAttacks": 88
+      },
+      "verification": {
+        "tier": 1
       }
     },
     {
@@ -130,25 +209,127 @@
       "movementId": "courante",
       "kind": "courante",
       "title": "Courante",
-      "availability": "unavailable",
-      "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Werner Icking, sounding-pitch cello edition (Mutopia #2215) / BGA Vol. 27.1, pp. 84–85",
-          "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2215"
-        },
-        "pending": [
+      "availability": "playable",
+      "score": {
+        "file": "courante.mxl",
+        "sha256": "fa9b0b0c16a976bf84d883459eeff881eafc979f1471cf9419a25f393e6af808",
+        "edition": "verits99, MuseScore #1109671, sounding-pitch cello edition",
+        "source": "https://musescore.com/user/13172/scores/1109671",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "upstream": "https://musescore.com/user/13172/scores/1109671",
+        "licenseNotes": "The verits99 listing recorded CC0 1.0 on 2026-12-15. The embedded source points to the same listing and the project has no separate rights notice. This adaptation writes the retuned string at sounding pitch.",
+        "editionNotes": "Dörffel, BGA pp. 84–85. At m. 12 read the fingered A natural on the lowered string as G3 against an independent tied G3. The two written durations are 480 and 600 ticks at 480 PPQ.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "studio-1109671.mscz",
+              "sha256": "02f4c72b1219360d8a12f17969feeea7f0d27072a5fa0f03ed69cc2b6e68243c",
+              "url": "https://musescore.com/user/13172/scores/1109671"
+            },
+            {
+              "file": "studio-1109671.mxl",
+              "sha256": "d3ae8b17ae62e8ef0251cafa69c5a14f5a7b8eff459efd9de3af9837e902941d",
+              "url": "https://musescore.com/user/13172/scores/1109671"
+            },
+            {
+              "file": "studio-1109671.mid",
+              "sha256": "dc2d0d8ba8c7dc8f4cc442b63ae3c68eb80f58664ac5295f98dde3d897d71d5e",
+              "url": "https://musescore.com/user/13172/scores/1109671"
+            },
+            {
+              "file": "courante.mscz",
+              "sha256": "aa9eef770c2a8daada964e1b347f0e61c010c9c55f2d40c7fd2cc7328f9172ca",
+              "url": "https://musescore.com/user/13172/scores/1109671"
+            },
+            {
+              "file": "courante-studio.mxl",
+              "sha256": "32392790023a8bfbd8499896b46fa779774bdf900eff3b217fc2fc2dc2bd6d7b",
+              "url": "https://musescore.com/user/13172/scores/1109671"
+            },
+            {
+              "file": "courante-routed.mscz",
+              "sha256": "89aedc25b039e8f31cdb474c8b0e43c63f236b1ec93dab155fa0751c497463df",
+              "url": "https://musescore.com/user/13172/scores/1109671"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-dances.mjs",
+            "sha256": "8e23d255d13baa9e6a927fcdcd5d7eeb889052f50b9342dc2347d199e713e8c3"
+          },
+          "steps": [
+            "Retain the original MuseScore 3.2.3 project and both unmodified Studio 4.7.8 (f40e076) exports. The MIDI uses fingered pitches. The MusicXML includes the per-note tuning.",
+            "Run node prepare-dances.mjs to extract zero-based measures [261, 287). Lower pitch and tonal pitch class by two only on notes marked -200 cents and remove the applied adjustment.",
+            "Export the one-staff project to MusicXML. For MIDI only, move voice 2 of m. 12 to a separate cello channel to retain both G3 releases.",
+            "Use Studio 4.7.8 with a fresh profile and default repeats. From the locked MusicXML export, prepare-dances.mjs marks two on-beat graces at 50% and four measured trills."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "courante.reference.mid",
+        "sha256": "e34aa52cc452200ee453f3f9d66338a048a60e77bdb98e71b8899561c1882ba8",
+        "edition": "verits99, MuseScore #1109671, sounding-pitch cello edition, Studio 4.7.8 with separate channels at the double stop",
+        "source": "https://musescore.com/user/13172/scores/1109671",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "typesetter": "verits99",
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 26,
+        "attacks": 530,
+        "graceNotes": 4,
+        "shiftedMidiAttacks": [
           {
-            "kind": "midi",
-            "measure": "12",
-            "description": "BGA p. 84 and Mutopia #2219 give separate fingered A-flat3 and G3 notes on the first reprise’s final downbeat. #2215 writes two sounding G3 voices, but its original MIDI collapses them at tick 25,536 (384 PPQ); the 384-tick interval is missing and only the 480-tick tied note remains."
+            "scoreTick": 82,
+            "midiTick": 10080,
+            "midiPitch": 59
           },
           {
-            "kind": "ornament",
-            "measure": "4, 11",
-            "description": "Two early C4 appoggiaturas have positive native holds and shorten the immediately preceding F3 and D4 by 44 ticks. Their anchors and releases are separate from the m. 12 multiplicity failure."
+            "scoreTick": 250,
+            "midiTick": 30240,
+            "midiPitch": 58
+          },
+          {
+            "scoreTick": 370,
+            "midiTick": 44640,
+            "midiPitch": 59
+          },
+          {
+            "scoreTick": 538,
+            "midiTick": 64800,
+            "midiPitch": 58
           }
-        ]
+        ],
+        "midiOnlyAttacks": [
+          {
+            "tick": 9840,
+            "midiPitch": 60
+          },
+          {
+            "tick": 30000,
+            "midiPitch": 60
+          },
+          {
+            "tick": 44400,
+            "midiPitch": 60
+          },
+          {
+            "tick": 64560,
+            "midiPitch": 60
+          }
+        ],
+        "realizedOrnamentAttacks": 88
+      },
+      "verification": {
+        "tier": 1
       }
     },
     {
@@ -220,20 +401,89 @@
       "movementId": "gavotte",
       "kind": "gavotte",
       "title": "Gavotte I & II",
-      "availability": "unavailable",
-      "verification": {
-        "tier": 3,
-        "edition": {
-          "name": "Werner Icking, sounding-pitch cello edition (Mutopia #2215) / BGA Vol. 27.1, pp. 85–86",
-          "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2215"
-        },
-        "pending": [
-          {
-            "kind": "pitch",
-            "measure": "Gavotte I, first pickup",
-            "description": "BGA p. 85 and Mutopia #2219 give a fingered C3 in the lowest voice. The four-manuscript sounding-pitch comparison also gives C3. Mutopia #2215 and its original MIDI instead give C2. The octave displacement lies below the retuned string."
-          }
+      "availability": "playable",
+      "score": {
+        "file": "gavotte.mxl",
+        "sha256": "887e87d01d0a5ff4ff67add744498c13f6fa5c853591180c2727fe24c8087881",
+        "edition": "verits99, MuseScore #1109671, sounding-pitch cello edition",
+        "source": "https://musescore.com/user/13172/scores/1109671",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "upstream": "https://musescore.com/user/13172/scores/1109671",
+        "licenseNotes": "The verits99 listing recorded CC0 1.0 on 2026-12-15. The embedded source points to the same listing and the project has no separate rights notice. This adaptation writes the retuned string at sounding pitch.",
+        "editionNotes": "Dörffel, BGA pp. 85–86. Gavotte I begins with C3, E-flat3 and G3. Keep the double G3 of II m. 8. Play both reprises of each dance twice and return once to I without repeats.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "studio-1109671.mscz",
+              "sha256": "02f4c72b1219360d8a12f17969feeea7f0d27072a5fa0f03ed69cc2b6e68243c",
+              "url": "https://musescore.com/user/13172/scores/1109671"
+            },
+            {
+              "file": "studio-1109671.mxl",
+              "sha256": "d3ae8b17ae62e8ef0251cafa69c5a14f5a7b8eff459efd9de3af9837e902941d",
+              "url": "https://musescore.com/user/13172/scores/1109671"
+            },
+            {
+              "file": "studio-1109671.mid",
+              "sha256": "dc2d0d8ba8c7dc8f4cc442b63ae3c68eb80f58664ac5295f98dde3d897d71d5e",
+              "url": "https://musescore.com/user/13172/scores/1109671"
+            },
+            {
+              "file": "gavotte.mscz",
+              "sha256": "8a33f45cc1fe95c65ef41266416329baa4c866eca6658885039d2d666337be40",
+              "url": "https://musescore.com/user/13172/scores/1109671"
+            },
+            {
+              "file": "gavotte-studio.mxl",
+              "sha256": "bdda4f324fc30ab4b8b3f537124a90b7faeae53e9482104cf29dbb44afb18a1c",
+              "url": "https://musescore.com/user/13172/scores/1109671"
+            },
+            {
+              "file": "gavotte-routed.mscz",
+              "sha256": "5d714a11ffa32a5919c9565bef553be42b7429f51f151f9617dc11be204bd911",
+              "url": "https://musescore.com/user/13172/scores/1109671"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-dances.mjs",
+            "sha256": "8e23d255d13baa9e6a927fcdcd5d7eeb889052f50b9342dc2347d199e713e8c3"
+          },
+          "steps": [
+            "Retain the original MuseScore 3.2.3 project and both unmodified Studio 4.7.8 (f40e076) exports. The MIDI uses fingered pitches. The MusicXML includes the per-note tuning.",
+            "Run node prepare-dances.mjs to extract zero-based measures [307, 369). Lower pitch and tonal pitch class by two only on notes marked -200 cents and remove the applied adjustment.",
+            "Replace the suite's jump to the Gigue with a local D.C. al Fine and remove section pauses. Export one staff to MusicXML. For MIDI only, move voice 2 of II m. 8 to another cello channel. Stop comparison at Fine, before Studio continues into a surplus pass of II.",
+            "Use Studio 4.7.8 with a fresh profile and default repeats. From the locked MusicXML export, prepare-dances.mjs limits the da capo instruction to the second pass."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "gavotte.reference.mid",
+        "sha256": "027ff9186f8d68a398e1c4f649f751efbb221000968b2fdcf7a9c07bbe7a9f17",
+        "edition": "verits99, MuseScore #1109671, sounding-pitch cello edition, Studio 4.7.8 with separate channels at the double stop",
+        "source": "https://musescore.com/user/13172/scores/1109671",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "verits99 / MuseScore",
+        "typesetter": "verits99",
+        "repeatMode": "performed",
+        "tickRange": [
+          0,
+          291840
         ]
+      },
+      "expected": {
+        "measures": 62,
+        "attacks": 1407
+      },
+      "verification": {
+        "tier": 1
       }
     },
     {

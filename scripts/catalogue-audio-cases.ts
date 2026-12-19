@@ -73,7 +73,8 @@ const goldbergAudioCases = new Set(["variation-08", "variation-10", "variation-1
 const soloStringAudioCases = new Set([
   "bwv1001-adagio", "bwv1004-corrente",
   "bwv1003-grave", "bwv1003-allegro", "bwv1005-largo",
-  "bwv1010-sarabande", "bwv1012-prelude", "bwv1012-courante",
+  "bwv1010-sarabande", "bwv1011-allemande", "bwv1011-courante", "bwv1011-gavotte",
+  "bwv1012-prelude", "bwv1012-courante",
 ]);
 
 export function catalogueAudioCases(): OrchestralScore[] {

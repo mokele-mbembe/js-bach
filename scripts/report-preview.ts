@@ -110,7 +110,7 @@ async function checkWorkDefaults(page: Page, address: string, requests: Request[
     .filter((path) => path.startsWith("/corpus/"));
 
   for (const [workId, expectedDefault] of [
-    ["bwv1008"], ["bwv1009"], ["bwv1010"], ["bwv1011"], ["bwv1012", "prelude"],
+    ["bwv1008"], ["bwv1009"], ["bwv1010"], ["bwv1011", "prelude"], ["bwv1012", "prelude"],
     ["bwv1048", "allegro"], ["bwv1049", "andante"],
   ] as const) {
     const work = works.find((item) => item.workId === workId);
@@ -485,7 +485,7 @@ async function checkDemo(address: string, packageRoot: string) {
     await play(page, "Prelude");
     assert.deepEqual(scorePaths(), [catalog, prelude, fugue, fugue847, fugue848, repeatPrelude],
       "Work changes should fetch only the current movement and cache prior loads");
-    for (const workId of ["bwv1007", "bwv1008"]) await checkCelloDemo(page, address, requests, workId);
+    for (const workId of ["bwv1007", "bwv1008", "bwv1011"]) await checkCelloDemo(page, address, requests, workId);
     const origin = new URL(address).origin;
     await page.route((target) => target.origin !== origin, (route) => route.abort());
     await checkWorkDefaults(page, address, requests);
@@ -603,8 +603,8 @@ try {
       "Chromium checked subject and answer jumps and marking after the movement finished in BWV 846. A 1.5× loop in BWV 848 covered the carry-in Alto tie, releases and highlights at B, mute and pan across the wrap, and switching works while the loop was active.", "",
       "The packaged /library API passed Node import, read-only voice and event queries including the BWV 848 tie across source voice IDs, and TypeScript declaration checks. Chromium verified scheduled note clocks and seeking, initial mute and stereo pan, name and ID voice controls, callback stops and rejections, and cancellation.", "",
       "Chromium verified the packaged signature API's four triangle oscillator pitches in order, early stop, and playback without score requests.", "",
-      "The installed CLI opened movement deep links for BWV 1007 and BWV 1008 with only the local catalog and selected score. Chromium then checked each movement selection and verified that any unavailable movements loaded only work metadata.", "",
-      "Work-only links played the catalogue defaults for BWV 1008–1012, 1048 and 1049, including the BWV 1012 Prelude, BWV 1048 opening Allegro and BWV 1049 Andante. Switching from the WTC to BWV 1009 loaded only the suite's Prelude.", "",
+      "The installed CLI opened movement deep links for BWV 1007, 1008 and 1011 with only the local catalog and selected score. Chromium then checked each movement selection, including all six movements of BWV 1011, and verified that unavailable movements loaded only work metadata.", "",
+      "Work-only links played the catalogue defaults for BWV 1008–1012, 1048 and 1049, including the Preludes of BWV 1011 and 1012, BWV 1048 opening Allegro and BWV 1049 Andante. Switching from the WTC to BWV 1009 loaded only the suite's Prelude.", "",
       ...collectionChecks.map(({ collection, played, unavailable }) =>
         `Chromium played and stopped ${played} available movements in ${collection} from offline CLI deep links. Each requested only the local catalogue and its own score. The ${unavailable} unavailable movements loaded only the catalogue and their work metadata, displaying the edition and pending evidence.`), "",
       "The installed CLI combined the counterpoint, collection and open score filters and found BWV 1079 and BWV 1080 by their German aliases.", "",

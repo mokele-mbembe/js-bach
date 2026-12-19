@@ -160,6 +160,24 @@ async function checkPages(url: URL, local: boolean) {
     checkCorpus(["catalog.js", "works/bwv1007/gigue.js"]);
     assert.deepEqual(externalRequests, [], "The deep link should only request local assets");
 
+    for (const [movement, label, opening] of [
+      ["allemande", "Allemande", [60, 60, 36, 51, 43]],
+      ["courante", "Courante", [48, 48, 36]],
+      ["gavotte", "Gavotte I & II", [55, 48, 51, 60]],
+    ] as const) {
+      corpusRequests.length = 0;
+      await page.goto(new URL(`?work=bwv1011&movement=${movement}`, url).href);
+      await page.locator("#instrument").selectOption("cello");
+      await play(page, label);
+      await page.waitForFunction((n) => window.jsBachPagesPitches.length >= n, opening.length);
+      assert.deepEqual(await page.evaluate((n) => window.jsBachPagesPitches.slice(0, n), opening.length), opening,
+        `BWV 1011 ${label} must open at sounding pitch`);
+      assert.equal(await page.evaluate(() => window.jsBachPagesFirstWave), "custom");
+      await stop(page);
+      checkCorpus(["catalog.js", `works/bwv1011/${movement}.js`]);
+      assert.deepEqual(externalRequests, [], "BWV 1011 should use only local assets");
+    }
+
     corpusRequests.length = 0;
     await page.goto(new URL("?work=bwv988&movement=aria", url).href);
     const ornaments = page.locator("#ornaments");
