@@ -1,6 +1,6 @@
 # Corpus expansion plan · 2026-12-15
 
-**Start the Wave 3 keyboard expansion with BWV 936, then BWV 935.** All six keyboard preludes now have direct OpenScore projects. Verify them individually. In parallel, investigate two readings in BWV 1048 and find a sounding-pitch reference for BWV 1011. Continue with the Partitas if either investigation needs more material.
+**Batch 4A is complete in the source build.** [BWV 936 and 935](bwv933-938-sources.md) add two Tier 1 works after 0.9.0. The build has 15 collections, 110 works, 100 works with playback and 236 of 319 movements playable. The next batch covers BWV 934, 933 and 938. In parallel, investigate two readings in BWV 1048 and find a sounding-pitch reference for BWV 1011. Continue with the Partitas if either investigation needs more material.
 
 ## Release baseline and counting
 
@@ -11,7 +11,7 @@ Of the **83 pending movements**, 28 have candidates in the two inventories, six 
 | Milestone, assuming every listed admission passes | Collections / works | Playable / listed | Tier 1 | Pending |
 | --- | ---: | ---: | ---: | ---: |
 | 0.8.1 and 0.9.0 | 14 / 108 | 234 / 317 | 233 | 83 |
-| 4A · add BWV 936 and 935 | 15 / 110 | 236 / 319 | 235 | 83 |
+| 4A · BWV 936 and 935 verified | 15 / 110 | 236 / 319 | 235 | 83 |
 | 4B · add BWV 934, 933 and 938 | 15 / 113 | 239 / 322 | 238 | 83 |
 | 4C · add BWV 937 to complete the set | 15 / 114 | 240 / 323 | 239 | 83 |
 | 5 · also clear BWV 1048 I and III | 15 / 114 | 242 / 323 | 241 | 81 |
@@ -23,10 +23,10 @@ These scenarios count one new work and one listed movement per admitted prelude,
 
 Use the December 15 keyboard exports from Studio 4.7.8 throughout. Keep the earlier PDMX pairs, harp #131308 and Studio 4.7.7 exports for comparison. The six direct CC0 1.0 projects all import. Five MIDI files have clean note pairing. Only BWV 936 also matches every written interval in the initial comparison.
 
-| Order | BWV · OpenScore ID | Written bars → visits | MIDI attacks | Score-only / MIDI-only | Next check |
+| Order | BWV · OpenScore ID | Written bars → visits | MIDI attacks | Score-only / MIDI-only | Result or next check |
 | --- | --- | ---: | ---: | ---: | --- |
-| 4A.1 | 936 · #5737550 | 48 → 96 | 948 | 0 / 0 | Check the print, key, tempo and repeats. Route voices 1/2 to track 0 (544 intervals) and 5/6 to track 1 (404). Four voice 1 notes cross staves in mm. 9–10. |
-| 4A.2 | 935 · #5737548 | 48 → 96 | 886 | 2 / 34 | Audit the ornaments in mm. 4 and 23 through both passes. Match principal attacks and releases separately. |
+| 4A.1 | 936 · #5737550 | 48 → 96 | 948 | 0 / 0 | Verified against BGA p. 131. All 544 upper and 404 lower intervals match, including four cross-staff notes in mm. 9–10. |
+| 4A.2 | 935 · #5737548 | 48 → 96 | 886 | 2 / 34 | Verified against BGA p. 130. Two delayed A4s and 32 additional attacks in mm. 4 and 23 account for the differences. |
 | 4B.1 | 934 · #5737547 | 40 → 80 | 704 | 6 / 12 | Resolve the muted A♮4 cue and sounding A♭4 neighbour at m. 32 against the print. |
 | 4B.2 | 933 · #4794827 | 16 → 32 | 776 | 6 / 60 | Check the muted F♯4 cue at m. 9, grace timing and ornaments. |
 | 4B.3 | 938 · #5737553 | 50 → 96 | 890 | 14 / 52 | Pin both pairs of endings. Written mm. 20, 21, 49 and 50 occur at visits 20, 40, 68 and 96. Check nine muted cues and the ornament pitches. |

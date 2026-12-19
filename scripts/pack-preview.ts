@@ -108,8 +108,10 @@ try {
           ? " · Movement excerpt and recipe in the corresponding source archive" : ""}${secondDance
           ? ` · [Dance II MIDI source](${secondDance.source}) · ${secondDance.attribution ?? secondDance.edition} · ${scoreLicense(secondDance, id)}` : ""}`
         : "—";
+      const format = score.conversion?.inputFormat;
+      const sourceName = format === "musescore" ? "MuseScore" : format === "musicxml" ? "MusicXML" : "LilyPond";
       const scoreNotice = score.conversion
-        ? `[${score.conversion.inputFormat === "musicxml" ? "MusicXML" : "LilyPond"} source](${score.source}) · MusicXML preparation with ${score.conversion.tool.name} ${score.conversion.tool.version} · Recipe in the corresponding source archive`
+        ? `[${sourceName} source](${score.source}) · MusicXML preparation with ${score.conversion.tool.name} ${score.conversion.tool.version} · Recipe in the corresponding source archive`
         : `[MusicXML source](${score.source})`;
       const licenseNotes = score.licenseNotes ? ` · ${score.licenseNotes}` : "";
       notices.push(`| ${catalogue.label} ${title} | ${credit} | ${scoreLicense(score, id)} · ${scoreNotice}${licenseNotes} | ${midiNotice} |`);

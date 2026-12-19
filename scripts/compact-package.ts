@@ -110,17 +110,24 @@ export function compactCatalogModule(works: readonly CompactWorkMetadata[]): str
 
 function toMetadata({ title, key, score, referenceMidi, noteErrata, verification }: ScoredMovement): PackagedCompactMovementAsset["metadata"] {
   const conversion = score.conversion;
+  let preparation = `Converted from ${score.edition} MusicXML to js-bach compact Score IR.`;
+  if (conversion) {
+    const tool = `${conversion.tool.name} ${conversion.tool.version}`;
+    if (conversion.inputFormat === "musescore") {
+      preparation = `Exported MusicXML and reference MIDI with ${tool}. Converted the complete MusicXML to js-bach compact Score IR.`;
+    } else if (conversion.inputFormat === "musicxml") {
+      preparation = `Prepared a standalone MusicXML movement from ${score.edition} with the documented ${tool} recipe, then converted it to js-bach compact Score IR.`;
+    } else {
+      preparation = `Converted from ${score.edition} LilyPond to MusicXML with ${tool} and the documented normalization recipe, then to js-bach compact Score IR.`;
+    }
+  }
   return {
     title, key, verification,
     score: {
       edition: score.edition, source: score.source, sha256: score.sha256, license: score.license, licenseUrl: score.licenseUrl,
       upstream: score.upstream, attribution: score.attribution,
       ...(score.licenseNotes !== undefined && { licenseNotes: score.licenseNotes }),
-      changes: [conversion
-        ? conversion.inputFormat === "musicxml"
-          ? `Prepared a standalone MusicXML movement from ${score.edition} with the documented ${conversion.tool.name} ${conversion.tool.version} recipe, then converted it to js-bach compact Score IR.`
-          : `Converted from ${score.edition} LilyPond to MusicXML with ${conversion.tool.name} ${conversion.tool.version} and the documented normalization recipe, then to js-bach compact Score IR.`
-        : `Converted from ${score.edition} MusicXML to js-bach compact Score IR.`,
+      changes: [preparation,
         ...(score.measureRange ? ["Selected the documented measure range."] : []),
         ...(noteErrata?.length ? ["Applied the documented note errata."] : []),
       ].join(" "),

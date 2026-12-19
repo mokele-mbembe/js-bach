@@ -220,6 +220,18 @@ export function reconcileShiftedMidiAttacks(
   return { remainingScoreOnly, remainingMidiOnly };
 }
 
+// Studio's PrallDown in BWV 935 starts on the upper neighbour. Only the
+// penultimate note may descend below the principal, before the final return.
+function prallDownDeparture({ tick, midiPitch }: Attack, end: number, attacks: readonly Attack[]) {
+  const run = attacks.filter(a => tick <= a.tick && a.tick < end).sort((a, b) => a.tick - b.tick);
+  if (run.length < 4 || run.length % 2 || run[0].tick !== tick) return;
+  const upper = run[0].midiPitch;
+  const lower = run[run.length - 2];
+  if (upper <= midiPitch || upper > midiPitch + 2 || lower.midiPitch >= midiPitch || lower.midiPitch < midiPitch - 2) return;
+  if (run.at(-1)?.midiPitch !== midiPitch || run.some((a, i) => i > 0 && a.tick <= run[i - 1].tick)) return;
+  if (run.slice(0, -2).every((a, i) => a.midiPitch === (i % 2 ? midiPitch : upper))) return lower;
+}
+
 export function describeMidiDifferences(score: ScoreIR, toMidiTick: (tick: number) => number, midiOnly: Attack[],
   beforeShifts: readonly Attack[] = midiOnly) {
   const graceNotes: Attack[] = [];
@@ -231,7 +243,7 @@ export function describeMidiDifferences(score: ScoreIR, toMidiTick: (tick: numbe
   const slides = new Map<Attack, { measure: string; kind: string; voice: string; start: number; midiPitch: number }>();
   const writtenOrnaments: {
     start: number; end: number; midiPitch: number; partId: string; instrumentId?: string; voice: string; tieStart: boolean;
-    measure: string; kind: string; compound: boolean; approachBelow: boolean;
+    measure: string; kind: string; compound: boolean; approachBelow: boolean; departure?: Attack;
   }[] = [];
   const soleInstruments = soleInstrumentsByPart(score.parts);
   for (const { measure, note, pitch } of soundingNotes(score)) {
@@ -270,20 +282,22 @@ export function describeMidiDifferences(score: ScoreIR, toMidiTick: (tick: numbe
       previous.end = end;
       previous.tieStart = note.tieStart;
     } else if (ornament) {
+      const longPrall = !note.grace && !note.tieStop && ornament.kind === "inverted-mordent" && ornament.attributes.long === "yes";
       writtenOrnaments.push({ start: attack.tick, end, midiPitch: attack.midiPitch, partId: scope, instrumentId: instrument, voice: note.voice, tieStart: note.tieStart,
         measure: measure.number, kind: ornament.kind,
-        approachBelow: !note.grace && !note.tieStop && ornament.kind === "inverted-mordent" &&
-          ornament.attributes.long === "yes" && ornament.attributes.approach === "below",
+        approachBelow: longPrall && ornament.attributes.approach === "below",
+        departure: longPrall && ornament.attributes.departure === "below" ? prallDownDeparture(attack, end, beforeShifts) : undefined,
         compound: ornament.kind === "turn" || (ornament.kind === "mordent" && ornament.attributes.long === "yes") });
     }
   }
   const differences = midiOnly.map((attack) => {
-    const matches = writtenOrnaments.filter(({ start, end, midiPitch, kind, compound, approachBelow }) => {
+    const matches = writtenOrnaments.filter(({ start, end, midiPitch, kind, compound, approachBelow, departure }) => {
       const interval = attack.midiPitch - midiPitch;
       const prefix = approachBelow && attack.tick === start && (interval === -1 || interval === -2);
       const neighbor = compound ? Math.abs(interval) <= 2
         : kind === "mordent" ? -2 <= interval && interval <= 0 : 0 <= interval && interval <= 2;
-      return start <= attack.tick && attack.tick < end && (neighbor || prefix);
+      const suffix = departure?.tick === attack.tick && departure.midiPitch === attack.midiPitch;
+      return start <= attack.tick && attack.tick < end && (neighbor || prefix || suffix);
     });
     const figure = slides.get(attack);
     const anchored = figure ? [...matches, figure] : matches;

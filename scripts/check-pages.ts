@@ -208,6 +208,28 @@ async function checkPages(url: URL, local: boolean) {
     checkCorpus(["catalog.js", "works/bwv988/aria.js"]);
     assert.deepEqual(externalRequests, [], "Changing the performance must use local assets only");
 
+    for (const [work, title, additions] of [
+      ["bwv935", "Little Prelude No. 3 in D minor", /^\+[1-9]\d* notes$/],
+      ["bwv936", "Little Prelude No. 4 in D major", /^No added notes$/],
+    ] as const) {
+      corpusRequests.length = 0;
+      await page.goto(new URL(`?work=${work}&movement=prelude`, url).href);
+      await page.getByRole("heading", { name: title, exact: true }).waitFor();
+      await page.locator("#mute-choices").getByLabel("Instrument for Upper").selectOption("flute");
+      await page.locator("#mute-choices").getByLabel("Instrument for Lower").selectOption("cello");
+      assert.match(await page.locator("#catalogue").innerText(), /Six Little Preludes/);
+      await ornaments.selectOption("on");
+      assert.match(await page.locator("#ornament-count").innerText(), additions);
+      await play(page, "Prelude");
+      assert.equal(await page.evaluate(() => window.jsBachPagesFirstWave), "custom");
+      await ornaments.selectOption("off");
+      assert.equal(await page.locator("#ornament-count").innerText(), "");
+      assert.deepEqual(await channelSettings(), ["flute", "cello"]);
+      await stop(page);
+      checkCorpus(["catalog.js", `works/${work}/prelude.js`]);
+      assert.deepEqual(externalRequests, [], `${work} should use only local assets`);
+    }
+
     if (local) {
       for (const path of ["corpus/catalog.json", "corpus/bwv846/bwv846-prelude.playback.json"]) {
         assert.equal((await page.request.get(new URL(path, url).href)).status(), 404);

@@ -1,6 +1,6 @@
 # js-bach 0.9.0 npm preview
 
-The `@mokele-mbembe/js-bach` 0.9.0 npm preview catalogues **108 works** in **14 collections**. Of **317 listed movements**, **234 are playable**, including **233 Tier 1** and one Tier 3 preview. The remaining **83 movements** are pending verification. Compact scores use the frozen Schema v1. [Schema v1 specification](https://github.com/mokele-mbembe/js-bach/blob/main/docs/compact-score-ir.md)
+The development catalog contains **110 works** in **15 collections**. Of **319 listed movements**, **236 are playable**, including **235 Tier 1** and one Tier 3 preview. The remaining **83 movements** are pending verification. The published 0.9.0 preview has 234 playable movements. BWV 935 and 936 are available in the source build. Compact scores use the frozen Schema v1. [Schema v1 specification](https://github.com/mokele-mbembe/js-bach/blob/main/docs/compact-score-ir.md)
 
 The offline player requires Node.js 22 or later and a browser with Web Audio. Install the npm preview and run the player from the same directory.
 
@@ -19,6 +19,7 @@ Append one of these queries to the player address to jump to a playable movement
 | The Well-Tempered Clavier, Book II · BWV 870–893 | 24 | 48 / 48 | `?work=bwv870&movement=prelude` | — |
 | Two-Part Inventions · BWV 772–786 | 15 | 14 / 15 | `?work=bwv772&movement=invention` | [772–786](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv772-786-sources.md) |
 | Three-Part Sinfonias · BWV 787–801 | 15 | 10 / 15 | `?work=bwv787&movement=sinfonia` | [787–801](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv787-801-sources.md) |
+| Six Little Preludes · BWV 935–936 | 2 | 2 / 2 | `?work=bwv935&movement=prelude` | [935–936](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv933-938-sources.md) |
 | Goldberg Variations · BWV 988 | 1 | 27 / 32 | `?work=bwv988` opens Aria | [988](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv988-sources.md) |
 | Sonatas and Partitas for Solo Violin · BWV 1001–1006 | 6 | 21 / 31 | `?work=bwv1001&movement=adagio` | [1001–1003](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1001-1003-sources.md) · [1004–1006](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1004-1006-sources.md) |
 | Cello Suites · BWV 1007–1012 | 6 | 27 / 36 | `?work=bwv1012` opens Prelude | [1007](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1007-sources.md) · [1008–1010](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1008-1010-sources.md) · [1011](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1011-sources.md) · [1012](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1012-sources.md) |
@@ -29,7 +30,7 @@ Append one of these queries to the player address to jump to a playable movement
 | Orgelbüchlein · BWV 639 excerpt | 1 | 1 / 1 | `?work=bwv639&movement=chorale` | [639](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv639-sources.md) |
 | The Musical Offering · BWV 1079 | 1 | 2 / 16 | `?work=bwv1079&movement=ricercar-a-6` | [1079](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1079-sources.md) |
 | The Art of Fugue · BWV 1080 | 1 | 17 / 22 | `?work=bwv1080&movement=contrapunctus-1` | [1080](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1080-sources.md) |
-| **Total (14 collections)** | **108** | **234 / 317** | | |
+| **Total (15 collections)** | **110** | **236 / 319** | | |
 
 **BWV 1049, Brandenburg Concerto No. 4**, opens on Andante. Use `?work=bwv1049&movement=presto` for the finale. Both movements have nine independent mixer channels. The opening Allegro awaits verification. [Source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1049-1051-sources.md)
 
@@ -37,7 +38,7 @@ Cello Suite coverage in BWV order is 6/6, 5/6, 6/6, 5/6, 3/6, and 2/6. Work-only
 
 The `@mokele-mbembe/js-bach/works/bwv988/all` export contains the opening Aria, 25 verified variations and the Aria da capo in catalogue order. Open `?work=bwv988&movement=aria-da-capo` for the return with its own tempo map and Fine. A work-only link for BWV 1004 opens Corrente. Use `?work=bwv1046&movement=menuetto` for all seven sections of the dance movement.
 
-The player searches titles, BWV numbers, aliases and keys. The four dropdowns offer 14 collections, 11 genres, 45 instrumentation choices and five playback and verification status options. The Tier 2 option has no matches in this release. Timeline seeking, A–B loops, historical temperaments, concert pitch, speed and transposition are available for each playable movement. For custom concert pitch, choose **Custom…** and enter an A4 frequency from 380 to 500 Hz. Large mixers group channels and provide a **Reset mixer** button.
+The player searches titles, BWV numbers, aliases and keys. The four dropdowns offer 15 collections, 12 genres, 45 instrumentation choices and five playback and verification status options. The Tier 2 option has no matches in this release. Timeline seeking, A–B loops, historical temperaments, concert pitch, speed and transposition are available for each playable movement. For custom concert pitch, choose **Custom…** and enter an A4 frequency from 380 to 500 Hz. Large mixers group channels and provide a **Reset mixer** button.
 
 BWV 1007 includes all six movements of the cello suite. Append `?work=bwv1007&movement=gigue` to the local player URL to open Gigue directly. [BWV 1007 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1007-sources.md)
 

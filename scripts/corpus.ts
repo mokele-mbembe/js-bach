@@ -44,7 +44,7 @@ type ScoreSource = CorpusFile & {
   upstream?: string;
   licenseNotes?: string;
   measureRange?: [start: number, end: number];
-  conversion?: SourceConversion & { inputFormat?: "musicxml" };
+  conversion?: SourceConversion & { inputFormat?: "musicxml" | "musescore" };
 };
 type ReferenceMidiSource = CorpusFile & MidiReferenceTiming & {
   typesetter: string;
@@ -237,7 +237,7 @@ function scoreSource(value: unknown, id: string): ScoreSource {
       conversion: {
         ...sourceConversion(conversion, label),
         ...(conversion.inputFormat !== undefined && {
-          inputFormat: oneOf(conversion.inputFormat, ["musicxml"] as const, `${label} input format`),
+          inputFormat: oneOf(conversion.inputFormat, ["musicxml", "musescore"] as const, `${label} input format`),
         }),
       },
     }),

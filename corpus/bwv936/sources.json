@@ -1,0 +1,103 @@
+{
+  "workId": "bwv936",
+  "catalogue": {
+    "number": "936",
+    "label": "BWV 936",
+    "sortKey": 936
+  },
+  "title": "Little Prelude No. 4 in D major",
+  "key": "D major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Six Little Preludes",
+  "genre": "prelude",
+  "instrumentation": [
+    "keyboard"
+  ],
+  "aliases": [
+    "BWV 936",
+    "Little Prelude No. 4",
+    "Kleines Präludium 4"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "prelude",
+  "movements": [
+    {
+      "id": "bwv936-prelude",
+      "movementId": "prelude",
+      "kind": "prelude",
+      "title": "Prelude",
+      "key": "D major",
+      "availability": "playable",
+      "voices": [
+        {
+          "name": "Upper",
+          "ids": [
+            "1",
+            "2"
+          ]
+        },
+        {
+          "name": "Lower",
+          "ids": [
+            "5",
+            "6"
+          ]
+        }
+      ],
+      "score": {
+        "file": "prelude.mxl",
+        "edition": "OpenScore Transcriptions, MuseScore #5737550, Studio 4.7.8 export",
+        "source": "https://musescore.com/openscore-transcriptions/scores/5737550",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "upstream": "https://musescore.com/openscore-transcriptions/scores/5737550",
+        "sha256": "19edf65a08f327ec6b166c95bbd0158fb485ab4ed046e7bcd2351f6a49ecf5d7",
+        "licenseNotes": "The project credits OpenScore (CC0) and links to MuseScore #5737550. The listing recorded CC0 1.0 on 2026-12-14.",
+        "conversion": {
+          "inputFormat": "musescore",
+          "tool": {
+            "name": "MuseScore Studio",
+            "version": "4.7.8 (f40e076)"
+          },
+          "sources": [
+            {
+              "file": "studio-5737550.mscz",
+              "sha256": "33ebcf652772b7512d28daa452b6a5686cb01d725b7647786763b856f1f7f846",
+              "url": "https://musescore.com/openscore-transcriptions/scores/5737550"
+            }
+          ],
+          "recipe": {
+            "file": "export.json",
+            "sha256": "82e0f7f2af0f24dad246db2c354950aa06e3379d80a65366a7519cf25ec81f04"
+          },
+          "steps": [
+            "Copy the unchanged MuseScore 3.2.3 project and export.json into a clean directory.",
+            "Run MuseScore Studio with -j export.json and a fresh configuration using default repeats. Retain the complete MusicXML and MIDI exports without edits."
+          ]
+        },
+        "editionNotes": "Naumann, BGA XXXVI, p. 131. D major, 2/4, repeats after mm. 20 and 48. Keep the four cross-staff notes of mm. 9–10 in the upper channel. The Studio export sets quarter = 80."
+      },
+      "referenceMidi": {
+        "file": "prelude.reference.mid",
+        "edition": "OpenScore Transcriptions, MuseScore #5737550, Studio 4.7.8 export",
+        "source": "https://musescore.com/openscore-transcriptions/scores/5737550",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "sha256": "a2f911f5e13982607caf292d93415efad9faa73b14be62564b0ab672dd232ae7",
+        "typesetter": "OpenScore Transcriptions",
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 48,
+        "attacks": 948
+      },
+      "verification": {
+        "tier": 1
+      }
+    }
+  ]
+}

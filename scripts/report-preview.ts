@@ -155,6 +155,17 @@ async function checkCollectionDeepLinks(page: Page, address: string, requests: R
       const scorePaths = [catalog];
       if (movement.availability === "playable") {
         await play(page, label);
+        if (work.workId === "bwv935" || work.workId === "bwv936") {
+          const mixer = page.locator("#mute-choices");
+          assert.deepEqual(await mixer.locator('input[type="checkbox"]').evaluateAll(
+            (inputs: HTMLInputElement[]) => inputs.map(({ value }) => value)), ["upper", "lower"]);
+          await mixer.getByText("Mute Upper", { exact: true }).click();
+          await mixer.getByText("Mute Lower", { exact: true }).click();
+          await page.locator("#reset-mixer").click();
+          assert.deepEqual(await page.evaluate(() => window.jsBachVoiceGainChanges),
+            [0, 1].flatMap((target) => [0, 1].map((bus) => ({ bus, target, initialGain: 1 }))),
+            `${movement.id} must mute and restore the two voices independently`);
+        }
         await page.locator("#stop").click();
         await page.getByText("Stopped", { exact: true }).waitFor();
         scorePaths.push(`/corpus/works/${work.workId}/${movementId}.js`);
@@ -480,6 +491,7 @@ async function checkDemo(address: string, packageRoot: string) {
     const collectionChecks = [
       await checkCollectionDeepLinks(page, address, requests, "Two-Part Inventions"),
       await checkCollectionDeepLinks(page, address, requests, "Three-Part Sinfonias"),
+      await checkCollectionDeepLinks(page, address, requests, "Six Little Preludes"),
       await checkCollectionDeepLinks(page, address, requests, "Cello Suites"),
       await checkCollectionDeepLinks(page, address, requests, "Goldberg Variations"),
       await checkCollectionDeepLinks(page, address, requests, "Violin Concertos"),
