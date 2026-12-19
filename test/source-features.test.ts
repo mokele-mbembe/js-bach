@@ -243,6 +243,29 @@ test("orchestral dynamics and dashed continuation lines do not change compact mu
   }
 });
 
+test("printed wedges and editorial accidentals leave the sounding pitch intact", () => {
+  const fixture = (directions: string, accidental: string) => `<score-partwise version="4.0"><part id="P1"><measure number="1">
+    <attributes><divisions>1</divisions></attributes>${directions}
+    <note><pitch><step>C</step><alter>1</alter><octave>4</octave></pitch><duration>1</duration>${accidental}</note>
+  </measure></part></score-partwise>`;
+  const xml = fixture(`<direction><direction-type>
+    <dynamics><other-dynamics>più </other-dynamics><fp/><fz/><sf/></dynamics>
+    <wedge type="crescendo" number="1" spread="12" vendor-gain="1"/>
+  </direction-type></direction>`, '<accidental bracket="yes" editorial="yes">sharp</accidental>');
+  let report: SourceFeatureReport | undefined;
+  const score = importMusicXml(xml, { onSourceFeatures: inventory => { report = inventory; } });
+  assert.deepEqual(encodeScoreIR(score), encodeScoreIR(importMusicXml(fixture("", ""))));
+  assert.ok(report);
+  const status = (name: string) => report?.features.find(f => f.path.endsWith("/" + name))?.disposition;
+  for (const name of ["wedge", "wedge/@type", "wedge/@number", "dynamics/other-dynamics",
+    "dynamics/fp", "dynamics/fz", "dynamics/sf", "accidental/@editorial"]) {
+    assert.equal(status(name), "deferred", name);
+  }
+  assert.equal(status("wedge/@spread"), "layout-drop");
+  assert.equal(status("accidental/@bracket"), "layout-drop");
+  assert.equal(status("wedge/@vendor-gain"), "unreviewed");
+});
+
 test("a credit underline and a breath mark do not change the written timing", () => {
   const fixture = (credit: string, marks: string) => `<score-partwise version="4.0">
     <credit><credit-words${credit}>Edition</credit-words></credit>

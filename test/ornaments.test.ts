@@ -172,3 +172,12 @@ test("an upper mordent on a tie continuation holds the earlier pitch until its r
   assert.deepEqual(play(s).notes.map(n => [n.midiPitch, n.startSeconds, n.endSeconds]),
     [[60, 0, 1.125], [62, 1, 1.125], [60, 1.125, 1.25], [62, 1.25, 1.375], [60, 1.375, 2]]);
 });
+
+test("a measured six-note lower approach uses both neighbours before the lower mordent", () => {
+  const marks = [ornament("mordent", { long: "yes", approach: "below", "start-note": "below", beats: "6",
+    "second-beat": "12.5", "last-beat": "62.5" }), ornament("accidental-mark", { placement: "below" }, "sharp")];
+  const notes = play(score({ events: [tone("G", { notations: marks })] })).notes;
+  assert.deepEqual(notes.map(n => [n.midiPitch, n.startSeconds]),
+    [[66, 0], [67, 0.125], [69, 0.25], [67, 0.375], [66, 0.5], [67, 0.625]]);
+  assert.equal(notes.at(-1)?.endSeconds, 1);
+});

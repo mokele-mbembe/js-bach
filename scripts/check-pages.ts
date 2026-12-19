@@ -279,6 +279,29 @@ async function checkPages(url: URL, local: boolean) {
     assert.deepEqual(externalRequests, [], "BWV 826 repeats should use only the local movement score");
 
     corpusRequests.length = 0;
+    await page.goto(new URL("?work=bwv827", url).href);
+    assert.equal(await play(page, "Fantaisie"), 57);
+    await stop(page);
+    await page.locator('#movement-choices label:has(input[value="burlesca"])').click();
+    await page.getByText("Ready", { exact: true }).waitFor();
+    // The first ending returns to the opening. The second goes to m. 18.
+    const burlescaBar = 3 * 60 / 112;
+    assert.ok(Math.abs(Number(await seek.getAttribute("max")) - 80 * burlescaBar) < 1e-6);
+    for (const [bars, opening] of [[16, [69, 52, 57, 45, 48]], [32, [71, 56, 52]]] as const) {
+      await seek.fill(String(bars * burlescaBar + 0.01));
+      await play(page, "Burlesca");
+      assert.deepEqual(await page.evaluate((n) => window.jsBachPagesPitches.slice(0, n), opening.length), opening);
+      await stop(page);
+    }
+    await page.locator('#movement-choices label:has(input[value="scherzo"])').click();
+    await page.getByText("Ready", { exact: true }).waitFor();
+    assert.equal(await play(page, "Scherzo"), 76);
+    assert.deepEqual(await page.evaluate(() => window.jsBachPagesPitches.slice(0, 5)), [76, 52, 57, 45, 48]);
+    await stop(page);
+    checkCorpus(["catalog.js", "works/bwv827/fantaisie.js", "works/bwv827/burlesca.js", "works/bwv827/scherzo.js"]);
+    assert.deepEqual(externalRequests, [], "BWV 827 should load Burlesca and Scherzo as separate local scores");
+
+    corpusRequests.length = 0;
     await page.goto(new URL("?work=bwv829", url).href);
     assert.equal(await play(page, "Preambule"), 74);
     await stop(page);

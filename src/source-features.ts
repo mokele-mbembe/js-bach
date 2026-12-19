@@ -52,6 +52,8 @@ const layoutPaths = new Set([
   `${attributes}/clef/@after-barline`,
   `${note}/type/@size`,
   `${note}/notehead/@filled`,
+  `${note}/accidental/@bracket`,
+  `${direction}/direction-type/wedge/@spread`,
   `${notation}/tied/@orientation`,
   `${notation}/articulations/strong-accent/@type`,
   ...paths(`${barline}/ending`, ["@color", "@end-length", "@print-object", "@system", "@text-x", "@text-y"]),
@@ -96,7 +98,8 @@ const deferredGroups: [string[], string][] = [
   [paths(direction, ["offset", "offset/@sound"]), "Visual offsets and direction offsets overridden by a sound offset do not affect playback."],
   [[...paths(`${direction}/sound`, ["@id", "@divisions"]), ...paths(`${measure}/sound`, ["@id", "@divisions"]),
     ...paths(barline, ["@id", "@divisions"])], "Navigation uses labeled targets on the score tick grid. XML identities and division hints are not needed."],
-  [paths(direction, ["direction-type/dynamics", ...["p", "pp", "mp", "mf", "f", "ff"].map((mark) => `direction-type/dynamics/${mark}`)]),
+  [paths(direction, ["direction-type/dynamics", "direction-type/wedge", "direction-type/wedge/@type",
+    "direction-type/wedge/@number", ...["p", "pp", "mp", "mf", "f", "ff", "fp", "fz", "sf"].map((mark) => `direction-type/dynamics/${mark}`)]),
     "Printed dynamic marks are preserved in the source. Score IR has no scoped dynamics or gain policy yet."],
   [paths(`${direction}/direction-type`, ["dashes", "dashes/@type", "dashes/@number"]),
     "Printed continuation lines carry no independent playback timing. Explicit sound directions are checked separately."],
@@ -105,7 +108,7 @@ const deferredGroups: [string[], string][] = [
     "Source dynamics have no corresponding velocity or gain in the current playback model."],
   [paths(note, ["rest/@measure", "rest/display-step", "rest/display-octave"]),
     "Rests retain timed duration. Their written placement and whole-measure flag are not stored."],
-  [paths(note, ["accidental", "accidental/@cautionary", "accidental/@parentheses"]),
+  [paths(note, ["accidental", "accidental/@cautionary", "accidental/@parentheses", "accidental/@editorial"]),
     "Written pitch retains the pitch and alteration. The displayed accidental can add editorial spelling and cautionary information."],
   [paths(note, ["beam", "beam/@number", "stem", "notehead", "notehead/@parentheses", "@print-object"]),
     "Beaming, stem grouping, notehead conventions and explicit note visibility are not represented by playback events."],
@@ -147,8 +150,9 @@ export function createSourceFeatureInventory(root: Element) {
     const counts = new Map<string, SourceFeatureEntry>();
 
     function include(path: string, observed: boolean, example: SourceFeatureEntry["example"], attribute?: string,
-      printedParenthesis = false): void {
-      const deferred = deferredReasons.get(path);
+      dynamicText?: string): void {
+      const printedParenthesis = dynamicText === "(" || dynamicText === ")";
+      const deferred = dynamicText === "più" ? deferredReasons.get(`${direction}/direction-type/dynamics`) : deferredReasons.get(path);
       let disposition: SourceFeatureDisposition = "unreviewed";
       let reason: string | undefined;
       if (observed) disposition = "retained";
@@ -170,11 +174,9 @@ export function createSourceFeatureInventory(root: Element) {
       const path = `${parentPath}/${element.tagName}`;
       if (path === `${score}/part`) context = { partId: element.getAttribute("id") ?? undefined };
       if (path === measure) context = { ...context, measureNumber: element.getAttribute("number") ?? undefined };
-      // Studio surrounds editorial f/p marks with two separate text elements.
-      // Other text in this open-ended MusicXML field still needs review.
-      const printedParenthesis = path === `${direction}/direction-type/dynamics/other-dynamics` &&
-        (element.textContent === "(" || element.textContent === ")");
-      include(path, retained.has(element), context, undefined, printedParenthesis);
+      // Review free-form dynamics individually, including Studio's separate parentheses.
+      const dynamicText = path === `${direction}/direction-type/dynamics/other-dynamics` ? element.textContent?.trim() : undefined;
+      include(path, retained.has(element), context, undefined, dynamicText);
 
       const attributeNames = retainedAttributes.get(element);
       for (const { name } of Array.from(element.attributes)) {

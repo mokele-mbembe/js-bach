@@ -190,6 +190,10 @@ function pattern(note: NoteEvent, { above, below }: Neighbours, seconds: number)
         const first = attributes["start-note"];
         if (!attributes.departure && Number.isInteger(count) && count >= 3 && count <= 128) {
           if (count === 3 && first === "main") return [0, inverted ? above : below];
+          // The six-note lower approach circles the principal before the mordent.
+          if (!inverted && count === 6 && first === "below" && attributes.approach === "below") {
+            return [below, 0, above, 0, below];
+          }
           if (count % 2 === 0 && (first === "upper" || first === "below")) {
             return Array.from({ length: count - 1 }, (_, i) => i === 0 ? first === "below" ? below : above
               : i % 2 ? 0 : inverted ? above : below);

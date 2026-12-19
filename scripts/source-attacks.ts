@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { parseMidi } from "midi-file";
-import { getScoreAttackMultiset, soundingNotes, type Attack, type ScoreIR } from "../src/score-ir.js";
+import { getScoreAttackMultiset, midiPitch, soundingNotes, type Attack, type NotationMark, type NoteEvent, type ScoreIR } from "../src/score-ir.js";
 import { expandWrittenRepeats, planScoreVisits } from "../src/score-repeats.js";
 import { soleInstrumentsByPart } from "../src/score-ties.js";
 import { sliceScore } from "./score-slice.js";
@@ -232,6 +232,27 @@ function prallDownDeparture({ tick, midiPitch }: Attack, end: number, attacks: r
   if (run.slice(0, -2).every((a, i) => a.midiPitch === (i % 2 ? midiPitch : upper))) return lower;
 }
 
+// A measured mordent may cross an augmented second in harmonic minor.
+// Require a written accidental on the correct side and the exact middle
+// attack of the three-note figure. Preserve the usual two-semitone limit
+// everywhere else.
+function augmentedSecond(note: NoteEvent, mark: NotationMark, attack: Attack, span: number): Attack | undefined {
+  const upper = mark.kind === "inverted-mordent";
+  const attrs = mark.attributes;
+  if ((!upper && mark.kind !== "mordent") || attrs.long === "yes" || attrs.beats !== "3" || attrs["start-note"] !== "main") return;
+  const sign = note.notations.find(n => n.source === "ornaments" && n.kind === "accidental-mark" &&
+    (n.attributes.placement ?? "above") === (upper ? "above" : "below"));
+  const alter = sign?.text === "sharp" ? 1 : sign?.text === "flat" ? -1 : sign?.text === "natural" ? 0 : undefined;
+  if (alter === undefined) return;
+  const steps = ["C", "D", "E", "F", "G", "A", "B"] as const;
+  const degree = steps.indexOf(note.pitch.step) + (upper ? 1 : -1);
+  const delta = midiPitch({ step: steps[(degree + 7) % 7], octave: note.pitch.octave + Math.floor(degree / 7), alter }) - midiPitch(note.pitch);
+  const percent = Number(attrs["second-beat"]);
+  if (Math.abs(delta) !== 3 || !(percent > 0 && percent < Number(attrs["last-beat"]) && Number(attrs["last-beat"]) < 100)) return;
+  const tick = attack.tick + Math.floor(Math.floor(percent * 10) * span / 1000);
+  return { tick, midiPitch: attack.midiPitch + delta };
+}
+
 export function describeMidiDifferences(score: ScoreIR, toMidiTick: (tick: number) => number, midiOnly: Attack[],
   beforeShifts: readonly Attack[] = midiOnly) {
   const graceNotes: Attack[] = [];
@@ -243,7 +264,7 @@ export function describeMidiDifferences(score: ScoreIR, toMidiTick: (tick: numbe
   const slides = new Map<Attack, { measure: string; kind: string; voice: string; start: number; midiPitch: number }>();
   const writtenOrnaments: {
     start: number; end: number; midiPitch: number; partId: string; instrumentId?: string; voice: string; tieStart: boolean;
-    measure: string; kind: string; compound: boolean; approachBelow: boolean; departure?: Attack;
+    measure: string; kind: string; compound: boolean; approachBelow: boolean; departure?: Attack; augmented?: Attack;
   }[] = [];
   const soleInstruments = soleInstrumentsByPart(score.parts);
   for (const { measure, note, pitch } of soundingNotes(score)) {
@@ -285,19 +306,21 @@ export function describeMidiDifferences(score: ScoreIR, toMidiTick: (tick: numbe
       const longPrall = !note.grace && !note.tieStop && ornament.kind === "inverted-mordent" && ornament.attributes.long === "yes";
       writtenOrnaments.push({ start: attack.tick, end, midiPitch: attack.midiPitch, partId: scope, instrumentId: instrument, voice: note.voice, tieStart: note.tieStart,
         measure: measure.number, kind: ornament.kind,
+        augmented: augmentedSecond(note, ornament, attack, end - attack.tick),
         approachBelow: longPrall && ornament.attributes.approach === "below",
         departure: longPrall && ornament.attributes.departure === "below" ? prallDownDeparture(attack, end, beforeShifts) : undefined,
         compound: ornament.kind === "turn" || (ornament.kind === "mordent" && ornament.attributes.long === "yes") });
     }
   }
   const differences = midiOnly.map((attack) => {
-    const matches = writtenOrnaments.filter(({ start, end, midiPitch, kind, compound, approachBelow, departure }) => {
+    const matches = writtenOrnaments.filter(({ start, end, midiPitch, kind, compound, approachBelow, departure, augmented }) => {
       const interval = attack.midiPitch - midiPitch;
       const prefix = approachBelow && attack.tick === start && (interval === -1 || interval === -2);
       const neighbor = compound ? Math.abs(interval) <= 2
         : kind === "mordent" ? -2 <= interval && interval <= 0 : 0 <= interval && interval <= 2;
       const suffix = departure?.tick === attack.tick && departure.midiPitch === attack.midiPitch;
-      return start <= attack.tick && attack.tick < end && (neighbor || prefix || suffix);
+      const marked = augmented?.tick === attack.tick && augmented.midiPitch === attack.midiPitch;
+      return start <= attack.tick && attack.tick < end && (neighbor || prefix || suffix || marked);
     });
     const figure = slides.get(attack);
     const anchored = figure ? [...matches, figure] : matches;

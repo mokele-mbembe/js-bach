@@ -42,6 +42,11 @@ const secondPartitaOpenings = {
   sinfonia: [72, 75, 67, 51, 55, 60, 48], allemande: [80, 79, 77], courante: [72, 72, 63],
   sarabande: [67, 67, 48], rondeau: [84, 72, 74], capriccio: [51, 48, 67],
 };
+const thirdPartita = `${packageName}/works/bwv827`;
+const thirdPartitaOpenings = {
+  fantaisie: [57, 69, 71, 45], allemande: [76, 45, 48], courante: [74, 72, 71], sarabande: [69, 68, 69],
+  burlesca: [69, 52, 57, 45, 48], scherzo: [76, 52, 57, 45, 48], gigue: [64, 57, 60],
+};
 const fifthPartita = `${packageName}/works/bwv829`;
 const fifthPartitaOpenings = {
   preambule: [74, 72, 71], allemande: [79, 79, 71, 74, 55], courante: [74, 76, 78], sarabande: [74, 71],
@@ -221,6 +226,13 @@ const scenarios = {
   "keyboard-partita-second-all": {
     movements: Object.keys(secondPartitaOpenings).map((id) => `${secondPartita}/${id}`),
     pitches: Object.values(secondPartitaOpenings), all: `${secondPartita}/all`,
+  },
+  "keyboard-partita-third-fantaisie": {
+    movements: [`${thirdPartita}/fantaisie`], pitches: [thirdPartitaOpenings.fantaisie],
+  },
+  "keyboard-partita-third-all": {
+    movements: Object.keys(thirdPartitaOpenings).map((id) => `${thirdPartita}/${id}`),
+    pitches: Object.values(thirdPartitaOpenings), all: `${thirdPartita}/all`,
   },
   "keyboard-partita-minuetto": {
     movements: [`${fifthPartita}/tempo-di-minuetto`], pitches: [fifthPartitaOpenings["tempo-di-minuetto"]],
