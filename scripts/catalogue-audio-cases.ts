@@ -1,9 +1,17 @@
 import assert from "node:assert/strict";
+import { describeVoices } from "../src/playback-asset.js";
 import { movements, performanceForMovement, readMovementScore, works } from "./corpus.js";
 import type { OrchestralScore } from "./orchestral-audio-check.js";
 
 // First written pitches checked against the printed editions, with the source's sounding interval.
 const openingPitches: Record<string, Record<string, { written: number; transpose: number }>> = {
+  "bwv829-preambule": { upper: { written: 74, transpose: 0 }, lower: { written: 55, transpose: 0 } },
+  "bwv829-allemande": { upper: { written: 79, transpose: 0 }, lower: { written: 55, transpose: 0 } },
+  "bwv829-courante": { upper: { written: 74, transpose: 0 }, lower: { written: 55, transpose: 0 } },
+  "bwv829-sarabande": { upper: { written: 74, transpose: 0 }, lower: { written: 55, transpose: 0 } },
+  "bwv829-tempo-di-minuetto": { upper: { written: 62, transpose: 0 }, lower: { written: 62, transpose: 0 } },
+  "bwv829-passepied": { upper: { written: 62, transpose: 0 }, lower: { written: 43, transpose: 0 } },
+  "bwv829-gigue": { upper: { written: 74, transpose: 0 }, lower: { written: 62, transpose: 0 } },
   "bwv988-variation-08": { P1: { written: 62, transpose: 0 }, P2: { written: 55, transpose: 0 } },
   "bwv988-variation-10": { P1: { written: 55, transpose: 0 }, P2: { written: 55, transpose: 0 } },
   "bwv988-variation-11": { P1: { written: 71, transpose: 0 }, P2: { written: 55, transpose: 0 } },
@@ -84,7 +92,7 @@ export function catalogueAudioCases(): OrchestralScore[] {
     workId !== "bwv1043" && collections.has(collection)).map(({ workId }) => workId));
   return movements.filter(({ id, workId, movementId }) => orchestralWorks.has(workId) ||
     (workId === "bwv988" && goldbergAudioCases.has(movementId)) || soloStringAudioCases.has(id) ||
-    workId === "bwv1079" ||
+    workId === "bwv829" || workId === "bwv1079" ||
     (workId === "bwv1080" && artOfFugueAudioCases.has(movementId))).map((movement) => {
     const score = readMovementScore(movement);
     const performance = performanceForMovement(score, movement);
@@ -97,11 +105,13 @@ export function catalogueAudioCases(): OrchestralScore[] {
       assert.ok(!score.parts && !performance.voices, movement.id);
       return { ...selection, parts: [], soloNotes: performance.notes.length, usesCompressor: false };
     }
-    assert.ok(score.parts && performance.voices, movement.id);
+    const manualVoices = movement.workId === "bwv829";
+    const voices = manualVoices ? describeVoices(movement.voices).voices : performance.voices;
+    assert.ok(voices && (manualVoices ? !score.parts : score.parts), movement.id);
     const partPitches = openingPitches[movement.id];
-    if (movement.workId === "bwv1048" || movement.workId === "bwv1049") {
+    if (manualVoices || movement.workId === "bwv1048" || movement.workId === "bwv1049") {
       assert.ok(partPitches, movement.id);
-      assert.deepEqual(performance.voices.map(({ id }) => id), Object.keys(partPitches), movement.id);
+      assert.deepEqual(voices.map(({ id }) => id), Object.keys(partPitches), movement.id);
     }
     const counts = new Map<string, number>();
     for (const { voiceId } of performance.notes) {
@@ -110,10 +120,11 @@ export function catalogueAudioCases(): OrchestralScore[] {
     }
     return {
       ...selection,
-      ...((movement.id === "bwv1068-air" || movement.workId === "bwv1042" || movement.workId === "bwv1080" ||
+      manualVoices,
+      ...((manualVoices || movement.id === "bwv1068-air" || movement.workId === "bwv1042" || movement.workId === "bwv1080" ||
         movement.workId === "bwv988" || movement.id === "bwv1079-canon-per-tonos") &&
         { usesCompressor: false }),
-      parts: performance.voices.map(({ id, name, partId }) => ({ id, name, partId, notes: counts.get(id) ?? 0,
+      parts: voices.map(({ id, name, partId }) => ({ id, name, ...(partId && { partId }), notes: counts.get(id) ?? 0,
         ...(partPitches?.[id] && { firstPitch: partPitches[id] }),
       })),
     };

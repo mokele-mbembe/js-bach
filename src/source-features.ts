@@ -51,6 +51,9 @@ const layoutPaths = new Set([
   ...paths(`${print}/system-layout/system-margins`, ["left-margin", "right-margin"]),
   `${attributes}/clef/@after-barline`,
   `${note}/type/@size`,
+  `${note}/notehead/@filled`,
+  `${notation}/tied/@orientation`,
+  `${notation}/articulations/strong-accent/@type`,
   ...paths(`${barline}/ending`, ["@color", "@end-length", "@print-object", "@system", "@text-x", "@text-y"]),
   `${barline}/repeat/@winged`, `${barline}/segno`, `${barline}/coda`, `${direction}/direction-type/segno`, `${direction}/direction-type/coda`,
 ]);
@@ -115,6 +118,8 @@ const deferredGroups: [string[], string][] = [
   [paths(notation, ["tied", "tied/@type"]), "Playback tie elements preserve sounded continuity. Engraved tie marks can carry additional notation variants."],
   [paths(notation, ["articulations/staccato"]),
     "The source staccato mark is preserved. The current performance uses written note durations without articulation shortening."],
+  [paths(notation, ["articulations/accent", "articulations/strong-accent"]),
+    "Printed accents remain in the source. The player does not derive per-note gain from them."],
   [paths(notation, ["articulations/breath-mark"]),
     "A printed breath mark gives phrasing guidance. It has no fixed duration in the score, and the current player uses the written note timing."],
   [paths(notation, ["ornaments", "articulations/staccatissimo", "tuplet/tuplet-actual", "tuplet/tuplet-actual/tuplet-number", "tuplet/tuplet-actual/tuplet-type",

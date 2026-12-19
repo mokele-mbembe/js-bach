@@ -186,12 +186,15 @@ test("Studio print fields and editorial parentheses leave unknown text and attri
   assert.deepEqual(score, importMusicXml(xml.replaceAll(' print-object="no"', "")));
 });
 
-test("printed dynamics and staccato are explicitly deferred without hiding unknown marks", () => {
+test("printed dynamics, accents and staccato are deferred without hiding unknown marks", () => {
   const xml = `<score-partwise version="4.0"><part id="P1"><measure number="1">
     <attributes><divisions>1</divisions></attributes>
     <direction><direction-type><dynamics><p/><f/><custom-dynamic/></dynamics></direction-type></direction>
     <note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration>
-      <notations><articulations><staccato/><custom-articulation/></articulations></notations>
+      <notehead filled="yes">normal</notehead>
+      <notations><tied type="start" orientation="under"/><articulations>
+        <staccato/><accent/><strong-accent type="down" vendor-gain="2"/><custom-articulation/>
+      </articulations></notations>
     </note>
   </measure></part></score-partwise>`;
   let report: SourceFeatureReport | undefined;
@@ -201,14 +204,18 @@ test("printed dynamics and staccato are explicitly deferred without hiding unkno
   const measure = "/score-partwise/part/measure";
   for (const field of [
     "direction/direction-type/dynamics", "direction/direction-type/dynamics/p", "direction/direction-type/dynamics/f",
-    "note/notations/articulations/staccato",
+    "note/notations/articulations/staccato", "note/notations/articulations/accent", "note/notations/articulations/strong-accent",
   ]) {
     const entry = entries.get(`${measure}/${field}`);
     assert.equal(entry?.disposition, "deferred", field);
     assert.ok(entry.reason);
   }
+  for (const field of ["note/notehead/@filled", "note/notations/tied/@orientation", "note/notations/articulations/strong-accent/@type"]) {
+    assert.equal(entries.get(`${measure}/${field}`)?.disposition, "layout-drop", field);
+  }
   for (const field of [
     "direction/direction-type/dynamics/custom-dynamic", "note/notations/articulations/custom-articulation",
+    "note/notations/articulations/strong-accent/@vendor-gain",
   ]) {
     assert.equal(entries.get(`${measure}/${field}`)?.disposition, "unreviewed", field);
   }

@@ -226,6 +226,24 @@ async function checkPages(url: URL, local: boolean) {
     checkCorpus(["catalog.js", "works/bwv988/aria.js"]);
     assert.deepEqual(externalRequests, [], "Changing the performance must use local assets only");
 
+    corpusRequests.length = 0;
+    await page.goto(new URL("?work=bwv829", url).href);
+    assert.equal(await play(page, "Preambule"), 74);
+    await stop(page);
+    assert.match(await page.locator("#catalogue").innerText(), /Keyboard Partitas/);
+    await page.locator('#movement-choices label:has(input[value="tempo-di-minuetto"])').click();
+    await play(page, "Tempo di Minuetto");
+    assert.deepEqual(await page.evaluate(() => window.jsBachPagesPitches.slice(0, 2)), [62, 62],
+      "BWV 829 Tempo di Minuetto must play both D4s");
+    await stop(page);
+    for (const hand of ["Upper", "Lower"]) {
+      await page.locator("#voice-choices").getByText(hand, { exact: true }).click();
+      assert.equal(await play(page, `Tempo di Minuetto · ${hand}`), 62);
+      await stop(page);
+    }
+    checkCorpus(["catalog.js", "works/bwv829/preambule.js", "works/bwv829/tempo-di-minuetto.js"]);
+    assert.deepEqual(externalRequests, [], "BWV 829 solos should use the same local score");
+
     const addedNotes = /^\+[1-9]\d* notes$/;
     for (const [work, title, additions] of [
       ["bwv933", "Little Prelude No. 1 in C major", addedNotes],

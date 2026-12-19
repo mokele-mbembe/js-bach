@@ -1,6 +1,6 @@
 # Corpus expansion plan · 2026-12-20
 
-**Batch 6 is complete in the source build.** [Cello Suite No. 5](bwv1011-sources.md) now has six Tier 1 movements. The build has 15 collections, 114 works, 104 works with playback and **245 of 323 movements playable**. Next up is [Batch 7](#batch-7--keyboard-partitas-bwv-825830), starting with BWV 829 and then BWV 825.
+**Batch 7A is complete in the source build.** All seven movements of [Keyboard Partita No. 5](bwv829-sources.md) are playable at Tier 1. The build has 16 collections, 115 works, 105 works with playback and **252 of 330 movements playable**. Next up is [BWV 825](#batch-7--keyboard-partitas-bwv-825830).
 
 ## Release baseline and counting
 
@@ -16,8 +16,9 @@ The release had **83 pending movements**. Batches 5 and 6 resolved five of the 2
 | 4C · BWV 937 verified, set complete | 15 / 114 | 240 / 323 | 239 | 83 |
 | 5 · BWV 1048 I and III verified | 15 / 114 | 242 / 323 | 241 | 81 |
 | 6 · BWV 1011 verified, suite complete | 15 / 114 | 245 / 323 | 244 | 78 |
+| 7A · BWV 829 verified, partita complete | 16 / 115 | 252 / 330 | 251 | 78 |
 
-Batch 4 added six works and six playable movements in one new collection. Each verified movement within an existing gap reduces the backlog by one. Upgrading Kyrie II changes the tier count only. Batches 7 and 8 have provisional grouping and are excluded from the totals.
+Batch 4 added six works and six playable movements in one new collection. Each verified movement within an existing gap reduces the backlog by one. Upgrading Kyrie II changes the tier count only. The remaining five partitas and Batch 8 have provisional grouping and are excluded from the totals.
 
 ## Batch 4 · Six Little Preludes, BWV 933–938
 
@@ -63,15 +64,17 @@ The [pitch checks](../test/bwv1011-sounding.test.ts) cover 1,240 written notehea
 
 ## Batch 7 · Keyboard Partitas, BWV 825–830
 
-Start with BWV 829, then check BWV 825. The six Studio 4.7.7 projects contain 41 section headings. The working estimate is **six works and 40 movements** if BWV 825 Menuets I and II form one entry. Check their return before fixing the count. Each project has zero orphan releases, yet all six contain zero-length notes. Split at the following source slots, preserve pickup and instrument state, then establish the native tick range and repeat path for each excerpt.
+**[BWV 829 · 7/7 verified](bwv829-sources.md).** The corrected two-staff score supplies playback. A separate two-channel export preserves independent releases on unisons. All 9,579 performed intervals passed review, including 185 zero-length notes and six early releases in the original routing.
 
-| BWV · OpenScore ID | Zero-based section starts, then exclusive end | Zero-length pairs | First task |
+**Next, BWV 825.** The remaining five projects contain 34 section headings, or an estimated **33 movements** if its two Menuets form one entry. Verify their return before fixing the count. All six Studio 4.7.7 exports had zero orphan releases and at least one zero-length note. Split at the following source slots, preserve pickup and instrument state, then establish the native tick range and repeat path for each excerpt.
+
+| BWV · OpenScore ID | Zero-based section starts, then exclusive end | Original zero-length pairs | Status or first task |
 | --- | --- | ---: | --- |
 | 825 · #6288912 | 0, 21, 61, 123, 151, 191, 207 → 255 | 35 | The Praeludium’s last chord lasts until tick 40,515, past the next opening at 40,440. Isolate the chord without cutting its releases. Check the whole-file repeat error. |
 | 826 · #41175867 | 0, 91, 125, 151, 175, 287 → 383 | 27 | Inspect two zero-length notes in the opening Sinfonia. |
 | 827 · #41177931 | 0, 120, 138, 196, 226, 267, 301 → 353 | 72 | Check Fantaisie releases and keep Burlesca and Scherzo distinct. |
 | 828 · #41179380 | 0, 113, 171, 213, 267, 305, 333 → 381 | 104 | Resolve the unclosed ending at Ouverture m. 19. |
-| 829 · #41179629 | 0, 95, 125, 191, 233, 285, 335 → 401 | 185 | Preambule [0,136800) ticks. All 1,407 attacks match. Pin 132 staccato or staccatissimo releases. Resolve the zero-length B3 at m. 39, tick 54,720, where voices 2 and 5 coincide. |
+| 829 · #41179629 | 0, 95, 125, 191, 233, 285, 335 → 401 | 185 | Complete. Both B3 releases at m. 39 and all 132 short articulations in the Preambule are covered by interval tests. |
 | 830 · #41179776 | 0, 108, 130, 248, 283, 321, 356 → 408 | 80 | Verify the non-numeric opening meter against the print before interpreting the Toccata. |
 
 ## Batch 8 · Mass in B minor, BWV 232
@@ -89,7 +92,7 @@ Adapt the [PR #74 stripping recipe](../corpus/bwv1049/strip-annotations.mjs) to 
 
 ## Remaining backlog
 
-After Batch 6, 78 entries remain pending. The first four groups account for the 23 with December candidates.
+After Batch 7A, 78 entries remain pending. The first four groups account for the 23 with December candidates.
 
 - **[BWV 988](bwv988-sources.md) · 5 movements.** Start with #48072 for Variation 2. After supplying a diagnostic name for the empty instrument and isolating the movements, the two endings unfold. Variation 2 has 800 principals and eight additional attacks, Variation 4 has 505 and four. Investigate eight and two zero-length notes respectively. In Variation 4 the last first ending (source m. 33, +600 ticks) gives C♮4 against the printed C♯4. Keep it behind Variation 2. Variation 6 lacks two attacks at relative ticks 12240 and 35280. Variation 16 skips the first reprise and has an unclosed ending. Variation 25 fails the tie check in m. 2. Keep #15911 as an Aria comparison only.
 - **[BWV 1012](bwv1012-sources.md) · 4 movements.** Check the Sarabande's four disputed pitches in mm. 11, 24 and 29. The MIDI returns to Gavotte II where the score calls for I. Allemande m. 8 and Gigue m. 54 retain A3 failures.

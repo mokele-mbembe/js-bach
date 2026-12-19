@@ -103,7 +103,19 @@ function graceRuns(score: ScoreIR, decorate: (bar: MeasureIR, note: NoteEvent) =
       const target = score.measures[index + (group.anchorMeasureOffset ?? 0)];
       const anchor = target?.events[group.anchorEvent];
       for (const i of group.eventIndices) linked.add(i);
-      if (anchor?.kind === "note") attach(group.eventIndices.map(i => events[i] as NoteEvent), target, anchor);
+      if (anchor?.kind !== "note") continue;
+      const tones = group.eventIndices.map(i => events[i] as NoteEvent);
+      // A timed grace chord can resolve onto an entire chord (BWV 829,
+      // Sarabande). Delay each paired tone, leaving other voices alone.
+      const chord = target.events.slice(group.anchorEvent, group.anchorEvent + tones.length);
+      if (tones.length > 1 && tones.every((tone, i) => {
+        const note = chord[i];
+        return tone.grace?.attributes["steal-time-following"] && (!i || tone.chord) &&
+          note?.kind === "note" && !note.grace && (!i || note.chord) && note.voice === anchor.voice &&
+          note.partId === anchor.partId && note.offsetTicks === anchor.offsetTicks;
+      })) {
+        tones.forEach((tone, i) => attach([tone], target, chord[i] as NoteEvent));
+      } else attach(tones, target, anchor);
     }
 
     // Simple graces have no group in Schema v1. Match an actual principal
@@ -159,6 +171,12 @@ function pattern(note: NoteEvent, { above, below }: Neighbours, seconds: number)
         if (attributes.long !== "yes") {
           if (!inverted) return [0, below];
           return attributes["start-note"] === "main" ? [0, above] : [above, 0, above];
+        }
+        // A counted upper mordent may already have its leading grace
+        // written separately. The final attack always lands on the main note.
+        if (inverted && !attributes.approach && !attributes.departure) {
+          if (attributes.beats === "4" && attributes["start-note"] === "upper") return [above, 0, above];
+          if (attributes.beats === "3" && attributes["start-note"] === "main") return [0, above];
         }
         const approach = attributes.approach === "below" ? below : above;
         const prefix = [approach, 0, inverted ? above : below, 0, above];
@@ -227,7 +245,11 @@ export function ornamentRenderer(written: ScoreIR, score: ScoreIR, secondsAt: (t
     const steps = measured
       ? Array.from({ length: beats - 1 }, (_, i) => i % 2 ? measured.above : 0)
       : plan.combinedSteps ?? (plan.neighbours ? pattern(note, plan.neighbours, seconds) : []);
-    const slice = Math.min(trill ? Infinity : 0.067, seconds / (steps.length + 1));
+    const mordent = note.notations.find(n => n.source === "ornaments" && (n.kind === "mordent" || n.kind === "inverted-mordent"));
+    const second = Number(mordent?.attributes["second-beat"]);
+    const lastBeat = Number(mordent?.attributes["last-beat"]);
+    const uniform = second > 0 && lastBeat < 100 && second * steps.length === lastBeat;
+    const slice = uniform ? seconds * second / 100 : Math.min(trill ? Infinity : 0.067, seconds / (steps.length + 1));
     let cursor = start;
     const last = measured && beats % 2 === 0 ? pitch + measured.above : pitch;
     if (slice >= 0.018 && last >= 0 && last <= 127 && steps.every(delta => pitch + delta >= 0 && pitch + delta <= 127)) {

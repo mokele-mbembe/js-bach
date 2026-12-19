@@ -32,6 +32,11 @@ const sinfonia = sinfonias.find(({ workId }) => workId === "bwv787") ??
 assert.equal(sinfonia.defaultMovementId, "sinfonia");
 const sinfoniaTarget = `${packageName}/works/${sinfonia.workId}/${sinfonia.defaultMovementId}`;
 const auditedSinfoniaTarget = `${packageName}/works/bwv788/sinfonia`;
+const keyboardPartita = `${packageName}/works/bwv829`;
+const partitaOpenings = {
+  preambule: [74, 72, 71], allemande: [79, 79, 71, 74, 55], courante: [74, 76, 78], sarabande: [74, 71],
+  "tempo-di-minuetto": [62, 62, 55], passepied: [62, 43], gigue: [74, 76],
+};
 const celloSuites = works.filter(({ collection }) => collection === "Cello Suites");
 const cello = celloSuites.find(({ workId }) => workId === "bwv1007") ?? assert.fail("BWV 1007 is missing from the source catalogue");
 assert.deepEqual(cello.movements.map(({ movementId }) => movementId), [
@@ -193,6 +198,13 @@ const scenarios = {
   "sinfonia-movement": { movements: [sinfoniaTarget], pitches: [[48]] },
   // Mutopia BWV 788 opens with the middle voice on C5.
   "sinfonia-with-unisons": { movements: [auditedSinfoniaTarget], pitches: [[72]] },
+  "keyboard-partita-minuetto": {
+    movements: [`${keyboardPartita}/tempo-di-minuetto`], pitches: [partitaOpenings["tempo-di-minuetto"]],
+  },
+  "keyboard-partita-all": {
+    movements: Object.keys(partitaOpenings).map((id) => `${keyboardPartita}/${id}`),
+    pitches: Object.values(partitaOpenings), all: `${keyboardPartita}/all`,
+  },
   "cello-movement": { movements: [celloTarget], pitches: [[43, 50, 59, 57]] },
   "cello-all": { movements: celloMovementSpecs, pitches: celloMovements.map((movement) => [firstPitch(movement)]), all: `${celloWork}/all` },
   "cello-courante": { movements: [couranteTarget], pitches: [[60]] },

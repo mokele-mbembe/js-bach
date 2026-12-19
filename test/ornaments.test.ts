@@ -130,3 +130,25 @@ test("only a matching slurred upper grace joins a short figure without explicit 
   const timed = { ...grace("D", { "steal-time-following": "25" }), notations: [start] };
   assert.equal(play(score({ events: [timed, principal] })).notes[0].endSeconds, 0.25);
 });
+
+test("timed grace chords delay each matching tone without delaying a simultaneous bass", () => {
+  const attributes = { "steal-time-following": "25" };
+  const written = score({
+    events: [grace("D", attributes), { ...grace("F", attributes), chord: true },
+      tone("C"), tone("E", { chord: true }), tone("G", { voice: "5", staff: 2 })],
+    graceGroups: [{ eventIndices: [0, 1], anchorEvent: 2 }],
+  });
+  const notes = play(decodeScoreIR(encodeScoreIR(written))).notes;
+  assert.deepEqual(notes.map(n => [n.midiPitch, n.startSeconds, n.endSeconds]).sort(),
+    [[60, 0.25, 1], [62, 0, 0.25], [64, 0.25, 1], [65, 0, 0.25], [67, 0, 1]]);
+});
+
+test("explicit uniform tremblement timing leaves the remainder of the note for the principal", () => {
+  const sign = ornament("inverted-mordent", {
+    long: "yes", "start-note": "upper", beats: "4", "second-beat": "12.5", "last-beat": "37.5",
+  });
+  const notes = play(score({ events: [tone("C", { notations: [sign] })] })).notes;
+  assert.deepEqual(notes.map(n => [n.midiPitch, n.startSeconds, n.endSeconds]), [
+    [62, 0, 0.125], [60, 0.125, 0.25], [62, 0.25, 0.375], [60, 0.375, 1],
+  ]);
+});

@@ -16,6 +16,8 @@ export interface OrchestralScore {
   label: string;
   durationSeconds: number;
   parts: readonly OrchestralPart[];
+  /** Named voice groups in a single-part score have no separate part IDs. */
+  manualVoices?: boolean;
   soloNotes?: number;
   usesCompressor?: boolean;
 }
@@ -186,7 +188,7 @@ export async function checkOrchestralAudio(page: Page, libraryEntry: string, sco
 
   const { label, parts, durationSeconds } = score;
   assert.deepEqual(result.voices, parts.map(({ notes: _notes, firstPitch: _firstPitch, ...voice }) =>
-    ({ ...voice, partId: voice.partId ?? voice.id })), label);
+    score.manualVoices ? voice : { ...voice, partId: voice.partId ?? voice.id }), label);
   assert.deepEqual(result.notes, parts.map(({ notes }) => notes), label);
   assert.ok(Math.abs(result.durationSeconds - durationSeconds) < 1e-9, `${label} must use its written tempo`);
   assert.equal(result.callbacks, score.soloNotes ?? parts.reduce((total, { notes }) => total + notes, 0), label);
