@@ -11,6 +11,40 @@ const openingPitches: Record<string, Record<string, { written: number; transpose
     P5: { written: 69, transpose: 0 }, P6: { written: 64, transpose: 0 },
     P7: { written: 57, transpose: 0 }, P8: { written: 57, transpose: 0 },
   },
+  "bwv232-gratias-agimus-tibi": {
+    P1: { written: 72, transpose: 2 }, P2: { written: 72, transpose: 2 },
+    P3: { written: 67, transpose: 2 }, P4: { written: 43, transpose: 2 },
+    P5: { written: 69, transpose: 0 }, P6: { written: 69, transpose: 0 },
+    P7: { written: 62, transpose: 0 }, P8: { written: 50, transpose: 0 },
+    P9: { written: 69, transpose: 0 }, P10: { written: 62, transpose: 0 },
+    P11: { written: 57, transpose: 0 }, P12: { written: 69, transpose: 0 },
+    P13: { written: 62, transpose: 0 }, P14: { written: 57, transpose: 0 },
+    P15: { written: 50, transpose: 0 }, P16: { written: 50, transpose: 0 },
+  },
+  "bwv232-et-incarnatus-est": {
+    P1: { written: 66, transpose: 0 }, P2: { written: 66, transpose: 0 },
+    P3: { written: 79, transpose: 0 }, P4: { written: 74, transpose: 0 },
+    P5: { written: 71, transpose: 0 }, P6: { written: 61, transpose: 0 },
+    P7: { written: 59, transpose: 0 }, P8: { written: 47, transpose: 0 },
+  },
+  "bwv232-crucifixus": {
+    P1: { written: 79, transpose: 0 }, P2: { written: 71, transpose: 0 },
+    P3: { written: 71, transpose: 0 }, P4: { written: 67, transpose: 0 },
+    P5: { written: 64, transpose: 0 }, P6: { written: 72, transpose: 0 },
+    P7: { written: 65, transpose: 0 }, P8: { written: 57, transpose: 0 },
+    P9: { written: 54, transpose: 0 }, P10: { written: 40, transpose: 0 },
+  },
+  "bwv232-confiteor-et-expecto": {
+    P1: { written: 60, transpose: 2 }, P2: { written: 60, transpose: 2 },
+    P3: { written: 60, transpose: 2 }, P4: { written: 48, transpose: 2 },
+    P5: { written: 62, transpose: 0 }, P6: { written: 62, transpose: 0 },
+    P7: { written: 62, transpose: 0 }, P8: { written: 62, transpose: 0 },
+    P9: { written: 62, transpose: 0 }, P10: { written: 57, transpose: 0 },
+    P11: { written: 54, transpose: 0 }, P12: { written: 73, transpose: 0 },
+    P13: { written: 66, transpose: 0 }, P14: { written: 61, transpose: 0 },
+    P15: { written: 54, transpose: 0 }, P16: { written: 49, transpose: 0 },
+    P17: { written: 54, transpose: 0 },
+  },
   "bwv825-praeludium": { upper: { written: 62, transpose: 0 }, lower: { written: 58, transpose: 0 } },
   "bwv825-allemande": { upper: { written: 77, transpose: 0 }, lower: { written: 46, transpose: 0 } },
   "bwv825-courante": { upper: { written: 70, transpose: 0 }, lower: { written: 58, transpose: 0 } },
@@ -132,7 +166,7 @@ export function catalogueAudioCases(): OrchestralScore[] {
     workId !== "bwv1043" && collections.has(collection)).map(({ workId }) => workId));
   return movements.filter(({ id, workId, movementId }) => orchestralWorks.has(workId) ||
     (workId === "bwv988" && goldbergAudioCases.has(movementId)) || soloStringAudioCases.has(id) ||
-    partitas.has(workId) || id === "bwv232-credo-in-unum-deum" || workId === "bwv1079" ||
+    partitas.has(workId) || (workId === "bwv232" && movementId !== "kyrie-eleison-ii") || workId === "bwv1079" ||
     (workId === "bwv1080" && artOfFugueAudioCases.has(movementId))).map((movement) => {
     const score = readMovementScore(movement);
     const performance = performanceForMovement(score, movement);

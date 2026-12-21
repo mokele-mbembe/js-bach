@@ -24,7 +24,10 @@ function entry(element: Element, key: string, attribute?: string): Record<string
 test("Kyrie eleison II remains the default Mass movement with 13 verified tracks", () => {
   const work = works.find(({ workId }) => workId === "bwv232");
   assert.equal(work?.defaultMovementId, "kyrie-eleison-ii");
-  assert.deepEqual(work.movements.map(m => m.movementId), ["kyrie-eleison-ii", "credo-in-unum-deum"]);
+  assert.deepEqual(work.movements.map(m => m.movementId), [
+    "kyrie-eleison-ii", "gratias-agimus-tibi", "credo-in-unum-deum",
+    "et-incarnatus-est", "crucifixus", "confiteor-et-expecto",
+  ]);
   assert.equal(movement.availability, "playable");
   assert.equal(movement.verification.tier, 1);
   assert.ok(isStrictVerification(movement.verification));

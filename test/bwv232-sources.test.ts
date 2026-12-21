@@ -39,7 +39,7 @@ test("BWV 232 maps four parts to 25 listening positions without duplicating the 
   const work = works.find(w => w.workId === "bwv232");
   assert.ok(work);
   assert.deepEqual(work.movements.map(m => [m.movementId, m.title]),
-    sequence.filter(s => ["03", "10"].includes(s.section)).map(s => [s.movementId, s.title]));
+    sequence.filter(s => ["03", "06", "10", "13", "14", "17"].includes(s.section)).map(s => [s.movementId, s.title]));
   let removed = 0, lyrics = 0, figures = 0;
   for (const entry of Object.values(audit)) {
     for (const digest of [...Object.values(entry.original), entry.anchors, entry.annotations, entry.clean.mscz, entry.clean.mxl]) {
@@ -54,6 +54,13 @@ test("BWV 232 maps four parts to 25 listening positions without duplicating the 
   assert.deepEqual([removed, lyrics, figures], [1745, 15563, 3651]);
 });
 
+const choruses = [
+  ["06", "gratias", 485, ["Alla breve. [", "]"]],
+  ["13", "incarnatus", 374, []],
+  ["14", "crucifixus", 307, []],
+  ["17", "confiteor", 1937, ["[", "]", "Adagio [", "]", "Vivace e Allegro [", "]"]],
+] as const;
+
 test("BWV 232 distributes the score alone and retains sung text, tempo and continuo notation", () => {
   for (const [code, project, score, count] of [
     ["03", "kyrie-ii", "Bach_BWV.232_03", 603],
@@ -61,9 +68,11 @@ test("BWV 232 distributes the score alone and retains sung text, tempo and conti
     ["03", "kyrie-revised", "kyrie-ii", 603],
     ["10", "credo-studio", "credo-studio", 484],
     ["10", "credo", "credo", 485],
+    ...choruses.flatMap(([code, name, lyrics]) =>
+      [name + "-studio", name].map(file => [code, file, file, lyrics] as const)),
   ] as const) {
     const mscz = read(project + ".mscz"), mxl = read(score + ".mxl");
-    if (project === "kyrie-ii" || project === "credo-studio") {
+    if (project === "kyrie-ii" || project.endsWith("-studio")) {
       assert.equal(sha256(mscz), audit[code].clean.mscz);
       assert.equal(sha256(mxl), audit[code].clean.mxl);
     }
@@ -86,18 +95,20 @@ test("BWV 232 distributes the score alone and retains sung text, tempo and conti
     assert.equal(xml.getElementsByTagName("figured-bass").length, audit[code].clean.figures);
     assert.equal(xml.getElementsByTagName("rights")[0].textContent, "CC0 1.0 Universal");
     assert.deepEqual(Array.from(xml.getElementsByTagName("words"), w => w.textContent),
-      [code === "03" ? "Alla breve [" : "[", "]"]);
+      choruses.find(([id]) => code === id)?.[3] ?? [code === "03" ? "Alla breve [" : "[", "]"]);
   }
   assert.equal(sha256(read("kyrie-studio.mid")), audit["03"].original.mid);
   assert.equal(sha256(read("credo-studio.mid")), audit["10"].original.mid);
+  for (const [code, name] of choruses) assert.equal(sha256(read(name + "-studio.mid")), audit[code].original.mid);
 });
 
-test("the score-only Mass controls reproduce both corrected projects and the measured Kyrie score", () => {
+test("the score-only Mass controls reproduce all six corrected projects and the measured Kyrie score", () => {
   const output = mkdtempSync(join(tmpdir(), "js-bach-mass-"));
   try {
     execFileSync(process.execPath, [join(directory, "prepare-credo.mjs"), output]);
     execFileSync(process.execPath, [join(directory, "prepare-kyrie.mjs"), output]);
-    for (const file of ["credo.mscz", "kyrie-revised.mscz", "kyrie-ii.mxl"]) {
+    execFileSync(process.execPath, [join(directory, "prepare-choruses.mjs"), output]);
+    for (const file of [...choruses.map(([, name]) => name + ".mscz"), "credo.mscz", "kyrie-revised.mscz", "kyrie-ii.mxl"]) {
       assert.deepEqual(readFileSync(join(output, file)), read(file), file);
     }
   } finally {

@@ -1,11 +1,15 @@
 # Mass in B minor · BWV 232
 
-The [listening order](bwv232-sequence.md) covers four parts, 24 distinct scores and 25 positions. The [catalogue](../corpus/bwv232/sources.json) exposes the two verified choruses below. `?work=bwv232` continues to open Kyrie II.
+The [listening order](bwv232-sequence.md) covers four parts, 24 distinct scores and 25 positions. The [catalogue](../corpus/bwv232/sources.json) includes the six verified choruses below. `?work=bwv232` continues to open Kyrie II. Counts include every sounding part in a unison and count a tied note once.
 
 | Section | Link | Status | Parts | Measures | Principal attacks | Lyric nodes |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
 | I · 03 | `?work=bwv232&movement=kyrie-eleison-ii` | Tier 1 | 13 | 59 | 3,051 | 603 |
+| I · 06 | `?work=bwv232&movement=gratias-agimus-tibi` | Tier 1 | 16 | 46 | 2,776 | 485 |
 | II · 10 | `?work=bwv232&movement=credo-in-unum-deum` | Tier 1 | 8 | 45 | 1,186 | 485 |
+| II · 13 | `?work=bwv232&movement=et-incarnatus-est` | Tier 1 | 8 | 49 | 1,059 | 374 |
+| II · 14 | `?work=bwv232&movement=crucifixus` | Tier 1 | 10 | 53 | 1,226 | 307 |
+| II · 17 | `?work=bwv232&movement=confiteor-et-expecto` | Tier 1 | 17 | 251 | 7,096 | 1,937 |
 
 ## Separating the editions
 
@@ -15,7 +19,7 @@ The [audit record](../corpus/bwv232/audit.json) locks each external project and 
 
 The [extraction script](../corpus/bwv232/strip-annotations.mjs) matches the project’s staff, measure and ordered text to the corresponding MusicXML directions. It verifies the full positions against the external index digests. It rejects a label that shares a direction with other content. This retains tempo, instrument changes, mutes, attacca instructions and the figure source credit in 23. The empty staff text in 01 was also removed. All projects drop the thumbnail and its container entry. The score-only notices replace the mixed credit in the project metadata, MusicXML rights and page footers.
 
-All **1,745 labels** were removed in each score format. The review compared each resulting XML tree with its source after those specific changes, including note timing, transpositions, syllables and figured bass. The MIDI text events were track names and sung lyrics. Per-track comparisons matched the syllables, including multi-note words. All 24 MIDI files remain byte-identical through extraction, before the editorial changes described below. The 12 zero-length events in 04 still require musical review. Only the two admitted sections supply playback assets.
+All **1,745 labels** were removed in each score format. The review compared each resulting XML tree with its source after those specific changes, including note timing, transpositions, syllables and figured bass. The MIDI text events were track names and sung lyrics. Per-track comparisons matched the syllables, including multi-note words. All 24 MIDI files remain byte-identical through extraction, before the editorial changes described below. The 12 zero-length events in 04 still require musical review. Only the six admitted sections supply playback assets.
 
 | Source | Labels removed | Lyrics kept | Figured-bass nodes kept |
 | --- | ---: | ---: | ---: |
@@ -54,11 +58,14 @@ out=$(mktemp -d)
 node corpus/bwv232/strip-annotations.mjs "$HOME/bach-inbox/bwv232-openscore-hauptstimme" "$out"
 node corpus/bwv232/prepare-credo.mjs "$out"
 node corpus/bwv232/prepare-kyrie.mjs "$out"
+node corpus/bwv232/prepare-choruses.mjs "$out"
 ```
 
 The extraction script reproduces 72 files with locked hashes. It also accepts individual source codes after the output directory. The section 10 outputs are archived as `credo-studio.*`. The Credo script uses the archived control and [applies three readings](../corpus/bwv232/prepare-credo.mjs) to produce `credo.mscz`. Export that project to MusicXML and MIDI in Studio 4.7.8 (f40e076). Re-exporting the clean controls for 03 and 10 reproduced their original MIDI bytes and compact score digests.
 
 The [Kyrie script](../corpus/bwv232/prepare-kyrie.mjs) uses the archived clean project `kyrie-ii.mscz` to reconstruct `kyrie-revised.mscz`. Export that project in the same Studio version as `kyrie-revised.mxl` and `kyrie-ii.mid`. The script also reads the archived native MusicXML export to reproduce `kyrie-ii.mxl` with measured trills. Compare the resulting files with the hashes in the catalogue. The unedited MIDI control is `kyrie-studio.mid`.
+
+The [four-chorus script](../corpus/bwv232/prepare-choruses.mjs) uses the archived projects for 06 (`gratias`), 13 (`incarnatus`), 14 (`crucifixus`) and 17 (`confiteor`). Each control has the suffix `-studio` in all three formats. Re-exporting these controls in Studio 4.7.8 reproduced the 4.7.7 MIDI bytes and imported scores. The script writes the revised MSCZ projects without the suffix. Export each one to compressed MusicXML and MIDI with the same basename. Check the exports against the catalogue and run `npm run build && node --test dist/test/bwv232-choruses.test.js`.
 
 ## Credo in unum Deum · print audit
 
@@ -146,3 +153,54 @@ Each row re-encodes the revised Kyrie II score with only the indicated fields pr
 | Neither | 46,763 | 10,135 | 7,800 |
 
 Both fields together account for 11,881 B of the raw binary and 2,036 B of the Brotli result by subtraction. Standalone contributions are not additive after compression, since both fields share the score dictionary and compression window. The 103 movement modules from the PR #45 baseline retain their exact bytes.
+
+## Four choruses · print and release audit
+
+The [interval tests](../test/bwv232-choruses.test.ts) check 12,157 attacks across 51 tracks. At 480 ticks per quarter, Studio places each release on the final occupied tick. Adding one tick gives the exclusive end used for comparison. After joining ties, 1,353 intervals end early. All follow one of the two articulation rules below. The revised MIDI exports change three note pitches and eleven lyric events. All attack and release times match the controls.
+
+| Section | Pitched heads | Tied continuations | Shortened intervals | Studio playback |
+| --- | ---: | ---: | ---: | --- |
+| 06 | 2,950 | 174 | 204 | P5 plays every note at 95% of its value. |
+| 13 | 1,085 | 26 | 114 | Each violin has 56 staccatos. The continuo adds B3 in m. 46 and G3 in m. 47. All 114 sound for half their value. |
+| 14 | 1,253 | 27 | 216 | Both traversos play 108 unslurred half notes each at 95%. |
+| 17 | 7,356 | 260 | 819 | The traversos shorten 411 of 417 and 408 of 414 notes to 95%. Each keeps the first three notes of the four-note slurs in mm. 248 and 250 at full value. |
+
+The player keeps written note lengths throughout. It uses the score tempos through the final fermatas where Studio halves the tempo in 06, 13 and 14. It synthesizes the vocal pitches without pronouncing the text or adding continuo harmonies. Staff-position checks aided visual reading of all 399 bars. The comparison focused on performance and text underlay. It did not attempt a diplomatic transcription of every figure, slur or punctuation mark.
+
+### 06 · Gratias agimus tibi
+
+The [Gloria print, BGA VI pp. 84–93](https://s9.imslp.org/files/imglnks/usimg/b/b5/IMSLP01258-Bach_Bmin2.pdf#page=38) specifies both traversos with violin I. OpenScore gives them a shared part, P5. Its 217 noteheads match oboe I and violin I in pitch, timing and ties. Oboe II and violin II diverge in mm. 8–9 and 23–24. The three trumpets and timpani sound a whole tone above their written pitches, as in section 17.
+
+In m. 11, bass P15 ends *agimus* on G3 and begins *tibi* on F♯3. The [Eulenburg score, PDF p. 24](https://s9.imslp.org/files/imglnks/usimg/8/8a/IMSLP33303-PMLP04197-Bach-BWV0232FSeul-2.pdf#page=24) confirms the word break. Keep the supplied punctuation, all 485 syllables and 174 figure rows. The continuo retains the D3–A3 chord in the second half of m. 28 and closes on D2 below the vocal bass D3 in m. 46.
+
+| Witness | SHA-256 |
+| --- | --- |
+| Rietz, BGA VI, IMSLP #01258 | `8ca5ff1795c3c66af3cb97d46dd481ccc171647ba35ce24451338eab4c5555b7` |
+| Eulenburg, IMSLP #33303 | `0789deaab39817d42c81db0276bc07c7b7c2e03c85f52d4f6efb2e4aeb3c8148` |
+
+### 13 · Et incarnatus est
+
+The next three reviews use the [Credo witnesses](#decisions-at-three-disputed-bars). In [BGA pp. 183–185](https://s9.imslp.org/files/imglnks/usimg/9/99/IMSLP01259-Bach_Bmin3.pdf#page=29), the two violins play in unison through m. 44 and separate in m. 45. The five singers enter successively in mm. 4–8.
+
+- **Tenor, m. 25.** Read *est,* for *es,* on the first G♯3.
+- **Both violins, m. 31.** Read F♯5 in place of G5 after the eighth rest, preserving the staccato. The first sounding notes descend G5–F♯5–E5 across mm. 30–32. Both lines use the top staff line in [Eulenburg, PDF p. 16](https://s9.imslp.org/files/imglnks/usimg/d/d4/IMSLP33304-PMLP04197-Bach-BWV0232FSeul-3.pdf#page=16). [P 23, PDF p. 22](https://s9.imslp.org/files/imglnks/usimg/9/96/IMSLP873845-PMLP04197-Partitur_D-B_Mus._ms._Bach_P_23.pdf#page=22) gives the same reading on a shared staff.
+- **Continuo, m. 46.** Restore the slur over F♯3–G3 between the detached B3 and the D♯3–E3 pair. All three witnesses agree. The small point above E4 in m. 45 in the BGA is absent from the other two witnesses. Keep the supplied articulation there.
+
+### 14 · Crucifixus
+
+In [BGA pp. 186–189](https://s9.imslp.org/files/imglnks/usimg/9/99/IMSLP01259-Bach_Bmin3.pdf#page=32), soprano II enters in m. 5 after the instrumental introduction. The five upper instruments finish on the first minim of m. 49. The voices and continuo carry the cadence to G major.
+
+- **Traverso I, m. 21.** The third minim reads C5 in the third space in BGA p. 187 and [Eulenburg, PDF p. 18](https://s9.imslp.org/files/imglnks/usimg/d/d4/IMSLP33304-PMLP04197-Bach-BWV0232FSeul-3.pdf#page=18). P 23 PDF p. 23 is less clear. Follow the prints and replace E5 with C5.
+- **Soprano, mm. 40–41.** Mark *pro* as a complete word on A4 and *no* on B4 as the beginning of *nobis*. P 23 PDF p. 24 confirms the spacing. All 307 syllables stay on their notes.
+
+### 17 · Confiteor – Et expecto
+
+[BGA pp. 222–242](https://s9.imslp.org/files/imglnks/usimg/9/99/IMSLP01259-Bach_Bmin3.pdf#page=68) covers 251 bars across 33 systems. The five singers and continuo account for 3,968 pitched heads. The eleven orchestral parts add 3,388. The three playback tempos belong to the transcription.
+
+| Bars | Quarters per minute | Reading |
+| --- | ---: | --- |
+| 1–120 | 196 | The continuo opens alone. Keep the double sharps in the bass and continuo in mm. 66 and 68. |
+| 121–146 | 78 | The Adagio opens with soprano I tied on B♭4 over repeated C♯3 quarters. The singers reach *Et expecto* in m. 123. The signature changes to two sharps in m. 144. The continuo descends A2–G2–F♯2–E2 in m. 146. |
+| 147–251 | 230 | [P 23, PDF p. 49](https://s9.imslp.org/files/imglnks/usimg/9/96/IMSLP873845-PMLP04197-Partitur_D-B_Mus._ms._Bach_P_23.pdf#page=49) marks Vivace e Allegro at the first D2. The trumpets enter successively in mm. 147–149. Keep trumpet I’s sustained A5 across mm. 159–163, the independent woodwinds in mm. 217–220 and the rests after the final quarter in m. 251. |
+
+The [Eulenburg score, PDF pp. 38–43](https://s9.imslp.org/files/imglnks/usimg/d/d4/IMSLP33304-PMLP04197-Bach-BWV0232FSeul-3.pdf#page=38) clarifies the early syllables and the Adagio. All 1,937 lyric anchors survive. Soprano I reads *num, rum, mis, rum, ven* in mm. 36, 44, 64, 155 and 213 respectively. Soprano II reads *tu* and *ven* in mm. 132 and 231. The tenor reads *vi* in m. 228. Eight further edits restore word boundaries in P13 (mm. 197 and 218), P14 (mm. 72, 216 and 222), P15 (mm. 146 and 232) and P16 (m. 244).

@@ -190,10 +190,19 @@ const eMajorConcertoMovements = scoredMovements.filter(({ workId }) => workId ==
 const mass = works.find(({ workId }) => workId === "bwv232") ?? assert.fail("BWV 232 is missing from the source catalogue");
 assert.equal(mass.defaultMovementId, "kyrie-eleison-ii");
 const massWork = `${packageName}/works/${mass.workId}`;
-const credoTarget = `${massWork}/credo-in-unum-deum`;
 const kyrieTarget = `${massWork}/${mass.defaultMovementId}`;
-// The bassoon, vocal bass and continuo enter on written F♯3 in the OpenScore file.
-const kyrieOpening = [54, 54, 54];
+const massCases = {
+  "kyrie-eleison-ii": { opening: [54, 54, 54], parts: 13, notes: 3051 },
+  "gratias-agimus-tibi": { opening: [50, 50, 50], parts: 16, notes: 2776 },
+  "credo-in-unum-deum": { opening: [64], parts: 8, notes: 1186 },
+  "et-incarnatus-est": { opening: [47, 66, 66], parts: 8, notes: 1059 },
+  crucifixus: { opening: [71, 67, 64, 40], parts: 10, notes: 1226 },
+  "confiteor-et-expecto": { opening: [54, 56, 73, 57], parts: 17, notes: 7096 },
+};
+assert.deepEqual(mass.movements.map(({ movementId }) => movementId), Object.keys(massCases));
+function massMovement(id: keyof typeof massCases) {
+  return { movements: [`${massWork}/${id}`], pitches: [massCases[id].opening] };
+}
 const organ = works.find(({ workId }) => workId === "bwv639") ?? assert.fail("BWV 639 is missing from the source catalogue");
 assert.equal(organ.defaultMovementId, "chorale");
 const organWork = `${packageName}/works/${organ.workId}`;
@@ -401,9 +410,16 @@ const scenarios = {
     movements: musicalOfferingMovements.map(({ movementId }) => `${musicalOfferingWork}/${movementId}`),
     pitches: musicalOfferingMovements.map((movement) => [firstPitch(movement)]), all: `${musicalOfferingWork}/all`,
   },
-  "mass-movement": { movements: [kyrieTarget], pitches: [kyrieOpening] },
-  "mass-credo": { movements: [credoTarget], pitches: [[64]] },
-  "mass-all": { movements: [kyrieTarget, credoTarget], pitches: [kyrieOpening, [64]], all: `${massWork}/all` },
+  "mass-movement": massMovement("kyrie-eleison-ii"),
+  "mass-gratias": massMovement("gratias-agimus-tibi"),
+  "mass-credo": massMovement("credo-in-unum-deum"),
+  "mass-incarnatus": massMovement("et-incarnatus-est"),
+  "mass-crucifixus": massMovement("crucifixus"),
+  "mass-confiteor": massMovement("confiteor-et-expecto"),
+  "mass-all": {
+    movements: Object.keys(massCases).map(id => `${massWork}/${id}`),
+    pitches: Object.values(massCases).map(({ opening }) => opening), all: `${massWork}/all`,
+  },
   "organ-movement": { movements: [organTarget], pitches: [organOpening] },
   "organ-all": { movements: [organTarget], pitches: [organOpening], all: `${organWork}/all` },
 };
@@ -740,21 +756,21 @@ function checkInstalledApi(directory: string) {
     }
     assert.deepEqual([...attacksByPart.values()], [860, 850, 384, 439, 401, 557], "Mutopia MIDI attack counts by part");
     const { default: kyrie } = await import(${JSON.stringify(kyrieTarget)});
-    const kyrieVoices = await root.getVoices(kyrie);
-    assert.equal(kyrieVoices.length, 13);
-    assert.deepEqual(await legacy.getVoices("bwv232"), kyrieVoices);
-    assert.equal(kyrie.metadata.verification.tier, 1);
+    assert.deepEqual(await legacy.getVoices("bwv232"), await root.getVoices(kyrie));
     assert.equal(kyrie.metadata.verification.differences.realizedOrnamentAttacks, 46);
-    assert.equal(kyrie.metadata.referenceMidi.sha256, kyrie.metadata.verification.reference.sha256);
-    assert.equal((await root.getPerformance(kyrie)).notes.length, 3051);
     assert.equal((await root.getPerformance(kyrie, { ornaments: true })).notes.length, 3097);
-    const { default: credo } = await import(${JSON.stringify(credoTarget)});
-    assert.equal(credo.metadata.verification.tier, 1);
-    assert.equal(credo.metadata.score.license, "CC0 1.0");
-    const credoVoices = await root.getVoices(credo);
-    assert.equal(credoVoices.length, 8);
-    assert.deepEqual(await legacy.getVoices("bwv232", { movement: "credo-in-unum-deum" }), credoVoices);
-    assert.equal((await root.getPerformance(credo)).notes.length, 1186);
+    for (const [movement, expected] of Object.entries(${JSON.stringify(massCases)})) {
+      const { default: chorus } = await import(${JSON.stringify(massWork)} + "/" + movement);
+      assert.equal(chorus.metadata.verification.tier, 1);
+      assert.equal(chorus.metadata.score.license, "CC0 1.0");
+      assert.equal(chorus.metadata.referenceMidi.sha256, chorus.metadata.verification.reference.sha256);
+      const voices = await root.getVoices(chorus);
+      assert.equal(voices.length, expected.parts);
+      assert.deepEqual(await legacy.getVoices("bwv232", { movement }), voices);
+      const performance = await root.getPerformance(chorus);
+      assert.equal(performance.notes.length, expected.notes);
+      assert.deepEqual(performance.notes.slice(0, expected.opening.length).map(n => n.midiPitch), expected.opening);
+    }
     const { default: organ } = await import(${JSON.stringify(organTarget)});
     const organVoices = await root.getVoices(organ);
     assert.deepEqual(organVoices.map(({ partId, staff, role, scoreVoice }) => [partId, staff, role, scoreVoice]),

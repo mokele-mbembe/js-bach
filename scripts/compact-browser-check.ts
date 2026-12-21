@@ -121,6 +121,10 @@ function benchmarkReport(
   const bySample = new Map([
     ["bwv1007", "BWV 1007 · Cello Suite No. 1"], ["bwv1043-vivace", "BWV 1043 · Vivace"],
     ["bwv232-credo-in-unum-deum", "BWV 232 · Credo in unum Deum"],
+    ["bwv232-gratias-agimus-tibi", "BWV 232 · Gratias agimus tibi"],
+    ["bwv232-et-incarnatus-est", "BWV 232 · Et incarnatus est"],
+    ["bwv232-crucifixus", "BWV 232 · Crucifixus"],
+    ["bwv232-confiteor-et-expecto", "BWV 232 · Confiteor – Et expecto"],
     ["bwv232-kyrie-eleison-ii", "BWV 232 · Kyrie eleison II"], ["bwv639-chorale", "BWV 639 · Ich ruf zu dir"],
   ]);
   const wtc = new Set<string>(wtcMovementIds);

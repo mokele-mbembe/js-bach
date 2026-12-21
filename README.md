@@ -3,7 +3,7 @@ A verified, music-aware compiler and JavaScript runtime for the works of J.S. Ba
 
 [Listen online](https://mokele-mbembe.github.io/js-bach/)
 
-The development catalog contains **120 works** in **16 collections**, with playback for **110 works**. All **286 playable movements** meet **Tier 1** verification, out of **364 listed movements**. The remaining **78 movements** are pending verification. The published 0.9.0 preview has 234 playable movements. The source build adds all six Keyboard Partitas (BWV 825–830) and all Six Little Preludes (BWV 933–938), plus *Credo in unum Deum* from the Mass in B minor (BWV 232). It upgrades *Kyrie eleison II* to Tier 1 and completes Cello Suite No. 5 (BWV 1011) and Brandenburg Concerto No. 3 (BWV 1048). Compact scores use the frozen Schema v1. [Schema v1 specification](docs/compact-score-ir.md) · [Stage 1 benchmark](docs/schema-v1-baseline.md)
+The development catalog contains **120 works** in **16 collections**, with playback for **110 works**. Of **368 listed movements**, **290 are playable** and all 290 meet **Tier 1** verification. The remaining **78 movements** are pending verification. The published 0.9.0 preview has 234 playable movements. The source build adds all six Keyboard Partitas (BWV 825–830) and all Six Little Preludes (BWV 933–938), plus five choruses from the Mass in B minor (BWV 232). It upgrades *Kyrie eleison II* to Tier 1 and completes Cello Suite No. 5 (BWV 1011) and Brandenburg Concerto No. 3 (BWV 1048). Compact scores use the frozen Schema v1. [Schema v1 specification](docs/compact-score-ir.md) · [Stage 1 benchmark](docs/schema-v1-baseline.md)
 
 With `@mokele-mbembe/js-bach@preview` installed in your browser app, attach the B–A–C–H motif to a button.
 
@@ -46,11 +46,11 @@ Append a query to the player address to open a playable movement directly.
 | Violin Concertos · BWV 1041–1043 | 3 | 7 / 9 | `?work=bwv1041&movement=allegro` | [1041–1042](docs/bwv1041-1042-sources.md) · [1043](docs/bwv1043-sources.md) |
 | Brandenburg Concertos · BWV 1046–1051 | 6 | 10 / 19 | `?work=bwv1046&movement=menuetto` | [1046–1048](docs/bwv1046-1048-sources.md) · [1049–1051](docs/bwv1049-1051-sources.md) |
 | Orchestral Suites · BWV 1066–1069 | 4 | 3 / 24 | `?work=bwv1066&movement=ouverture` | [1066–1067](docs/bwv1066-1067-sources.md) · [1068–1069](docs/bwv1068-1069-sources.md) |
-| Masses · BWV 232 excerpts | 1 | 2 / 2 (Tier 1) | `?work=bwv232&movement=credo-in-unum-deum` | [232](docs/bwv232-sources.md) · [Full sequence](docs/bwv232-sequence.md) |
+| Masses · BWV 232 excerpts | 1 | 6 / 6 (Tier 1) | `?work=bwv232&movement=credo-in-unum-deum` | [232](docs/bwv232-sources.md) · [Full sequence](docs/bwv232-sequence.md) |
 | Orgelbüchlein · BWV 639 excerpt | 1 | 1 / 1 | `?work=bwv639&movement=chorale` | [639](docs/bwv639-sources.md) |
 | The Musical Offering · BWV 1079 | 1 | 2 / 16 | `?work=bwv1079&movement=ricercar-a-6` | [1079](docs/bwv1079-sources.md) |
 | The Art of Fugue · BWV 1080 | 1 | 17 / 22 | `?work=bwv1080&movement=contrapunctus-1` | [1080](docs/bwv1080-sources.md) |
-| **Total (16 collections)** | **120** | **286 / 364** | | |
+| **Total (16 collections)** | **120** | **290 / 368** | | |
 
 In BWV 846–849 and BWV 855, choose **Fugue → All voices** to see the parts together or choose a solo. Notes brighten while they sound. The mixer groups large ensembles into collapsible sections and **Reset mixer** unmutes and centres all channels. In BWV 846–848, the dashed markers identify the opening subject and answer entrances. [Ebenezer Prout's analysis, Fugues 1–3](https://waltercosand.com/CosandScores/Composers%20L-P/Composers_P/Prout%2C%20Ebenezer/Prout-Analysis_of_Bach%27s_48_Fugues.pdf)
 
@@ -82,9 +82,18 @@ Work-only links open Grave for BWV 1003, Largo for BWV 1005 and Prelude for BWV 
 
 All three movements of **BWV 1043, Concerto for Two Violins in D minor**, are playable. Open `?work=bwv1043&movement=vivace` and use the mixer to hear the two soloists and four orchestral parts together or separately. [BWV 1043 source audit](docs/bwv1043-sources.md)
 
-**BWV 232, Mass in B minor**, has two playable movements in the source build. Open `?work=bwv232&movement=credo-in-unum-deum` for the Tier 1 chorus *Credo in unum Deum*. The tenor leads, followed by the bass, alto and two sopranos.
+**BWV 232, Mass in B minor**, has six Tier 1 choruses in the source build. All six use the CC0 score layer. Open `?work=bwv232` for *Kyrie eleison II*. The 13-part score preserves 603 lyric nodes and 284 figured-bass nodes. Enable ornaments to hear oboe d’amore 2 and violin 2 trill together in m. 12.
 
-Both `?work=bwv232` and `?work=bwv232&movement=kyrie-eleison-ii` open the 13-part Tier 1 chorus *Kyrie eleison II*. Enable ornaments to hear oboe d’amore 2 and violin 2 trill together in m. 12. The score preserves 603 lyric nodes and 284 figured-bass nodes. Both choruses use the CC0 score layer. [Source audit](docs/bwv232-sources.md) · [Listening order for all four parts](docs/bwv232-sequence.md)
+| Section | Player link | Listening cue |
+| --- | --- | --- |
+| 03 · Kyrie eleison II | `?work=bwv232&movement=kyrie-eleison-ii` | The bassoon and vocal bass fall silent in mm. 15–24. |
+| 06 · Gratias agimus tibi | `?work=bwv232&movement=gratias-agimus-tibi` | Bassoon, bass and continuo enter together. Trumpet I joins in m. 15. |
+| 10 · Credo in unum Deum | `?work=bwv232&movement=credo-in-unum-deum` | The tenor leads, followed by the bass, alto and two sopranos. |
+| 13 · Et incarnatus est | `?work=bwv232&movement=et-incarnatus-est` | The two violins play F♯5 together at the start of m. 31. |
+| 14 · Crucifixus | `?work=bwv232&movement=crucifixus` | Listen for C5 in the first traverso in m. 21. |
+| 17 · Confiteor – Et expecto | `?work=bwv232&movement=confiteor-et-expecto` | The Adagio in m. 121 leads into Vivace e Allegro in m. 147 without a track change. |
+
+[Source audit](docs/bwv232-sources.md) · [Listening order for all four parts](docs/bwv232-sequence.md)
 
 Open **BWV 639, Ich ruf zu dir, Herr Jesu Christ** at `?work=bwv639&movement=chorale` to hear its two manuals and pedal. Each has an independent solo, mute and pan control. The Tier 1 score includes a first and second ending. [BWV 639 source audit](docs/bwv639-sources.md)
 

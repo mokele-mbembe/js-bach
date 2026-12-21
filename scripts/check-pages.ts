@@ -378,7 +378,34 @@ async function checkPages(url: URL, local: boolean) {
     await ornaments.selectOption("on");
     assert.equal(await page.locator("#ornament-count").innerText(), "+46 notes");
     await ornaments.selectOption("off");
-    checkCorpus(["catalog.js", "works/bwv232/credo-in-unum-deum.js", "works/bwv232/kyrie-eleison-ii.js"]);
+    const choruses = [
+      ["gratias-agimus-tibi", "Gratias agimus tibi", 50, 16],
+      ["et-incarnatus-est", "Et incarnatus est", 47, 8],
+      ["crucifixus", "Crucifixus", 71, 10],
+      ["confiteor-et-expecto", "Confiteor – Et expecto", 54, 17],
+    ] as const;
+    assert.equal(await page.locator("#movement-choices input").count(), 6);
+    for (const [id, title, pitch, parts] of choruses) {
+      await page.locator(`#movement-choices label:has(input[value="${id}"])`).click();
+      await page.getByText("Ready", { exact: true }).waitFor();
+      assert.equal(await play(page, title), pitch);
+      await stop(page);
+      assert.match(await page.locator("#movement-review").innerText(), /Tier 1 · Reference MIDI/);
+      assert.equal(await page.locator('#voice-choices input[type="radio"]').count(), parts + 1);
+    }
+    // The Adagio and the Vivace share one timeline, including the overlapping text in m. 146.
+    const adagio = 120 * 4 * 60 / 196;
+    const vivace = adagio + 26 * 4 * 60 / 78;
+    assert.ok(Math.abs(Number(await seek.getAttribute("max")) - (vivace + 105 * 4 * 60 / 230)) < 1e-7);
+    for (const [start, pitches] of [[adagio, [70, 67, 58, 52, 49, 49]], [vivace, [69, 69, 38]]] as const) {
+      await seek.fill(String(start + 0.001));
+      await play(page, "Confiteor – Et expecto");
+      await page.waitForFunction(count => window.jsBachPagesPitches.length >= count, pitches.length);
+      assert.deepEqual(await page.evaluate(count => window.jsBachPagesPitches.slice(0, count), pitches.length), pitches);
+      await stop(page);
+    }
+    checkCorpus(["catalog.js", "works/bwv232/credo-in-unum-deum.js", "works/bwv232/kyrie-eleison-ii.js",
+      ...choruses.map(([id]) => `works/bwv232/${id}.js`)]);
     assert.deepEqual(externalRequests, [], "BWV 232 must work offline");
 
     const addedNotes = /^\+[1-9]\d* notes$/;

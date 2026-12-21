@@ -1,6 +1,15 @@
 # Mass in B minor · BWV 232 · Listening order
 
-The [sequence](../corpus/bwv232/sequence.json) maps **24 distinct scores to 25 listening positions** across four parts. Each row reserves one stable `movementId`. Only entries in the [playback manifest](../corpus/bwv232/sources.json) appear in the player. Both admitted sections meet Tier 1. Open section 03 with `?work=bwv232` or `?work=bwv232&movement=kyrie-eleison-ii`, and section 10 with `?work=bwv232&movement=credo-in-unum-deum`.
+The [sequence](../corpus/bwv232/sequence.json) maps **24 distinct scores to 25 listening positions** across four parts. Each row reserves one stable `movementId`. Only entries in the [playback manifest](../corpus/bwv232/sources.json) appear in the player. Six sections meet Tier 1. The remaining 19 listening positions are outside the current catalogue. Open `?work=bwv232` for section 03 or use a direct link below.
+
+| Part | Section | Chorus | Player link |
+| --- | --- | --- | --- |
+| I | 03 | Kyrie eleison II | `?work=bwv232&movement=kyrie-eleison-ii` |
+| I | 06 | Gratias agimus tibi | `?work=bwv232&movement=gratias-agimus-tibi` |
+| II | 10 | Credo in unum Deum | `?work=bwv232&movement=credo-in-unum-deum` |
+| II | 13 | Et incarnatus est | `?work=bwv232&movement=et-incarnatus-est` |
+| II | 14 | Crucifixus | `?work=bwv232&movement=crucifixus` |
+| II | 17 | Confiteor – Et expecto | `?work=bwv232&movement=confiteor-et-expecto` |
 
 The [pinned OpenScore Orchestra release](https://github.com/MarkGotham/Hauptstimme/tree/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/B_Minor_Mass%2C_BWV.232) supplies the file numbers. In the sequence, `source` is the literal suffix of `Bach_BWV.232_<source>`. It matches `section` except for 19 and 21. Both use `19,21`. The [audit](../corpus/bwv232/audit.json) identifies the input bytes. The 24 projects and their 48 Studio exports matched the December 14 intake hashes.
 
