@@ -188,7 +188,7 @@ test("packaged verification accepts new Tier 2 and Tier 3 evidence while preserv
   assert.throws(() => assertPackagedVerification(playable.id, { ...tier3, pending: [] }, tier3), /source manifest/);
   assert.throws(() => assertPackagedVerification("bwv846-prelude", tier2, tier2), /frozen verification tier/);
   assert.throws(() => assertPackagedVerification("bwv232-kyrie-eleison-ii", tier2, tier2), /frozen verification tier/);
-  assertPackagedVerification("bwv232-kyrie-eleison-ii", tier3, tier3);
+  assert.throws(() => assertPackagedVerification("bwv232-kyrie-eleison-ii", tier3, tier3), /frozen verification tier/);
 });
 
 test("all 96 WTC movements retain Tier 1 evidence and both Book II errata stay linked", () => {

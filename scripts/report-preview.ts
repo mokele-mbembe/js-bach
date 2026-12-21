@@ -267,10 +267,12 @@ async function checkOrchestralDemo(page: Page, address: string, requests: Reques
   if (verification?.tier === 3) {
     await page.locator("#movement-choices").getByText(`${title} · Tier 3 preview`, { exact: true }).waitFor();
     await page.locator("#catalogue").filter({ hasText: "Tier 3 preview" }).waitFor();
-    const credits = page.locator("#credits");
     for (const { description } of verification.pending) {
       await page.locator("#movement-review").filter({ hasText: description }).waitFor();
     }
+  }
+  if (verification?.tier === 3 || workId === "bwv232") {
+    const credits = page.locator("#credits");
     if (provenance.licenseNotes) {
       await credits.filter({ hasText: provenance.licenseNotes }).waitFor();
     }
@@ -613,7 +615,7 @@ try {
       "Rapid switches between unavailable movements shared the pending request for the same work, canceled it when leaving the work, and reused cached evidence. A failed metadata request kept playback disabled and retried without fetching a score.", "",
       "The installed CLI opened all three BWV 1043 movements and mixed six independent part buses offline. The packaged browser API isolated each part in solo and checked every full-movement note callback against the published timeline.", "",
       "The installed CLI mixed eleven parts in each BWV 1048 outer movement, ten in the Adagio and nine in each playable BWV 1049 movement. The packaged browser API checked the first sounding pitch of every solo part, including the violone and harpsichord an octave apart.", "",
-      "The installed CLI opened both BWV 232 deep links offline, marked only Kyrie eleison II as Tier 3 and exercised the thirteen Kyrie and eight Credo parts. The browser API isolated every solo and confirmed both oboes d’amore sounded three semitones below their first written pitches.", "",
+      "The installed CLI opened both verified BWV 232 deep links offline and exercised the thirteen Kyrie and eight Credo parts. The browser API isolated every solo and confirmed both oboes d’amore sounded three semitones below their first written pitches.", "",
       "The installed CLI opened the BWV 639 deep link offline. Chromium independently muted, panned and soloed both manual voices and the pedal voice, and checked the staff, part and score-voice IDs on scheduled notes.", "",
       "Offline Chromium rendering confirmed that centered pan and the no-panner fallback match the direct output level, and that hard pan isolates the intended channel at constant stereo power.", "",
       "Chromium checked that tempo changes scale the audio clock while seeking, note callbacks, and the Canvas playhead retain their movement positions. The transposed oscillator and highlighted pitch were checked for BWV 848's cross-voice tie.", "",

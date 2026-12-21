@@ -1,6 +1,6 @@
 # Corpus expansion plan · 2026-12-21
 
-**Batch 8 adds [Credo in unum Deum](bwv232-sources.md) at Tier 1.** The [Mass in B minor](#batch-8--mass-in-b-minor-bwv-232) now has two playable movements. The source build has 16 collections, 120 works, 110 works with playback and **286 of 364 movements playable**. Of these, 285 meet Tier 1. Kyrie II remains the Tier 3 preview and the next verification task.
+**Both admitted choruses of the [Mass in B minor](#batch-8--mass-in-b-minor-bwv-232) now meet Tier 1.** The source build has 16 collections, 120 works, 110 works with playback and **286 of 364 movements playable**. All 286 playable movements meet Tier 1. The next comparisons cover sections 13, 14, 06 and 17.
 
 ## Release baseline and counting
 
@@ -23,8 +23,9 @@ The release had **83 pending movements**. Batches 5 and 6 resolved five of the 2
 | 7E · BWV 828 verified, partita complete | 16 / 119 | 278 / 356 | 277 | 78 |
 | 7F · BWV 830 verified, collection complete | 16 / 120 | 285 / 363 | 284 | 78 |
 | 8 · BWV 232 mapped, Credo verified | 16 / 120 | 286 / 364 | 285 | 78 |
+| 8 · BWV 232 Kyrie II verified | 16 / 120 | 286 / 364 | 286 | 78 |
 
-Batch 4 added six works and six playable movements in one new collection. Batch 7 added six partitas with 40 playable movements in another. Each verified movement within an existing gap reduces the backlog by one. The totals include Kyrie II and Credo in unum Deum from the Mass. The other 23 listening positions are outside the listed catalogue. Upgrading Kyrie II would change the tier count only.
+Batch 4 added six works and six playable movements in one new collection. Batch 7 added six partitas with 40 playable movements in another. Each verified movement within an existing gap reduces the backlog by one. The totals include Kyrie II and Credo in unum Deum from the Mass. The other 23 listening positions are outside the listed catalogue. Kyrie II was already playable, so its promotion changed only the Tier 1 count.
 
 ## Batch 4 · Six Little Preludes, BWV 933–938
 
@@ -101,18 +102,19 @@ All six original Studio 4.7.7 exports had zero orphan releases and at least one 
 
 **10 · Credo in unum Deum, Tier 1.** Removing 21 labels left 484 lyric nodes. The [source review](bwv232-sources.md) restored an alto A4 tied through the following quarter on *u* in m. 20, corrected soprano I to E♯5 and later F♯5 in m. 31, and moved the tenor’s second *do* to D4 in m. 43. The revised score has 485 lyric nodes. All 1,186 note intervals were checked across eight tracks and 45 measures. Open `?work=bwv232&movement=credo-in-unum-deum`.
 
-**03 · Kyrie eleison II, Tier 3.** The preview now uses the CC0 score alone. Removing 48 labels preserved all 603 lyric nodes, 284 figured-bass nodes and the existing Schema v1 binary. Both `?work=bwv232` and `?work=bwv232&movement=kyrie-eleison-ii` still select this movement.
+**03 · Kyrie eleison II, Tier 1.** The [revised score](../corpus/bwv232/kyrie-ii.mxl) removes four hidden, muted C♯4 placeholders. Bassoon and vocal bass rest throughout mm. 15 and 20. In m. 12 the second oboe d’amore and second violin each play a 24-note trill, adding 46 attacks to the 3,051 principals. In m. 56 both parts double the alto on sounding F♯4. The [interval tests](../test/bwv232-kyrie-intervals.test.ts) check all 3,097 ornamented intervals across 13 tracks and 59 bars.
+
+The [source review](bwv232-sources.md) corrected three syllable spellings and five syllabic tags while retaining all 603 lyric nodes and 284 figured-bass nodes. The [score-only control](../corpus/bwv232/Bach_BWV.232_03.mxl) preserves the original Schema v1 fixture after removal of 48 theme labels. Both `?work=bwv232` and `?work=bwv232&movement=kyrie-eleison-ii` still select Kyrie II.
 
 ### Next verification tasks
 
-1. **Review Kyrie II.** Resolve four muted C♯4s in P5 and P12 at mm. 15 and 20 plus 46 ornamental attacks. Check the independent print and update the [preview tests](../test/bwv232.test.ts) with any change in tier.
-2. **Compare 13, 14, 06 and 17.** Principal attacks match. Explain 114, 216, 204 and 819 shortened releases respectively. Keep the Adagio and Vivace together in 17.
-3. **Check the scoring of 11, Patrem omnipotentem.** The ten-part export omits three trumpets and timpani that play in the [BGA print](bwv232-sequence.md#ii--symbolum-nicenum). Establish a source for these lines before admission.
-4. **Resolve import and release blockers.** Of 24 exports, 23 have clean MIDI pairing and 21 import as supplied. Section 04 has 12 zero-length pairs. Check the missing figure in 01 (P14 m. 14), the duration between figure changes in 02 (P4 m. 22) and the unsupported playback direction in 07a (P7 m. 1). Use the [alternate scan for 09b](bwv232-sequence.md#i--missa) when reviewing mm. 60–64.
+1. **Compare 13, 14, 06 and 17.** Principal attacks match. Explain 114, 216, 204 and 819 shortened releases respectively. Keep the Adagio and Vivace together in 17.
+2. **Check the scoring of 11, Patrem omnipotentem.** The ten-part export omits three trumpets and timpani that play in the [BGA print](bwv232-sequence.md#ii--symbolum-nicenum). Establish a source for these lines before admission.
+3. **Resolve import and release blockers.** Of 24 exports, 23 have clean MIDI pairing and 21 import as supplied. Section 04 has 12 zero-length pairs. Check the missing figure in 01 (P14 m. 14), the duration between figure changes in 02 (P4 m. 22) and the unsupported playback direction in 07a (P7 m. 1). Use the [alternate scan for 09b](bwv232-sequence.md#i--missa) when reviewing mm. 60–64.
 
 ## Remaining backlog
 
-After the Batch 8 pilot, 78 listed movements remain pending. The first four groups account for the 23 with December candidates.
+After the Kyrie II review, 78 listed movements remain pending. The first four groups account for the 23 with December candidates.
 
 - **[BWV 988](bwv988-sources.md) · 5 movements.** Start with #48072 for Variation 2. After supplying a diagnostic name for the empty instrument and isolating the movements, the two endings unfold. Variation 2 has 800 principals and eight additional attacks, Variation 4 has 505 and four. Investigate eight and two zero-length notes respectively. In Variation 4 the last first ending (source m. 33, +600 ticks) gives C♮4 against the printed C♯4. Keep it behind Variation 2. Variation 6 lacks two attacks at relative ticks 12240 and 35280. Variation 16 skips the first reprise and has an unclosed ending. Variation 25 fails the tie check in m. 2. Keep #15911 as an Aria comparison only.
 - **[BWV 1012](bwv1012-sources.md) · 4 movements.** Check the Sarabande's four disputed pitches in mm. 11, 24 and 29. The MIDI returns to Gavotte II where the score calls for I. Allemande m. 8 and Gigue m. 54 retain A3 failures.

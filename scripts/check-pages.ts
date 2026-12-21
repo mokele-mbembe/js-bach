@@ -373,7 +373,11 @@ async function checkPages(url: URL, local: boolean) {
     await page.getByText("Ready", { exact: true }).waitFor();
     assert.equal(await play(page, "Kyrie eleison II"), 54);
     await stop(page);
-    assert.match(await page.locator("#catalogue").innerText(), /Tier 3 preview/);
+    assert.doesNotMatch(await page.locator("#catalogue").innerText(), /Tier 3/);
+    assert.equal(await page.locator('#voice-choices input[type="radio"]').count(), 14);
+    await ornaments.selectOption("on");
+    assert.equal(await page.locator("#ornament-count").innerText(), "+46 notes");
+    await ornaments.selectOption("off");
     checkCorpus(["catalog.js", "works/bwv232/credo-in-unum-deum.js", "works/bwv232/kyrie-eleison-ii.js"]);
     assert.deepEqual(externalRequests, [], "BWV 232 must work offline");
 

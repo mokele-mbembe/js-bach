@@ -743,9 +743,11 @@ function checkInstalledApi(directory: string) {
     const kyrieVoices = await root.getVoices(kyrie);
     assert.equal(kyrieVoices.length, 13);
     assert.deepEqual(await legacy.getVoices("bwv232"), kyrieVoices);
-    assert.equal(kyrie.metadata.verification.tier, 3);
-    assert.ok(kyrie.metadata.verification.pending.length > 0);
-    assert.equal(kyrie.metadata.referenceMidi, undefined);
+    assert.equal(kyrie.metadata.verification.tier, 1);
+    assert.equal(kyrie.metadata.verification.differences.realizedOrnamentAttacks, 46);
+    assert.equal(kyrie.metadata.referenceMidi.sha256, kyrie.metadata.verification.reference.sha256);
+    assert.equal((await root.getPerformance(kyrie)).notes.length, 3051);
+    assert.equal((await root.getPerformance(kyrie, { ornaments: true })).notes.length, 3097);
     const { default: credo } = await import(${JSON.stringify(credoTarget)});
     assert.equal(credo.metadata.verification.tier, 1);
     assert.equal(credo.metadata.score.license, "CC0 1.0");

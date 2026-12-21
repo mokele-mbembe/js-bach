@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { importMxl } from "../src/import-mxl.js";
 import { gunzipSync } from "node:zlib";
 import { canonicalJson, readPerformanceHashes, sha256 } from "../scripts/corpus-baseline.js";
 import { movements, performanceForMovement, readMovementScore } from "../scripts/corpus.js";
@@ -10,12 +12,18 @@ import { schemaV1PayloadHashes, schemaV1RepresentativePayloads } from "./schema-
 const locked = new Map(movements.map((movement) => [movement.id, movement]));
 const performanceHashes = readPerformanceHashes();
 
-test("the 105 existing movements keep their frozen v1 binary payload hashes", () => {
+// The original Kyrie preview and its v1 bytes remain a compatibility fixture.
+// The revised edition has a separate digest and per-track tests.
+const kyrie = "bwv232-kyrie-eleison-ii";
+const originalKyrie = importMxl(readFileSync(new URL("../../corpus/bwv232/Bach_BWV.232_03.mxl", import.meta.url)));
+const originalKyriePerformance = "3a5504f776391a282801ccdc5bce6a00722c3fadca803022b0161ef47ebeb30b";
+
+test("the 105 original editions keep their frozen v1 binary payload hashes", () => {
   assert.equal(Object.keys(schemaV1PayloadHashes).length, 105);
   for (const [id, hash] of Object.entries(schemaV1PayloadHashes)) {
     const movement = locked.get(id);
     assert.ok(movement, `Missing frozen movement ${id}`);
-    assert.equal(sha256(encodeScoreIR(readMovementScore(movement))), hash, id);
+    assert.equal(sha256(encodeScoreIR(id === kyrie ? originalKyrie : readMovementScore(movement))), hash, id);
   }
 });
 
@@ -26,9 +34,10 @@ for (const id of Object.keys(schemaV1RepresentativePayloads) as (keyof typeof sc
     const movement = locked.get(id);
     assert.ok(movement);
     const written = decodeScoreIR(binary);
-    assert.deepEqual(written, readMovementScore(movement));
+    assert.deepEqual(written, id === kyrie ? originalKyrie : readMovementScore(movement));
     assert.ok(Buffer.from(encodeScoreIR(written)).equals(binary), `${id} differs from its original v1 bytes`);
-    assert.equal(sha256(canonicalJson(performanceForMovement(written, movement))), performanceHashes[id]);
+    assert.equal(sha256(canonicalJson(performanceForMovement(written, movement))),
+      id === kyrie ? originalKyriePerformance : performanceHashes[id]);
   });
 }
 

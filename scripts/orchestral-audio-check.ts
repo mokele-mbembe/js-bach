@@ -66,14 +66,14 @@ export const kyrie: OrchestralScore = {
     // The original MusicXML's first pitched notes in P3 m.11 and P4 m.9 are E5 and A4.
     { id: "P3", name: "Oboe d’amore 1", notes: 212, firstPitch: { written: 76, transpose: -3 } },
     { id: "P4", name: "Oboe d’amore 2", notes: 225, firstPitch: { written: 69, transpose: -3 } },
-    { id: "P5", name: "Bassoon", notes: 221 },
+    { id: "P5", name: "Bassoon", notes: 219 },
     { id: "P6", name: "Violin 1", notes: 212 },
     { id: "P7", name: "Violin 2", notes: 225 },
     { id: "P8", name: "Viola", notes: 275 },
     { id: "P9", name: "Soprano", notes: 213 },
     { id: "P10", name: "Alto", notes: 228 },
     { id: "P11", name: "Tenor", notes: 279 },
-    { id: "P12", name: "Bass", notes: 220 },
+    { id: "P12", name: "Bass", notes: 218 },
     { id: "P13", name: "Continuo", notes: 321 },
   ],
 };

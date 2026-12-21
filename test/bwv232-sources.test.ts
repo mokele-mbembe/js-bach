@@ -57,11 +57,13 @@ test("BWV 232 maps four parts to 25 listening positions without duplicating the 
 test("BWV 232 distributes the score alone and retains sung text, tempo and continuo notation", () => {
   for (const [code, project, score, count] of [
     ["03", "kyrie-ii", "Bach_BWV.232_03", 603],
+    ["03", "kyrie-revised", "kyrie-revised", 603],
+    ["03", "kyrie-revised", "kyrie-ii", 603],
     ["10", "credo-studio", "credo-studio", 484],
     ["10", "credo", "credo", 485],
   ] as const) {
     const mscz = read(project + ".mscz"), mxl = read(score + ".mxl");
-    if (project !== "credo") {
+    if (project === "kyrie-ii" || project === "credo-studio") {
       assert.equal(sha256(mscz), audit[code].clean.mscz);
       assert.equal(sha256(mxl), audit[code].clean.mxl);
     }
@@ -86,14 +88,18 @@ test("BWV 232 distributes the score alone and retains sung text, tempo and conti
     assert.deepEqual(Array.from(xml.getElementsByTagName("words"), w => w.textContent),
       [code === "03" ? "Alla breve [" : "[", "]"]);
   }
+  assert.equal(sha256(read("kyrie-studio.mid")), audit["03"].original.mid);
   assert.equal(sha256(read("credo-studio.mid")), audit["10"].original.mid);
 });
 
-test("the score-only Credo control reproduces the corrected Studio project", () => {
-  const output = mkdtempSync(join(tmpdir(), "js-bach-credo-"));
+test("the score-only Mass controls reproduce both corrected projects and the measured Kyrie score", () => {
+  const output = mkdtempSync(join(tmpdir(), "js-bach-mass-"));
   try {
     execFileSync(process.execPath, [join(directory, "prepare-credo.mjs"), output]);
-    assert.deepEqual(readFileSync(join(output, "credo.mscz")), read("credo.mscz"));
+    execFileSync(process.execPath, [join(directory, "prepare-kyrie.mjs"), output]);
+    for (const file of ["credo.mscz", "kyrie-revised.mscz", "kyrie-ii.mxl"]) {
+      assert.deepEqual(readFileSync(join(output, file)), read(file), file);
+    }
   } finally {
     rmSync(output, { recursive: true, force: true });
   }

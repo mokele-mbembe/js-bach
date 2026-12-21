@@ -36,9 +36,9 @@
       "key": "F-sharp minor",
       "availability": "playable",
       "score": {
-        "file": "Bach_BWV.232_03.mxl",
-        "sha256": "cb25ab25e8e503d0b9d82fe4ba7e041a6a201acff9be61ca2a3f09609d4bda1d",
-        "edition": "OpenScore Orchestra, BWV 232, 03 · score only",
+        "file": "kyrie-ii.mxl",
+        "sha256": "a649707bafcd44afddcafe06a1a9729d04ee3e059c64701e901f302ecffd1b71",
+        "edition": "OpenScore Orchestra, BWV 232, 03 · revised against BGA VI and Eulenburg 959",
         "source": "https://github.com/MarkGotham/Hauptstimme/blob/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/B_Minor_Mass%2C_BWV.232/03/Bach_BWV.232_03.mscz",
         "attribution": "OpenScore Orchestra / MuseScore",
         "license": "CC0 1.0",
@@ -46,38 +46,335 @@
         "upstream": "https://musescore.com/score/5073154",
         "revision": "9309b15c44b8e1e8c5ebce5b88173a16f72dd243",
         "licenseNotes": "The upstream notice assigns CC0 1.0 to the score. The independent analysis bears an unversioned CC BY-SA notice. Only the score is included. Sung text and musical directions are retained.",
-        "editionNotes": "Kyrie II retains the 59 bars and 13 parts of the original preview. The written lyrics, figures and compact score are unchanged.",
+        "editionNotes": "BGA VI pp. 41–46 confirm ten measures of rests in P5 and P12, the two trill signs on the shared oboe and violin line in m. 12, the F sharp in m. 56 and the sung text. The measured trills each start on the principal.",
         "conversion": {
           "inputFormat": "musescore",
           "tool": {
             "name": "MuseScore Studio and Node.js",
-            "version": "4.7.7 (b750c43) / 22.23.5"
+            "version": "4.7.8 (f40e076) / 22.23.5"
           },
           "sources": [
             {
               "file": "kyrie-ii.mscz",
               "sha256": "979d9700dcb6a1aefa3699b5d40311349a1ccd7e9ddac0113ea867e09e2b711a",
               "url": "https://github.com/MarkGotham/Hauptstimme/blob/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/B_Minor_Mass%2C_BWV.232/03/Bach_BWV.232_03.mscz"
+            },
+            {
+              "file": "Bach_BWV.232_03.mxl",
+              "sha256": "cb25ab25e8e503d0b9d82fe4ba7e041a6a201acff9be61ca2a3f09609d4bda1d",
+              "url": "https://github.com/MarkGotham/Hauptstimme/blob/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/B_Minor_Mass%2C_BWV.232/03/Bach_BWV.232_03.mscz"
+            },
+            {
+              "file": "kyrie-studio.mid",
+              "sha256": "0e88a3ae7519c9ee5e7a649d6b22d9f72d792b9135963566376ba496cd5d8eac",
+              "url": "https://github.com/MarkGotham/Hauptstimme/blob/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/B_Minor_Mass%2C_BWV.232/03/Bach_BWV.232_03.mscz"
+            },
+            {
+              "file": "kyrie-revised.mscz",
+              "sha256": "f949e5982ddec9810700948eda8d9df66ef168e03fe91b1651629eecaa25dcc9",
+              "url": "https://github.com/MarkGotham/Hauptstimme/blob/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/B_Minor_Mass%2C_BWV.232/03/Bach_BWV.232_03.mscz"
+            },
+            {
+              "file": "kyrie-revised.mxl",
+              "sha256": "a534cb6a394c0a6f1c0f88d51d7fe316acd840270aed2d723bfb04dfbc089036",
+              "url": "https://github.com/MarkGotham/Hauptstimme/blob/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/B_Minor_Mass%2C_BWV.232/03/Bach_BWV.232_03.mscz"
             }
           ],
           "recipe": {
-            "file": "strip-annotations.mjs",
-            "sha256": "edfb878dcc5321a0eb2bb2532a434c6c9bf9194a8b7c2abd03ebf66f6a1e16dc"
+            "file": "prepare-kyrie.mjs",
+            "sha256": "028e948d846f52b3d513239045f64e41a2985c1bb0f4abd474d5b878fd7ef4c6"
           },
           "steps": [
-            "Use external section 03 and its Studio 4.7.7 exports as locked in audit.json. Remove the 48 indexed labels and the annotated preview image.",
-            "Use the resulting 03.mxl as Bach_BWV.232_03.mxl and 03.mscz as kyrie-ii.mscz. Verify 603 lyrics, 284 figured-bass nodes and the existing Schema v1 digest."
+            "Run strip-annotations.mjs for external section 03. Keep the clean project as kyrie-ii.mscz, the original MXL as Bach_BWV.232_03.mxl and the byte-identical MIDI as kyrie-studio.mid.",
+            "Run prepare-kyrie.mjs to reproduce kyrie-revised.mscz. It removes four hidden notes under whole-bar rests, corrects the m. 56 doubling and restores three syllable spellings and five word positions.",
+            "Export the revised project in Studio 4.7.8 as kyrie-revised.mxl and kyrie-ii.mid. The recipe annotates both m. 12 trill signs in the archived export with their measured 24 attacks, producing kyrie-ii.mxl."
           ]
         }
       },
       "verification": {
-        "tier": 3,
-        "pending": [
+        "tier": 1
+      },
+      "referenceMidi": {
+        "file": "kyrie-ii.mid",
+        "sha256": "c9ad878e203641c29bfbae16859bbf1e90e70a3514841e502dc957c9c4aa0aae",
+        "edition": "OpenScore Orchestra, BWV 232, 03 · revised against BGA VI and Eulenburg 959",
+        "source": "https://github.com/MarkGotham/Hauptstimme/blob/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/data/Bach%2C_Johann_Sebastian/B_Minor_Mass%2C_BWV.232/03/Bach_BWV.232_03.mscz",
+        "attribution": "OpenScore Orchestra / MuseScore",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "typesetter": "OpenScore Orchestra",
+        "engraving": "Native export of the revised score with 13 tracks. Each m. 12 trill adds 23 attacks. The two traversos use Studio’s shorter releases outside slur starts.",
+        "partTracks": [
           {
-            "kind": "score-review",
-            "description": "Complete a human measure-by-measure audit against the 1856 Bach-Gesellschaft print, or obtain a same-edition reference MIDI and complete attack and multiplicity verification."
+            "partId": "P1",
+            "track": 0,
+            "attacks": 212
+          },
+          {
+            "partId": "P2",
+            "track": 1,
+            "attacks": 212
+          },
+          {
+            "partId": "P3",
+            "track": 2,
+            "attacks": 212
+          },
+          {
+            "partId": "P4",
+            "track": 3,
+            "attacks": 225,
+            "ornaments": [
+              {
+                "anchorTick": 44160,
+                "anchorPitch": 60,
+                "attacks": [
+                  {
+                    "tick": 44219,
+                    "midiPitch": 61
+                  },
+                  {
+                    "tick": 44279,
+                    "midiPitch": 60
+                  },
+                  {
+                    "tick": 44340,
+                    "midiPitch": 61
+                  },
+                  {
+                    "tick": 44399,
+                    "midiPitch": 60
+                  },
+                  {
+                    "tick": 44459,
+                    "midiPitch": 61
+                  },
+                  {
+                    "tick": 44520,
+                    "midiPitch": 60
+                  },
+                  {
+                    "tick": 44579,
+                    "midiPitch": 61
+                  },
+                  {
+                    "tick": 44639,
+                    "midiPitch": 60
+                  },
+                  {
+                    "tick": 44700,
+                    "midiPitch": 61
+                  },
+                  {
+                    "tick": 44759,
+                    "midiPitch": 60
+                  },
+                  {
+                    "tick": 44819,
+                    "midiPitch": 61
+                  },
+                  {
+                    "tick": 44880,
+                    "midiPitch": 60
+                  },
+                  {
+                    "tick": 44939,
+                    "midiPitch": 61
+                  },
+                  {
+                    "tick": 44999,
+                    "midiPitch": 60
+                  },
+                  {
+                    "tick": 45060,
+                    "midiPitch": 61
+                  },
+                  {
+                    "tick": 45119,
+                    "midiPitch": 60
+                  },
+                  {
+                    "tick": 45179,
+                    "midiPitch": 61
+                  },
+                  {
+                    "tick": 45240,
+                    "midiPitch": 60
+                  },
+                  {
+                    "tick": 45299,
+                    "midiPitch": 61
+                  },
+                  {
+                    "tick": 45359,
+                    "midiPitch": 60
+                  },
+                  {
+                    "tick": 45420,
+                    "midiPitch": 61
+                  },
+                  {
+                    "tick": 45479,
+                    "midiPitch": 60
+                  },
+                  {
+                    "tick": 45539,
+                    "midiPitch": 61
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "partId": "P5",
+            "track": 4,
+            "attacks": 219
+          },
+          {
+            "partId": "P6",
+            "track": 5,
+            "attacks": 212
+          },
+          {
+            "partId": "P7",
+            "track": 6,
+            "attacks": 225,
+            "ornaments": [
+              {
+                "anchorTick": 44160,
+                "anchorPitch": 60,
+                "attacks": [
+                  {
+                    "tick": 44219,
+                    "midiPitch": 61
+                  },
+                  {
+                    "tick": 44279,
+                    "midiPitch": 60
+                  },
+                  {
+                    "tick": 44340,
+                    "midiPitch": 61
+                  },
+                  {
+                    "tick": 44399,
+                    "midiPitch": 60
+                  },
+                  {
+                    "tick": 44459,
+                    "midiPitch": 61
+                  },
+                  {
+                    "tick": 44520,
+                    "midiPitch": 60
+                  },
+                  {
+                    "tick": 44579,
+                    "midiPitch": 61
+                  },
+                  {
+                    "tick": 44639,
+                    "midiPitch": 60
+                  },
+                  {
+                    "tick": 44700,
+                    "midiPitch": 61
+                  },
+                  {
+                    "tick": 44759,
+                    "midiPitch": 60
+                  },
+                  {
+                    "tick": 44819,
+                    "midiPitch": 61
+                  },
+                  {
+                    "tick": 44880,
+                    "midiPitch": 60
+                  },
+                  {
+                    "tick": 44939,
+                    "midiPitch": 61
+                  },
+                  {
+                    "tick": 44999,
+                    "midiPitch": 60
+                  },
+                  {
+                    "tick": 45060,
+                    "midiPitch": 61
+                  },
+                  {
+                    "tick": 45119,
+                    "midiPitch": 60
+                  },
+                  {
+                    "tick": 45179,
+                    "midiPitch": 61
+                  },
+                  {
+                    "tick": 45240,
+                    "midiPitch": 60
+                  },
+                  {
+                    "tick": 45299,
+                    "midiPitch": 61
+                  },
+                  {
+                    "tick": 45359,
+                    "midiPitch": 60
+                  },
+                  {
+                    "tick": 45420,
+                    "midiPitch": 61
+                  },
+                  {
+                    "tick": 45479,
+                    "midiPitch": 60
+                  },
+                  {
+                    "tick": 45539,
+                    "midiPitch": 61
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "partId": "P8",
+            "track": 7,
+            "attacks": 275
+          },
+          {
+            "partId": "P9",
+            "track": 8,
+            "attacks": 213
+          },
+          {
+            "partId": "P10",
+            "track": 9,
+            "attacks": 228
+          },
+          {
+            "partId": "P11",
+            "track": 10,
+            "attacks": 279
+          },
+          {
+            "partId": "P12",
+            "track": 11,
+            "attacks": 218
+          },
+          {
+            "partId": "P13",
+            "track": 12,
+            "attacks": 321
           }
         ]
+      },
+      "expected": {
+        "measures": 59,
+        "attacks": 1081
       }
     },
     {
