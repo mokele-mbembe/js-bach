@@ -1,0 +1,100 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { strFromU8, unzipSync } from "fflate";
+import { DOMParser, onErrorStopParsing } from "@xmldom/xmldom";
+import { sha256 } from "../scripts/corpus-baseline.js";
+import { works } from "../scripts/corpus.js";
+
+const directory = fileURLToPath(new URL("../../corpus/bwv232/", import.meta.url));
+const read = (name: string) => readFileSync(join(directory, name));
+const sequence: { part: string; section: string; source: string; movementId: string; title: string }[] =
+  JSON.parse(read("sequence.json").toString());
+const audit: Record<string, {
+  original: { mscz: string; mxl: string; mid: string };
+  annotations: string; anchors: string; removed: number;
+  clean: { mscz: string; mxl: string; lyrics: number; figures: number };
+}> = JSON.parse(read("audit.json").toString());
+
+test("BWV 232 maps four parts to 25 listening positions without duplicating the Osanna source", () => {
+  const parts = {
+    I: "01 02 03 04 05 06 07a 07b 08 09a 09b",
+    II: "10 11 12 13 14 15 16 17",
+    III: "18",
+    IV: "19 20 21 22 23",
+  };
+  assert.deepEqual(sequence.map(row => [row.part, row.section]),
+    Object.entries(parts).flatMap(([part, sections]) => sections.split(" ").map(section => [part, section])));
+  assert.equal(new Set(sequence.map(row => row.movementId)).size, 25);
+  assert.equal(Object.keys(audit).length, 24);
+  for (const row of sequence) {
+    assert.match(row.movementId, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+    assert.equal(row.source, ["19", "21"].includes(row.section) ? "19,21" : row.section);
+    assert.ok(Object.hasOwn(audit, row.source));
+  }
+  const work = works.find(w => w.workId === "bwv232");
+  assert.ok(work);
+  assert.deepEqual(work.movements.map(m => [m.movementId, m.title]),
+    sequence.filter(s => ["03", "10"].includes(s.section)).map(s => [s.movementId, s.title]));
+  let removed = 0, lyrics = 0, figures = 0;
+  for (const entry of Object.values(audit)) {
+    for (const digest of [...Object.values(entry.original), entry.anchors, entry.annotations, entry.clean.mscz, entry.clean.mxl]) {
+      assert.match(digest, /^[0-9a-f]{64}$/);
+    }
+    assert.notEqual(entry.original.mscz, entry.clean.mscz);
+    assert.notEqual(entry.original.mxl, entry.clean.mxl);
+    removed += entry.removed;
+    lyrics += entry.clean.lyrics;
+    figures += entry.clean.figures;
+  }
+  assert.deepEqual([removed, lyrics, figures], [1745, 15563, 3651]);
+});
+
+test("BWV 232 distributes the score alone and retains sung text, tempo and continuo notation", () => {
+  for (const [code, project, score, count] of [
+    ["03", "kyrie-ii", "Bach_BWV.232_03", 603],
+    ["10", "credo-studio", "credo-studio", 484],
+    ["10", "credo", "credo", 485],
+  ] as const) {
+    const mscz = read(project + ".mscz"), mxl = read(score + ".mxl");
+    if (project !== "credo") {
+      assert.equal(sha256(mscz), audit[code].clean.mscz);
+      assert.equal(sha256(mxl), audit[code].clean.mxl);
+    }
+    const files = unzipSync(mscz);
+    assert.deepEqual(Object.keys(files).sort(), [
+      "Bach_BWV.232_" + code + ".mscx", "META-INF/container.xml", "audiosettings.json",
+      "automation.json", "score_style.mss", "viewsettings.json",
+    ]);
+    const music = unzipSync(mxl);
+    assert.deepEqual(Object.keys(music).sort(), ["META-INF/container.xml", "score.xml"]);
+    for (const bytes of [...Object.values(files), ...Object.values(music)]) {
+      assert.doesNotMatch(strFromU8(bytes), /Thumbnails\/|Annotations:|CC-By-SA|Hauptstimme|#FF0000/i);
+    }
+    const parser = new DOMParser({ onError: onErrorStopParsing });
+    const xml = parser.parseFromString(strFromU8(music["score.xml"]), "application/xml");
+    const source = parser.parseFromString(strFromU8(files["Bach_BWV.232_" + code + ".mscx"]), "application/xml");
+    assert.equal(source.getElementsByTagName("StaffText").length, 0);
+    assert.equal(source.getElementsByTagName("Lyrics").length, count);
+    assert.equal(xml.getElementsByTagName("lyric").length, count);
+    assert.equal(xml.getElementsByTagName("figured-bass").length, audit[code].clean.figures);
+    assert.equal(xml.getElementsByTagName("rights")[0].textContent, "CC0 1.0 Universal");
+    assert.deepEqual(Array.from(xml.getElementsByTagName("words"), w => w.textContent),
+      [code === "03" ? "Alla breve [" : "[", "]"]);
+  }
+  assert.equal(sha256(read("credo-studio.mid")), audit["10"].original.mid);
+});
+
+test("the score-only Credo control reproduces the corrected Studio project", () => {
+  const output = mkdtempSync(join(tmpdir(), "js-bach-credo-"));
+  try {
+    execFileSync(process.execPath, [join(directory, "prepare-credo.mjs"), output]);
+    assert.deepEqual(readFileSync(join(output, "credo.mscz")), read("credo.mscz"));
+  } finally {
+    rmSync(output, { recursive: true, force: true });
+  }
+});

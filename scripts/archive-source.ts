@@ -23,6 +23,7 @@ function include(file: string, expected?: string): void {
 for (const file of ["LICENSE", "README.md", ".gitignore", "package.json", "package-lock.json", "tsconfig.json",
   "demo/index.html", "demo/demo.css", "scripts/prepare-studio.mjs", "scripts/prepare-studio-violin.mjs",
   "scripts/prepare-little-preludes.mjs",
+  "corpus/bwv232/sequence.json", "corpus/bwv232/audit.json",
   "corpus/wtc-semantic-baseline.json", "corpus/non-wtc-performance-baseline.json"]) include(file);
 for (const [directory, extension] of [["src", ".ts"], ["scripts", ".ts"], ["test", ".ts"], ["demo", ".ts"],
   ["docs", ".md"], [".github/workflows", ".yml"]]) {
@@ -52,7 +53,7 @@ files.set("REBUILD.json", Buffer.from(`${JSON.stringify({ version, ...toolchain 
 files.set("REBUILD.md", Buffer.from([
   `# Rebuild js-bach ${version}`, "",
   `[Corresponding source archive](${sourceArchiveURL})`, "",
-  "The source and reference files are under `corpus/`. The source manifests record their editions, redistribution terms, SHA-256 values, and any note errata. Locally prepared files include their original inputs and reproducible recipes. The Node rebuild uses the locked MusicXML directly.", "",
+  "The source and reference files are under `corpus/`. The source manifests record their editions, redistribution terms, SHA-256 values, and any note errata. Local conversion records include the recipes, source hashes and redistributable inputs. See docs/bwv232-sources.md for the external analysis checks. The Node rebuild uses the locked MusicXML directly.", "",
   `The verified npm tarball uses Node ${toolchain.node}, npm ${toolchain.npm}, and zlib ${toolchain.zlib} on ${toolchain.platform}/${toolchain.arch}. Use that toolchain to reproduce the published tarball byte for byte.`, "",
   "```sh", "npm ci", "npm run build", "npm run build:compact:built", "npm run pack:preview:built", "```", "",
   `The rebuilt npm archive is \`${releaseFiles.npm}\`.`, "",

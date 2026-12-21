@@ -21,21 +21,21 @@ function entry(element: Element, key: string, attribute?: string): Record<string
   return value === null ? {} : { [key]: value };
 }
 
-test("Kyrie eleison II is a playable Tier 3 preview with its annotated OpenScore original", () => {
+test("Kyrie eleison II is a playable Tier 3 preview with a score-only OpenScore source", () => {
   const work = works.find(({ workId }) => workId === "bwv232");
   assert.equal(work?.defaultMovementId, "kyrie-eleison-ii");
-  assert.equal(work.movements.length, 1);
+  assert.deepEqual(work.movements.map(m => m.movementId), ["kyrie-eleison-ii", "credo-in-unum-deum"]);
   assert.equal(movement.availability, "playable");
   assert.equal(movement.verification.tier, 3);
   assert.equal(isStrictVerification(movement.verification), false);
   assert.equal(movement.referenceMidi, undefined);
   assert.match(movement.verification.pending[0].description, /1856 Bach-Gesellschaft print/);
   assert.match(movement.score.source, /9309b15c44b8e1e8c5ebce5b88173a16f72dd243/);
-  assert.equal(movement.score.license, "CC BY-SA 4.0");
-  assert.match(movement.score.licenseNotes ?? "", /CC0 1\.0.*CC BY-SA without a version number/);
-  const original = readMxlMusicXml(readCorpusFile(movement.score));
-  assert.match(original, /<rights>Score: CC0 1\.0 Universal; Annotations: CC-By-SA<\/rights>/);
-  assert.equal([...original.matchAll(/<words(?:\s[^>]*)?>[abc]<\/words>/g)].length, 48);
+  assert.equal(movement.score.license, "CC0 1.0");
+  const source = readMxlMusicXml(readCorpusFile(movement.score));
+  assert.match(source, /<rights>CC0 1\.0 Universal<\/rights>/);
+  assert.doesNotMatch(source, /<words(?:\s[^>]*)?>[abc]<\/words>|Annotations:|CC-By-SA/i);
+  assert.match(source, /Alla breve/);
 });
 
 test("the compact Kyrie preserves each lyric and bass figure at its written note", () => {

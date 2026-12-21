@@ -5,6 +5,12 @@ import type { OrchestralScore } from "./orchestral-audio-check.js";
 
 // First written pitches checked against the printed editions, with the source's sounding interval.
 const openingPitches: Record<string, Record<string, { written: number; transpose: number }>> = {
+  "bwv232-credo-in-unum-deum": {
+    P1: { written: 81, transpose: 0 }, P2: { written: 76, transpose: 0 },
+    P3: { written: 76, transpose: 0 }, P4: { written: 69, transpose: 0 },
+    P5: { written: 69, transpose: 0 }, P6: { written: 64, transpose: 0 },
+    P7: { written: 57, transpose: 0 }, P8: { written: 57, transpose: 0 },
+  },
   "bwv825-praeludium": { upper: { written: 62, transpose: 0 }, lower: { written: 58, transpose: 0 } },
   "bwv825-allemande": { upper: { written: 77, transpose: 0 }, lower: { written: 46, transpose: 0 } },
   "bwv825-courante": { upper: { written: 70, transpose: 0 }, lower: { written: 58, transpose: 0 } },
@@ -126,7 +132,7 @@ export function catalogueAudioCases(): OrchestralScore[] {
     workId !== "bwv1043" && collections.has(collection)).map(({ workId }) => workId));
   return movements.filter(({ id, workId, movementId }) => orchestralWorks.has(workId) ||
     (workId === "bwv988" && goldbergAudioCases.has(movementId)) || soloStringAudioCases.has(id) ||
-    partitas.has(workId) || workId === "bwv1079" ||
+    partitas.has(workId) || id === "bwv232-credo-in-unum-deum" || workId === "bwv1079" ||
     (workId === "bwv1080" && artOfFugueAudioCases.has(movementId))).map((movement) => {
     const score = readMovementScore(movement);
     const performance = performanceForMovement(score, movement);
@@ -143,7 +149,7 @@ export function catalogueAudioCases(): OrchestralScore[] {
     const voices = manualVoices ? describeVoices(movement.voices).voices : performance.voices;
     assert.ok(voices && (manualVoices ? !score.parts : score.parts), movement.id);
     const partPitches = openingPitches[movement.id];
-    if (manualVoices || movement.workId === "bwv1048" || movement.workId === "bwv1049") {
+    if (manualVoices || movement.workId === "bwv232" || movement.workId === "bwv1048" || movement.workId === "bwv1049") {
       assert.ok(partPitches, movement.id);
       assert.deepEqual(voices.map(({ id }) => id), Object.keys(partPitches), movement.id);
     }

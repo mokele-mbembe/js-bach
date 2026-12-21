@@ -190,6 +190,7 @@ const eMajorConcertoMovements = scoredMovements.filter(({ workId }) => workId ==
 const mass = works.find(({ workId }) => workId === "bwv232") ?? assert.fail("BWV 232 is missing from the source catalogue");
 assert.equal(mass.defaultMovementId, "kyrie-eleison-ii");
 const massWork = `${packageName}/works/${mass.workId}`;
+const credoTarget = `${massWork}/credo-in-unum-deum`;
 const kyrieTarget = `${massWork}/${mass.defaultMovementId}`;
 // The bassoon, vocal bass and continuo enter on written F♯3 in the OpenScore file.
 const kyrieOpening = [54, 54, 54];
@@ -401,7 +402,8 @@ const scenarios = {
     pitches: musicalOfferingMovements.map((movement) => [firstPitch(movement)]), all: `${musicalOfferingWork}/all`,
   },
   "mass-movement": { movements: [kyrieTarget], pitches: [kyrieOpening] },
-  "mass-all": { movements: [kyrieTarget], pitches: [kyrieOpening], all: `${massWork}/all` },
+  "mass-credo": { movements: [credoTarget], pitches: [[64]] },
+  "mass-all": { movements: [kyrieTarget, credoTarget], pitches: [kyrieOpening, [64]], all: `${massWork}/all` },
   "organ-movement": { movements: [organTarget], pitches: [organOpening] },
   "organ-all": { movements: [organTarget], pitches: [organOpening], all: `${organWork}/all` },
 };
@@ -744,6 +746,13 @@ function checkInstalledApi(directory: string) {
     assert.equal(kyrie.metadata.verification.tier, 3);
     assert.ok(kyrie.metadata.verification.pending.length > 0);
     assert.equal(kyrie.metadata.referenceMidi, undefined);
+    const { default: credo } = await import(${JSON.stringify(credoTarget)});
+    assert.equal(credo.metadata.verification.tier, 1);
+    assert.equal(credo.metadata.score.license, "CC0 1.0");
+    const credoVoices = await root.getVoices(credo);
+    assert.equal(credoVoices.length, 8);
+    assert.deepEqual(await legacy.getVoices("bwv232", { movement: "credo-in-unum-deum" }), credoVoices);
+    assert.equal((await root.getPerformance(credo)).notes.length, 1186);
     const { default: organ } = await import(${JSON.stringify(organTarget)});
     const organVoices = await root.getVoices(organ);
     assert.deepEqual(organVoices.map(({ partId, staff, role, scoreVoice }) => [partId, staff, role, scoreVoice]),

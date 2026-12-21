@@ -363,6 +363,20 @@ async function checkPages(url: URL, local: boolean) {
     checkCorpus(["catalog.js", "works/bwv830/toccata.js", "works/bwv830/gigue.js"]);
     assert.deepEqual(externalRequests, [], "BWV 830 should play the local Toccata and Gigue");
 
+    corpusRequests.length = 0;
+    await page.goto(new URL("?work=bwv232&movement=credo-in-unum-deum", url).href);
+    assert.equal(await play(page, "Credo in unum Deum"), 64);
+    await stop(page);
+    assert.doesNotMatch(await page.locator("#catalogue").innerText(), /Tier 3/);
+    assert.equal(await page.locator('#voice-choices input[type="radio"]').count(), 9);
+    await page.locator('#movement-choices label:has(input[value="kyrie-eleison-ii"])').click();
+    await page.getByText("Ready", { exact: true }).waitFor();
+    assert.equal(await play(page, "Kyrie eleison II"), 54);
+    await stop(page);
+    assert.match(await page.locator("#catalogue").innerText(), /Tier 3 preview/);
+    checkCorpus(["catalog.js", "works/bwv232/credo-in-unum-deum.js", "works/bwv232/kyrie-eleison-ii.js"]);
+    assert.deepEqual(externalRequests, [], "BWV 232 must work offline");
+
     const addedNotes = /^\+[1-9]\d* notes$/;
     for (const [work, title, additions] of [
       ["bwv933", "Little Prelude No. 1 in C major", addedNotes],
