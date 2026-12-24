@@ -1,0 +1,156 @@
+{
+  "workId": "bwv610",
+  "catalogue": {
+    "number": "610",
+    "label": "BWV 610",
+    "sortKey": 610
+  },
+  "title": "Jesu, meine Freude",
+  "key": "C minor",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Orgelbüchlein",
+  "genre": "chorale prelude",
+  "instrumentation": [
+    "organ (two manuals and pedal)"
+  ],
+  "aliases": [
+    "BWV 610"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "chorale",
+  "movements": [
+    {
+      "id": "bwv610-chorale",
+      "movementId": "chorale",
+      "kind": "chorale",
+      "title": "Jesu, meine Freude",
+      "availability": "playable",
+      "staffRoles": [
+        {
+          "partId": "P1",
+          "staff": 1,
+          "role": "manual"
+        },
+        {
+          "partId": "P2",
+          "staff": 1,
+          "role": "manual"
+        },
+        {
+          "partId": "P3",
+          "staff": 1,
+          "role": "manual"
+        },
+        {
+          "partId": "P4",
+          "staff": 1,
+          "role": "pedal"
+        }
+      ],
+      "score": {
+        "file": "chorale.mxl",
+        "sha256": "d69f213f9c830c4a427c0922f7b01b6e0461c127c575df68ddaea1039b7d4df9",
+        "edition": "Ernst H. Wolfram (ed.), Bach-Album, C. F. Peters 6787; Mutopia #706",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Urs Metzger / Mutopia (Mutopia-2006/03/27-706)",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=706",
+        "upstream": "https://www.mutopiaproject.org/ftp/BachJS/BWV610/bwv610/bwv610.ly",
+        "conversion": {
+          "tool": {
+            "name": "LilyPond and Python",
+            "version": "2.26.0 / 3.13"
+          },
+          "sources": [
+            {
+              "file": "bwv610.ly",
+              "sha256": "8b0fe5daf1e48b49241ff061fa7865465f921aae589b38918c19a158d97c7eba",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV610/bwv610/bwv610.ly"
+            },
+            {
+              "file": "bwv610.events",
+              "sha256": "ce7ded0578c2f72ffbea3a2c6be83ea8a8a5ef63609b7e74361b2cfb56e483e2",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV610/bwv610/bwv610.ly"
+            }
+          ],
+          "recipe": {
+            "file": "convert-chorale.py",
+            "sha256": "22a63635590d2951652b293be20f91399080c6d06207756ea0f2f757a5f813df"
+          },
+          "steps": [
+            "Resolve relative pitches and inherited durations in the four independent written voices through LilyPond 2.26.0.",
+            "Emit the 13 written measures, preserving note values, ties, fermatas, the Largo indication and the repeat of mm. 1–6. Voice-based layout rather than the printed staff arrangement."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "chorale.reference.mid",
+        "sha256": "217525d99303d3cca52308062327f5b7590372817217b128cce89cf98fea04e3",
+        "edition": "Ernst H. Wolfram (ed.), Bach-Album, C. F. Peters 6787; Mutopia #706",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Urs Metzger / Mutopia (Mutopia-2006/03/27-706)",
+        "source": "https://www.mutopiaproject.org/ftp/BachJS/BWV610/bwv610/bwv610.mid",
+        "typesetter": "Urs Metzger",
+        "repeatMode": "performed",
+        "engraving": "Preserve the source MIDI's attacks and releases; drop identical soprano/pedal registration tracks and map the source pedal octave to the written pitch.",
+        "conversion": {
+          "tool": {
+            "name": "Node.js, midi-file",
+            "version": "26.13.1 / 1.2.4"
+          },
+          "sources": [
+            {
+              "file": "bwv610.mid",
+              "sha256": "2b55eca52042f0c354a4b1ed63c64ab9b907c0b3c94dc96ebda8821e4bd0a578",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV610/bwv610/bwv610.mid"
+            }
+          ],
+          "recipe": {
+            "file": "normalize-midi.mjs",
+            "sha256": "e6aef454e0a025ecddc1d11a9cf9986811b35894bc14fb0b533cd85498824e50"
+          },
+          "steps": [
+            "Verify tracks 1 and 2, and tracks 5 and 6, have identical note intervals.",
+            "Retain tracks 0, 1, 3, 4 and 5; raise only pedal notes and their note-offs by exactly 12 semitones. Preserve every native time position."
+          ]
+        },
+        "partTracks": [
+          {
+            "partId": "P1",
+            "track": 1,
+            "attacks": 57,
+            "exactIntervals": {}
+          },
+          {
+            "partId": "P2",
+            "track": 2,
+            "attacks": 215,
+            "exactIntervals": {}
+          },
+          {
+            "partId": "P3",
+            "track": 3,
+            "attacks": 213,
+            "exactIntervals": {}
+          },
+          {
+            "partId": "P4",
+            "track": 4,
+            "attacks": 186,
+            "exactIntervals": {}
+          }
+        ]
+      },
+      "expected": {
+        "measures": 13,
+        "attacks": 658
+      },
+      "verification": {
+        "tier": 1
+      }
+    }
+  ]
+}
