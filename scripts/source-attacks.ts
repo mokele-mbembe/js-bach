@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { parseMidi } from "midi-file";
-import { getScoreAttackMultiset, soundingNotes, type Attack, type ScoreIR } from "../src/score-ir.js";
+import { getScoreAttackMultiset, midiPitch, soundingNotes, type Attack, type NotationMark, type NoteEvent, type ScoreIR } from "../src/score-ir.js";
 import { expandWrittenRepeats, planScoreVisits } from "../src/score-repeats.js";
 import { soleInstrumentsByPart } from "../src/score-ties.js";
 import { sliceScore } from "./score-slice.js";
@@ -11,6 +11,8 @@ export { attackKey } from "./source-attack-anchors.js";
 export interface MidiReferenceTiming {
   tickRange?: [start: number, end: number];
   repeatMode?: typeof midiRepeatModes[number];
+  /** Quantize absolute onsets only when the reference export requires it. */
+  tickRounding?: "nearest";
 }
 
 export interface ShiftedMidiAttack {
@@ -98,12 +100,16 @@ function beforeDaCapo(written: ScoreIR, performed: ScoreIR) {
   return sliceScore(performed, [0, visits.length], "Dances before da capo");
 }
 
-export function compareSourceAttacks(writtenScore: ScoreIR, midi: Uint8Array, { tickRange, repeatMode = "performed" }: MidiReferenceTiming = {}) {
+export function compareSourceAttacks(writtenScore: ScoreIR, midi: Uint8Array,
+  { tickRange, repeatMode = "performed", tickRounding }: MidiReferenceTiming = {}) {
   const performedScore = expandWrittenRepeats(writtenScore);
   const comparisonScore = repeatMode === "written" ? writtenScore :
     repeatMode === "before-da-capo" ? beforeDaCapo(writtenScore, performedScore) : performedScore;
   const reference = readReference(midi, tickRange);
-  const toMidiTick = (tick: number) => tick * reference.ticksPerQuarter / comparisonScore.ticksPerQuarter;
+  const toMidiTick = (tick: number) => {
+    const projected = tick * reference.ticksPerQuarter / comparisonScore.ticksPerQuarter;
+    return tickRounding === "nearest" ? Math.round(projected) : projected;
+  };
   if (repeatMode === "before-da-capo") {
     const last = comparisonScore.measures.at(-1)!;
     assert.equal(reference.end, toMidiTick(last.startTick + last.durationTicks), "Native MIDI must cover both repeated dances exactly");
@@ -111,6 +117,10 @@ export function compareSourceAttacks(writtenScore: ScoreIR, midi: Uint8Array, { 
   const projected = getScoreAttackMultiset(comparisonScore);
   const attacks = projected.map(({ tick, midiPitch }) => ({ tick, midiPitch }));
   const midiGrid = projected.map(({ tick, midiPitch }) => ({ tick: toMidiTick(tick), midiPitch, scoreTick: tick }));
+  if (tickRounding) {
+    assert.equal(new Set(midiGrid.map(a => a.tick)).size, new Set(midiGrid.map(a => a.scoreTick)).size,
+      "Reference tick rounding merges distinct written onsets");
+  }
   const scoreAttackCounts = new Map(midiGrid.map((attack, index) => [attackKey(attack), projected[index].count]));
   const scoreKeys = new Set(midiGrid.map(attackKey));
   const scoreOnly = midiGrid.filter((attack) => !reference.attacks.has(attackKey(attack)));
@@ -220,6 +230,39 @@ export function reconcileShiftedMidiAttacks(
   return { remainingScoreOnly, remainingMidiOnly };
 }
 
+// Studio's PrallDown in BWV 935 starts on the upper neighbour. Only the
+// penultimate note may descend below the principal, before the final return.
+function prallDownDeparture({ tick, midiPitch }: Attack, end: number, attacks: readonly Attack[]) {
+  const run = attacks.filter(a => tick <= a.tick && a.tick < end).sort((a, b) => a.tick - b.tick);
+  if (run.length < 4 || run.length % 2 || run[0].tick !== tick) return;
+  const upper = run[0].midiPitch;
+  const lower = run[run.length - 2];
+  if (upper <= midiPitch || upper > midiPitch + 2 || lower.midiPitch >= midiPitch || lower.midiPitch < midiPitch - 2) return;
+  if (run.at(-1)?.midiPitch !== midiPitch || run.some((a, i) => i > 0 && a.tick <= run[i - 1].tick)) return;
+  if (run.slice(0, -2).every((a, i) => a.midiPitch === (i % 2 ? midiPitch : upper))) return lower;
+}
+
+// A measured mordent may cross an augmented second in harmonic minor.
+// Require a written accidental on the correct side and the exact middle
+// attack of the three-note figure. Preserve the usual two-semitone limit
+// everywhere else.
+function augmentedSecond(note: NoteEvent, mark: NotationMark, attack: Attack, span: number): Attack | undefined {
+  const upper = mark.kind === "inverted-mordent";
+  const attrs = mark.attributes;
+  if ((!upper && mark.kind !== "mordent") || attrs.long === "yes" || attrs.beats !== "3" || attrs["start-note"] !== "main") return;
+  const sign = note.notations.find(n => n.source === "ornaments" && n.kind === "accidental-mark" &&
+    (n.attributes.placement ?? "above") === (upper ? "above" : "below"));
+  const alter = sign?.text === "sharp" ? 1 : sign?.text === "flat" ? -1 : sign?.text === "natural" ? 0 : undefined;
+  if (alter === undefined) return;
+  const steps = ["C", "D", "E", "F", "G", "A", "B"] as const;
+  const degree = steps.indexOf(note.pitch.step) + (upper ? 1 : -1);
+  const delta = midiPitch({ step: steps[(degree + 7) % 7], octave: note.pitch.octave + Math.floor(degree / 7), alter }) - midiPitch(note.pitch);
+  const percent = Number(attrs["second-beat"]);
+  if (Math.abs(delta) !== 3 || !(percent > 0 && percent < Number(attrs["last-beat"]) && Number(attrs["last-beat"]) < 100)) return;
+  const tick = attack.tick + Math.floor(Math.floor(percent * 10) * span / 1000);
+  return { tick, midiPitch: attack.midiPitch + delta };
+}
+
 export function describeMidiDifferences(score: ScoreIR, toMidiTick: (tick: number) => number, midiOnly: Attack[],
   beforeShifts: readonly Attack[] = midiOnly) {
   const graceNotes: Attack[] = [];
@@ -231,7 +274,7 @@ export function describeMidiDifferences(score: ScoreIR, toMidiTick: (tick: numbe
   const slides = new Map<Attack, { measure: string; kind: string; voice: string; start: number; midiPitch: number }>();
   const writtenOrnaments: {
     start: number; end: number; midiPitch: number; partId: string; instrumentId?: string; voice: string; tieStart: boolean;
-    measure: string; kind: string; compound: boolean; approachBelow: boolean;
+    measure: string; kind: string; compound: boolean; approachBelow: boolean; departure?: Attack; augmented?: Attack;
   }[] = [];
   const soleInstruments = soleInstrumentsByPart(score.parts);
   for (const { measure, note, pitch } of soundingNotes(score)) {
@@ -270,20 +313,26 @@ export function describeMidiDifferences(score: ScoreIR, toMidiTick: (tick: numbe
       previous.end = end;
       previous.tieStart = note.tieStart;
     } else if (ornament) {
+      const longPrall = !note.grace && !note.tieStop && ornament.kind === "inverted-mordent" && ornament.attributes.long === "yes";
       writtenOrnaments.push({ start: attack.tick, end, midiPitch: attack.midiPitch, partId: scope, instrumentId: instrument, voice: note.voice, tieStart: note.tieStart,
         measure: measure.number, kind: ornament.kind,
-        approachBelow: !note.grace && !note.tieStop && ornament.kind === "inverted-mordent" &&
-          ornament.attributes.long === "yes" && ornament.attributes.approach === "below",
+        augmented: augmentedSecond(note, ornament, attack, end - attack.tick),
+        approachBelow: longPrall && ornament.attributes.approach === "below",
+        departure: longPrall && (ornament.attributes.departure === "below" ||
+          (ornament.attributes.departure === "above" && ornament.attributes.beats === "12" && ornament.attributes["start-note"] === "upper"))
+          ? prallDownDeparture(attack, end, beforeShifts) : undefined,
         compound: ornament.kind === "turn" || (ornament.kind === "mordent" && ornament.attributes.long === "yes") });
     }
   }
   const differences = midiOnly.map((attack) => {
-    const matches = writtenOrnaments.filter(({ start, end, midiPitch, kind, compound, approachBelow }) => {
+    const matches = writtenOrnaments.filter(({ start, end, midiPitch, kind, compound, approachBelow, departure, augmented }) => {
       const interval = attack.midiPitch - midiPitch;
       const prefix = approachBelow && attack.tick === start && (interval === -1 || interval === -2);
       const neighbor = compound ? Math.abs(interval) <= 2
         : kind === "mordent" ? -2 <= interval && interval <= 0 : 0 <= interval && interval <= 2;
-      return start <= attack.tick && attack.tick < end && (neighbor || prefix);
+      const suffix = departure?.tick === attack.tick && departure.midiPitch === attack.midiPitch;
+      const marked = augmented?.tick === attack.tick && augmented.midiPitch === attack.midiPitch;
+      return start <= attack.tick && attack.tick < end && (neighbor || prefix || suffix || marked);
     });
     const figure = slides.get(attack);
     const anchored = figure ? [...matches, figure] : matches;

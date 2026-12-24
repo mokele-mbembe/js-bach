@@ -73,11 +73,11 @@ async function readCandidate(path: string) {
 }
 
 function movementReport(kind: string, scoreBytes: Buffer, midiBytes: Buffer, measureRange: Range | undefined,
-  { tickRange, repeatMode = "performed" }: MidiReferenceTiming, unisons?: CollapsedMidiUnison[]) {
+  { tickRange, repeatMode = "performed", tickRounding }: MidiReferenceTiming, unisons?: CollapsedMidiUnison[]) {
   const xml = readMxlMusicXml(scoreBytes);
   const combined = importMusicXml(xml);
   const score = measureRange ? sliceScore(combined, measureRange, kind) : combined;
-  const comparison = compareSourceAttacks(score, midiBytes, { tickRange, repeatMode });
+  const comparison = compareSourceAttacks(score, midiBytes, { tickRange, repeatMode, tickRounding });
   const { performedScore, comparisonScore, reference, toMidiTick, attacks, scoreOnly, midiOnly } = comparison;
   if (unisons !== undefined) verifyCollapsedMidiUnisons(comparison, unisons);
   const { graceNotes, differences } = describeMidiDifferences(comparisonScore, toMidiTick, midiOnly);

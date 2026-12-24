@@ -32,6 +32,36 @@ const sinfonia = sinfonias.find(({ workId }) => workId === "bwv787") ??
 assert.equal(sinfonia.defaultMovementId, "sinfonia");
 const sinfoniaTarget = `${packageName}/works/${sinfonia.workId}/${sinfonia.defaultMovementId}`;
 const auditedSinfoniaTarget = `${packageName}/works/bwv788/sinfonia`;
+const firstPartita = `${packageName}/works/bwv825`;
+const firstPartitaOpenings = {
+  praeludium: [62, 58, 70], allemande: [77, 77, 46], courante: [70, 70, 58],
+  sarabande: [74, 65, 70, 62, 58], menuet: [74, 58, 70], gigue: [77, 62, 70],
+};
+const secondPartita = `${packageName}/works/bwv826`;
+const secondPartitaOpenings = {
+  sinfonia: [72, 75, 67, 51, 55, 60, 48], allemande: [80, 79, 77], courante: [72, 72, 63],
+  sarabande: [67, 67, 48], rondeau: [84, 72, 74], capriccio: [51, 48, 67],
+};
+const thirdPartita = `${packageName}/works/bwv827`;
+const thirdPartitaOpenings = {
+  fantaisie: [57, 69, 71, 45], allemande: [76, 45, 48], courante: [74, 72, 71], sarabande: [69, 68, 69],
+  burlesca: [69, 52, 57, 45, 48], scherzo: [76, 52, 57, 45, 48], gigue: [64, 57, 60],
+};
+const fourthPartita = `${packageName}/works/bwv828`;
+const fourthPartitaOpenings = {
+  ouverture: [74, 78, 69, 38, 50], allemande: [66, 57, 62, 66, 38], courante: [66, 57, 62, 66, 38],
+  aria: [69, 66, 62], sarabande: [78, 69, 62], menuet: [78, 50, 62], gigue: [62, 66, 69],
+};
+const fifthPartita = `${packageName}/works/bwv829`;
+const fifthPartitaOpenings = {
+  preambule: [74, 72, 71], allemande: [79, 79, 71, 74, 55], courante: [74, 76, 78], sarabande: [74, 71],
+  "tempo-di-minuetto": [62, 62, 55], passepied: [62, 43], gigue: [74, 76],
+};
+const sixthPartita = `${packageName}/works/bwv830`;
+const sixthPartitaOpenings = {
+  toccata: [52, 55, 59, 64], allemande: [79, 79, 71, 76, 52], courante: [71, 71, 52],
+  air: [64, 55, 59, 52], sarabande: [67, 59, 64, 55, 52], "tempo-di-gavotta": [76, 52], gigue: [64, 66],
+};
 const celloSuites = works.filter(({ collection }) => collection === "Cello Suites");
 const cello = celloSuites.find(({ workId }) => workId === "bwv1007") ?? assert.fail("BWV 1007 is missing from the source catalogue");
 assert.deepEqual(cello.movements.map(({ movementId }) => movementId), [
@@ -48,19 +78,23 @@ const secondSuiteCourante = `${secondSuite}/courante`;
 const secondSuiteMovements = scoredMovements.filter(({ workId }) => workId === "bwv1008");
 const thirdSuite = `${packageName}/works/bwv1009`;
 const couranteTarget = `${packageName}/works/bwv1009/courante`;
-const gigueTarget = `${packageName}/works/bwv1010/gigue`;
-const scordaturaTarget = `${packageName}/works/bwv1011/sarabande`;
-const fourthSuiteAllemande = `${packageName}/works/bwv1010/allemande`;
+const fourthSuite = `${packageName}/works/bwv1010`;
+const fourthSuiteMovements = scoredMovements.filter(({ workId }) => workId === "bwv1010");
+const gigueTarget = `${fourthSuite}/gigue`;
+const fourthSuiteAllemande = `${fourthSuite}/allemande`;
+const fifthSuite = celloSuites.find(({ workId }) => workId === "bwv1011") ??
+  assert.fail("BWV 1011 is missing from the source catalogue");
+const fifthSuiteWork = `${packageName}/works/${fifthSuite.workId}`;
+const scordaturaTarget = `${fifthSuiteWork}/sarabande`;
+// Sounding pitches in score-voice order, including the retuned top string.
+const fifthSuiteOpenings = {
+  prelude: [48, 36], allemande: [60, 60, 36, 51, 43], courante: [48, 48, 36],
+  sarabande: [55, 51, 47], gavotte: [55, 48, 51, 60], gigue: [55],
+};
+assert.deepEqual(fifthSuite.movements.map(({ movementId, availability }) => [movementId, availability]),
+  Object.keys(fifthSuiteOpenings).map((id) => [id, "playable"]));
+assert.equal(fifthSuite.defaultMovementId, "prelude");
 const sixthSuite = `${packageName}/works/bwv1012`;
-const batchACelloSuites = ["bwv1010", "bwv1011"].map((workId) => {
-  const work = `${packageName}/works/${workId}`;
-  const scores = scoredMovements.filter((movement) => movement.workId === workId);
-  return {
-    work,
-    movements: scores.map(({ movementId }) => `${work}/${movementId}`),
-    pitches: scores.map((movement) => [firstPitch(movement)]),
-  };
-});
 const siciliana = scoredMovements.find(({ id }) => id === "bwv1001-siciliana") ??
   assert.fail("BWV 1001 Siciliana is missing from the source catalogue");
 const violinSonata = `${packageName}/works/bwv1001`;
@@ -76,8 +110,20 @@ const eMajorPartita = `${packageName}/works/bwv1006`;
 const eMajorMovements = scoredMovements.filter(({ workId }) => workId === "bwv1006");
 const brandenburgWork = `${packageName}/works/bwv1046`;
 const brandenburgMovements = scoredMovements.filter(({ workId }) => workId === "bwv1046");
-const cadence = scoredMovements.find(({ id }) => id === "bwv1048-adagio") ??
-  assert.fail("BWV 1048 Adagio is missing from the source catalogue");
+const thirdConcerto = works.find(({ workId }) => workId === "bwv1048") ??
+  assert.fail("BWV 1048 is missing from the source catalogue");
+assert.deepEqual(thirdConcerto.movements.map(({ movementId, availability }) => [movementId, availability]), [
+  ["allegro", "playable"], ["adagio", "playable"], ["allegro-finale", "playable"],
+]);
+assert.equal(thirdConcerto.defaultMovementId, "allegro");
+const thirdConcertoWork = `${packageName}/works/${thirdConcerto.workId}`;
+const thirdConcertoAllegro = `${thirdConcertoWork}/allegro`;
+const thirdConcertoAdagio = `${thirdConcertoWork}/adagio`;
+const thirdConcertoFinale = `${thirdConcertoWork}/allegro-finale`;
+const thirdConcertoOpening = [67, 67, 67, 55, 55, 55, 43, 43, 43, 31, 43];
+const cadenceOpening = [69, 64, 64, 69, 60, 48, 48, 48, 48, 36];
+// Only Violin 1 and the three violas enter on the first beat of the finale.
+const thirdConcertoFinaleOpening = [67, 67, 67, 67];
 const fourthConcerto = works.find(({ workId }) => workId === "bwv1049") ??
   assert.fail("BWV 1049 is missing from the source catalogue");
 assert.deepEqual(fourthConcerto.movements.map(({ movementId, availability }) => [movementId, availability]), [
@@ -145,8 +191,18 @@ const mass = works.find(({ workId }) => workId === "bwv232") ?? assert.fail("BWV
 assert.equal(mass.defaultMovementId, "kyrie-eleison-ii");
 const massWork = `${packageName}/works/${mass.workId}`;
 const kyrieTarget = `${massWork}/${mass.defaultMovementId}`;
-// The bassoon, vocal bass and continuo enter on written F♯3 in the OpenScore file.
-const kyrieOpening = [54, 54, 54];
+const massCases = {
+  "kyrie-eleison-ii": { opening: [54, 54, 54], parts: 13, notes: 3051 },
+  "gratias-agimus-tibi": { opening: [50, 50, 50], parts: 16, notes: 2776 },
+  "credo-in-unum-deum": { opening: [64], parts: 8, notes: 1186 },
+  "et-incarnatus-est": { opening: [47, 66, 66], parts: 8, notes: 1059 },
+  crucifixus: { opening: [71, 67, 64, 40], parts: 10, notes: 1226 },
+  "confiteor-et-expecto": { opening: [54, 56, 73, 57], parts: 17, notes: 7096 },
+};
+assert.deepEqual(mass.movements.map(({ movementId }) => movementId), Object.keys(massCases));
+function massMovement(id: keyof typeof massCases) {
+  return { movements: [`${massWork}/${id}`], pitches: [massCases[id].opening] };
+}
 const organ = works.find(({ workId }) => workId === "bwv639") ?? assert.fail("BWV 639 is missing from the source catalogue");
 assert.equal(organ.defaultMovementId, "chorale");
 const organWork = `${packageName}/works/${organ.workId}`;
@@ -177,6 +233,48 @@ const scenarios = {
   "sinfonia-movement": { movements: [sinfoniaTarget], pitches: [[48]] },
   // Mutopia BWV 788 opens with the middle voice on C5.
   "sinfonia-with-unisons": { movements: [auditedSinfoniaTarget], pitches: [[72]] },
+  "keyboard-partita-first-menuet": {
+    movements: [`${firstPartita}/menuet`], pitches: [firstPartitaOpenings.menuet],
+  },
+  "keyboard-partita-first-all": {
+    movements: Object.keys(firstPartitaOpenings).map((id) => `${firstPartita}/${id}`),
+    pitches: Object.values(firstPartitaOpenings), all: `${firstPartita}/all`,
+  },
+  "keyboard-partita-second-sinfonia": {
+    movements: [`${secondPartita}/sinfonia`], pitches: [secondPartitaOpenings.sinfonia],
+  },
+  "keyboard-partita-second-all": {
+    movements: Object.keys(secondPartitaOpenings).map((id) => `${secondPartita}/${id}`),
+    pitches: Object.values(secondPartitaOpenings), all: `${secondPartita}/all`,
+  },
+  "keyboard-partita-third-fantaisie": {
+    movements: [`${thirdPartita}/fantaisie`], pitches: [thirdPartitaOpenings.fantaisie],
+  },
+  "keyboard-partita-third-all": {
+    movements: Object.keys(thirdPartitaOpenings).map((id) => `${thirdPartita}/${id}`),
+    pitches: Object.values(thirdPartitaOpenings), all: `${thirdPartita}/all`,
+  },
+  "keyboard-partita-fourth-ouverture": {
+    movements: [`${fourthPartita}/ouverture`], pitches: [fourthPartitaOpenings.ouverture],
+  },
+  "keyboard-partita-fourth-all": {
+    movements: Object.keys(fourthPartitaOpenings).map((id) => `${fourthPartita}/${id}`),
+    pitches: Object.values(fourthPartitaOpenings), all: `${fourthPartita}/all`,
+  },
+  "keyboard-partita-minuetto": {
+    movements: [`${fifthPartita}/tempo-di-minuetto`], pitches: [fifthPartitaOpenings["tempo-di-minuetto"]],
+  },
+  "keyboard-partita-all": {
+    movements: Object.keys(fifthPartitaOpenings).map((id) => `${fifthPartita}/${id}`),
+    pitches: Object.values(fifthPartitaOpenings), all: `${fifthPartita}/all`,
+  },
+  "keyboard-partita-sixth-toccata": {
+    movements: [`${sixthPartita}/toccata`], pitches: [sixthPartitaOpenings.toccata],
+  },
+  "keyboard-partita-sixth-all": {
+    movements: Object.keys(sixthPartitaOpenings).map((id) => `${sixthPartita}/${id}`),
+    pitches: Object.values(sixthPartitaOpenings), all: `${sixthPartita}/all`,
+  },
   "cello-movement": { movements: [celloTarget], pitches: [[43, 50, 59, 57]] },
   "cello-all": { movements: celloMovementSpecs, pitches: celloMovements.map((movement) => [firstPitch(movement)]), all: `${celloWork}/all` },
   "cello-courante": { movements: [couranteTarget], pitches: [[60]] },
@@ -192,13 +290,22 @@ const scenarios = {
     all: `${thirdSuite}/all`,
   },
   "cello-gigue": { movements: [gigueTarget], pitches: [[51]] },
-  "cello-scordatura": { movements: [scordaturaTarget], pitches: [[55, 51, 47]] },
+  "cello-scordatura": { movements: [scordaturaTarget], pitches: [fifthSuiteOpenings.sarabande] },
   "cello-allemande": { movements: [fourthSuiteAllemande], pitches: [[58, 63, 62, 60]] },
-  "cello-fourth-suite-courante": { movements: [`${batchACelloSuites[0].work}/courante`], pitches: [[51]] },
-  "cello-fourth-suite-sarabande": { movements: [`${batchACelloSuites[0].work}/sarabande`], pitches: [[58, 51, 60, 61]] },
-  "cello-fourth-suite-all": { ...batchACelloSuites[0], all: `${batchACelloSuites[0].work}/all` },
-  "cello-fifth-suite-prelude": { movements: [`${batchACelloSuites[1].work}/prelude`], pitches: [[48, 36]] },
-  "cello-fifth-suite-all": { ...batchACelloSuites[1], all: `${batchACelloSuites[1].work}/all` },
+  "cello-fourth-suite-courante": { movements: [`${fourthSuite}/courante`], pitches: [[51]] },
+  "cello-fourth-suite-sarabande": { movements: [`${fourthSuite}/sarabande`], pitches: [[58, 51, 60, 61]] },
+  "cello-fourth-suite-all": {
+    movements: fourthSuiteMovements.map(({ movementId }) => `${fourthSuite}/${movementId}`),
+    pitches: fourthSuiteMovements.map((movement) => [firstPitch(movement)]), all: `${fourthSuite}/all`,
+  },
+  "cello-fifth-suite-prelude": { movements: [`${fifthSuiteWork}/prelude`], pitches: [fifthSuiteOpenings.prelude] },
+  "cello-fifth-suite-allemande": { movements: [`${fifthSuiteWork}/allemande`], pitches: [fifthSuiteOpenings.allemande] },
+  "cello-fifth-suite-courante": { movements: [`${fifthSuiteWork}/courante`], pitches: [fifthSuiteOpenings.courante] },
+  "cello-fifth-suite-gavotte": { movements: [`${fifthSuiteWork}/gavotte`], pitches: [fifthSuiteOpenings.gavotte] },
+  "cello-fifth-suite-all": {
+    movements: Object.keys(fifthSuiteOpenings).map((id) => `${fifthSuiteWork}/${id}`),
+    pitches: Object.values(fifthSuiteOpenings), all: `${fifthSuiteWork}/all`,
+  },
   "cello-sixth-suite-prelude": { movements: [`${sixthSuite}/prelude`], pitches: [celloSixthPreludeOpening] },
   "cello-sixth-suite-all": {
     movements: [`${sixthSuite}/prelude`, `${sixthSuite}/courante`],
@@ -259,7 +366,13 @@ const scenarios = {
     movements: eMajorConcertoMovements.map(({ movementId }) => `${eMajorConcerto}/${movementId}`),
     pitches: eMajorConcertoMovements.map((movement) => [firstPitch(movement)]), all: `${eMajorConcerto}/all`,
   },
-  "brandenburg-adagio": { movements: [`${packageName}/works/bwv1048/adagio`], pitches: [[firstPitch(cadence)]] },
+  "brandenburg-third-allegro": { movements: [thirdConcertoAllegro], pitches: [thirdConcertoOpening] },
+  "brandenburg-adagio": { movements: [thirdConcertoAdagio], pitches: [cadenceOpening] },
+  "brandenburg-third-finale": { movements: [thirdConcertoFinale], pitches: [thirdConcertoFinaleOpening] },
+  "brandenburg-third-all": {
+    movements: [thirdConcertoAllegro, thirdConcertoAdagio, thirdConcertoFinale],
+    pitches: [thirdConcertoOpening, cadenceOpening, thirdConcertoFinaleOpening], all: `${thirdConcertoWork}/all`,
+  },
   "brandenburg-menuetto": { movements: [`${brandenburgWork}/menuetto`], pitches: [[53, 72, 69, 65]] },
   "brandenburg-all": {
     movements: brandenburgMovements.map(({ movementId }) => `${brandenburgWork}/${movementId}`),
@@ -297,8 +410,16 @@ const scenarios = {
     movements: musicalOfferingMovements.map(({ movementId }) => `${musicalOfferingWork}/${movementId}`),
     pitches: musicalOfferingMovements.map((movement) => [firstPitch(movement)]), all: `${musicalOfferingWork}/all`,
   },
-  "mass-movement": { movements: [kyrieTarget], pitches: [kyrieOpening] },
-  "mass-all": { movements: [kyrieTarget], pitches: [kyrieOpening], all: `${massWork}/all` },
+  "mass-movement": massMovement("kyrie-eleison-ii"),
+  "mass-gratias": massMovement("gratias-agimus-tibi"),
+  "mass-credo": massMovement("credo-in-unum-deum"),
+  "mass-incarnatus": massMovement("et-incarnatus-est"),
+  "mass-crucifixus": massMovement("crucifixus"),
+  "mass-confiteor": massMovement("confiteor-et-expecto"),
+  "mass-all": {
+    movements: Object.keys(massCases).map(id => `${massWork}/${id}`),
+    pitches: Object.values(massCases).map(({ opening }) => opening), all: `${massWork}/all`,
+  },
   "organ-movement": { movements: [organTarget], pitches: [organOpening] },
   "organ-all": { movements: [organTarget], pitches: [organOpening], all: `${organWork}/all` },
 };
@@ -594,7 +715,7 @@ function checkInstalledApi(directory: string) {
     Object.defineProperty(globalThis, "AudioContext", { get() { throw new Error("Touched Web Audio during import or query"); } });
 
     const packageName = ${JSON.stringify(packageName)};
-    const nonWtcIds = new Set(${JSON.stringify([...celloSuites, goldberg, concerto, fourthConcerto, mass, organ, ...inventions, ...sinfonias]
+    const nonWtcIds = new Set(${JSON.stringify([...celloSuites, goldberg, concerto, thirdConcerto, fourthConcerto, mass, organ, ...inventions, ...sinfonias]
       .map(({ workId }) => workId))});
     const root = await import(packageName);
     const { default: catalog } = await import(packageName + "/catalog");
@@ -635,12 +756,21 @@ function checkInstalledApi(directory: string) {
     }
     assert.deepEqual([...attacksByPart.values()], [860, 850, 384, 439, 401, 557], "Mutopia MIDI attack counts by part");
     const { default: kyrie } = await import(${JSON.stringify(kyrieTarget)});
-    const kyrieVoices = await root.getVoices(kyrie);
-    assert.equal(kyrieVoices.length, 13);
-    assert.deepEqual(await legacy.getVoices("bwv232"), kyrieVoices);
-    assert.equal(kyrie.metadata.verification.tier, 3);
-    assert.ok(kyrie.metadata.verification.pending.length > 0);
-    assert.equal(kyrie.metadata.referenceMidi, undefined);
+    assert.deepEqual(await legacy.getVoices("bwv232"), await root.getVoices(kyrie));
+    assert.equal(kyrie.metadata.verification.differences.realizedOrnamentAttacks, 46);
+    assert.equal((await root.getPerformance(kyrie, { ornaments: true })).notes.length, 3097);
+    for (const [movement, expected] of Object.entries(${JSON.stringify(massCases)})) {
+      const { default: chorus } = await import(${JSON.stringify(massWork)} + "/" + movement);
+      assert.equal(chorus.metadata.verification.tier, 1);
+      assert.equal(chorus.metadata.score.license, "CC0 1.0");
+      assert.equal(chorus.metadata.referenceMidi.sha256, chorus.metadata.verification.reference.sha256);
+      const voices = await root.getVoices(chorus);
+      assert.equal(voices.length, expected.parts);
+      assert.deepEqual(await legacy.getVoices("bwv232", { movement }), voices);
+      const performance = await root.getPerformance(chorus);
+      assert.equal(performance.notes.length, expected.notes);
+      assert.deepEqual(performance.notes.slice(0, expected.opening.length).map(n => n.midiPitch), expected.opening);
+    }
     const { default: organ } = await import(${JSON.stringify(organTarget)});
     const organVoices = await root.getVoices(organ);
     assert.deepEqual(organVoices.map(({ partId, staff, role, scoreVoice }) => [partId, staff, role, scoreVoice]),

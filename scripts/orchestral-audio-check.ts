@@ -16,6 +16,8 @@ export interface OrchestralScore {
   label: string;
   durationSeconds: number;
   parts: readonly OrchestralPart[];
+  /** Named voice groups in a single-part score have no separate part IDs. */
+  manualVoices?: boolean;
   soloNotes?: number;
   usesCompressor?: boolean;
 }
@@ -64,14 +66,14 @@ export const kyrie: OrchestralScore = {
     // The original MusicXML's first pitched notes in P3 m.11 and P4 m.9 are E5 and A4.
     { id: "P3", name: "Oboe d’amore 1", notes: 212, firstPitch: { written: 76, transpose: -3 } },
     { id: "P4", name: "Oboe d’amore 2", notes: 225, firstPitch: { written: 69, transpose: -3 } },
-    { id: "P5", name: "Bassoon", notes: 221 },
+    { id: "P5", name: "Bassoon", notes: 219 },
     { id: "P6", name: "Violin 1", notes: 212 },
     { id: "P7", name: "Violin 2", notes: 225 },
     { id: "P8", name: "Viola", notes: 275 },
     { id: "P9", name: "Soprano", notes: 213 },
     { id: "P10", name: "Alto", notes: 228 },
     { id: "P11", name: "Tenor", notes: 279 },
-    { id: "P12", name: "Bass", notes: 220 },
+    { id: "P12", name: "Bass", notes: 218 },
     { id: "P13", name: "Continuo", notes: 321 },
   ],
 };
@@ -186,7 +188,7 @@ export async function checkOrchestralAudio(page: Page, libraryEntry: string, sco
 
   const { label, parts, durationSeconds } = score;
   assert.deepEqual(result.voices, parts.map(({ notes: _notes, firstPitch: _firstPitch, ...voice }) =>
-    ({ ...voice, partId: voice.partId ?? voice.id })), label);
+    score.manualVoices ? voice : { ...voice, partId: voice.partId ?? voice.id }), label);
   assert.deepEqual(result.notes, parts.map(({ notes }) => notes), label);
   assert.ok(Math.abs(result.durationSeconds - durationSeconds) < 1e-9, `${label} must use its written tempo`);
   assert.equal(result.callbacks, score.soloNotes ?? parts.reduce((total, { notes }) => total + notes, 0), label);

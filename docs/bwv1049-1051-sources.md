@@ -12,7 +12,7 @@ The physical-track verifier locks one score part per native MIDI track, compares
 | --- | ---: | --- |
 | BWV 1046 · Concerto No. 1 | 3 / 4 | I and II verified in Batch 2A. The [dance set](bwv1046-1048-sources.md#iv-menuetto-and-the-three-returns) completes IV. |
 | BWV 1047 · Concerto No. 2 | 0 / 3 | The candidate trumpet and slow-movement pitches still need a clean source pair. |
-| BWV 1048 · Concerto No. 3 | 1 / 3 | II verified in Batch 2A. |
+| BWV 1048 · Concerto No. 3 | 3 / 3 | II verified in Batch 2A. [I and III](bwv1046-1048-sources.md#outer-movements--openscore-5090058) verified against Rust and the autograph in Batch 5. |
 | BWV 1049 · Concerto No. 4 | 2 / 3 | Andante and Presto verified from separate OpenScore projects. I has a recorder pitch discrepancy. |
 | BWV 1050 · Concerto No. 5 | 0 / 3 | PDMX adds keyboard notes. Mutopia III has a conflicting flute note and a conversion blocker. |
 | BWV 1051 · Concerto No. 6 | 2 / 3 | I and III verified in Batch 2B. II awaits a reviewed original-meter reference. |

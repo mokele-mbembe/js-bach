@@ -1,0 +1,1643 @@
+{
+  "workId": "bwv829",
+  "catalogue": {
+    "number": "829",
+    "label": "BWV 829",
+    "sortKey": 829
+  },
+  "title": "Partita No. 5 in G major",
+  "key": "G major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Keyboard Partitas",
+  "genre": "partita",
+  "instrumentation": [
+    "keyboard"
+  ],
+  "aliases": [
+    "BWV 829",
+    "Keyboard Partita No. 5",
+    "Partita V",
+    "Partita in G-Dur",
+    "Clavier-Übung I No. 5",
+    "第五键盘帕蒂塔"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "preambule",
+  "movements": [
+    {
+      "id": "bwv829-preambule",
+      "movementId": "preambule",
+      "kind": "preambule",
+      "title": "Preambule",
+      "key": "G major",
+      "availability": "playable",
+      "voices": [
+        {
+          "name": "Upper",
+          "ids": [
+            "1",
+            "2"
+          ]
+        },
+        {
+          "name": "Lower",
+          "ids": [
+            "5",
+            "6",
+            "7"
+          ]
+        }
+      ],
+      "noteOverrides": [
+        {
+          "measure": "35",
+          "offsetTicks": 0,
+          "scoreVoice": "2",
+          "midiPitch": 69,
+          "voiceId": "lower"
+        },
+        {
+          "measure": "36",
+          "offsetTicks": 0,
+          "scoreVoice": "1",
+          "midiPitch": 71,
+          "voiceId": "lower"
+        }
+      ],
+      "score": {
+        "file": "partita.mxl",
+        "sha256": "4a1733569c24e861ee58c1501ead7b5a6b67e6fd89cb23f612c257b097933ace",
+        "edition": "OpenScore Transcriptions, MuseScore #41179629, checked against the first edition and Becker, BGA III",
+        "source": "https://musescore.com/openscore-transcriptions/scores/41179629",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "measureRange": [
+          0,
+          95
+        ],
+        "upstream": "https://musescore.com/openscore-transcriptions/scores/41179629",
+        "licenseNotes": "The listing recorded CC0 1.0 on 2026-12-14. The project and MusicXML carry the CC0 1.0 waiver. This adaptation restores printed pitches and ties.",
+        "editionNotes": "Becker pp. 102–105. No repeats. Restore accidentals in mm. 10, 16, 34, 35 and 37. At m. 39 retain B3 in voices 2 and 5 for a sixteenth and an eighth respectively.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "studio-41179629.mscz",
+              "sha256": "207a240f121248bf5fb5a582dbc9416d81a646c4ef571a260343a63cd2463116",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "studio-41179629.mxl",
+              "sha256": "2006a0b1904649169b1b08cdab984ce5fd4e0fda15c3f1c1a2f8718681b8621e",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "studio-41179629.mid",
+              "sha256": "7d560426112152dc94c3086d1271dddaf96b7085ca0130a69882b7cf9fa9656f",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "partita.mscz",
+              "sha256": "71d4e785539970d01aebc5cf12832c4da5df6e56969d8198fcfbbbec7761ac72",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "partita-studio.mxl",
+              "sha256": "d7529e2982b21164f3239c71e831db4de51d0b5b06389acec96ae2e44053cb58",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "partita-studio.mid",
+              "sha256": "caa0f0f43550c6c29cd24272e8112d90c2aa58bef585d5d63d4b268cb3a2d009",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "routed.mscz",
+              "sha256": "bc8a7e1216bca2baaab5746d013371b97973089e2666400f89ed93b87461fb86",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-partita.mjs",
+            "sha256": "2bd3f529ed62e38e133e8b1534205d27bcef9b553cadac1a66b60883d6f973fc"
+          },
+          "steps": [
+            "Keep the CC0 MuseScore 3.6.2 source and both Studio 4.7.7 exports. The Studio 4.7.8 control MIDI is byte-identical.",
+            "Run node prepare-partita.mjs to restore the printed pitches and ties in partita.mscz. For MIDI verification only, routed.mscz assigns each original note to one of two harpsichord channels.",
+            "Export partita.mscz to compressed MusicXML and MIDI and routed.mscz to MIDI in Studio 4.7.8 (f40e076), fresh profile, default repeats. Keep the four-track routed MIDI unchanged.",
+            "From the locked two-staff export, prepare-partita.mjs identifies BWV 829, marks the initial Allemande repeat and specifies the native grace and mordent settings. Slice the score before repeat expansion."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "partita.reference.mid",
+        "sha256": "82dcfaadfcdfe9886b04f31e1436a5d7637c53df452a7871ef846a83be37358e",
+        "edition": "OpenScore Transcriptions, MuseScore #41179629, Studio 4.7.8 export of the corrected edition on two independent harpsichord channels",
+        "source": "https://musescore.com/openscore-transcriptions/scores/41179629",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "typesetter": "OpenScore Transcriptions",
+        "tickRange": [
+          0,
+          136800
+        ],
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 95,
+        "attacks": 1406
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv829-allemande",
+      "movementId": "allemande",
+      "kind": "allemande",
+      "title": "Allemande",
+      "key": "G major",
+      "availability": "playable",
+      "voices": [
+        {
+          "name": "Upper",
+          "ids": [
+            "1",
+            "2"
+          ]
+        },
+        {
+          "name": "Lower",
+          "ids": [
+            "5",
+            "6"
+          ]
+        }
+      ],
+      "score": {
+        "file": "partita.mxl",
+        "sha256": "4a1733569c24e861ee58c1501ead7b5a6b67e6fd89cb23f612c257b097933ace",
+        "edition": "OpenScore Transcriptions, MuseScore #41179629, checked against the first edition and Becker, BGA III",
+        "source": "https://musescore.com/openscore-transcriptions/scores/41179629",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "measureRange": [
+          95,
+          125
+        ],
+        "upstream": "https://musescore.com/openscore-transcriptions/scores/41179629",
+        "licenseNotes": "The listing recorded CC0 1.0 on 2026-12-14. The project and MusicXML carry the CC0 1.0 waiver. This adaptation restores printed pitches and ties.",
+        "editionNotes": "Becker pp. 106–107. Keep both sixteenth pickups, the initial repeat boundary, the arpeggio in m. 21 and the grace before the tremblement in m. 28.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "studio-41179629.mscz",
+              "sha256": "207a240f121248bf5fb5a582dbc9416d81a646c4ef571a260343a63cd2463116",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "studio-41179629.mxl",
+              "sha256": "2006a0b1904649169b1b08cdab984ce5fd4e0fda15c3f1c1a2f8718681b8621e",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "studio-41179629.mid",
+              "sha256": "7d560426112152dc94c3086d1271dddaf96b7085ca0130a69882b7cf9fa9656f",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "partita.mscz",
+              "sha256": "71d4e785539970d01aebc5cf12832c4da5df6e56969d8198fcfbbbec7761ac72",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "partita-studio.mxl",
+              "sha256": "d7529e2982b21164f3239c71e831db4de51d0b5b06389acec96ae2e44053cb58",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "partita-studio.mid",
+              "sha256": "caa0f0f43550c6c29cd24272e8112d90c2aa58bef585d5d63d4b268cb3a2d009",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "routed.mscz",
+              "sha256": "bc8a7e1216bca2baaab5746d013371b97973089e2666400f89ed93b87461fb86",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-partita.mjs",
+            "sha256": "2bd3f529ed62e38e133e8b1534205d27bcef9b553cadac1a66b60883d6f973fc"
+          },
+          "steps": [
+            "Keep the CC0 MuseScore 3.6.2 source and both Studio 4.7.7 exports. The Studio 4.7.8 control MIDI is byte-identical.",
+            "Run node prepare-partita.mjs to restore the printed pitches and ties in partita.mscz. For MIDI verification only, routed.mscz assigns each original note to one of two harpsichord channels.",
+            "Export partita.mscz to compressed MusicXML and MIDI and routed.mscz to MIDI in Studio 4.7.8 (f40e076), fresh profile, default repeats. Keep the four-track routed MIDI unchanged.",
+            "From the locked two-staff export, prepare-partita.mjs identifies BWV 829, marks the initial Allemande repeat and specifies the native grace and mordent settings. Slice the score before repeat expansion."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "partita.reference.mid",
+        "sha256": "82dcfaadfcdfe9886b04f31e1436a5d7637c53df452a7871ef846a83be37358e",
+        "edition": "OpenScore Transcriptions, MuseScore #41179629, Studio 4.7.8 export of the corrected edition on two independent harpsichord channels",
+        "source": "https://musescore.com/openscore-transcriptions/scores/41179629",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "typesetter": "OpenScore Transcriptions",
+        "tickRange": [
+          136920,
+          244440
+        ],
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 30,
+        "attacks": 1816,
+        "graceNotes": 8,
+        "shiftedMidiAttacks": [
+          {
+            "scoreTick": 174,
+            "midiTick": 3540,
+            "midiPitch": 81
+          },
+          {
+            "scoreTick": 198,
+            "midiTick": 4080,
+            "midiPitch": 63
+          },
+          {
+            "scoreTick": 1326,
+            "midiTick": 26580,
+            "midiPitch": 81
+          },
+          {
+            "scoreTick": 1350,
+            "midiTick": 27120,
+            "midiPitch": 63
+          },
+          {
+            "scoreTick": 2598,
+            "midiTick": 52080,
+            "midiPitch": 51
+          },
+          {
+            "scoreTick": 3030,
+            "midiTick": 60624,
+            "midiPitch": 76
+          },
+          {
+            "scoreTick": 3726,
+            "midiTick": 74549,
+            "midiPitch": 66
+          },
+          {
+            "scoreTick": 4134,
+            "midiTick": 82800,
+            "midiPitch": 51
+          },
+          {
+            "scoreTick": 4566,
+            "midiTick": 91344,
+            "midiPitch": 76
+          },
+          {
+            "scoreTick": 5262,
+            "midiTick": 105269,
+            "midiPitch": 66
+          }
+        ],
+        "midiOnlyAttacks": [
+          {
+            "tick": 3480,
+            "midiPitch": 79
+          },
+          {
+            "tick": 3960,
+            "midiPitch": 64
+          },
+          {
+            "tick": 26520,
+            "midiPitch": 79
+          },
+          {
+            "tick": 27000,
+            "midiPitch": 64
+          },
+          {
+            "tick": 51960,
+            "midiPitch": 52
+          },
+          {
+            "tick": 82680,
+            "midiPitch": 52
+          }
+        ],
+        "realizedOrnamentAttacks": 46
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv829-courante",
+      "movementId": "courante",
+      "kind": "courante",
+      "title": "Courante",
+      "key": "G major",
+      "availability": "playable",
+      "voices": [
+        {
+          "name": "Upper",
+          "ids": [
+            "1",
+            "2"
+          ]
+        },
+        {
+          "name": "Lower",
+          "ids": [
+            "5"
+          ]
+        }
+      ],
+      "score": {
+        "file": "partita.mxl",
+        "sha256": "4a1733569c24e861ee58c1501ead7b5a6b67e6fd89cb23f612c257b097933ace",
+        "edition": "OpenScore Transcriptions, MuseScore #41179629, checked against the first edition and Becker, BGA III",
+        "source": "https://musescore.com/openscore-transcriptions/scores/41179629",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "measureRange": [
+          125,
+          191
+        ],
+        "upstream": "https://musescore.com/openscore-transcriptions/scores/41179629",
+        "licenseNotes": "The listing recorded CC0 1.0 on 2026-12-14. The project and MusicXML carry the CC0 1.0 waiver. This adaptation restores printed pitches and ties.",
+        "editionNotes": "Becker pp. 108–109. Corrente in the first edition. Three sixteenths lead into each reprise. Restore E3, C-sharp6 and A2 in mm. 15, 22 and 50.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "studio-41179629.mscz",
+              "sha256": "207a240f121248bf5fb5a582dbc9416d81a646c4ef571a260343a63cd2463116",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "studio-41179629.mxl",
+              "sha256": "2006a0b1904649169b1b08cdab984ce5fd4e0fda15c3f1c1a2f8718681b8621e",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "studio-41179629.mid",
+              "sha256": "7d560426112152dc94c3086d1271dddaf96b7085ca0130a69882b7cf9fa9656f",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "partita.mscz",
+              "sha256": "71d4e785539970d01aebc5cf12832c4da5df6e56969d8198fcfbbbec7761ac72",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "partita-studio.mxl",
+              "sha256": "d7529e2982b21164f3239c71e831db4de51d0b5b06389acec96ae2e44053cb58",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "partita-studio.mid",
+              "sha256": "caa0f0f43550c6c29cd24272e8112d90c2aa58bef585d5d63d4b268cb3a2d009",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "routed.mscz",
+              "sha256": "bc8a7e1216bca2baaab5746d013371b97973089e2666400f89ed93b87461fb86",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-partita.mjs",
+            "sha256": "2bd3f529ed62e38e133e8b1534205d27bcef9b553cadac1a66b60883d6f973fc"
+          },
+          "steps": [
+            "Keep the CC0 MuseScore 3.6.2 source and both Studio 4.7.7 exports. The Studio 4.7.8 control MIDI is byte-identical.",
+            "Run node prepare-partita.mjs to restore the printed pitches and ties in partita.mscz. For MIDI verification only, routed.mscz assigns each original note to one of two harpsichord channels.",
+            "Export partita.mscz to compressed MusicXML and MIDI and routed.mscz to MIDI in Studio 4.7.8 (f40e076), fresh profile, default repeats. Keep the four-track routed MIDI unchanged.",
+            "From the locked two-staff export, prepare-partita.mjs identifies BWV 829, marks the initial Allemande repeat and specifies the native grace and mordent settings. Slice the score before repeat expansion."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "partita.reference.mid",
+        "sha256": "82dcfaadfcdfe9886b04f31e1436a5d7637c53df452a7871ef846a83be37358e",
+        "edition": "OpenScore Transcriptions, MuseScore #41179629, Studio 4.7.8 export of the corrected edition on two independent harpsichord channels",
+        "source": "https://musescore.com/openscore-transcriptions/scores/41179629",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "typesetter": "OpenScore Transcriptions",
+        "tickRange": [
+          244440,
+          336600
+        ],
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 66,
+        "attacks": 1124,
+        "shiftedMidiAttacks": [
+          {
+            "scoreTick": 2406,
+            "midiTick": 48179,
+            "midiPitch": 81
+          },
+          {
+            "scoreTick": 3558,
+            "midiTick": 71219,
+            "midiPitch": 81
+          }
+        ],
+        "realizedOrnamentAttacks": 10
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv829-sarabande",
+      "movementId": "sarabande",
+      "kind": "sarabande",
+      "title": "Sarabande",
+      "key": "G major",
+      "availability": "playable",
+      "voices": [
+        {
+          "name": "Upper",
+          "ids": [
+            "1",
+            "2"
+          ]
+        },
+        {
+          "name": "Lower",
+          "ids": [
+            "5",
+            "6"
+          ]
+        }
+      ],
+      "score": {
+        "file": "partita.mxl",
+        "sha256": "4a1733569c24e861ee58c1501ead7b5a6b67e6fd89cb23f612c257b097933ace",
+        "edition": "OpenScore Transcriptions, MuseScore #41179629, checked against the first edition and Becker, BGA III",
+        "source": "https://musescore.com/openscore-transcriptions/scores/41179629",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "measureRange": [
+          191,
+          233
+        ],
+        "upstream": "https://musescore.com/openscore-transcriptions/scores/41179629",
+        "licenseNotes": "The listing recorded CC0 1.0 on 2026-12-14. The project and MusicXML carry the CC0 1.0 waiver. This adaptation restores printed pitches and ties.",
+        "editionNotes": "Becker pp. 109–110. Restore the readings at mm. 1, 7, 12 and 17. Keep the five-sixteenth pickups, single-dotted first close and final sixteenth rest of the transcription.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "studio-41179629.mscz",
+              "sha256": "207a240f121248bf5fb5a582dbc9416d81a646c4ef571a260343a63cd2463116",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "studio-41179629.mxl",
+              "sha256": "2006a0b1904649169b1b08cdab984ce5fd4e0fda15c3f1c1a2f8718681b8621e",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "studio-41179629.mid",
+              "sha256": "7d560426112152dc94c3086d1271dddaf96b7085ca0130a69882b7cf9fa9656f",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "partita.mscz",
+              "sha256": "71d4e785539970d01aebc5cf12832c4da5df6e56969d8198fcfbbbec7761ac72",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "partita-studio.mxl",
+              "sha256": "d7529e2982b21164f3239c71e831db4de51d0b5b06389acec96ae2e44053cb58",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "partita-studio.mid",
+              "sha256": "caa0f0f43550c6c29cd24272e8112d90c2aa58bef585d5d63d4b268cb3a2d009",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "routed.mscz",
+              "sha256": "bc8a7e1216bca2baaab5746d013371b97973089e2666400f89ed93b87461fb86",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-partita.mjs",
+            "sha256": "2bd3f529ed62e38e133e8b1534205d27bcef9b553cadac1a66b60883d6f973fc"
+          },
+          "steps": [
+            "Keep the CC0 MuseScore 3.6.2 source and both Studio 4.7.7 exports. The Studio 4.7.8 control MIDI is byte-identical.",
+            "Run node prepare-partita.mjs to restore the printed pitches and ties in partita.mscz. For MIDI verification only, routed.mscz assigns each original note to one of two harpsichord channels.",
+            "Export partita.mscz to compressed MusicXML and MIDI and routed.mscz to MIDI in Studio 4.7.8 (f40e076), fresh profile, default repeats. Keep the four-track routed MIDI unchanged.",
+            "From the locked two-staff export, prepare-partita.mjs identifies BWV 829, marks the initial Allemande repeat and specifies the native grace and mordent settings. Slice the score before repeat expansion."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "partita.reference.mid",
+        "sha256": "82dcfaadfcdfe9886b04f31e1436a5d7637c53df452a7871ef846a83be37358e",
+        "edition": "OpenScore Transcriptions, MuseScore #41179629, Studio 4.7.8 export of the corrected edition on two independent harpsichord channels",
+        "source": "https://musescore.com/openscore-transcriptions/scores/41179629",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "typesetter": "OpenScore Transcriptions",
+        "tickRange": [
+          336600,
+          451560
+        ],
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 42,
+        "attacks": 964,
+        "graceNotes": 40,
+        "shiftedMidiAttacks": [
+          {
+            "scoreTick": 6,
+            "midiTick": 239,
+            "midiPitch": 67
+          },
+          {
+            "scoreTick": 6,
+            "midiTick": 239,
+            "midiPitch": 71
+          },
+          {
+            "scoreTick": 30,
+            "midiTick": 840,
+            "midiPitch": 71
+          },
+          {
+            "scoreTick": 30,
+            "midiTick": 840,
+            "midiPitch": 74
+          },
+          {
+            "scoreTick": 102,
+            "midiTick": 2159,
+            "midiPitch": 56
+          },
+          {
+            "scoreTick": 102,
+            "midiTick": 2279,
+            "midiPitch": 71
+          },
+          {
+            "scoreTick": 102,
+            "midiTick": 2279,
+            "midiPitch": 74
+          },
+          {
+            "scoreTick": 150,
+            "midiTick": 3240,
+            "midiPitch": 69
+          },
+          {
+            "scoreTick": 150,
+            "midiTick": 3240,
+            "midiPitch": 72
+          },
+          {
+            "scoreTick": 246,
+            "midiTick": 5159,
+            "midiPitch": 66
+          },
+          {
+            "scoreTick": 246,
+            "midiTick": 5159,
+            "midiPitch": 69
+          },
+          {
+            "scoreTick": 678,
+            "midiTick": 13799,
+            "midiPitch": 76
+          },
+          {
+            "scoreTick": 1152,
+            "midiTick": 23159,
+            "midiPitch": 67
+          },
+          {
+            "scoreTick": 1152,
+            "midiTick": 23159,
+            "midiPitch": 71
+          },
+          {
+            "scoreTick": 1176,
+            "midiTick": 23760,
+            "midiPitch": 71
+          },
+          {
+            "scoreTick": 1176,
+            "midiTick": 23760,
+            "midiPitch": 74
+          },
+          {
+            "scoreTick": 1248,
+            "midiTick": 25079,
+            "midiPitch": 56
+          },
+          {
+            "scoreTick": 1248,
+            "midiTick": 25199,
+            "midiPitch": 71
+          },
+          {
+            "scoreTick": 1248,
+            "midiTick": 25199,
+            "midiPitch": 74
+          },
+          {
+            "scoreTick": 1296,
+            "midiTick": 26160,
+            "midiPitch": 69
+          },
+          {
+            "scoreTick": 1296,
+            "midiTick": 26160,
+            "midiPitch": 72
+          },
+          {
+            "scoreTick": 1392,
+            "midiTick": 28079,
+            "midiPitch": 66
+          },
+          {
+            "scoreTick": 1392,
+            "midiTick": 28079,
+            "midiPitch": 69
+          },
+          {
+            "scoreTick": 1824,
+            "midiTick": 36719,
+            "midiPitch": 76
+          },
+          {
+            "scoreTick": 2394,
+            "midiTick": 48119,
+            "midiPitch": 78
+          },
+          {
+            "scoreTick": 2394,
+            "midiTick": 48119,
+            "midiPitch": 81
+          },
+          {
+            "scoreTick": 2442,
+            "midiTick": 49080,
+            "midiPitch": 76
+          },
+          {
+            "scoreTick": 2442,
+            "midiTick": 49080,
+            "midiPitch": 79
+          },
+          {
+            "scoreTick": 2538,
+            "midiTick": 50999,
+            "midiPitch": 75
+          },
+          {
+            "scoreTick": 2682,
+            "midiTick": 53879,
+            "midiPitch": 75
+          },
+          {
+            "scoreTick": 2682,
+            "midiTick": 53879,
+            "midiPitch": 78
+          },
+          {
+            "scoreTick": 3642,
+            "midiTick": 73079,
+            "midiPitch": 80
+          },
+          {
+            "scoreTick": 4122,
+            "midiTick": 82679,
+            "midiPitch": 78
+          },
+          {
+            "scoreTick": 4122,
+            "midiTick": 82679,
+            "midiPitch": 81
+          },
+          {
+            "scoreTick": 4170,
+            "midiTick": 83640,
+            "midiPitch": 76
+          },
+          {
+            "scoreTick": 4170,
+            "midiTick": 83640,
+            "midiPitch": 79
+          },
+          {
+            "scoreTick": 4266,
+            "midiTick": 85559,
+            "midiPitch": 75
+          },
+          {
+            "scoreTick": 4410,
+            "midiTick": 88439,
+            "midiPitch": 75
+          },
+          {
+            "scoreTick": 4410,
+            "midiTick": 88439,
+            "midiPitch": 78
+          },
+          {
+            "scoreTick": 5370,
+            "midiTick": 107639,
+            "midiPitch": 80
+          }
+        ],
+        "midiOnlyAttacks": [
+          {
+            "tick": 120,
+            "midiPitch": 69
+          },
+          {
+            "tick": 120,
+            "midiPitch": 72
+          },
+          {
+            "tick": 600,
+            "midiPitch": 69
+          },
+          {
+            "tick": 600,
+            "midiPitch": 72
+          },
+          {
+            "tick": 2040,
+            "midiPitch": 57
+          },
+          {
+            "tick": 2040,
+            "midiPitch": 72
+          },
+          {
+            "tick": 2040,
+            "midiPitch": 76
+          },
+          {
+            "tick": 3000,
+            "midiPitch": 71
+          },
+          {
+            "tick": 3000,
+            "midiPitch": 74
+          },
+          {
+            "tick": 4920,
+            "midiPitch": 67
+          },
+          {
+            "tick": 4920,
+            "midiPitch": 71
+          },
+          {
+            "tick": 13560,
+            "midiPitch": 78
+          },
+          {
+            "tick": 23040,
+            "midiPitch": 69
+          },
+          {
+            "tick": 23040,
+            "midiPitch": 72
+          },
+          {
+            "tick": 23520,
+            "midiPitch": 69
+          },
+          {
+            "tick": 23520,
+            "midiPitch": 72
+          },
+          {
+            "tick": 24960,
+            "midiPitch": 57
+          },
+          {
+            "tick": 24960,
+            "midiPitch": 72
+          },
+          {
+            "tick": 24960,
+            "midiPitch": 76
+          },
+          {
+            "tick": 25920,
+            "midiPitch": 71
+          },
+          {
+            "tick": 25920,
+            "midiPitch": 74
+          },
+          {
+            "tick": 27840,
+            "midiPitch": 67
+          },
+          {
+            "tick": 27840,
+            "midiPitch": 71
+          },
+          {
+            "tick": 36480,
+            "midiPitch": 78
+          },
+          {
+            "tick": 47880,
+            "midiPitch": 79
+          },
+          {
+            "tick": 47880,
+            "midiPitch": 83
+          },
+          {
+            "tick": 48840,
+            "midiPitch": 78
+          },
+          {
+            "tick": 48840,
+            "midiPitch": 81
+          },
+          {
+            "tick": 50760,
+            "midiPitch": 76
+          },
+          {
+            "tick": 53640,
+            "midiPitch": 76
+          },
+          {
+            "tick": 53640,
+            "midiPitch": 79
+          },
+          {
+            "tick": 72840,
+            "midiPitch": 81
+          },
+          {
+            "tick": 82440,
+            "midiPitch": 79
+          },
+          {
+            "tick": 82440,
+            "midiPitch": 83
+          },
+          {
+            "tick": 83400,
+            "midiPitch": 78
+          },
+          {
+            "tick": 83400,
+            "midiPitch": 81
+          },
+          {
+            "tick": 85320,
+            "midiPitch": 76
+          },
+          {
+            "tick": 88200,
+            "midiPitch": 76
+          },
+          {
+            "tick": 88200,
+            "midiPitch": 79
+          },
+          {
+            "tick": 107400,
+            "midiPitch": 81
+          }
+        ],
+        "realizedOrnamentAttacks": 16
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv829-tempo-di-minuetto",
+      "movementId": "tempo-di-minuetto",
+      "kind": "tempo-di-minuetto",
+      "title": "Tempo di Minuetto",
+      "key": "G major",
+      "availability": "playable",
+      "voices": [
+        {
+          "name": "Upper",
+          "ids": [
+            "1",
+            "2"
+          ]
+        },
+        {
+          "name": "Lower",
+          "ids": [
+            "5"
+          ]
+        }
+      ],
+      "noteOverrides": [
+        {
+          "measure": "16",
+          "offsetTicks": 0,
+          "scoreVoice": "2",
+          "midiPitch": 72,
+          "voiceId": "lower"
+        },
+        {
+          "measure": "20",
+          "offsetTicks": 0,
+          "scoreVoice": "2",
+          "midiPitch": 74,
+          "voiceId": "lower"
+        }
+      ],
+      "score": {
+        "file": "partita.mxl",
+        "sha256": "4a1733569c24e861ee58c1501ead7b5a6b67e6fd89cb23f612c257b097933ace",
+        "edition": "OpenScore Transcriptions, MuseScore #41179629, checked against the first edition and Becker, BGA III",
+        "source": "https://musescore.com/openscore-transcriptions/scores/41179629",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "measureRange": [
+          233,
+          285
+        ],
+        "upstream": "https://musescore.com/openscore-transcriptions/scores/41179629",
+        "licenseNotes": "The listing recorded CC0 1.0 on 2026-12-14. The project and MusicXML carry the CC0 1.0 waiver. This adaptation restores printed pitches and ties.",
+        "editionNotes": "Becker pp. 110–111. Preserve the two independent lines sharing pitches. Both notes of the m. 4 chord carry the upper mordent. Restore G4 in m. 12.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "studio-41179629.mscz",
+              "sha256": "207a240f121248bf5fb5a582dbc9416d81a646c4ef571a260343a63cd2463116",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "studio-41179629.mxl",
+              "sha256": "2006a0b1904649169b1b08cdab984ce5fd4e0fda15c3f1c1a2f8718681b8621e",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "studio-41179629.mid",
+              "sha256": "7d560426112152dc94c3086d1271dddaf96b7085ca0130a69882b7cf9fa9656f",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "partita.mscz",
+              "sha256": "71d4e785539970d01aebc5cf12832c4da5df6e56969d8198fcfbbbec7761ac72",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "partita-studio.mxl",
+              "sha256": "d7529e2982b21164f3239c71e831db4de51d0b5b06389acec96ae2e44053cb58",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "partita-studio.mid",
+              "sha256": "caa0f0f43550c6c29cd24272e8112d90c2aa58bef585d5d63d4b268cb3a2d009",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "routed.mscz",
+              "sha256": "bc8a7e1216bca2baaab5746d013371b97973089e2666400f89ed93b87461fb86",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-partita.mjs",
+            "sha256": "2bd3f529ed62e38e133e8b1534205d27bcef9b553cadac1a66b60883d6f973fc"
+          },
+          "steps": [
+            "Keep the CC0 MuseScore 3.6.2 source and both Studio 4.7.7 exports. The Studio 4.7.8 control MIDI is byte-identical.",
+            "Run node prepare-partita.mjs to restore the printed pitches and ties in partita.mscz. For MIDI verification only, routed.mscz assigns each original note to one of two harpsichord channels.",
+            "Export partita.mscz to compressed MusicXML and MIDI and routed.mscz to MIDI in Studio 4.7.8 (f40e076), fresh profile, default repeats. Keep the four-track routed MIDI unchanged.",
+            "From the locked two-staff export, prepare-partita.mjs identifies BWV 829, marks the initial Allemande repeat and specifies the native grace and mordent settings. Slice the score before repeat expansion."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "partita.reference.mid",
+        "sha256": "82dcfaadfcdfe9886b04f31e1436a5d7637c53df452a7871ef846a83be37358e",
+        "edition": "OpenScore Transcriptions, MuseScore #41179629, Studio 4.7.8 export of the corrected edition on two independent harpsichord channels",
+        "source": "https://musescore.com/openscore-transcriptions/scores/41179629",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "typesetter": "OpenScore Transcriptions",
+        "tickRange": [
+          451560,
+          601320
+        ],
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 52,
+        "attacks": 664,
+        "realizedOrnamentAttacks": 8
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv829-passepied",
+      "movementId": "passepied",
+      "kind": "passepied",
+      "title": "Passepied",
+      "key": "G major",
+      "availability": "playable",
+      "voices": [
+        {
+          "name": "Upper",
+          "ids": [
+            "1",
+            "2"
+          ]
+        },
+        {
+          "name": "Lower",
+          "ids": [
+            "5",
+            "6"
+          ]
+        }
+      ],
+      "score": {
+        "file": "partita.mxl",
+        "sha256": "4a1733569c24e861ee58c1501ead7b5a6b67e6fd89cb23f612c257b097933ace",
+        "edition": "OpenScore Transcriptions, MuseScore #41179629, checked against the first edition and Becker, BGA III",
+        "source": "https://musescore.com/openscore-transcriptions/scores/41179629",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "measureRange": [
+          285,
+          335
+        ],
+        "upstream": "https://musescore.com/openscore-transcriptions/scores/41179629",
+        "licenseNotes": "The listing recorded CC0 1.0 on 2026-12-14. The project and MusicXML carry the CC0 1.0 waiver. This adaptation restores printed pitches and ties.",
+        "editionNotes": "Becker pp. 111–112. Restore pitches in mm. 4, 13, 22–24, 37 and 45, including tied F natural. Restore ties into mm. 2, 14 and 31.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "studio-41179629.mscz",
+              "sha256": "207a240f121248bf5fb5a582dbc9416d81a646c4ef571a260343a63cd2463116",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "studio-41179629.mxl",
+              "sha256": "2006a0b1904649169b1b08cdab984ce5fd4e0fda15c3f1c1a2f8718681b8621e",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "studio-41179629.mid",
+              "sha256": "7d560426112152dc94c3086d1271dddaf96b7085ca0130a69882b7cf9fa9656f",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "partita.mscz",
+              "sha256": "71d4e785539970d01aebc5cf12832c4da5df6e56969d8198fcfbbbec7761ac72",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "partita-studio.mxl",
+              "sha256": "d7529e2982b21164f3239c71e831db4de51d0b5b06389acec96ae2e44053cb58",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "partita-studio.mid",
+              "sha256": "caa0f0f43550c6c29cd24272e8112d90c2aa58bef585d5d63d4b268cb3a2d009",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "routed.mscz",
+              "sha256": "bc8a7e1216bca2baaab5746d013371b97973089e2666400f89ed93b87461fb86",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-partita.mjs",
+            "sha256": "2bd3f529ed62e38e133e8b1534205d27bcef9b553cadac1a66b60883d6f973fc"
+          },
+          "steps": [
+            "Keep the CC0 MuseScore 3.6.2 source and both Studio 4.7.7 exports. The Studio 4.7.8 control MIDI is byte-identical.",
+            "Run node prepare-partita.mjs to restore the printed pitches and ties in partita.mscz. For MIDI verification only, routed.mscz assigns each original note to one of two harpsichord channels.",
+            "Export partita.mscz to compressed MusicXML and MIDI and routed.mscz to MIDI in Studio 4.7.8 (f40e076), fresh profile, default repeats. Keep the four-track routed MIDI unchanged.",
+            "From the locked two-staff export, prepare-partita.mjs identifies BWV 829, marks the initial Allemande repeat and specifies the native grace and mordent settings. Slice the score before repeat expansion."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "partita.reference.mid",
+        "sha256": "82dcfaadfcdfe9886b04f31e1436a5d7637c53df452a7871ef846a83be37358e",
+        "edition": "OpenScore Transcriptions, MuseScore #41179629, Studio 4.7.8 export of the corrected edition on two independent harpsichord channels",
+        "source": "https://musescore.com/openscore-transcriptions/scores/41179629",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "typesetter": "OpenScore Transcriptions",
+        "tickRange": [
+          601320,
+          670440
+        ],
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 50,
+        "attacks": 784,
+        "graceNotes": 8,
+        "shiftedMidiAttacks": [
+          {
+            "scoreTick": 336,
+            "midiTick": 6960,
+            "midiPitch": 69
+          },
+          {
+            "scoreTick": 912,
+            "midiTick": 18480,
+            "midiPitch": 69
+          },
+          {
+            "scoreTick": 1308,
+            "midiTick": 26400,
+            "midiPitch": 71
+          },
+          {
+            "scoreTick": 1380,
+            "midiTick": 27840,
+            "midiPitch": 71
+          },
+          {
+            "scoreTick": 2028,
+            "midiTick": 40800,
+            "midiPitch": 71
+          },
+          {
+            "scoreTick": 2460,
+            "midiTick": 49440,
+            "midiPitch": 71
+          },
+          {
+            "scoreTick": 2532,
+            "midiTick": 50880,
+            "midiPitch": 71
+          },
+          {
+            "scoreTick": 3180,
+            "midiTick": 63840,
+            "midiPitch": 71
+          }
+        ],
+        "midiOnlyAttacks": [
+          {
+            "tick": 6720,
+            "midiPitch": 71
+          },
+          {
+            "tick": 18240,
+            "midiPitch": 71
+          },
+          {
+            "tick": 26160,
+            "midiPitch": 72
+          },
+          {
+            "tick": 27600,
+            "midiPitch": 72
+          },
+          {
+            "tick": 40560,
+            "midiPitch": 72
+          },
+          {
+            "tick": 49200,
+            "midiPitch": 72
+          },
+          {
+            "tick": 50640,
+            "midiPitch": 72
+          },
+          {
+            "tick": 63600,
+            "midiPitch": 72
+          }
+        ],
+        "realizedOrnamentAttacks": 24
+      },
+      "verification": {
+        "tier": 1
+      }
+    },
+    {
+      "id": "bwv829-gigue",
+      "movementId": "gigue",
+      "kind": "gigue",
+      "title": "Gigue",
+      "key": "G major",
+      "availability": "playable",
+      "voices": [
+        {
+          "name": "Upper",
+          "ids": [
+            "1",
+            "2"
+          ]
+        },
+        {
+          "name": "Lower",
+          "ids": [
+            "5",
+            "6"
+          ]
+        }
+      ],
+      "noteOverrides": [
+        {
+          "measure": "55",
+          "offsetTicks": 0,
+          "scoreVoice": "2",
+          "midiPitch": 66,
+          "voiceId": "lower"
+        }
+      ],
+      "score": {
+        "file": "partita.mxl",
+        "sha256": "4a1733569c24e861ee58c1501ead7b5a6b67e6fd89cb23f612c257b097933ace",
+        "edition": "OpenScore Transcriptions, MuseScore #41179629, checked against the first edition and Becker, BGA III",
+        "source": "https://musescore.com/openscore-transcriptions/scores/41179629",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "measureRange": [
+          335,
+          401
+        ],
+        "upstream": "https://musescore.com/openscore-transcriptions/scores/41179629",
+        "licenseNotes": "The listing recorded CC0 1.0 on 2026-12-14. The project and MusicXML carry the CC0 1.0 waiver. This adaptation restores printed pitches and ties.",
+        "editionNotes": "Becker pp. 112–115. Restore pitches in mm. 44, 49, 62 and 64. Join the printed ties in mm. 16–17, 58 and 64. Retain 22 tremblements in the second reprise.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "studio-41179629.mscz",
+              "sha256": "207a240f121248bf5fb5a582dbc9416d81a646c4ef571a260343a63cd2463116",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "studio-41179629.mxl",
+              "sha256": "2006a0b1904649169b1b08cdab984ce5fd4e0fda15c3f1c1a2f8718681b8621e",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "studio-41179629.mid",
+              "sha256": "7d560426112152dc94c3086d1271dddaf96b7085ca0130a69882b7cf9fa9656f",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "partita.mscz",
+              "sha256": "71d4e785539970d01aebc5cf12832c4da5df6e56969d8198fcfbbbec7761ac72",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "partita-studio.mxl",
+              "sha256": "d7529e2982b21164f3239c71e831db4de51d0b5b06389acec96ae2e44053cb58",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "partita-studio.mid",
+              "sha256": "caa0f0f43550c6c29cd24272e8112d90c2aa58bef585d5d63d4b268cb3a2d009",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            },
+            {
+              "file": "routed.mscz",
+              "sha256": "bc8a7e1216bca2baaab5746d013371b97973089e2666400f89ed93b87461fb86",
+              "url": "https://musescore.com/openscore-transcriptions/scores/41179629"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-partita.mjs",
+            "sha256": "2bd3f529ed62e38e133e8b1534205d27bcef9b553cadac1a66b60883d6f973fc"
+          },
+          "steps": [
+            "Keep the CC0 MuseScore 3.6.2 source and both Studio 4.7.7 exports. The Studio 4.7.8 control MIDI is byte-identical.",
+            "Run node prepare-partita.mjs to restore the printed pitches and ties in partita.mscz. For MIDI verification only, routed.mscz assigns each original note to one of two harpsichord channels.",
+            "Export partita.mscz to compressed MusicXML and MIDI and routed.mscz to MIDI in Studio 4.7.8 (f40e076), fresh profile, default repeats. Keep the four-track routed MIDI unchanged.",
+            "From the locked two-staff export, prepare-partita.mjs identifies BWV 829, marks the initial Allemande repeat and specifies the native grace and mordent settings. Slice the score before repeat expansion."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "partita.reference.mid",
+        "sha256": "82dcfaadfcdfe9886b04f31e1436a5d7637c53df452a7871ef846a83be37358e",
+        "edition": "OpenScore Transcriptions, MuseScore #41179629, Studio 4.7.8 export of the corrected edition on two independent harpsichord channels",
+        "source": "https://musescore.com/openscore-transcriptions/scores/41179629",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "typesetter": "OpenScore Transcriptions",
+        "tickRange": [
+          670440,
+          854760
+        ],
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 66,
+        "attacks": 2346,
+        "shiftedMidiAttacks": [
+          {
+            "scoreTick": 4704,
+            "midiTick": 94139,
+            "midiPitch": 49
+          },
+          {
+            "scoreTick": 4848,
+            "midiTick": 97019,
+            "midiPitch": 54
+          },
+          {
+            "scoreTick": 4884,
+            "midiTick": 97739,
+            "midiPitch": 56
+          },
+          {
+            "scoreTick": 4920,
+            "midiTick": 98459,
+            "midiPitch": 51
+          },
+          {
+            "scoreTick": 4956,
+            "midiTick": 99179,
+            "midiPitch": 54
+          },
+          {
+            "scoreTick": 5064,
+            "midiTick": 101339,
+            "midiPitch": 61
+          },
+          {
+            "scoreTick": 5100,
+            "midiTick": 102059,
+            "midiPitch": 56
+          },
+          {
+            "scoreTick": 5136,
+            "midiTick": 102779,
+            "midiPitch": 63
+          },
+          {
+            "scoreTick": 5208,
+            "midiTick": 104219,
+            "midiPitch": 68
+          },
+          {
+            "scoreTick": 5352,
+            "midiTick": 107099,
+            "midiPitch": 56
+          },
+          {
+            "scoreTick": 5496,
+            "midiTick": 109979,
+            "midiPitch": 76
+          },
+          {
+            "scoreTick": 5640,
+            "midiTick": 112859,
+            "midiPitch": 75
+          },
+          {
+            "scoreTick": 5928,
+            "midiTick": 118619,
+            "midiPitch": 68
+          },
+          {
+            "scoreTick": 6072,
+            "midiTick": 121499,
+            "midiPitch": 73
+          },
+          {
+            "scoreTick": 6108,
+            "midiTick": 122219,
+            "midiPitch": 71
+          },
+          {
+            "scoreTick": 6144,
+            "midiTick": 122939,
+            "midiPitch": 66
+          },
+          {
+            "scoreTick": 6288,
+            "midiTick": 125819,
+            "midiPitch": 66
+          },
+          {
+            "scoreTick": 6648,
+            "midiTick": 133019,
+            "midiPitch": 42
+          },
+          {
+            "scoreTick": 6720,
+            "midiTick": 134459,
+            "midiPitch": 47
+          },
+          {
+            "scoreTick": 6756,
+            "midiTick": 135179,
+            "midiPitch": 49
+          },
+          {
+            "scoreTick": 6792,
+            "midiTick": 135899,
+            "midiPitch": 51
+          },
+          {
+            "scoreTick": 6828,
+            "midiTick": 136619,
+            "midiPitch": 54
+          },
+          {
+            "scoreTick": 7008,
+            "midiTick": 140219,
+            "midiPitch": 49
+          },
+          {
+            "scoreTick": 7152,
+            "midiTick": 143099,
+            "midiPitch": 54
+          },
+          {
+            "scoreTick": 7188,
+            "midiTick": 143819,
+            "midiPitch": 56
+          },
+          {
+            "scoreTick": 7224,
+            "midiTick": 144539,
+            "midiPitch": 51
+          },
+          {
+            "scoreTick": 7260,
+            "midiTick": 145259,
+            "midiPitch": 54
+          },
+          {
+            "scoreTick": 7368,
+            "midiTick": 147419,
+            "midiPitch": 61
+          },
+          {
+            "scoreTick": 7404,
+            "midiTick": 148139,
+            "midiPitch": 56
+          },
+          {
+            "scoreTick": 7440,
+            "midiTick": 148859,
+            "midiPitch": 63
+          },
+          {
+            "scoreTick": 7512,
+            "midiTick": 150299,
+            "midiPitch": 68
+          },
+          {
+            "scoreTick": 7656,
+            "midiTick": 153179,
+            "midiPitch": 56
+          },
+          {
+            "scoreTick": 7800,
+            "midiTick": 156059,
+            "midiPitch": 76
+          },
+          {
+            "scoreTick": 7944,
+            "midiTick": 158939,
+            "midiPitch": 75
+          },
+          {
+            "scoreTick": 8232,
+            "midiTick": 164699,
+            "midiPitch": 68
+          },
+          {
+            "scoreTick": 8376,
+            "midiTick": 167579,
+            "midiPitch": 73
+          },
+          {
+            "scoreTick": 8412,
+            "midiTick": 168299,
+            "midiPitch": 71
+          },
+          {
+            "scoreTick": 8448,
+            "midiTick": 169019,
+            "midiPitch": 66
+          },
+          {
+            "scoreTick": 8592,
+            "midiTick": 171899,
+            "midiPitch": 66
+          },
+          {
+            "scoreTick": 8952,
+            "midiTick": 179099,
+            "midiPitch": 42
+          },
+          {
+            "scoreTick": 9024,
+            "midiTick": 180539,
+            "midiPitch": 47
+          },
+          {
+            "scoreTick": 9060,
+            "midiTick": 181259,
+            "midiPitch": 49
+          },
+          {
+            "scoreTick": 9096,
+            "midiTick": 181979,
+            "midiPitch": 51
+          },
+          {
+            "scoreTick": 9132,
+            "midiTick": 182699,
+            "midiPitch": 54
+          }
+        ],
+        "realizedOrnamentAttacks": 132
+      },
+      "verification": {
+        "tier": 1
+      }
+    }
+  ]
+}

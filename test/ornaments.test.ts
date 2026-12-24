@@ -95,3 +95,98 @@ test("unanchored graces stay silent and unsupported signs preserve the principal
   const slide = score({ events: [grace("E"), grace("F"), tone("G", { notations: [ornament("schleifer")] })] });
   assert.deepEqual(play(slide).notes.map(n => n.midiPitch), [64, 65, 67]);
 });
+
+test("a measured main-note trill honours its count and leaves a tied principal sounding", () => {
+  const trill = (beats: string) => ornament("trill-mark", { "start-note": "main", beats });
+  const figure = (beats: string) => play(score({ events: [tone("C", { notations: [trill(beats)] })] })).notes;
+  assert.deepEqual(figure("4").map(n => [n.midiPitch, n.startSeconds, n.endSeconds]),
+    [[60, 0, 0.25], [62, 0.25, 0.5], [60, 0.5, 0.75], [62, 0.75, 1]]);
+  assert.deepEqual(figure("3").map(n => n.midiPitch), [60, 62, 60]);
+  const tied = play(score({ events: [tone("C", { tieStart: true, notations: [trill("4")] })] },
+    { events: [tone("C", { tieStop: true })] })).notes;
+  assert.equal(tied.at(-1)?.midiPitch, 60);
+  assert.equal(tied.at(-1)?.endSeconds, 2);
+});
+
+test("an explicit main-note start gives a short upper mordent three attacks", () => {
+  const figure = (attributes: Record<string, string>) => play(score({
+    events: [tone("C", { notations: [ornament("inverted-mordent", attributes)] })],
+  })).notes.map(n => n.midiPitch);
+  assert.deepEqual(figure({ "start-note": "main" }), [60, 62, 60]);
+  assert.deepEqual(figure({ "start-note": "upper" }), [62, 60, 62, 60]);
+  assert.deepEqual(figure({}), [62, 60, 62, 60]);
+});
+
+test("only a matching slurred upper grace joins a short figure without explicit timing", () => {
+  const start = { kind: "slur", attributes: { type: "start", number: "1" }, text: "" };
+  const stop = { ...start, attributes: { ...start.attributes, type: "stop" } };
+  const principal = tone("C", { notations: [stop, ornament("turn")] });
+  const upper = { ...grace("D"), notations: [start] };
+  const pitches = (prefix: NoteEvent[]) => play(score({ events: [...prefix, principal] })).notes.map(n => n.midiPitch);
+  assert.deepEqual(pitches([upper]), [62, 60, 59, 60]);
+  assert.deepEqual(pitches([grace("D")]), [62, 62, 60, 59, 60]);
+  assert.deepEqual(pitches([{ ...grace("E"), notations: [start] }]), [64, 62, 60, 59, 60]);
+  assert.deepEqual(pitches([grace("E"), upper]), [64, 62, 62, 60, 59, 60]);
+  const timed = { ...grace("D", { "steal-time-following": "25" }), notations: [start] };
+  assert.equal(play(score({ events: [timed, principal] })).notes[0].endSeconds, 0.25);
+});
+
+test("timed grace chords delay each matching tone without delaying a simultaneous bass", () => {
+  const attributes = { "steal-time-following": "25" };
+  const written = score({
+    events: [grace("D", attributes), { ...grace("F", attributes), chord: true },
+      tone("C"), tone("E", { chord: true }), tone("G", { voice: "5", staff: 2 })],
+    graceGroups: [{ eventIndices: [0, 1], anchorEvent: 2 }],
+  });
+  const notes = play(decodeScoreIR(encodeScoreIR(written))).notes;
+  assert.deepEqual(notes.map(n => [n.midiPitch, n.startSeconds, n.endSeconds]).sort(),
+    [[60, 0.25, 1], [62, 0, 0.25], [64, 0.25, 1], [65, 0, 0.25], [67, 0, 1]]);
+});
+
+test("explicit uniform tremblement timing leaves the remainder of the note for the principal", () => {
+  const sign = ornament("inverted-mordent", {
+    long: "yes", "start-note": "upper", beats: "4", "second-beat": "12.5", "last-beat": "37.5",
+  });
+  const notes = play(score({ events: [tone("C", { notations: [sign] })] })).notes;
+  assert.deepEqual(notes.map(n => [n.midiPitch, n.startSeconds, n.endSeconds]), [
+    [62, 0, 0.125], [60, 0.125, 0.25], [62, 0.25, 0.375], [60, 0.375, 1],
+  ]);
+});
+
+test("a measured trill with a wavy line spans the tied duration", () => {
+  const notations = [ornament("trill-mark", { "start-note": "main", beats: "4" }),
+    ornament("wavy-line", { type: "start" }), ornament("wavy-line", { type: "stop" })];
+  const s = score({ events: [tone("C", { tieStart: true, notations })] },
+    { events: [tone("C", { tieStop: true })] });
+  assert.deepEqual(play(s).notes.map(n => [n.midiPitch, n.startSeconds, n.endSeconds]),
+    [[60, 0, 0.5], [62, 0.5, 1], [60, 1, 1.5], [62, 1.5, 2]]);
+});
+
+test("an upper mordent on a tie continuation holds the earlier pitch until its reattack", () => {
+  const sign = ornament("inverted-mordent", {
+    long: "yes", "start-note": "upper", beats: "4", "second-beat": "12.5", "last-beat": "37.5",
+  });
+  const s = score({ events: [tone("C", { tieStart: true })] },
+    { events: [tone("C", { tieStop: true, notations: [sign] })] });
+  assert.deepEqual(toPerformance(s).notes.map(n => [n.midiPitch, n.startSeconds, n.endSeconds]), [[60, 0, 2]]);
+  assert.deepEqual(play(s).notes.map(n => [n.midiPitch, n.startSeconds, n.endSeconds]),
+    [[60, 0, 1.125], [62, 1, 1.125], [60, 1.125, 1.25], [62, 1.25, 1.375], [60, 1.375, 2]]);
+});
+
+test("a measured six-note lower approach uses both neighbours before the lower mordent", () => {
+  const marks = [ornament("mordent", { long: "yes", approach: "below", "start-note": "below", beats: "6",
+    "second-beat": "12.5", "last-beat": "62.5" }), ornament("accidental-mark", { placement: "below" }, "sharp")];
+  const notes = play(score({ events: [tone("G", { notations: marks })] })).notes;
+  assert.deepEqual(notes.map(n => [n.midiPitch, n.startSeconds]),
+    [[66, 0], [67, 0.125], [69, 0.25], [67, 0.375], [66, 0.5], [67, 0.625]]);
+  assert.equal(notes.at(-1)?.endSeconds, 1);
+});
+
+test("a counted upper trill can close with a lower neighbour and return to the principal", () => {
+  const marks = [ornament("inverted-mordent", { long: "yes", departure: "above", "start-note": "upper",
+    beats: "12", "second-beat": "8", "last-beat": "88" })];
+  const notes = play(score({ events: [tone("G", { notations: marks })] })).notes;
+  assert.deepEqual(notes.map(n => n.midiPitch), [69, 67, 69, 67, 69, 67, 69, 67, 69, 67, 65, 67]);
+  assert.equal(notes.at(-1)?.startSeconds, 0.88);
+  assert.equal(notes.at(-1)?.endSeconds, 1);
+});

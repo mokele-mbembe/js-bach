@@ -110,7 +110,9 @@ async function checkWorkDefaults(page: Page, address: string, requests: Request[
     .filter((path) => path.startsWith("/corpus/"));
 
   for (const [workId, expectedDefault] of [
-    ["bwv1008"], ["bwv1009"], ["bwv1010"], ["bwv1011"], ["bwv1012", "prelude"], ["bwv1049", "andante"],
+    ["bwv825", "praeludium"], ["bwv826", "sinfonia"], ["bwv827", "fantaisie"], ["bwv828", "ouverture"], ["bwv829", "preambule"],
+    ["bwv830", "toccata"], ["bwv1008"], ["bwv1009"], ["bwv1010"], ["bwv1011", "prelude"], ["bwv1012", "prelude"],
+    ["bwv1048", "allegro"], ["bwv1049", "andante"],
   ] as const) {
     const work = works.find((item) => item.workId === workId);
     const selected = work?.movements.find(({ movementId }) => movementId === work.defaultMovementId);
@@ -155,6 +157,17 @@ async function checkCollectionDeepLinks(page: Page, address: string, requests: R
       const scorePaths = [catalog];
       if (movement.availability === "playable") {
         await play(page, label);
+        if (collection === "Six Little Preludes" || collection === "Keyboard Partitas") {
+          const mixer = page.locator("#mute-choices");
+          assert.deepEqual(await mixer.locator('input[type="checkbox"]').evaluateAll(
+            (inputs: HTMLInputElement[]) => inputs.map(({ value }) => value)), ["upper", "lower"]);
+          await mixer.getByText("Mute Upper", { exact: true }).click();
+          await mixer.getByText("Mute Lower", { exact: true }).click();
+          await page.locator("#reset-mixer").click();
+          assert.deepEqual(await page.evaluate(() => window.jsBachVoiceGainChanges),
+            [0, 1].flatMap((target) => [0, 1].map((bus) => ({ bus, target, initialGain: 1 }))),
+            `${movement.id} must mute and restore the two voices independently`);
+        }
         await page.locator("#stop").click();
         await page.getByText("Stopped", { exact: true }).waitFor();
         scorePaths.push(`/corpus/works/${work.workId}/${movementId}.js`);
@@ -254,10 +267,12 @@ async function checkOrchestralDemo(page: Page, address: string, requests: Reques
   if (verification?.tier === 3) {
     await page.locator("#movement-choices").getByText(`${title} · Tier 3 preview`, { exact: true }).waitFor();
     await page.locator("#catalogue").filter({ hasText: "Tier 3 preview" }).waitFor();
-    const credits = page.locator("#credits");
     for (const { description } of verification.pending) {
       await page.locator("#movement-review").filter({ hasText: description }).waitFor();
     }
+  }
+  if (verification?.tier === 3 || workId === "bwv232") {
+    const credits = page.locator("#credits");
     if (provenance.licenseNotes) {
       await credits.filter({ hasText: provenance.licenseNotes }).waitFor();
     }
@@ -268,7 +283,7 @@ async function checkOrchestralDemo(page: Page, address: string, requests: Reques
       assert.equal(await licenseLink.getAttribute("href"), provenance.licenseUrl, "The preview must link to the score licence");
       if (provenance.licenseNotes) {
         assert.match(await sourceLink.evaluate((anchor) => anchor.previousSibling?.textContent ?? ""),
-          /Original MusicXML from $/);
+          /Score from $/);
         assert.match(await licenseLink.evaluate((anchor) => anchor.previousSibling?.textContent ?? ""),
           /Compact adaptation license $/);
       }
@@ -473,13 +488,15 @@ async function checkDemo(address: string, packageRoot: string) {
     await play(page, "Prelude");
     assert.deepEqual(scorePaths(), [catalog, prelude, fugue, fugue847, fugue848, repeatPrelude],
       "Work changes should fetch only the current movement and cache prior loads");
-    for (const workId of ["bwv1007", "bwv1008"]) await checkCelloDemo(page, address, requests, workId);
+    for (const workId of ["bwv1007", "bwv1008", "bwv1011"]) await checkCelloDemo(page, address, requests, workId);
     const origin = new URL(address).origin;
     await page.route((target) => target.origin !== origin, (route) => route.abort());
     await checkWorkDefaults(page, address, requests);
     const collectionChecks = [
       await checkCollectionDeepLinks(page, address, requests, "Two-Part Inventions"),
       await checkCollectionDeepLinks(page, address, requests, "Three-Part Sinfonias"),
+      await checkCollectionDeepLinks(page, address, requests, "Keyboard Partitas"),
+      await checkCollectionDeepLinks(page, address, requests, "Six Little Preludes"),
       await checkCollectionDeepLinks(page, address, requests, "Cello Suites"),
       await checkCollectionDeepLinks(page, address, requests, "Goldberg Variations"),
       await checkCollectionDeepLinks(page, address, requests, "Violin Concertos"),
@@ -590,15 +607,15 @@ try {
       "Chromium checked subject and answer jumps and marking after the movement finished in BWV 846. A 1.5× loop in BWV 848 covered the carry-in Alto tie, releases and highlights at B, mute and pan across the wrap, and switching works while the loop was active.", "",
       "The packaged /library API passed Node import, read-only voice and event queries including the BWV 848 tie across source voice IDs, and TypeScript declaration checks. Chromium verified scheduled note clocks and seeking, initial mute and stereo pan, name and ID voice controls, callback stops and rejections, and cancellation.", "",
       "Chromium verified the packaged signature API's four triangle oscillator pitches in order, early stop, and playback without score requests.", "",
-      "The installed CLI opened movement deep links for BWV 1007 and BWV 1008 with only the local catalog and selected score. Chromium then checked each movement selection and verified that any unavailable movements loaded only work metadata.", "",
-      "Work-only links played the catalogue defaults for BWV 1008–1012 and BWV 1049, including the BWV 1012 Prelude and the BWV 1049 Andante. Switching from the WTC to BWV 1009 loaded only the suite's Prelude.", "",
+      "The installed CLI opened movement deep links for BWV 1007, 1008 and 1011 with only the local catalog and selected score. Chromium then checked each movement selection, including all six movements of BWV 1011, and verified that unavailable movements loaded only work metadata.", "",
+      "Work-only links played the BWV 825 Praeludium, BWV 826 Sinfonia, BWV 827 Fantaisie, BWV 828 Ouverture, BWV 829 Preambule, BWV 830 Toccata and the catalogue defaults for BWV 1008–1012, 1048 and 1049. Switching from the WTC to BWV 1009 loaded only the suite's Prelude.", "",
       ...collectionChecks.map(({ collection, played, unavailable }) =>
         `Chromium played and stopped ${played} available movements in ${collection} from offline CLI deep links. Each requested only the local catalogue and its own score. The ${unavailable} unavailable movements loaded only the catalogue and their work metadata, displaying the edition and pending evidence.`), "",
       "The installed CLI combined the counterpoint, collection and open score filters and found BWV 1079 and BWV 1080 by their German aliases.", "",
       "Rapid switches between unavailable movements shared the pending request for the same work, canceled it when leaving the work, and reused cached evidence. A failed metadata request kept playback disabled and retried without fetching a score.", "",
       "The installed CLI opened all three BWV 1043 movements and mixed six independent part buses offline. The packaged browser API isolated each part in solo and checked every full-movement note callback against the published timeline.", "",
-      "The installed CLI mixed nine independent part buses in both playable BWV 1049 movements. The packaged browser API isolated each part in solo and checked its first sounding pitch, including the octave-lower violone.", "",
-      "The installed CLI opened the BWV 232 Kyrie eleison II deep link offline, marked it Tier 3, and independently muted and panned all thirteen parts. The browser API isolated every solo and confirmed both oboes d’amore sounded three semitones below their first written pitches.", "",
+      "The installed CLI mixed eleven parts in each BWV 1048 outer movement, ten in the Adagio and nine in each playable BWV 1049 movement. The packaged browser API checked the first sounding pitch of every solo part, including the violone and harpsichord an octave apart.", "",
+      "The installed CLI opened all six verified BWV 232 deep links offline, including the 17-part Confiteor – Et expecto. The browser API isolated every part and checked the sounding pitches of the oboes d’amore, trumpets and timpani against their written transpositions.", "",
       "The installed CLI opened the BWV 639 deep link offline. Chromium independently muted, panned and soloed both manual voices and the pedal voice, and checked the staff, part and score-voice IDs on scheduled notes.", "",
       "Offline Chromium rendering confirmed that centered pan and the no-panner fallback match the direct output level, and that hard pan isolates the intended channel at constant stereo power.", "",
       "Chromium checked that tempo changes scale the audio clock while seeking, note callbacks, and the Canvas playhead retain their movement positions. The transposed oscillator and highlighted pitch were checked for BWV 848's cross-voice tie.", "",

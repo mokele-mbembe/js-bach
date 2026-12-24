@@ -314,7 +314,7 @@ function showMovement(movement: Movement): void {
   const attributionUrl = score.upstream ?? referenceMidi?.source;
   const license = score.licenseUrl ? link(score.license, score.licenseUrl) : score.license.toLowerCase();
   credits.replaceChildren(
-    `${work.composer}, ${title}, ${work.catalogue.label}. ${score.licenseNotes ? "Original MusicXML" : "MusicXML"} from `,
+    `${work.composer}, ${title}, ${work.catalogue.label}. ${score.licenseNotes ? "Score" : "MusicXML"} from `,
     link(score.edition, score.source),
     ...(score.licenseNotes ? [] : [" (", license, ")"]),
     ...(attribution ? [", based on the ", attributionUrl ? link(attribution, attributionUrl) : attribution] : []),

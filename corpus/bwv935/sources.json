@@ -1,0 +1,115 @@
+{
+  "workId": "bwv935",
+  "catalogue": {
+    "number": "935",
+    "label": "BWV 935",
+    "sortKey": 935
+  },
+  "title": "Little Prelude No. 3 in D minor",
+  "key": "D minor",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Six Little Preludes",
+  "genre": "prelude",
+  "instrumentation": [
+    "keyboard"
+  ],
+  "aliases": [
+    "BWV 935",
+    "Little Prelude No. 3",
+    "Kleines Präludium 3"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "prelude",
+  "movements": [
+    {
+      "id": "bwv935-prelude",
+      "movementId": "prelude",
+      "kind": "prelude",
+      "title": "Prelude",
+      "key": "D minor",
+      "availability": "playable",
+      "voices": [
+        {
+          "name": "Upper",
+          "ids": [
+            "1"
+          ]
+        },
+        {
+          "name": "Lower",
+          "ids": [
+            "5",
+            "6"
+          ]
+        }
+      ],
+      "score": {
+        "file": "prelude.mxl",
+        "edition": "OpenScore Transcriptions, MuseScore #5737548, Studio 4.7.8 export",
+        "source": "https://musescore.com/openscore-transcriptions/scores/5737548",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "upstream": "https://musescore.com/openscore-transcriptions/scores/5737548",
+        "sha256": "dafa41ab657a4278713fafc880a972d093c07badb976dad1117de54062112448",
+        "licenseNotes": "The project credits OpenScore (CC0) and links to MuseScore #5737548. The listing recorded CC0 1.0 on 2026-12-15.",
+        "conversion": {
+          "inputFormat": "musescore",
+          "tool": {
+            "name": "MuseScore Studio",
+            "version": "4.7.8 (f40e076)"
+          },
+          "sources": [
+            {
+              "file": "studio-5737548.mscz",
+              "sha256": "56c426a7732be1d33bd02509c647b2e7480d7d193a6bffeb88b84b1b70fcf465",
+              "url": "https://musescore.com/openscore-transcriptions/scores/5737548"
+            }
+          ],
+          "recipe": {
+            "file": "export.json",
+            "sha256": "8a16767af04945371a0781f61310704124af28d5ad192070a8d9f831ef562995"
+          },
+          "steps": [
+            "Copy the unchanged MuseScore 3.2.3 project and export.json into a clean directory.",
+            "Run MuseScore Studio with -j export.json and a fresh configuration using default repeats. Retain the complete MusicXML and MIDI exports without edits."
+          ]
+        },
+        "editionNotes": "Naumann, BGA XXXVI, p. 130. D minor, 3/8, repeats after mm. 24 and 48. Preserve the long ornament on A4 in m. 4 and the trill on E4 in m. 23. The Studio export sets quarter = 82.5."
+      },
+      "referenceMidi": {
+        "file": "prelude.reference.mid",
+        "edition": "OpenScore Transcriptions, MuseScore #5737548, Studio 4.7.8 export",
+        "source": "https://musescore.com/openscore-transcriptions/scores/5737548",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "sha256": "ce4b6cfaf2f980529949cc532de02134753a8c4324c22dd53339eeeb1a824ff7",
+        "typesetter": "OpenScore Transcriptions",
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 48,
+        "attacks": 854,
+        "shiftedMidiAttacks": [
+          {
+            "scoreTick": 36,
+            "midiTick": 2219,
+            "midiPitch": 69
+          },
+          {
+            "scoreTick": 324,
+            "midiTick": 19499,
+            "midiPitch": 69
+          }
+        ],
+        "realizedOrnamentAttacks": 32
+      },
+      "verification": {
+        "tier": 1
+      }
+    }
+  ]
+}

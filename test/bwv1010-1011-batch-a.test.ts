@@ -34,8 +34,8 @@ test("Batch A scores keep the reviewed native-note totals and written traversal"
   const fifth = works.find(({ workId }) => workId === "bwv1011");
   assert.deepEqual(fourth?.movements.filter(({ availability }) => availability === "unavailable").map(({ movementId }) => movementId),
     ["prelude"]);
-  assert.deepEqual(fifth?.movements.filter(({ availability }) => availability === "unavailable").map(({ movementId }) => movementId),
-    ["allemande", "courante", "gavotte"]);
+  assert.deepEqual(fifth?.movements.filter(({ availability }) => availability === "playable").map(({ movementId }) => movementId),
+    ["prelude", "allemande", "courante", "sarabande", "gavotte", "gigue"]);
 });
 
 test("BWV 1011 Prelude retains the BGA sounding scordatura anchors and becomes the default", () => {

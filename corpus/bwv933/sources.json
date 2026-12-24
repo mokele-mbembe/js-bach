@@ -1,0 +1,143 @@
+{
+  "workId": "bwv933",
+  "catalogue": {
+    "number": "933",
+    "label": "BWV 933",
+    "sortKey": 933
+  },
+  "title": "Little Prelude No. 1 in C major",
+  "key": "C major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Six Little Preludes",
+  "genre": "prelude",
+  "instrumentation": [
+    "keyboard"
+  ],
+  "aliases": [
+    "BWV 933",
+    "Little Prelude No. 1",
+    "Kleines Präludium 1"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "prelude",
+  "movements": [
+    {
+      "id": "bwv933-prelude",
+      "movementId": "prelude",
+      "kind": "prelude",
+      "title": "Prelude",
+      "key": "C major",
+      "availability": "playable",
+      "voices": [
+        {
+          "name": "Upper",
+          "ids": [
+            "1",
+            "2",
+            "3"
+          ]
+        },
+        {
+          "name": "Lower",
+          "ids": [
+            "5"
+          ]
+        }
+      ],
+      "score": {
+        "file": "prelude.mxl",
+        "edition": "OpenScore Transcriptions, MuseScore #4794827, Studio 4.7.8 export",
+        "source": "https://musescore.com/openscore-transcriptions/scores/4794827",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "upstream": "https://musescore.com/openscore-transcriptions/scores/4794827",
+        "sha256": "623acdece8e7e0e0253fb9346fdacca809ee85f67536d46e07543f71856f457f",
+        "licenseNotes": "The project credits OpenScore (CC0) and links to MuseScore #4794827. The listing recorded CC0 1.0 on 2026-12-15.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "studio-4794827.mscz",
+              "sha256": "de75cdb76746c02dd97806d9ac077e334acda972b20c523f80d62ec58f0fb74a",
+              "url": "https://musescore.com/openscore-transcriptions/scores/4794827"
+            },
+            {
+              "file": "studio-4794827.mxl",
+              "sha256": "131d068c7aee0508b934d390a34e4336b876f3d002ba69cfb364804b3852f0e7",
+              "url": "https://musescore.com/openscore-transcriptions/scores/4794827"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-prelude.mjs",
+            "sha256": "0e8a6f5213955ca11cc95f12fa5c50a19a1866cf6ecb22effdbc3bdd6300cc08"
+          },
+          "steps": [
+            "Use the locked MusicXML and MIDI exported by MuseScore Studio 4.7.8 (f40e076) from the unchanged MuseScore 3.2.3 project with default repeats.",
+            "Replace the silent F-sharp4 cue at m. 9 with an equal rest. Apply the original chord mordent to both pitches at beats 1 and 3 of mm. 1 and 9. Mark F-sharp as the third-beat G4 neighbour in m. 9 as heard in Studio.",
+            "Run node prepare-prelude.mjs to compare all written notes against the project, check the exact muted sites and produce prelude.mxl. Keep the complete Studio reference MIDI."
+          ]
+        },
+        "editionNotes": "Naumann, BGA XXXVI, p. 128. Common time. Repeat mm. 1–8 and 9–16. Both pitches of each decorated chord in mm. 1 and 9 carry the native ornament. Voice 3 still plays C5 in m. 11."
+      },
+      "referenceMidi": {
+        "file": "prelude.reference.mid",
+        "edition": "OpenScore Transcriptions, MuseScore #4794827, Studio 4.7.8 export",
+        "source": "https://musescore.com/openscore-transcriptions/scores/4794827",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "OpenScore Transcriptions / MuseScore",
+        "sha256": "caf7c7d3b8488bc6c7fddf7ef922c44b56d5ad949db5e182eccce8337d9fb937",
+        "typesetter": "OpenScore Transcriptions",
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 16,
+        "attacks": 720,
+        "shiftedMidiAttacks": [
+          {
+            "scoreTick": 56,
+            "midiTick": 6780,
+            "midiPitch": 62
+          },
+          {
+            "scoreTick": 184,
+            "midiTick": 22140,
+            "midiPitch": 62
+          },
+          {
+            "scoreTick": 312,
+            "midiTick": 37560,
+            "midiPitch": 76
+          },
+          {
+            "scoreTick": 440,
+            "midiTick": 52920,
+            "midiPitch": 76
+          }
+        ],
+        "graceNotes": 6,
+        "midiOnlyAttacks": [
+          {
+            "tick": 37440,
+            "midiPitch": 77
+          },
+          {
+            "tick": 52800,
+            "midiPitch": 77
+          }
+        ],
+        "realizedOrnamentAttacks": 54
+      },
+      "verification": {
+        "tier": 1
+      }
+    }
+  ]
+}

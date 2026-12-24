@@ -433,7 +433,7 @@ async function checkPartSolos(page: Page, entry: string, score: OrchestralScore)
   }, { entry, workId: score.workId, movementId: score.movementId, label: score.label, soloIds: parts.map(({ id }) => id) });
 
   const button = page.locator("#part-solo");
-  for (const [index, { id, name, partId = id, staff, scoreVoice, firstPitch }] of parts.entries()) {
+  for (const [index, { id, name, partId = score.manualVoices ? undefined : id, staff, scoreVoice, firstPitch }] of parts.entries()) {
     await button.click();
     const completed = await page.waitForFunction((index) => {
       const { dataset } = document.querySelector<HTMLButtonElement>("#part-solo")!;

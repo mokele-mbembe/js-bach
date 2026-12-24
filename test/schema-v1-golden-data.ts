@@ -110,8 +110,7 @@ export const schemaV1PayloadHashes = {
 
 // Gzip wraps the unchanged JBIR bytes for test storage only.
 // Edition and license notices for these assets are in their corpus source manifests.
-// BWV 232: CC BY-SA 4.0, OpenScore Orchestra and Hauptstimme contributors
-// Mark Gotham, Matthew Blessing, Sophie Thomason, Andreas Feilen, James L. S. Hui and Peter Jonas.
+// BWV 232 uses the CC0 OpenScore Orchestra score. The score-only source reproduces the same payload.
 // See docs/bwv232-sources.md for credits, source links and the conversion description.
 export const schemaV1RepresentativePayloads = {
   "bwv848-fugue": [

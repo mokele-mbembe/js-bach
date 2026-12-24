@@ -3,7 +3,7 @@ A verified, music-aware compiler and JavaScript runtime for the works of J.S. Ba
 
 [Listen online](https://mokele-mbembe.github.io/js-bach/)
 
-The `@mokele-mbembe/js-bach` 0.9.0 npm preview catalogues **108 works** in **14 collections**. Of **317 listed movements**, **234 are playable**, including **233 Tier 1** and one Tier 3 preview. The remaining **83 movements** are pending verification. Compact scores use the frozen Schema v1. [Schema v1 specification](docs/compact-score-ir.md) · [Stage 1 benchmark](docs/schema-v1-baseline.md)
+The `@mokele-mbembe/js-bach` 0.9.1 npm preview catalogues **120 works** in **16 collections**, with playback for **110 works**. Of **368 listed movements**, **290 are playable** and all 290 meet **Tier 1** verification. The remaining **78 movements** are pending verification. Version 0.9.1 adds all six Keyboard Partitas (BWV 825–830) and all Six Little Preludes (BWV 933–938), plus five choruses from the Mass in B minor (BWV 232). It upgrades *Kyrie eleison II* to Tier 1 and completes Cello Suite No. 5 (BWV 1011) and Brandenburg Concerto No. 3 (BWV 1048). Compact scores use the frozen Schema v1. [Schema v1 specification](docs/compact-score-ir.md) · [Stage 1 benchmark](docs/schema-v1-baseline.md)
 
 With `@mokele-mbembe/js-bach@preview` installed in your browser app, attach the B–A–C–H motif to a button.
 
@@ -28,7 +28,7 @@ npm ci
 npm run demo
 ```
 
-Search by BWV number, title, alias or key. The four dropdowns offer 14 collections, 11 genres, 45 instrumentation choices and five playback and verification status options. The Tier 2 option has no matches in this release. Choose a work and movement from the results. Every playable movement has timeline seeking, an A–B loop, tempo, transposition, historical temperament and A4 controls. The A4 control offers 415 Hz, 440 Hz and custom values from 380 to 500 Hz. [Local player](http://127.0.0.1:4173/)
+Search by BWV number, title, alias or key. The four dropdowns offer 16 collections, 12 genres, 45 instrumentation choices and five playback and verification status options. The Tier 2 option has no matches in this release. Choose a work and movement from the results. Every playable movement has timeline seeking, an A–B loop, tempo, transposition, historical temperament and A4 controls. The A4 control offers 415 Hz, 440 Hz and custom values from 380 to 500 Hz. [Local player](http://127.0.0.1:4173/)
 
 Append a query to the player address to open a playable movement directly.
 
@@ -38,17 +38,19 @@ Append a query to the player address to open a playable movement directly.
 | The Well-Tempered Clavier, Book II · BWV 870–893 | 24 | 48 / 48 | `?work=bwv870&movement=prelude` | — |
 | Two-Part Inventions · BWV 772–786 | 15 | 14 / 15 | `?work=bwv772&movement=invention` | [772–786](docs/bwv772-786-sources.md) |
 | Three-Part Sinfonias · BWV 787–801 | 15 | 10 / 15 | `?work=bwv787&movement=sinfonia` | [787–801](docs/bwv787-801-sources.md) |
+| Keyboard Partitas · BWV 825–830 | 6 | 40 / 40 | `?work=bwv825` opens Praeludium | [825](docs/bwv825-sources.md) · [826](docs/bwv826-sources.md) · [827](docs/bwv827-sources.md) · [828](docs/bwv828-sources.md) · [829](docs/bwv829-sources.md) · [830](docs/bwv830-sources.md) |
+| Six Little Preludes · BWV 933–938 | 6 | 6 / 6 | `?work=bwv937&movement=prelude` | [933–938](docs/bwv933-938-sources.md) |
 | Goldberg Variations · BWV 988 | 1 | 27 / 32 | `?work=bwv988` opens Aria | [988](docs/bwv988-sources.md) |
 | Sonatas and Partitas for Solo Violin · BWV 1001–1006 | 6 | 21 / 31 | `?work=bwv1001&movement=adagio` | [1001–1003](docs/bwv1001-1003-sources.md) · [1004–1006](docs/bwv1004-1006-sources.md) |
-| Cello Suites · BWV 1007–1012 | 6 | 27 / 36 | `?work=bwv1012` opens Prelude | [1007](docs/bwv1007-sources.md) · [1008–1010](docs/bwv1008-1010-sources.md) · [1011](docs/bwv1011-sources.md) · [1012](docs/bwv1012-sources.md) |
+| Cello Suites · BWV 1007–1012 | 6 | 30 / 36 | `?work=bwv1011&movement=gavotte` | [1007](docs/bwv1007-sources.md) · [1008–1010](docs/bwv1008-1010-sources.md) · [1011](docs/bwv1011-sources.md) · [1012](docs/bwv1012-sources.md) |
 | Violin Concertos · BWV 1041–1043 | 3 | 7 / 9 | `?work=bwv1041&movement=allegro` | [1041–1042](docs/bwv1041-1042-sources.md) · [1043](docs/bwv1043-sources.md) |
-| Brandenburg Concertos · BWV 1046–1051 | 6 | 8 / 19 | `?work=bwv1046&movement=menuetto` | [1046–1048](docs/bwv1046-1048-sources.md) · [1049–1051](docs/bwv1049-1051-sources.md) |
+| Brandenburg Concertos · BWV 1046–1051 | 6 | 10 / 19 | `?work=bwv1046&movement=menuetto` | [1046–1048](docs/bwv1046-1048-sources.md) · [1049–1051](docs/bwv1049-1051-sources.md) |
 | Orchestral Suites · BWV 1066–1069 | 4 | 3 / 24 | `?work=bwv1066&movement=ouverture` | [1066–1067](docs/bwv1066-1067-sources.md) · [1068–1069](docs/bwv1068-1069-sources.md) |
-| Masses · BWV 232 excerpt | 1 | 1 / 1 (Tier 3) | `?work=bwv232&movement=kyrie-eleison-ii` | [232](docs/bwv232-sources.md) |
+| Masses · BWV 232 excerpts | 1 | 6 / 6 (Tier 1) | `?work=bwv232&movement=credo-in-unum-deum` | [232](docs/bwv232-sources.md) · [Full sequence](docs/bwv232-sequence.md) |
 | Orgelbüchlein · BWV 639 excerpt | 1 | 1 / 1 | `?work=bwv639&movement=chorale` | [639](docs/bwv639-sources.md) |
 | The Musical Offering · BWV 1079 | 1 | 2 / 16 | `?work=bwv1079&movement=ricercar-a-6` | [1079](docs/bwv1079-sources.md) |
 | The Art of Fugue · BWV 1080 | 1 | 17 / 22 | `?work=bwv1080&movement=contrapunctus-1` | [1080](docs/bwv1080-sources.md) |
-| **Total (14 collections)** | **108** | **234 / 317** | | |
+| **Total (16 collections)** | **120** | **290 / 368** | | |
 
 In BWV 846–849 and BWV 855, choose **Fugue → All voices** to see the parts together or choose a solo. Notes brighten while they sound. The mixer groups large ensembles into collapsible sections and **Reset mixer** unmutes and centres all channels. In BWV 846–848, the dashed markers identify the opening subject and answer entrances. [Ebenezer Prout's analysis, Fugues 1–3](https://waltercosand.com/CosandScores/Composers%20L-P/Composers_P/Prout%2C%20Ebenezer/Prout-Analysis_of_Bach%27s_48_Fugues.pdf)
 
@@ -56,7 +58,23 @@ The player follows written repeats and numbered alternate endings, and resolves 
 
 The player loads the catalogue and selects the BWV 846 prelude by default. It requests one compact score at a time, cancels an unfinished download on selection changes, and keeps completed movements available for return visits. The default solo view defers the piano roll until **Show score and mixer** and loads loop logic on the first marker. Run `npm run build:analysis` and then `npm run demo:serve -- --analysis` to see the analysis panels for movements with published research data.
 
+**BWV 825, Partita No. 1 in B-flat major**, opens on Praeludium. Use `?work=bwv825&movement=menuet` to hear Menuet I and II as a single movement. Both dances play their repeats, then Menuet I returns once with the second endings. [BWV 825 source audit](docs/bwv825-sources.md)
+
+**BWV 826, Partita No. 2 in C minor**, opens on Sinfonia. Its 91 measures play once. In **Allemande** each repeat returns to its own pickup. The 112 bars of **Rondeau** include the written returns of the refrain. [BWV 826 source audit](docs/bwv826-sources.md)
+
+**BWV 827, Partita No. 3 in A minor**, opens on Fantaisie. Choose `?work=bwv827&movement=burlesca` for the two alternate endings of the first section. **Scherzo** follows as a separate movement. [BWV 827 source audit](docs/bwv827-sources.md)
+
+**BWV 828, Partita No. 4 in D major**, opens on Ouverture. The first ending returns to the opening, and the second leads into 9/8 at m. 19. Choose `?work=bwv828&movement=gigue` to hear both halves of the Gigue, including mm. 49–96 restored from the 1731 print. [BWV 828 source audit](docs/bwv828-sources.md)
+
+**BWV 829, Partita No. 5 in G major**, opens on Preambule. Use `?work=bwv829&movement=tempo-di-minuetto` to hear both voices enter on D4. Solo **Upper** or **Lower** to follow each line as it crosses between staves. [BWV 829 source audit](docs/bwv829-sources.md)
+
+**BWV 830, Partita No. 6 in E minor**, opens on Toccata in cut time. Listen for the septuplets in m. 3. Choose `?work=bwv830&movement=gigue` to hear the two repeated sections in 2/1. [BWV 830 source audit](docs/bwv830-sources.md)
+
 Work-only links open Grave for BWV 1003, Largo for BWV 1005 and Prelude for BWV 1012. The sixth suite also includes Courante. BWV 1010 has five playable movements and still opens on Allemande. [Sixth suite source audit](docs/bwv1012-sources.md)
+
+**BWV 1011, Cello Suite No. 5 in C minor**, opens on Prelude. All six movements play at sounding pitch with the top string tuned down from A to G. Choose **Gavotte I & II** to hear both dances with repeats, then Gavotte I once more without repeats. [Fifth suite source audit](docs/bwv1011-sources.md)
+
+**BWV 1048, Brandenburg Concerto No. 3**, opens on the first Allegro. Use `?work=bwv1048&movement=adagio` for the two-chord Adagio or `?work=bwv1048&movement=allegro-finale` for the finale. Each outer movement has eleven mixer channels. Solo **Violone** and **Harpsichord** to hear the bass line an octave apart. The Adagio retains its ten channels. [Source audit](docs/bwv1046-1048-sources.md#bwv-1048--brandenburg-concerto-no-3-in-g-major)
 
 **BWV 1049, Brandenburg Concerto No. 4**, opens on Andante. Use `?work=bwv1049&movement=presto` for the finale. Both movements have nine independent mixer channels. The opening Allegro awaits verification. [Source audit](docs/bwv1049-1051-sources.md)
 
@@ -64,7 +82,18 @@ Work-only links open Grave for BWV 1003, Largo for BWV 1005 and Prelude for BWV 
 
 All three movements of **BWV 1043, Concerto for Two Violins in D minor**, are playable. Open `?work=bwv1043&movement=vivace` and use the mixer to hear the two soloists and four orchestral parts together or separately. [BWV 1043 source audit](docs/bwv1043-sources.md)
 
-**Kyrie eleison II from BWV 232, Mass in B minor**, is a playable Tier 3 preview. Open `?work=bwv232&movement=kyrie-eleison-ii` to hear the 13-part score offline and inspect its verification status. [BWV 232 source audit](docs/bwv232-sources.md)
+**BWV 232, Mass in B minor**, includes six Tier 1 choruses. All six use the CC0 score layer. Open `?work=bwv232` for *Kyrie eleison II*. The 13-part score preserves 603 lyric nodes and 284 figured-bass nodes. Enable ornaments to hear oboe d’amore 2 and violin 2 trill together in m. 12.
+
+| Section | Player link | Listening cue |
+| --- | --- | --- |
+| 03 · Kyrie eleison II | `?work=bwv232&movement=kyrie-eleison-ii` | The bassoon and vocal bass fall silent in mm. 15–24. |
+| 06 · Gratias agimus tibi | `?work=bwv232&movement=gratias-agimus-tibi` | Bassoon, bass and continuo enter together. Trumpet I joins in m. 15. |
+| 10 · Credo in unum Deum | `?work=bwv232&movement=credo-in-unum-deum` | The tenor leads, followed by the bass, alto and two sopranos. |
+| 13 · Et incarnatus est | `?work=bwv232&movement=et-incarnatus-est` | The two violins play F♯5 together at the start of m. 31. |
+| 14 · Crucifixus | `?work=bwv232&movement=crucifixus` | Listen for C5 in the first traverso in m. 21. |
+| 17 · Confiteor – Et expecto | `?work=bwv232&movement=confiteor-et-expecto` | The Adagio in m. 121 leads into Vivace e Allegro in m. 147 without a track change. |
+
+[Source audit](docs/bwv232-sources.md) · [Listening order for all four parts](docs/bwv232-sequence.md)
 
 Open **BWV 639, Ich ruf zu dir, Herr Jesu Christ** at `?work=bwv639&movement=chorale` to hear its two manuals and pedal. Each has an independent solo, mute and pan control. The Tier 1 score includes a first and second ending. [BWV 639 source audit](docs/bwv639-sources.md)
 
@@ -122,7 +151,7 @@ Choose **Triangle** (default), **Harpsichord**, **Piano**, **Organ**, **Violin**
 
 Run `npm run pack:preview` to build the tarball in `dist/npm/`. It includes the compact corpus, player, and per-movement licensing. Run `npm run pack:source:built` to create the corresponding source and original score archive in `dist/source/`, then run `npm run verify:source:built` to reproduce the package from that archive. After installation, run `npm exec --offline -- js-bach`. [Installed preview guide](docs/npm-preview.md)
 
-The `0.9.0` package's `CORRESPONDING-SOURCE.md` points to the archive on the immutable `v0.9.0` GitHub Release. Publish the verified archive from the exact `main` commit and confirm its public download before publishing to npm. [js-bach-0.9.0-source.tar.gz](https://github.com/mokele-mbembe/js-bach/releases/download/v0.9.0/js-bach-0.9.0-source.tar.gz)
+The `0.9.1` package's `CORRESPONDING-SOURCE.md` points to the archive on the immutable `v0.9.1` GitHub Release. Publish the verified archive from the exact `main` commit and confirm its public download before publishing to npm. [js-bach-0.9.1-source.tar.gz](https://github.com/mokele-mbembe/js-bach/releases/download/v0.9.1/js-bach-0.9.1-source.tar.gz)
 
 ### Release a preview on npm
 

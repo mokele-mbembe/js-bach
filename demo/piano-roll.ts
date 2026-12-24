@@ -40,6 +40,7 @@ const voiceColors = new Map([
 const fallbackVoiceColors = [
   "#e7d547", "#44d7dc", "#8ace51", "#dc82e0", "#64a0f2", "#fe8732",
   "#fa93c7", "#a5bcff", "#60d9a3", "#ffbd62", "#68bfed", "#d8e979", "#efad91",
+  "#bd96ff", "#ff737f", "#98f1e5", "#ddd3b9",
 ];
 const backgroundColor = "#102321";
 const mutedAlpha = 0.26;

@@ -9,6 +9,6 @@ export function assertPackagedVerification(
 ): void {
   assert.deepEqual(packaged, expected, `${id} verification record differs from the source manifest`);
   if (Object.hasOwn(schemaV1PayloadHashes, id)) {
-    assert.equal(packaged.tier, id === "bwv232-kyrie-eleison-ii" ? 3 : 1, `${id} changed its frozen verification tier`);
+    assert.equal(packaged.tier, 1, `${id} changed its frozen verification tier`);
   }
 }

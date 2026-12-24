@@ -160,6 +160,24 @@ async function checkPages(url: URL, local: boolean) {
     checkCorpus(["catalog.js", "works/bwv1007/gigue.js"]);
     assert.deepEqual(externalRequests, [], "The deep link should only request local assets");
 
+    for (const [movement, label, opening] of [
+      ["allemande", "Allemande", [60, 60, 36, 51, 43]],
+      ["courante", "Courante", [48, 48, 36]],
+      ["gavotte", "Gavotte I & II", [55, 48, 51, 60]],
+    ] as const) {
+      corpusRequests.length = 0;
+      await page.goto(new URL(`?work=bwv1011&movement=${movement}`, url).href);
+      await page.locator("#instrument").selectOption("cello");
+      await play(page, label);
+      await page.waitForFunction((n) => window.jsBachPagesPitches.length >= n, opening.length);
+      assert.deepEqual(await page.evaluate((n) => window.jsBachPagesPitches.slice(0, n), opening.length), opening,
+        `BWV 1011 ${label} must open at sounding pitch`);
+      assert.equal(await page.evaluate(() => window.jsBachPagesFirstWave), "custom");
+      await stop(page);
+      checkCorpus(["catalog.js", `works/bwv1011/${movement}.js`]);
+      assert.deepEqual(externalRequests, [], "BWV 1011 should use only local assets");
+    }
+
     corpusRequests.length = 0;
     await page.goto(new URL("?work=bwv988&movement=aria", url).href);
     const ornaments = page.locator("#ornaments");
@@ -207,6 +225,240 @@ async function checkPages(url: URL, local: boolean) {
     assert.ok(await pause.isDisabled());
     checkCorpus(["catalog.js", "works/bwv988/aria.js"]);
     assert.deepEqual(externalRequests, [], "Changing the performance must use local assets only");
+
+    corpusRequests.length = 0;
+    await page.goto(new URL("?work=bwv825", url).href);
+    assert.equal(await play(page, "Praeludium"), 62);
+    await stop(page);
+    const seek = page.locator("#seek-position");
+    await seek.fill(String(Math.floor(Number(await seek.getAttribute("max"))) - 1));
+    await play(page, "Praeludium");
+    await page.getByText("Finished Praeludium", { exact: true }).waitFor();
+    assert.deepEqual(await page.evaluate(() => window.jsBachPagesPitches), [82, 70, 74, 77, 46, 34],
+      "The entire final chord should sustain without the Allemande pickup");
+    await page.locator('#movement-choices label:has(input[value="menuet"])').click();
+    await page.getByText("Ready", { exact: true }).waitFor();
+    // At 160 quarters per minute, Menuet I takes 76 bars, II takes 32, and the return takes 38.
+    const barSeconds = 3 * 60 / 160;
+    assert.equal(Number(await seek.getAttribute("max")), (76 + 32 + 38) * barSeconds);
+    for (const [bars, opening] of [[0, [74, 58]], [76, [70, 58]], [108, [74, 58]]] as const) {
+      await seek.fill(String(bars * barSeconds));
+      await play(page, "Menuet I & II");
+      assert.deepEqual(await page.evaluate(() => window.jsBachPagesPitches.slice(0, 2)), opening);
+      await stop(page);
+    }
+    checkCorpus(["catalog.js", "works/bwv825/praeludium.js", "works/bwv825/menuet.js"]);
+    assert.deepEqual(externalRequests, [], "The Menuet return should reuse its local score");
+
+    corpusRequests.length = 0;
+    await page.goto(new URL("?work=bwv826", url).href);
+    assert.equal(await play(page, "Sinfonia"), 72);
+    await stop(page);
+    // Seven bars at 66, then 22 bars of four quarters and 62 bars of three at 92.
+    const sinfoniaSeconds = 7 * 4 * 60 / 66 + (22 * 4 + 62 * 3) * 60 / 92;
+    assert.ok(Math.abs(Number(await seek.getAttribute("max")) - sinfoniaSeconds) < 1e-6);
+    await seek.fill(String(sinfoniaSeconds - 1));
+    await play(page, "Sinfonia");
+    await page.getByText("Finished Sinfonia", { exact: true }).waitFor();
+    assert.deepEqual(await page.evaluate(() => window.jsBachPagesPitches), [72, 63, 67, 36]);
+    await page.locator('#movement-choices label:has(input[value="allemande"])').click();
+    await page.getByText("Ready", { exact: true }).waitFor();
+    for (const start of [0, 16 * 4 * 60 / 92 + 0.01]) {
+      await seek.fill(String(start));
+      await play(page, "Allemande");
+      await page.waitForFunction(() => window.jsBachPagesPitches.length >= 3);
+      assert.deepEqual(await page.evaluate(() => window.jsBachPagesPitches.slice(0, 3)), [80, 79, 77],
+        "The first repeat must go back to the Allemande pickup");
+      await stop(page);
+    }
+    await page.locator('#movement-choices label:has(input[value="rondeau"])').click();
+    assert.equal(await play(page, "Rondeau"), 84);
+    assert.equal(Number(await seek.getAttribute("max")), 84, "The Rondeau plays its 112 written bars once");
+    await stop(page);
+    checkCorpus(["catalog.js", "works/bwv826/sinfonia.js", "works/bwv826/allemande.js", "works/bwv826/rondeau.js"]);
+    assert.deepEqual(externalRequests, [], "BWV 826 repeats should use only the local movement score");
+
+    corpusRequests.length = 0;
+    await page.goto(new URL("?work=bwv827", url).href);
+    assert.equal(await play(page, "Fantaisie"), 57);
+    await stop(page);
+    await page.locator('#movement-choices label:has(input[value="burlesca"])').click();
+    await page.getByText("Ready", { exact: true }).waitFor();
+    // The first ending returns to the opening. The second goes to m. 18.
+    const burlescaBar = 3 * 60 / 112;
+    assert.ok(Math.abs(Number(await seek.getAttribute("max")) - 80 * burlescaBar) < 1e-6);
+    for (const [bars, opening] of [[16, [69, 52, 57, 45, 48]], [32, [71, 56, 52]]] as const) {
+      await seek.fill(String(bars * burlescaBar + 0.01));
+      await play(page, "Burlesca");
+      assert.deepEqual(await page.evaluate((n) => window.jsBachPagesPitches.slice(0, n), opening.length), opening);
+      await stop(page);
+    }
+    await page.locator('#movement-choices label:has(input[value="scherzo"])').click();
+    await page.getByText("Ready", { exact: true }).waitFor();
+    assert.equal(await play(page, "Scherzo"), 76);
+    assert.deepEqual(await page.evaluate(() => window.jsBachPagesPitches.slice(0, 5)), [76, 52, 57, 45, 48]);
+    await stop(page);
+    checkCorpus(["catalog.js", "works/bwv827/fantaisie.js", "works/bwv827/burlesca.js", "works/bwv827/scherzo.js"]);
+    assert.deepEqual(externalRequests, [], "BWV 827 should load Burlesca and Scherzo as separate local scores");
+
+    corpusRequests.length = 0;
+    await page.goto(new URL("?work=bwv828", url).href);
+    assert.equal(await play(page, "Ouverture"), 74);
+    await stop(page);
+    // On a seek, held notes resume before the new attacks. E4 carries
+    // into both endings. D5 carries only into the 9/8 second ending.
+    const ouvertureBar = 4 * 60 / 58;
+    for (const [bars, pitches] of [[17, [64, 81, 73, 57]], [18, [74, 78, 69, 38, 50]], [35, [74, 64, 81, 57]]] as const) {
+      await seek.fill(String(bars * ouvertureBar + 0.01));
+      await play(page, "Ouverture");
+      assert.deepEqual(await page.evaluate((n) => window.jsBachPagesPitches.slice(0, n), pitches.length), pitches);
+      await stop(page);
+    }
+    await page.locator('#movement-choices label:has(input[value="gigue"])').click();
+    await page.getByText("Ready", { exact: true }).waitFor();
+    // The lower voice begins m. 49 on C sharp after two passes through mm. 1–48.
+    await seek.fill(String(2 * 48 * (9 / 4) * 60 / 90 + 0.01));
+    assert.equal(await play(page, "Gigue"), 61);
+    await stop(page);
+    checkCorpus(["catalog.js", "works/bwv828/ouverture.js", "works/bwv828/gigue.js"]);
+    assert.deepEqual(externalRequests, [], "BWV 828 should play both reprises from the local scores");
+
+    corpusRequests.length = 0;
+    await page.goto(new URL("?work=bwv829", url).href);
+    assert.equal(await play(page, "Preambule"), 74);
+    await stop(page);
+    assert.match(await page.locator("#catalogue").innerText(), /Keyboard Partitas/);
+    await page.locator('#movement-choices label:has(input[value="tempo-di-minuetto"])').click();
+    await play(page, "Tempo di Minuetto");
+    assert.deepEqual(await page.evaluate(() => window.jsBachPagesPitches.slice(0, 2)), [62, 62],
+      "BWV 829 Tempo di Minuetto must play both D4s");
+    await stop(page);
+    for (const hand of ["Upper", "Lower"]) {
+      await page.locator("#voice-choices").getByText(hand, { exact: true }).click();
+      assert.equal(await play(page, `Tempo di Minuetto · ${hand}`), 62);
+      await stop(page);
+    }
+    checkCorpus(["catalog.js", "works/bwv829/preambule.js", "works/bwv829/tempo-di-minuetto.js"]);
+    assert.deepEqual(externalRequests, [], "BWV 829 solos should use the same local score");
+
+    corpusRequests.length = 0;
+    await page.goto(new URL("?work=bwv830", url).href);
+    assert.equal(await play(page, "Toccata"), 52);
+    await stop(page);
+    // Two cut-time bars lead to the first group of seven equal notes.
+    await seek.fill(String(2 * 4 * 60 / 90 + 0.01));
+    await play(page, "Toccata");
+    await page.waitForFunction(() => window.jsBachPagesPitches.length >= 7);
+    assert.deepEqual(await page.evaluate(() => window.jsBachPagesPitches.slice(0, 7)), [64, 67, 71, 72, 74, 72, 71]);
+    await stop(page);
+    await page.locator('#movement-choices label:has(input[value="gigue"])').click();
+    await page.getByText("Ready", { exact: true }).waitFor();
+    const gigueBar = 8 * 60 / 160;
+    assert.equal(Number(await seek.getAttribute("max")), 2 * (24 + 28) * gigueBar);
+    for (const [bars, pitch] of [[24, 64], [48, 59], [76, 59]]) {
+      await seek.fill(String(bars * gigueBar));
+      assert.equal(await play(page, "Gigue"), pitch);
+      await stop(page);
+    }
+    checkCorpus(["catalog.js", "works/bwv830/toccata.js", "works/bwv830/gigue.js"]);
+    assert.deepEqual(externalRequests, [], "BWV 830 should play the local Toccata and Gigue");
+
+    corpusRequests.length = 0;
+    await page.goto(new URL("?work=bwv232&movement=credo-in-unum-deum", url).href);
+    assert.equal(await play(page, "Credo in unum Deum"), 64);
+    await stop(page);
+    assert.doesNotMatch(await page.locator("#catalogue").innerText(), /Tier 3/);
+    assert.equal(await page.locator('#voice-choices input[type="radio"]').count(), 9);
+    await page.locator('#movement-choices label:has(input[value="kyrie-eleison-ii"])').click();
+    await page.getByText("Ready", { exact: true }).waitFor();
+    assert.equal(await play(page, "Kyrie eleison II"), 54);
+    await stop(page);
+    assert.doesNotMatch(await page.locator("#catalogue").innerText(), /Tier 3/);
+    assert.equal(await page.locator('#voice-choices input[type="radio"]').count(), 14);
+    await ornaments.selectOption("on");
+    assert.equal(await page.locator("#ornament-count").innerText(), "+46 notes");
+    await ornaments.selectOption("off");
+    const choruses = [
+      ["gratias-agimus-tibi", "Gratias agimus tibi", 50, 16],
+      ["et-incarnatus-est", "Et incarnatus est", 47, 8],
+      ["crucifixus", "Crucifixus", 71, 10],
+      ["confiteor-et-expecto", "Confiteor – Et expecto", 54, 17],
+    ] as const;
+    assert.equal(await page.locator("#movement-choices input").count(), 6);
+    for (const [id, title, pitch, parts] of choruses) {
+      await page.locator(`#movement-choices label:has(input[value="${id}"])`).click();
+      await page.getByText("Ready", { exact: true }).waitFor();
+      assert.equal(await play(page, title), pitch);
+      await stop(page);
+      assert.match(await page.locator("#movement-review").innerText(), /Tier 1 · Reference MIDI/);
+      assert.equal(await page.locator('#voice-choices input[type="radio"]').count(), parts + 1);
+    }
+    // The Adagio and the Vivace share one timeline, including the overlapping text in m. 146.
+    const adagio = 120 * 4 * 60 / 196;
+    const vivace = adagio + 26 * 4 * 60 / 78;
+    assert.ok(Math.abs(Number(await seek.getAttribute("max")) - (vivace + 105 * 4 * 60 / 230)) < 1e-7);
+    for (const [start, pitches] of [[adagio, [70, 67, 58, 52, 49, 49]], [vivace, [69, 69, 38]]] as const) {
+      await seek.fill(String(start + 0.001));
+      await play(page, "Confiteor – Et expecto");
+      await page.waitForFunction(count => window.jsBachPagesPitches.length >= count, pitches.length);
+      assert.deepEqual(await page.evaluate(count => window.jsBachPagesPitches.slice(0, count), pitches.length), pitches);
+      await stop(page);
+    }
+    checkCorpus(["catalog.js", "works/bwv232/credo-in-unum-deum.js", "works/bwv232/kyrie-eleison-ii.js",
+      ...choruses.map(([id]) => `works/bwv232/${id}.js`)]);
+    assert.deepEqual(externalRequests, [], "BWV 232 must work offline");
+
+    const addedNotes = /^\+[1-9]\d* notes$/;
+    for (const [work, title, additions] of [
+      ["bwv933", "Little Prelude No. 1 in C major", addedNotes],
+      ["bwv934", "Little Prelude No. 2 in C minor", addedNotes],
+      ["bwv935", "Little Prelude No. 3 in D minor", addedNotes],
+      ["bwv936", "Little Prelude No. 4 in D major", /^No added notes$/],
+      ["bwv937", "Little Prelude No. 5 in E major", addedNotes],
+      ["bwv938", "Little Prelude No. 6 in E minor", addedNotes],
+    ] as const) {
+      corpusRequests.length = 0;
+      await page.goto(new URL(`?work=${work}&movement=prelude`, url).href);
+      await page.getByRole("heading", { name: title, exact: true }).waitFor();
+      await page.locator("#mute-choices").getByLabel("Instrument for Upper").selectOption("flute");
+      await page.locator("#mute-choices").getByLabel("Instrument for Lower").selectOption("cello");
+      assert.match(await page.locator("#catalogue").innerText(), /Six Little Preludes/);
+      await ornaments.selectOption("on");
+      assert.match(await page.locator("#ornament-count").innerText(), additions);
+      await play(page, "Prelude");
+      assert.equal(await page.evaluate(() => window.jsBachPagesFirstWave), "custom");
+      await ornaments.selectOption("off");
+      assert.equal(await page.locator("#ornament-count").innerText(), "");
+      assert.deepEqual(await channelSettings(), ["flute", "cello"]);
+      await stop(page);
+      checkCorpus(["catalog.js", `works/${work}/prelude.js`]);
+      assert.deepEqual(externalRequests, [], `${work} should use only local assets`);
+    }
+
+    for (const [movement, label, bass] of [
+      ["allegro", "I. [Allegro]", 31],
+      ["adagio", "Adagio", 36],
+      ["allegro-finale", "III. Allegro", 43],
+    ] as const) {
+      corpusRequests.length = 0;
+      await page.goto(new URL(`?work=bwv1048&movement=${movement}`, url).href);
+      await play(page, label);
+      await stop(page);
+      const adagio = movement === "adagio";
+      assert.equal(await instruments.count(), adagio ? 10 : 11);
+      const voices = page.locator("#voice-choices");
+      for (const summary of await voices.locator("details summary").all()) await summary.click();
+      await voices.getByText("Violone", { exact: true }).click();
+      assert.equal(await play(page, `${label} · Violone`), bass);
+      await stop(page);
+      if (!adagio) {
+        await voices.getByText("Harpsichord", { exact: true }).click();
+        assert.equal(await play(page, `${label} · Harpsichord`), bass + 12);
+        await stop(page);
+      }
+      checkCorpus(["catalog.js", `works/bwv1048/${movement}.js`]);
+      assert.deepEqual(externalRequests, [], "BWV 1048 playback and solos should share one local score");
+    }
 
     if (local) {
       for (const path of ["corpus/catalog.json", "corpus/bwv846/bwv846-prelude.playback.json"]) {

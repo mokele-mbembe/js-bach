@@ -8,6 +8,7 @@ interface Decoration {
   neighbours?: Neighbours;
   leading?: GraceRun;
   trailing?: GraceRun;
+  combinedSteps?: number[];
 }
 
 const steps = ["C", "D", "E", "F", "G", "A", "B"] as const;
@@ -102,7 +103,19 @@ function graceRuns(score: ScoreIR, decorate: (bar: MeasureIR, note: NoteEvent) =
       const target = score.measures[index + (group.anchorMeasureOffset ?? 0)];
       const anchor = target?.events[group.anchorEvent];
       for (const i of group.eventIndices) linked.add(i);
-      if (anchor?.kind === "note") attach(group.eventIndices.map(i => events[i] as NoteEvent), target, anchor);
+      if (anchor?.kind !== "note") continue;
+      const tones = group.eventIndices.map(i => events[i] as NoteEvent);
+      // A timed grace chord can resolve onto an entire chord (BWV 829,
+      // Sarabande). Delay each paired tone, leaving other voices alone.
+      const chord = target.events.slice(group.anchorEvent, group.anchorEvent + tones.length);
+      if (tones.length > 1 && tones.every((tone, i) => {
+        const note = chord[i];
+        return tone.grace?.attributes["steal-time-following"] && (!i || tone.chord) &&
+          note?.kind === "note" && !note.grace && (!i || note.chord) && note.voice === anchor.voice &&
+          note.partId === anchor.partId && note.offsetTicks === anchor.offsetTicks;
+      })) {
+        tones.forEach((tone, i) => attach([tone], target, chord[i] as NoteEvent));
+      } else attach(tones, target, anchor);
     }
 
     // Simple graces have no group in Schema v1. Match an actual principal
@@ -120,7 +133,35 @@ function graceRuns(score: ScoreIR, decorate: (bar: MeasureIR, note: NoteEvent) =
       if (next?.kind === "note" && next.grace && next.chord) continue;
       const previous = "steal-time-previous" in e.grace.attributes && !("steal-time-following" in e.grace.attributes);
       const anchor = (previous ? releases : leaders).get(key(e, e.offsetTicks));
-      if (anchor) attach([e], bar, anchor);
+      if (!anchor) continue;
+      attach([e], bar, anchor);
+
+      // A single timed appoggiatura can displace a chord. Sound the
+      // grace once and reserve the same interval for each chord member.
+      if (next === anchor && e.grace.attributes["steal-time-following"] && !anchor.tieStop) {
+        const run = decorate(bar, anchor).leading;
+        for (let j = i + 2; run && j < events.length; j++) {
+          const n = events[j];
+          if (n.kind !== "note" || !n.chord || n.grace || n.tieStop ||
+              n.voice !== anchor.voice || n.offsetTicks !== anchor.offsetTicks || n.partId !== anchor.partId) break;
+          decorate(bar, n).leading = { chords: [], fraction: run.fraction };
+        }
+      }
+
+      // In a slurred turn or short upper mordent the written grace can
+      // supply the ornament's upper neighbour (BWV 933, m. 4). Keep
+      // grouped, explicitly timed and tied graces independent.
+      if (next !== anchor || anchor.tieStart || anchor.tieStop || Object.keys(e.grace.attributes).length) continue;
+      const plan = decorate(bar, anchor);
+      if (!plan.neighbours || plan.leading?.chords.length !== 1 || e.instrumentId !== anchor.instrumentId ||
+          midiPitch(e.pitch) !== midiPitch(anchor.pitch) + plan.neighbours.above) continue;
+      const slur = e.notations.find(n => n.kind === "slur" && n.attributes.type === "start");
+      if (!slur || !anchor.notations.some(n => n.kind === "slur" && n.attributes.type === "stop" &&
+        n.attributes.number === slur.attributes.number)) continue;
+      const sign = anchor.notations.find(n => n.source === "ornaments" && n.kind !== "accidental-mark");
+      if (sign?.kind === "inverted-mordent" && sign.attributes.long !== "yes") plan.combinedSteps = [0, plan.neighbours.above];
+      else if (sign?.kind !== "turn") continue;
+      delete plan.leading;
     }
   }
 }
@@ -139,7 +180,28 @@ function pattern(note: NoteEvent, { above, below }: Neighbours, seconds: number)
       case "mordent":
       case "inverted-mordent": {
         const inverted = kind === "inverted-mordent";
-        if (attributes.long !== "yes") return inverted ? [above, 0, above] : [0, below];
+        if (attributes.long !== "yes") {
+          if (!inverted) return [0, below];
+          return attributes["start-note"] === "main" ? [0, above] : [above, 0, above];
+        }
+        // A counted mordent may have a separate leading grace.
+        const count = Number(attributes.beats);
+        const first = attributes["start-note"];
+        // The measured upper trill in BWV 830 ends with a lower neighbour.
+        if (inverted && attributes.departure === "above" && first === "upper" && count === 12) {
+          return [...Array.from({ length: 10 }, (_, i) => i % 2 ? 0 : above), below];
+        }
+        if (!attributes.departure && Number.isInteger(count) && count >= 3 && count <= 128) {
+          if (count === 3 && first === "main") return [0, inverted ? above : below];
+          // The six-note lower approach circles the principal before the mordent.
+          if (!inverted && count === 6 && first === "below" && attributes.approach === "below") {
+            return [below, 0, above, 0, below];
+          }
+          if (count % 2 === 0 && (first === "upper" || first === "below")) {
+            return Array.from({ length: count - 1 }, (_, i) => i === 0 ? first === "below" ? below : above
+              : i % 2 ? 0 : inverted ? above : below);
+          }
+        }
         const approach = attributes.approach === "below" ? below : above;
         const prefix = [approach, 0, inverted ? above : below, 0, above];
         if (attributes.departure === "below") prefix.push(0, below);
@@ -174,7 +236,15 @@ export function ornamentRenderer(written: ScoreIR, score: ScoreIR, secondsAt: (t
   }
   graceRuns(score, decorate);
 
-  return (bar: MeasureIR, note: NoteEvent, principal: PerformanceNote, output: PerformanceNote[]) => {
+  return (bar: MeasureIR, note: NoteEvent, principal: PerformanceNote, output: PerformanceNote[],
+    tail?: { bar: MeasureIR; note: NoteEvent }) => {
+    // A measured upper mordent on the last tied segment starts there.
+    // Never displace a grace or ornament already attached to the attack.
+    if (tail && !plans.get(bar)?.has(note) && tail.note.notations.some(n =>
+      n.source === "ornaments" && n.kind === "inverted-mordent" && n.attributes.long === "yes" &&
+      n.attributes["start-note"] === "upper" && n.attributes.beats === "4")) {
+      ({ bar, note } = tail);
+    }
     const plan = plans.get(bar)?.get(note);
     if (!plan) {
       output.push(principal);
@@ -197,19 +267,46 @@ export function ornamentRenderer(written: ScoreIR, score: ScoreIR, secondsAt: (t
       run.chords.forEach((chord, i) => chord.forEach(key => play(key, at(i), at(i + 1))));
     }
     if (plan.leading) grace(plan.leading, startSeconds, start);
-    const seconds = attackEnd - start;
-    const steps = plan.neighbours ? pattern(note, plan.neighbours, seconds) : [];
-    const trill = note.notations.some(n => n.source === "ornaments" && n.kind === "trill-mark");
-    const slice = Math.min(trill ? Infinity : 0.067, seconds / (steps.length + 1));
+    const trill = note.notations.find(n => n.source === "ornaments" && n.kind === "trill-mark");
+    // Only an extended trill continues across the tie.
+    const beats = Number(trill?.attributes.beats);
+    const extended = note.tieStart && note.notations.some(n => n.kind === "wavy-line" && n.attributes.type === "start");
+    const measured = trill?.attributes["start-note"] === "main" && (!note.tieStart || extended) &&
+      Number.isInteger(beats) && beats >= 2 && beats <= 64 && plan.neighbours;
+    const seconds = (extended && measured ? end : attackEnd) - start;
+    const steps = measured
+      ? Array.from({ length: beats - 1 }, (_, i) => i % 2 ? measured.above : 0)
+      : plan.combinedSteps ?? (plan.neighbours ? pattern(note, plan.neighbours, seconds) : []);
+    const mordent = note.notations.find(n => n.source === "ornaments" && (n.kind === "mordent" || n.kind === "inverted-mordent"));
+    const second = Number(mordent?.attributes["second-beat"]);
+    const lastBeat = Number(mordent?.attributes["last-beat"]);
+    // Measured compound figures can span a tie and have a slower approach.
+    // MusicXML gives the second and last attack as percentages of the span.
+    const timed = second > 0 && second < lastBeat && lastBeat < 100 &&
+      steps.length > 1 && Number(mordent?.attributes.beats ?? 3) === steps.length + 1;
+    if (note.tieStop && !timed) {
+      output.push(principal);
+      return;
+    }
+    const span = mordent?.attributes.approach ? end - start : seconds;
+    const slice = !timed ? Math.min(trill ? Infinity : 0.067, seconds / (steps.length + 1))
+      : second * steps.length === lastBeat ? span * second / 100
+      : span * (lastBeat - second) / (100 * (steps.length - 1));
+    const initial = timed ? span * second / 100 : slice;
     let cursor = start;
-    if (slice >= 0.018 && steps.every(delta => pitch + delta >= 0 && pitch + delta <= 127)) {
+    const last = measured && beats % 2 === 0 ? pitch + measured.above : pitch;
+    if (Math.min(initial, slice) >= 0.018 && last >= 0 && last <= 127 && steps.every(delta => pitch + delta >= 0 && pitch + delta <= 127)) {
+      // Sustain the tied pitch until its first reattack under the upper neighbour.
+      if (note.tieStop) play(pitch, startSeconds, start + initial);
       for (const [i, delta] of steps.entries()) {
-        const next = start + (i + 1) * slice;
+        const next = start + (initial === slice ? (i + 1) * slice : initial + i * slice);
         play(pitch + delta, cursor, next);
         cursor = next;
       }
+      play(last, cursor, end);
+    } else {
+      play(pitch, note.tieStop ? startSeconds : cursor, end);
     }
-    play(pitch, cursor, end);
     if (plan.trailing) grace(plan.trailing, end, endSeconds);
   };
 }

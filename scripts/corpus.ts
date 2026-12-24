@@ -44,7 +44,7 @@ type ScoreSource = CorpusFile & {
   upstream?: string;
   licenseNotes?: string;
   measureRange?: [start: number, end: number];
-  conversion?: SourceConversion & { inputFormat?: "musicxml" };
+  conversion?: SourceConversion & { inputFormat?: "musicxml" | "musescore" };
 };
 type ReferenceMidiSource = CorpusFile & MidiReferenceTiming & {
   typesetter: string;
@@ -237,7 +237,7 @@ function scoreSource(value: unknown, id: string): ScoreSource {
       conversion: {
         ...sourceConversion(conversion, label),
         ...(conversion.inputFormat !== undefined && {
-          inputFormat: oneOf(conversion.inputFormat, ["musicxml"] as const, `${label} input format`),
+          inputFormat: oneOf(conversion.inputFormat, ["musicxml", "musescore"] as const, `${label} input format`),
         }),
       },
     }),
@@ -363,6 +363,7 @@ function midiSource(value: unknown, id: string): ReferenceMidiSource {
     ...(midi.engraving !== undefined && { engraving: text(midi.engraving, `${id} reference MIDI engraving`) }),
     ...(midi.tickRange !== undefined && { tickRange: range(midi.tickRange, `${id} reference MIDI tick range`) }),
     ...(midi.repeatMode !== undefined && { repeatMode: oneOf(midi.repeatMode, midiRepeatModes, `${id} repeat mode`) }),
+    ...(midi.tickRounding !== undefined && { tickRounding: oneOf(midi.tickRounding, ["nearest"] as const, `${id} tick rounding`) }),
     ...(midi.conversion !== undefined && { conversion: sourceConversion(midi.conversion, `${id} MIDI conversion`) }),
     ...(partTracks && { partTracks }),
     ...(dancePair && secondDance && danceAttacks && { dancePair: {

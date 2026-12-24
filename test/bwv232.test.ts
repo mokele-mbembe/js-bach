@@ -21,27 +21,35 @@ function entry(element: Element, key: string, attribute?: string): Record<string
   return value === null ? {} : { [key]: value };
 }
 
-test("Kyrie eleison II is a playable Tier 3 preview with its annotated OpenScore original", () => {
+test("Kyrie eleison II remains the default Mass movement with 13 verified tracks", () => {
   const work = works.find(({ workId }) => workId === "bwv232");
   assert.equal(work?.defaultMovementId, "kyrie-eleison-ii");
-  assert.equal(work.movements.length, 1);
+  assert.deepEqual(work.movements.map(m => m.movementId), [
+    "kyrie-eleison-ii", "gratias-agimus-tibi", "credo-in-unum-deum",
+    "et-incarnatus-est", "crucifixus", "confiteor-et-expecto",
+  ]);
   assert.equal(movement.availability, "playable");
-  assert.equal(movement.verification.tier, 3);
-  assert.equal(isStrictVerification(movement.verification), false);
-  assert.equal(movement.referenceMidi, undefined);
-  assert.match(movement.verification.pending[0].description, /1856 Bach-Gesellschaft print/);
+  assert.equal(movement.verification.tier, 1);
+  assert.ok(isStrictVerification(movement.verification));
+  assert.equal(movement.referenceMidi?.partTracks?.length, 13);
+  assert.deepEqual(movement.verification.counts, { measures: 59, attacks: 1081 });
+  assert.equal(movement.verification.differences.realizedOrnamentAttacks, 46);
+  assert.equal(movement.verification.differences.unplayedScoreAttacks, 0);
+  assert.equal(movement.verification.differences.midiOnlyAttacks, 0);
   assert.match(movement.score.source, /9309b15c44b8e1e8c5ebce5b88173a16f72dd243/);
-  assert.equal(movement.score.license, "CC BY-SA 4.0");
-  assert.match(movement.score.licenseNotes ?? "", /CC0 1\.0.*CC BY-SA without a version number/);
-  const original = readMxlMusicXml(readCorpusFile(movement.score));
-  assert.match(original, /<rights>Score: CC0 1\.0 Universal; Annotations: CC-By-SA<\/rights>/);
-  assert.equal([...original.matchAll(/<words(?:\s[^>]*)?>[abc]<\/words>/g)].length, 48);
+  assert.equal(movement.score.license, "CC0 1.0");
+  const source = readMxlMusicXml(readCorpusFile(movement.score));
+  assert.match(source, /<rights>CC0 1\.0 Universal<\/rights>/);
+  assert.doesNotMatch(source, /<words(?:\s[^>]*)?>[abc]<\/words>|Annotations:|CC-By-SA/i);
+  assert.match(source, /Alla breve/);
 });
 
 test("the compact Kyrie preserves each lyric and bass figure at its written note", () => {
   let inventory: SourceFeatureReport | undefined;
   const score = readMovementScore(movement, { onSourceFeatures: (report) => { inventory = report; } });
-  const decoded = decodeScoreIR(encodeScoreIR(score));
+  const binary = encodeScoreIR(score);
+  assert.equal(sha256(binary), "6357f7f1163947665d63d7b5b3cfb7d2859d82c80c2edf4b380f4b58fcb221ff");
+  const decoded = decodeScoreIR(binary);
   assert.deepEqual(decoded, score);
   assert.ok(inventory);
   assert.deepEqual(inventory.features.filter(({ disposition }) => disposition === "unreviewed"), []);
@@ -124,7 +132,7 @@ test("the compact Kyrie preserves each lyric and bass figure at its written note
   ]);
   const performance = performanceForMovement(decoded, movement);
   assert.equal(performance.voices?.length, 13);
-  assert.equal(performance.notes.length, 3055);
+  assert.equal(performance.notes.length, 3051);
   assert.deepEqual(["P3", "P4"].map((partId) => performance.notes.find((note) => note.partId === partId)?.midiPitch), [73, 66]);
   assert.equal(sha256(canonicalJson(performance)), readPerformanceHashes()[id]);
 });

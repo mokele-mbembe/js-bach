@@ -1,93 +1,129 @@
-# Corpus expansion plan · 2026-12-15
+# Corpus expansion plan · 2026-12-21
 
-**Start the Wave 3 keyboard expansion with BWV 936, then BWV 935.** All six keyboard preludes now have direct OpenScore projects. Verify them individually. In parallel, investigate two readings in BWV 1048 and find a sounding-pitch reference for BWV 1011. Continue with the Partitas if either investigation needs more material.
+**Six choruses from the [Mass in B minor](#batch-8--mass-in-b-minor-bwv-232) now meet Tier 1.** The source build has 16 collections, 120 works and 110 works with playback. Of **368 listed movements**, **290 are playable** and all 290 meet Tier 1. The next review covers the missing brass and timpani in section 11, *Patrem omnipotentem*.
 
 ## Release baseline and counting
 
 [0.8.1](../README.md) includes the eight Tier 1 admissions from [batches 1–3](#release-history) in PR #74. The 0.9.0 playback update retains the same catalogue. There are **14 collections, 108 works and 234/317 playable movements**. Of these, 233 meet Tier 1 and BWV 232 Kyrie II is a Tier 3 preview. There are 98 works with playback. The new intake changes none of these figures.
 
-Of the **83 pending movements**, 28 have candidates in the two inventories, six have only earlier candidates and 49 still need files. The December 15 additions revisit BWV 1011, 1048 and 1049 within those 28. The new keyboard works and the rest of the Mass fall outside the 83.
+The release had **83 pending movements**. Batches 5 and 6 resolved five of the 28 with candidates in the December inventories. Of the **78 still pending**, 23 have candidates there, six have only earlier candidates and 49 still need files. The new keyboard works and the rest of the Mass fall outside the original 83.
 
-| Milestone, assuming every listed admission passes | Collections / works | Playable / listed | Tier 1 | Pending |
+| Verified milestone | Collections / works | Playable / listed | Tier 1 | Pending |
 | --- | ---: | ---: | ---: | ---: |
 | 0.8.1 and 0.9.0 | 14 / 108 | 234 / 317 | 233 | 83 |
-| 4A · add BWV 936 and 935 | 15 / 110 | 236 / 319 | 235 | 83 |
-| 4B · add BWV 934, 933 and 938 | 15 / 113 | 239 / 322 | 238 | 83 |
-| 4C · add BWV 937 to complete the set | 15 / 114 | 240 / 323 | 239 | 83 |
-| 5 · also clear BWV 1048 I and III | 15 / 114 | 242 / 323 | 241 | 81 |
-| 6 · also clear all three pending BWV 1011 movements | 15 / 114 | 245 / 323 | 244 | 78 |
+| 4A · BWV 936 and 935 verified | 15 / 110 | 236 / 319 | 235 | 83 |
+| 4B · BWV 934, 933 and 938 verified | 15 / 113 | 239 / 322 | 238 | 83 |
+| 4C · BWV 937 verified, set complete | 15 / 114 | 240 / 323 | 239 | 83 |
+| 5 · BWV 1048 I and III verified | 15 / 114 | 242 / 323 | 241 | 81 |
+| 6 · BWV 1011 verified, suite complete | 15 / 114 | 245 / 323 | 244 | 78 |
+| 7A · BWV 829 verified, partita complete | 16 / 115 | 252 / 330 | 251 | 78 |
+| 7B · BWV 825 verified, partita complete | 16 / 116 | 258 / 336 | 257 | 78 |
+| 7C · BWV 826 verified, partita complete | 16 / 117 | 264 / 342 | 263 | 78 |
+| 7D · BWV 827 verified, partita complete | 16 / 118 | 271 / 349 | 270 | 78 |
+| 7E · BWV 828 verified, partita complete | 16 / 119 | 278 / 356 | 277 | 78 |
+| 7F · BWV 830 verified, collection complete | 16 / 120 | 285 / 363 | 284 | 78 |
+| 8 · BWV 232 mapped, Credo verified | 16 / 120 | 286 / 364 | 285 | 78 |
+| 8 · BWV 232 Kyrie II verified | 16 / 120 | 286 / 364 | 286 | 78 |
+| 8 · BWV 232 sections 06, 13, 14 and 17 verified | 16 / 120 | 290 / 368 | 290 | 78 |
 
-These scenarios count one new work and one listed movement per admitted prelude, in a single new collection. A blocked prelude stays outside the forecast until admitted. Each verified movement within an existing gap reduces the backlog by one. Upgrading Kyrie II changes the tier count only. Batches 7 and 8 have provisional grouping and are excluded from these projections.
+Batch 4 added six works and six playable movements in one new collection. Batch 7 added six partitas with 40 playable movements in another. Each verified movement within an existing gap reduces the backlog by one. The totals include six choruses from the Mass. The other 19 listening positions are outside the listed catalogue. Kyrie II was already playable, so its promotion changed only the Tier 1 count.
 
 ## Batch 4 · Six Little Preludes, BWV 933–938
 
-Use the December 15 keyboard exports from Studio 4.7.8 throughout. Keep the earlier PDMX pairs, harp #131308 and Studio 4.7.7 exports for comparison. The six direct CC0 1.0 projects all import. Five MIDI files have clean note pairing. Only BWV 936 also matches every written interval in the initial comparison.
+All six CC0 1.0 projects use Studio 4.7.8. The December 15 exports provided the initial comparison. Five MIDI files had clean note pairing. Only BWV 936 matched every written interval immediately. BWV 937 needed separate channels for the reference and BWV 938 needed a correction to the project before re-export.
 
-| Order | BWV · OpenScore ID | Written bars → visits | MIDI attacks | Score-only / MIDI-only | Next check |
+| Order | BWV · OpenScore ID | Written bars → visits | MIDI attacks | Score-only / MIDI-only | Result or next check |
 | --- | --- | ---: | ---: | ---: | --- |
-| 4A.1 | 936 · #5737550 | 48 → 96 | 948 | 0 / 0 | Check the print, key, tempo and repeats. Route voices 1/2 to track 0 (544 intervals) and 5/6 to track 1 (404). Four voice 1 notes cross staves in mm. 9–10. |
-| 4A.2 | 935 · #5737548 | 48 → 96 | 886 | 2 / 34 | Audit the ornaments in mm. 4 and 23 through both passes. Match principal attacks and releases separately. |
-| 4B.1 | 934 · #5737547 | 40 → 80 | 704 | 6 / 12 | Resolve the muted A♮4 cue and sounding A♭4 neighbour at m. 32 against the print. |
-| 4B.2 | 933 · #4794827 | 16 → 32 | 776 | 6 / 60 | Check the muted F♯4 cue at m. 9, grace timing and ornaments. |
-| 4B.3 | 938 · #5737553 | 50 → 96 | 890 | 14 / 52 | Pin both pairs of endings. Written mm. 20, 21, 49 and 50 occur at visits 20, 40, 68 and 96. Check nine muted cues and the ornament pitches. |
-| 4C | 937 · #5737552 | 20 → 40 | 958 | 2 / 12 | Resolve the E5 collision in m. 19, the shortened E4 in m. 2 and ornaments in mm. 10 and 19. |
+| 4A.1 | 936 · #5737550 | 48 → 96 | 948 | 0 / 0 | Verified against BGA p. 131. All 544 upper and 404 lower intervals match, including four cross-staff notes in mm. 9–10. |
+| 4A.2 | 935 · #5737548 | 48 → 96 | 886 | 2 / 34 | Verified against BGA p. 130. Two delayed A4s and 32 additional attacks in mm. 4 and 23 account for the differences. |
+| 4B.1 | 934 · #5737547 | 40 → 80 | 704 | 6 / 12 | Verified against BGA pp. 128–129. A♮4 in m. 32 is a silent accidental carrier. The reference plays A♭4. |
+| 4B.2 | 933 · #4794827 | 16 → 32 | 776 | 6 / 60 | Verified against BGA p. 128. Checked both tones of four dyads, the combined ornaments in m. 4 and the silent F♯4 carrier in m. 9. |
+| 4B.3 | 938 · #5737553 | 50 → 96 | 890 | 14 / 52 | Verified against BGA p. 133. Restored B3 in m. 3, checked nine silent carriers and confirmed the endings on visits 20, 40, 68 and 96. |
+| 4C | 937 · #5737552 | 20 → 40 | 958 | 2 / 12 | Verified against BGA p. 132. Studio exported all three voices independently. Checked all releases, the mordent in m. 10 and the turn in m. 19. |
 
-The difference columns count distinct performed tick and pitch pairs from the unmodified [attack comparison](../scripts/source-attacks.ts). Shared pairs have matching multiplicities. A cue marked `play=0` in the project can still appear as a note with `notehead=none` in MusicXML. Confirm each occurrence before excluding anything from playback. Preserve the written ornaments and test any treatment of muted notes locally.
+The difference columns retain the original intake counts of distinct performed tick and pitch pairs from the unmodified [attack comparison](../scripts/source-attacks.ts). Shared pairs have matching multiplicities. A cue marked `play=0` in the project can still appear as a note with `notehead=none` in MusicXML. Confirm each occurrence before excluding anything from playback. Preserve the written ornaments and test any treatment of muted notes locally.
 
-Use physical track, port, channel and pitch for releases. At 480 PPQ the 948 releases in BWV 936 precede the written endpoints by one tick. In BWV 937 the two zero-length E5s are the same site on visits 29 and 39 (ticks 55,200 and 74,400). Concurrent 960- and 240-tick voices produce 959 and 0 ticks. Seek a same-edition export that preserves both voices. Defer 937 alone if this remains unresolved.
+The [BWV 937 check](bwv933-938-sources.md#bwv-937) uses physical track, port, channel and pitch for releases. The fresh export preserved all 958 attacks and corrected four releases. Both visits to m. 2 retain the overlapping E4s. On visits 29 and 39 the simultaneous E5s now last 959 and 239 MIDI ticks, matching the tied and untied voices with the usual one-tick release gap.
 
 ## Batches 5 and 6 · existing gaps
 
 ### 5 · BWV 1048, Brandenburg Concerto No. 3
 
-Keep the verified [II. Adagio](bwv1046-1048-sources.md) and its movement link intact. Prefer the direct CC0 OpenScore #5090058 project (format 2.2.1, 2,856,821 bytes) for the outer movements. Store one locked source and measure its impact on the source archive separately from the compact player. After resetting each movement to tick zero, all 27,391 intervals match the three Hauptstimme exports by track, onset, pitch and release. They supply the same musical reading.
+The [outer movements](bwv1046-1048-sources.md#outer-movements--openscore-5090058) use the direct CC0 OpenScore #5090058 project. The original 11-track export agreed with the three Hauptstimme exports on all 27,391 attacks and releases after rebasing. Rust and the dedication manuscript independently confirm two changes to that shared reading. The verified [II. Adagio](bwv1046-1048-sources.md#adagio-source-and-physical-track-checks) and its explicit movement link are unchanged. Work-only links now start with I.
 
 | Movement | MXL slots | MIDI ticks at 480 PPQ | Evidence and decision |
 | --- | --- | --- | --- |
-| I | [0,137) | [0,261120) | Rust p. 60, m. 11 (XML 12 after the pickup) gives D4 for all three cellos. Cello III still plays D3 at tick 19,440. Cello I's dotted-quarter G2 with fermata at m. 136 agrees with p. 74. Account for 12,429 principals and 28 additional trill attacks in mm. 72 and 77. |
-| III | [138,186) | [267840,544320) | Both reprises give 96 visits and 14,912 matching attacks. Violin I still has C♯5 at m. 15, second compound beat, against C5 on Rust p. 77. Check ticks 343,440 and 447,120. |
+| I | [0,137) | [0,261120) | Verified. Restored D4 in Cello III at m. 11, retained the dotted-quarter G2 with fermata in Cello I at m. 136. Checked 12,429 principal attacks, 28 additional trill attacks and 18 shortened releases. |
+| III | [138,186) | [267840,544320) | Verified. Restored C5 in Violin I at m. 15, second compound beat. The 48 written bars give 96 visits and 14,912 attacks. |
 
-Cut the MusicXML before expanding repeats. Ranges are zero-based and half-open. Retain all 11 tracks for comparison and check the two bass lines an octave apart. The Violone is already at sounding pitch. Confirm each disputed note against independent evidence, document any correction in a copy and re-export **both** files from that revision, following the [BWV 1049 Andante precedent](bwv1049-1051-sources.md). Admit each movement separately.
+Both formats were exported again from one corrected project. The [11-track tests](../test/bwv1048-outer.test.ts) verify each interval, including the two bass lines an octave apart. The ranges above are zero-based and half-open. The 2,856,821-byte original project is archived once and excluded from the compact package. Compared with 4C, the local source archive grew from 10.30 to 13.74 MB. The compressed npm preview grew by 33,034 bytes, from 994,733 to 1,027,767 bytes.
 
 ### 6 · BWV 1011, Cello Suite No. 5
 
-The new verits99 #1109671 opens in C minor and has clean MIDI pairing. The project lowers 1,007 notes by 200 cents. MusicXML applies that tuning, while the MIDI uses fingered pitches. The same ID's archived PDMX MIDI has **5,108** actual attacks against **5,022** in Studio 4.7.8, a difference of 86. The archive field `n_notes=5169` is a different measure. Keep the fingered OpenScore #5073026 PDMX export separate.
+[Batch 6 verification](bwv1011-sources.md#batch-6--sounding-pitch-dances) covers three new Tier 1 entries. The original [verits99 #1109671](https://musescore.com/user/13172/scores/1109671) project identifies the lowered string note by note. Studio applies these adjustments to MusicXML and leaves MIDI at fingered pitch. We rebuilt the pitches in the project, checked them against independent editions and exported fresh references. The Prelude remains the default. Its data and those of the Sarabande and Gigue are unchanged.
 
-Compare with the [fingered and sounding witnesses](bwv1011-sources.md). Require independent sounding-pitch evidence for each movement. A global transposition would change unaffected notes.
+| Movement | Written records / visits | Main notes / native attacks | Verified reading |
+| --- | ---: | ---: | --- |
+| Allemande | 38 / 76 | 794 / 884 | Eighth pickups, tied B♭3 in m. 6, full final F2 sixteenth in m. 10 and E♭4 grace in m. 11. |
+| Courante | 26 / 52 | 532 / 624 | Two G3s at m. 12 with distinct 480- and 600-tick durations. |
+| Gavotte I & II | 62 / 162 | 1,409 / 1,409 | C3 bass, both G3s in II m. 8 and one straight return to I. Stop at Fine. |
 
-1. **Allemande** · Confirm the eighth-note pickup (C4 sounding, D4 in MIDI), full final F2 sixteenth in m. 10 and grace timing in m. 11.
-2. **Gavotte I & II** · Preserve the C3 bass and I–II–I return. Account for the 960-tick gaps after Gavotte I. Of 1,409 attacks aligned to the fingered part, 397 differ from the sounding pitches.
-3. **Courante** · Check the printed accidentals at m. 12 and preserve two separately timed G3s. The new MIDI gives G3 and A3. Keep the three already playable movements unchanged.
+The [pitch checks](../test/bwv1011-sounding.test.ts) cover 1,240 written noteheads. The [interval checks](../test/bwv1011-dances.test.ts) cover 2,917 performed attacks and releases at 480 PPQ, including 953 lowered notes. The cello collection now plays 30 of 36 movements.
 
 ## Batch 7 · Keyboard Partitas, BWV 825–830
 
-Start with BWV 829, then check BWV 825. The six Studio 4.7.7 projects contain 41 section headings. The working estimate is **six works and 40 movements** if BWV 825 Menuets I and II form one entry. Check their return before fixing the count. Each project has zero orphan releases, yet all six contain zero-length notes. Split at the following source slots, preserve pickup and instrument state, then establish the native tick range and repeat path for each excerpt.
+**[BWV 829 · 7/7 verified](bwv829-sources.md).** The corrected two-staff score supplies playback. A separate two-channel export preserves independent releases on unisons. All 9,579 performed intervals passed review, including 185 zero-length notes and six early releases in the original routing.
 
-| BWV · OpenScore ID | Zero-based section starts, then exclusive end | Zero-length pairs | First task |
+**[BWV 825 · 6/6 verified](bwv825-sources.md).** A rest in the reference project isolates the six-note Praeludium chord from the Allemande pickup. The playback score contains no spacer. The Menuets share one entry and play I–II–I, with second endings on the return. All 7,959 performed intervals passed review after restoring the final repeats in the Courante, Sarabande and Gigue and separating the unisons.
+
+**[BWV 826 · 6/6 verified](bwv826-sources.md).** The Sinfonia plays once. The Allemande repeats from its own pickup, and the Courante now repeats its second section. The Rondeau follows the 1731 print and plays all 112 bars once. All 8,806 reference intervals match across 563 visits. The verification covers the extended Sinfonia trill and the two upper mordents on tied continuations in the Courante.
+
+**[BWV 827 · 7/7 verified](bwv827-sources.md).** Play the Fantaisie once. Start each dance at its own pickup or first bar. Take the Burlesca endings on separate passes and keep Scherzo independent. The score and four-track reference agree on 9,395 performed intervals over 584 visits. The two-channel export restores 74 zero-length notes and 26 other incorrect releases.
+
+**[BWV 828 · 7/7 verified](bwv828-sources.md).** The Ouverture returns after m. 18, then skips to m. 19 from m. 17 with D5 and E4 still sounding. The second ending covers all nine eighths. The project ends halfway through the Gigue. Restoring mm. 49–96 from the 1731 print brings the full work to 429 written measures and 762 visits. All 13,099 reference intervals are accounted for.
+
+**[BWV 830 · 7/7 verified](bwv830-sources.md).** All three prints confirm cut time (2/2) at the opening of the Toccata. The non-numeric meter appears at the start of the Gigue, slot 356. Exporting its underlying 2/1 preserves eight quarters per bar. Restoring the repeat of mm. 25–52 gives the Gigue 104 visits. Across the partita, 408 score slots expand to 700 visits. The [interval tests](../test/bwv830-intervals.test.ts) verify all 12,661 reference attacks and releases.
+
+All six original Studio 4.7.7 exports had zero orphan releases and at least one zero-length note. The table uses the original project slots and counts before corrections.
+
+| BWV · OpenScore ID | Zero-based section starts, then exclusive end | Original zero-length pairs | Verification result |
 | --- | --- | ---: | --- |
-| 825 · #6288912 | 0, 21, 61, 123, 151, 191, 207 → 255 | 35 | The Praeludium’s last chord lasts until tick 40,515, past the next opening at 40,440. Isolate the chord without cutting its releases. Check the whole-file repeat error. |
-| 826 · #41175867 | 0, 91, 125, 151, 175, 287 → 383 | 27 | Inspect two zero-length notes in the opening Sinfonia. |
-| 827 · #41177931 | 0, 120, 138, 196, 226, 267, 301 → 353 | 72 | Check Fantaisie releases and keep Burlesca and Scherzo distinct. |
-| 828 · #41179380 | 0, 113, 171, 213, 267, 305, 333 → 381 | 104 | Resolve the unclosed ending at Ouverture m. 19. |
-| 829 · #41179629 | 0, 95, 125, 191, 233, 285, 335 → 401 | 185 | Preambule [0,136800) ticks. All 1,407 attacks match. Pin 132 staccato or staccatissimo releases. Resolve the zero-length B3 at m. 39, tick 54,720, where voices 2 and 5 coincide. |
-| 830 · #41179776 | 0, 108, 130, 248, 283, 321, 356 → 408 | 80 | Verify the non-numeric opening meter against the print before interpreting the Toccata. |
+| 825 · #6288912 | 0, 21, 61, 123, 151, 191, 207 → 255 | 35 | Complete. All 38 zero-length pairs after repeat restoration and nine early releases are fixed. The Menuets have 76 + 32 + 38 visits. |
+| 826 · #41175867 | 0, 91, 125, 151, 175, 287 → 383 | 27 | Complete. Restoring the Courante repeat brings the count to 30. The routed reference fixes all 30 and 15 early releases. |
+| 827 · #41177931 | 0, 120, 138, 196, 226, 267, 301 → 353 | 72 | Complete. Restored the sustained unisons at the Courante cadence and removed one duplicate F5 in the Burlesca. All 100 release corrections are verified. |
+| 828 · #41179380 | 0, 113, 171, 213, 267, 305, 333 → 381 | 104 | Complete. Closed the second ending and restored the missing Gigue reprise through slot 428. The full control has 120 zero-length pairs and 18 other incorrect releases, all fixed. |
+| 829 · #41179629 | 0, 95, 125, 191, 233, 285, 335 → 401 | 185 | Complete. Both B3 releases at m. 39 and all 132 short articulations in the Preambule are covered by interval tests. |
+| 830 · #41179776 | 0, 108, 130, 248, 283, 321, 356 → 408 | 80 | Complete. The corrected score exported with the original routing has 85 zero-length pairs and 41 other incorrect releases. The two-channel reference fixes all 126. |
 
 ## Batch 8 · Mass in B minor, BWV 232
 
-Map all four parts first. The 24 files include the existing 03, split 07 and 09 into a/b files and share one Osanna for 19 and 21. Decide the listening sequence and stable movement IDs before counting additions. Keep the existing Kyrie II link.
+**Mapping complete.** The [four-part sequence](bwv232-sequence.md) assigns stable IDs to 25 listening positions across 24 files. Sections 07 and 09 each have separate a/b files. The same Osanna score serves 19 and 21, separated by Benedictus. The [playback manifest](../corpus/bwv232/sources.json) lists 03, 06, 10, 13, 14 and 17 in listening order. Section 03 remains the default.
 
-**Separate the score from the analysis before admission.** The [upstream notice](https://github.com/MarkGotham/Hauptstimme/blob/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/README.md#licence) assigns CC0 1.0 to the score and gives no version for the CC BY-SA annotations. Distribute only the CC0 score layer. Keep unmodified inputs outside distribution and record their hashes for provenance.
+**Score extraction complete.** The [upstream notice](https://github.com/MarkGotham/Hauptstimme/blob/9309b15c44b8e1e8c5ebce5b88173a16f72dd243/README.md#licence) assigns CC0 1.0 to the music and gives no version for the CC BY-SA analysis. The [Mass preparation script](../corpus/bwv232/strip-annotations.mjs) checks the [input hashes and label positions](../corpus/bwv232/audit.json) against external originals. It removed 1,745 labels from each of the MSCZ and MXL sets, along with the annotated thumbnails and analysis metadata. It preserved 15,563 lyric nodes and 3,651 figured-bass nodes. The 24 MIDI files retained their original bytes after checking track names and sung syllables. These counts precede the musical corrections.
 
-Adapt the [PR #74 stripping recipe](../corpus/bwv1049/strip-annotations.mjs) to the Mass. The instrumental recipe treats all lyric events as labels. Applying that rule here would remove sung text. Identify each theme label in MSCZ `StaffText` and MXL `words` by position and content. Preserve musical directions, syllables, figured bass, transpositions and all timed musical events. Check MIDI text and lyrics separately. Remove annotated thumbnails, their container entries and analysis-specific metadata. Test the score-only MSCZ, MXL, MIDI, compact modules and corresponding source archive for residual labels.
+**10 · Credo in unum Deum, Tier 1.** Removing 21 labels left 484 lyric nodes. The [source review](bwv232-sources.md) restored an alto A4 tied through the following quarter on *u* in m. 20, corrected soprano I to E♯5 and later F♯5 in m. 31, and moved the tenor’s second *do* to D4 in m. 43. The revised score has 485 lyric nodes. All 1,186 note intervals were checked across eight tracks and 45 measures. Open `?work=bwv232&movement=credo-in-unum-deum`.
 
-1. **Pilot 10, Credo in unum Deum.** Verify 1,186 matching intervals over eight tracks and 45 bars against an independent print. Remove 21 theme labels while preserving all 484 lyric nodes.
-2. **Migrate [03, Kyrie II](bwv232-sources.md) separately.** The released Tier 3 preview still references the annotated source. Rebuild from a score-only copy. Remove 48 labels, preserve 603 lyrics and 284 figures, and check four muted C♯4s in P5 and P12 at mm. 15 and 20 plus 46 ornamental attacks. Review the existing hash, attribution, licence records and [preview tests](../test/bwv232.test.ts) together before changing its tier.
-3. **Next compare 13, 14, 06 and 17.** Principal attacks match. Explain 114, 216, 204 and 819 shortened releases respectively. Then audit the other sections individually.
-4. **Resolve import and release blockers.** Of 24 exports, 23 have clean MIDI pairing and 21 import as supplied. Section 04 has 12 zero-length pairs. Check the missing figure in 01 (P14 m. 14), the duration between figure changes in 02 (P4 m. 22) and the unsupported playback direction in 07a (P7 m. 1).
+**03 · Kyrie eleison II, Tier 1.** The [revised score](../corpus/bwv232/kyrie-ii.mxl) removes four hidden, muted C♯4 placeholders. Bassoon and vocal bass rest throughout mm. 15 and 20. In m. 12 the second oboe d’amore and second violin each play a 24-note trill, adding 46 attacks to the 3,051 principals. In m. 56 both parts double the alto on sounding F♯4. The [interval tests](../test/bwv232-kyrie-intervals.test.ts) check all 3,097 ornamented intervals across 13 tracks and 59 bars.
+
+The [source review](bwv232-sources.md) corrected three syllable spellings and five syllabic tags while retaining all 603 lyric nodes and 284 figured-bass nodes. The [score-only control](../corpus/bwv232/Bach_BWV.232_03.mxl) preserves the original Schema v1 fixture after removal of 48 theme labels. Both `?work=bwv232` and `?work=bwv232&movement=kyrie-eleison-ii` still select Kyrie II.
+
+**06, 13, 14 and 17 · Tier 1.** The [score review](bwv232-sources.md) accounts for 1,353 early releases in the Studio MIDI files. Studio halves the staccato notes in 13 and shortens affected traverso notes to 95% in the other three choruses. The player retains the written durations in all four.
+
+| Section | Shortened releases | Verified reading |
+| --- | ---: | --- |
+| 06 · Gratias agimus tibi | 204 | The bass separates *agimus* and *tibi* in m. 11. The continuo plays D3 and A3 together in m. 28. |
+| 13 · Et incarnatus est | 114 | Both violins begin m. 31 on F♯5 in place of G5. The continuo slur over F♯3–G3 returns in m. 46. |
+| 14 · Crucifixus | 216 | The first traverso plays C5 in place of E5 on the third half note of m. 21. |
+| 17 · Confiteor – Et expecto | 819 | All 251 bars share one timeline. The Adagio begins in m. 121, the first *Et expecto* in m. 123 and the Vivace e Allegro in m. 147. |
+
+### Next verification tasks
+
+1. **Check the scoring of 11, Patrem omnipotentem.** The ten-part export omits three trumpets and timpani that play in the [BGA print](bwv232-sequence.md#ii--symbolum-nicenum). Establish a source for these lines before admission.
+2. **Resolve import and release blockers.** Of 24 exports, 23 have clean MIDI pairing and 21 import as supplied. Section 04 has 12 zero-length pairs. Check the missing figure in 01 (P14 m. 14), the duration between figure changes in 02 (P4 m. 22) and the unsupported playback direction in 07a (P7 m. 1). Use the [alternate scan for 09b](bwv232-sequence.md#i--missa) when reviewing mm. 60–64.
 
 ## Remaining backlog
 
-After setting aside the five movements in batches 5 and 6, the following groups account for the other 78 pending entries in 0.8.1.
+The four new choruses expand the catalogue and leave 78 listed movements pending. The first four groups account for the 23 with December candidates.
 
 - **[BWV 988](bwv988-sources.md) · 5 movements.** Start with #48072 for Variation 2. After supplying a diagnostic name for the empty instrument and isolating the movements, the two endings unfold. Variation 2 has 800 principals and eight additional attacks, Variation 4 has 505 and four. Investigate eight and two zero-length notes respectively. In Variation 4 the last first ending (source m. 33, +600 ticks) gives C♮4 against the printed C♯4. Keep it behind Variation 2. Variation 6 lacks two attacks at relative ticks 12240 and 35280. Variation 16 skips the first reprise and has an unclosed ending. Variation 25 fails the tie check in m. 2. Keep #15911 as an Aria comparison only.
 - **[BWV 1012](bwv1012-sources.md) · 4 movements.** Check the Sarabande's four disputed pitches in mm. 11, 24 and 29. The MIDI returns to Gavotte II where the score calls for I. Allemande m. 8 and Gigue m. 54 retain A3 failures.

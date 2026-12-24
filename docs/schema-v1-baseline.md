@@ -1,6 +1,8 @@
 # Compact Score IR Schema v1 benchmark
 
-The Stage 1 corpus contains 105 playable movements across five score families. All 105 written payload hashes and all 105 performance hashes match the frozen baselines. Five representative movements and three synthetic boundary cases are also stored as independent byte fixtures. [Format specification](compact-score-ir.md) · [Golden tests](../test/schema-v1-golden.test.ts)
+The Stage 1 benchmark covered 105 playable movements across five score families. All 105 written payload hashes and all 105 performance hashes matched the frozen baselines. Five representative movements and three synthetic boundary cases are also stored as independent byte fixtures. [Format specification](compact-score-ir.md) · [Golden tests](../test/schema-v1-golden.test.ts)
+
+The Kyrie II measurements below refer to the Stage 1 edition. The [score-only control](../corpus/bwv232/Bach_BWV.232_03.mxl) reproduces those frozen bytes. Current builds use the [revised Tier 1 edition](../corpus/bwv232/kyrie-ii.mxl) with a separate performance baseline. [Kyrie II source review](bwv232-sources.md)
 
 ## Compact binary and browser decoding
 
@@ -33,7 +35,7 @@ The solo pages defer the optional roll and mixer. The three ensemble pages load 
 
 The tarball is 446,764 B and the unpacked files total 2,092,187 B. The 105 movement modules match the preceding tarball byte for byte.
 
-## Reproduce the measurements
+## Run the same benchmark on the current corpus
 
 In a clean checkout with Node.js 22, use the explicit benchmark mode for timing and compression measurements. Verify corpus checks each built movement with a single decode, compile, and performance hash.
 

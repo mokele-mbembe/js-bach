@@ -61,6 +61,16 @@ test("volta performs its numbered alternatives without inheriting changes from a
   assert.throws(() => sliceScore(score, [0, 2], "incomplete-volta"), /cuts through a repeat/);
 });
 
+test("a tie into the second ending alone releases at the first ending", () => {
+  const score = scoreOf({ events: [note("D", true)], repeatStart: true },
+    { events: [note("C")], endings: ending([1]), repeatEnd: 2 },
+    { events: [note("D", false, true)], endings: ending([2], "discontinue") });
+  const written = structuredClone(score);
+  compareReference(score, [[0, 1, 62], [1, 2, 60], [2, 4, 62]]);
+  assert.deepEqual(toPerformance(score).notes.map(n => n.endSeconds), [0.5, 1, 2]);
+  assert.deepEqual(score, written);
+});
+
 test("multi-pass numbers can share an ending or use a distinct intermediate backward repeat", () => {
   const common = { events: [note("C")], repeatStart: true } as const;
   const final = { events: [note("G")], endings: ending([3], "discontinue") };
