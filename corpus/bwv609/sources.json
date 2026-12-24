@@ -1,0 +1,140 @@
+{
+  "workId": "bwv609",
+  "catalogue": {
+    "number": "609",
+    "label": "BWV 609",
+    "sortKey": 609
+  },
+  "title": "Lobt Gott, ihr Christen allzugleich",
+  "key": "G major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Orgelbüchlein",
+  "genre": "chorale prelude",
+  "instrumentation": [
+    "organ (two manuals and pedal)"
+  ],
+  "aliases": [
+    "BWV 609"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "chorale",
+  "movements": [
+    {
+      "id": "bwv609-chorale",
+      "movementId": "chorale",
+      "kind": "chorale",
+      "title": "Lobt Gott, ihr Christen allzugleich",
+      "availability": "playable",
+      "staffRoles": [
+        {
+          "partId": "P1",
+          "staff": 1,
+          "role": "manual"
+        },
+        {
+          "partId": "P1",
+          "staff": 2,
+          "role": "manual"
+        },
+        {
+          "partId": "P1",
+          "staff": 3,
+          "role": "pedal"
+        }
+      ],
+      "score": {
+        "file": "chorale.mxl",
+        "sha256": "94da3b30c793ad97bf3c2199bb06f5bc05d784fa61917d7d95e6b740320908d0",
+        "edition": "Ernst H. Wolfram (ed.), Bach-Album, C. F. Peters 6787; Mutopia #705",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Urs Metzger / Mutopia (Mutopia-2006/03/27-705)",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=705",
+        "upstream": "https://www.mutopiaproject.org/ftp/BachJS/BWV609/bwv609/bwv609.ly",
+        "conversion": {
+          "tool": {
+            "name": "LilyPond and Python",
+            "version": "2.26.0 / 3.13"
+          },
+          "sources": [
+            {
+              "file": "bwv609.ly",
+              "sha256": "4bc8e7752edbe785302f04af5b0a65a4013f9d81eb6cad47c70274b1c2681007",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV609/bwv609/bwv609.ly"
+            },
+            {
+              "file": "bwv609.events",
+              "sha256": "17d7877396fdc14a5d37d4ac75297d8dd8771b4214216969774af2c74615a780",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV609/bwv609/bwv609.ly"
+            }
+          ],
+          "recipe": {
+            "file": "convert-chorale.py",
+            "sha256": "fda10f94cc4dea5bb5305267ddbfb0a66a06456da79c91c482e51fdf26083653"
+          },
+          "steps": [
+            "Resolve LilyPond relative pitches, written note values and tie chains in four voices; retain the explicit alto switch to the lower manual.",
+            "Emit written MusicXML with three organ staves and two manual roles plus pedal. Preserve original pickup where present and fermatas."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "chorale.reference.mid",
+        "sha256": "b940a739b36566521356c338cccc26466efb0d4bf09f440e4f3f3e7af6fd9937",
+        "edition": "Ernst H. Wolfram (ed.), Bach-Album, C. F. Peters 6787; Mutopia #705",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Urs Metzger / Mutopia (Mutopia-2006/03/27-705)",
+        "source": "https://www.mutopiaproject.org/ftp/BachJS/BWV609/bwv609/bwv609.mid",
+        "typesetter": "Urs Metzger",
+        "repeatMode": "performed",
+        "engraving": "Reference at 384 ticks/qn. Written overlapping unisons are independently anchored against the actual held interval; no time or note is added."
+      },
+      "expected": {
+        "measures": 11,
+        "attacks": 364,
+        "scoreOnlyAttacks": [
+          {
+            "tick": 288,
+            "midiPitch": 67
+          },
+          {
+            "tick": 11232,
+            "midiPitch": 67
+          },
+          {
+            "tick": 11616,
+            "midiPitch": 71
+          },
+          {
+            "tick": 12000,
+            "midiPitch": 74
+          }
+        ],
+        "collapsedMidiUnisons": [
+          {
+            "tick": 0,
+            "midiPitch": 67,
+            "scoreVoices": [
+              "1",
+              "2"
+            ]
+          },
+          {
+            "tick": 7680,
+            "midiPitch": 71,
+            "scoreVoices": [
+              "1",
+              "2"
+            ]
+          }
+        ]
+      },
+      "verification": {
+        "tier": 1
+      }
+    }
+  ]
+}

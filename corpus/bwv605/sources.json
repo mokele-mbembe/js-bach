@@ -1,0 +1,154 @@
+{
+  "workId": "bwv605",
+  "catalogue": {
+    "number": "605",
+    "label": "BWV 605",
+    "sortKey": 605
+  },
+  "title": "Der Tag, der ist so freudenreich",
+  "key": "G major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Orgelbüchlein",
+  "genre": "chorale prelude",
+  "instrumentation": [
+    "organ (two manuals and pedal)"
+  ],
+  "aliases": [
+    "BWV 605"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "chorale",
+  "movements": [
+    {
+      "id": "bwv605-chorale",
+      "movementId": "chorale",
+      "kind": "chorale",
+      "title": "Der Tag, der ist so freudenreich",
+      "availability": "playable",
+      "staffRoles": [
+        {
+          "partId": "P1",
+          "staff": 1,
+          "role": "manual"
+        },
+        {
+          "partId": "P1",
+          "staff": 2,
+          "role": "manual"
+        },
+        {
+          "partId": "P1",
+          "staff": 3,
+          "role": "pedal"
+        }
+      ],
+      "score": {
+        "file": "chorale.mxl",
+        "sha256": "668c6286dd29784fa4d08e21aab3ea181c867dc8efdc6b6894c263c71de14f94",
+        "edition": "Edition Peters 8660 and Autograph; Mutopia #773",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Urs Metzger / Mutopia (Mutopia-2006/06/05-773)",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=773",
+        "upstream": "https://www.mutopiaproject.org/ftp/BachJS/BWV605/bwv605/bwv605.ly",
+        "conversion": {
+          "tool": {
+            "name": "LilyPond and Python",
+            "version": "2.26.0 / 3.13"
+          },
+          "sources": [
+            {
+              "file": "bwv605.ly",
+              "sha256": "9c9ea499bf332c598a346594a0be964ba28c62fda8e00ea65c9553a2f607114a",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV605/bwv605/bwv605.ly"
+            },
+            {
+              "file": "bwv605.events",
+              "sha256": "3ae7d3e5978b29f2f5266dc872133a50bc610de8f3d6e76817bcf74235a8a83b",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV605/bwv605/bwv605.ly"
+            }
+          ],
+          "recipe": {
+            "file": "convert-chorale.py",
+            "sha256": "1636db14ba992aea0aaa7f09e179144d30322384b191f1d3da992fa57b5f7ade"
+          },
+          "steps": [
+            "Remove only the four obsolete auto-beam-setting directives before compiling the original source.",
+            "Resolve original four-voice LilyPond music, including ties, fermatas and explicit alto staff changes.",
+            "Emit the scores at the written pitch, preserving meter and pickup or written reprise; retain the prallprall as other-ornament where present."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "chorale.reference.mid",
+        "sha256": "adc01d008ccdd791bd4bea04f6f9d2eba511c5b144a1477cfefcccaf30892a97",
+        "edition": "Edition Peters 8660 and Autograph; Mutopia #773",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Urs Metzger / Mutopia (Mutopia-2006/06/05-773)",
+        "source": "https://www.mutopiaproject.org/ftp/BachJS/BWV605/bwv605/bwv605.mid",
+        "typesetter": "Urs Metzger",
+        "repeatMode": "performed",
+        "engraving": "Native MIDI at 384 ticks/qn has additional organ registration tracks and octave duplicates routed into untransposed named staves. Retain original time positions; preserve merged same-pitch holds and document them at exact score anchors.",
+        "conversion": {
+          "tool": {
+            "name": "Node.js / midi-file",
+            "version": "26.13.1 / 1.2.4"
+          },
+          "sources": [
+            {
+              "file": "bwv605.mid",
+              "sha256": "c5e0b2b064932411014da08ece160e037c3b8d494ddcdfa05e3203530baa5c3e",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV605/bwv605/bwv605.mid"
+            }
+          ],
+          "recipe": {
+            "file": "normalize-midi.mjs",
+            "sha256": "e5dec2c1a86e4d3733670aa78c7309a7cc8ef5709129e1f671a4d155b0a699ef"
+          },
+          "steps": [
+            "Verify pedal tracks 6 and 7 are the exact octave-transposed duplicate intervals of track 5; select tracks 0, 1, 3 and 5.",
+            "Remove only proven native octave duplicates with identical interval on the same physical stream (track 1 and 3). For BWV 605 also verify two explicit duplicate high-octave anchors covered by the merged lower holds.",
+            "Preserve every retained attack and release tick and native merged-unison duration."
+          ]
+        }
+      },
+      "expected": {
+        "measures": 19,
+        "attacks": 669,
+        "scoreOnlyAttacks": [
+          {
+            "tick": 7392,
+            "midiPitch": 67
+          },
+          {
+            "tick": 7488,
+            "midiPitch": 67
+          },
+          {
+            "tick": 15072,
+            "midiPitch": 67
+          },
+          {
+            "tick": 15168,
+            "midiPitch": 67
+          },
+          {
+            "tick": 23952,
+            "midiPitch": 55
+          },
+          {
+            "tick": 34368,
+            "midiPitch": 60
+          }
+        ],
+        "collapsedMidiUnisons": []
+      },
+      "verification": {
+        "tier": 1
+      }
+    }
+  ]
+}

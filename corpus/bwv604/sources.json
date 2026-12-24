@@ -1,0 +1,137 @@
+{
+  "workId": "bwv604",
+  "catalogue": {
+    "number": "604",
+    "label": "BWV 604",
+    "sortKey": 604
+  },
+  "title": "Gelobet seist du, Jesu Christ",
+  "key": "C major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Orgelbüchlein",
+  "genre": "chorale prelude",
+  "instrumentation": [
+    "organ (two manuals and pedal)"
+  ],
+  "aliases": [
+    "BWV 604"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "chorale",
+  "movements": [
+    {
+      "id": "bwv604-chorale",
+      "movementId": "chorale",
+      "kind": "chorale",
+      "title": "Gelobet seist du, Jesu Christ",
+      "availability": "playable",
+      "staffRoles": [
+        {
+          "partId": "P1",
+          "staff": 1,
+          "role": "manual"
+        },
+        {
+          "partId": "P1",
+          "staff": 2,
+          "role": "manual"
+        },
+        {
+          "partId": "P1",
+          "staff": 3,
+          "role": "pedal"
+        }
+      ],
+      "score": {
+        "file": "chorale.mxl",
+        "sha256": "483e8f0369ede33dd09c233727bd933ac9b94e18ffaaab98d3356de34ddeb1c5",
+        "edition": "Autograph; Mutopia #772",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Urs Metzger / Mutopia (Mutopia-2006/05/25-772)",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=772",
+        "upstream": "https://www.mutopiaproject.org/ftp/BachJS/BWV604/bwv604/bwv604.ly",
+        "conversion": {
+          "tool": {
+            "name": "LilyPond and Python",
+            "version": "2.26.0 / 3.13"
+          },
+          "sources": [
+            {
+              "file": "bwv604.ly",
+              "sha256": "c3a598b8b13fd9af98fd9cbda22e65f894a5a0c36547100233cc8a0db900234b",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV604/bwv604/bwv604.ly"
+            },
+            {
+              "file": "bwv604.events",
+              "sha256": "92a0560d6e1adde77701c1f9391f7eeeb512dac0d608fcfb7859aa29476b0ad8",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV604/bwv604/bwv604.ly"
+            }
+          ],
+          "recipe": {
+            "file": "convert-chorale.py",
+            "sha256": "1636db14ba992aea0aaa7f09e179144d30322384b191f1d3da992fa57b5f7ade"
+          },
+          "steps": [
+            "Resolve original four-voice LilyPond music, including ties, fermatas and explicit alto staff changes.",
+            "Emit the scores at the written pitch, preserving meter and pickup or written reprise; retain the prallprall as other-ornament where present."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "chorale.reference.mid",
+        "sha256": "9920c2cd26533e5ac82b6a424729d356c4a3eafaf611cc20a2fface1cd231f0b",
+        "edition": "Autograph; Mutopia #772",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Urs Metzger / Mutopia (Mutopia-2006/05/25-772)",
+        "source": "https://www.mutopiaproject.org/ftp/BachJS/BWV604/bwv604/bwv604.mid",
+        "typesetter": "Urs Metzger",
+        "repeatMode": "performed",
+        "engraving": "Native MIDI at 384 ticks/qn has additional organ registration tracks and octave duplicates routed into untransposed named staves. Retain original time positions; preserve merged same-pitch holds and document them at exact score anchors.",
+        "conversion": {
+          "tool": {
+            "name": "Node.js / midi-file",
+            "version": "26.13.1 / 1.2.4"
+          },
+          "sources": [
+            {
+              "file": "bwv604.mid",
+              "sha256": "4244bc0fdf955aa967e7a359036ac9a97daf655170b45006f45e98d7a187b72f",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV604/bwv604/bwv604.mid"
+            }
+          ],
+          "recipe": {
+            "file": "normalize-midi.mjs",
+            "sha256": "e5dec2c1a86e4d3733670aa78c7309a7cc8ef5709129e1f671a4d155b0a699ef"
+          },
+          "steps": [
+            "Verify pedal tracks 6 and 7 are the exact octave-transposed duplicate intervals of track 5; select tracks 0, 1, 3 and 5.",
+            "Remove only proven native octave duplicates with identical interval on the same physical stream (track 1 and 3).",
+            "Preserve every retained attack and release tick and native merged-unison duration."
+          ]
+        }
+      },
+      "expected": {
+        "measures": 12,
+        "attacks": 269,
+        "scoreOnlyAttacks": [],
+        "collapsedMidiUnisons": [
+          {
+            "tick": 9216,
+            "midiPitch": 62,
+            "scoreVoices": [
+              "1",
+              "2"
+            ]
+          }
+        ]
+      },
+      "verification": {
+        "tier": 1
+      }
+    }
+  ]
+}
