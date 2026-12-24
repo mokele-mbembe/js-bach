@@ -1,6 +1,6 @@
-# js-bach 0.9.0 npm preview
+# js-bach 0.9.1 npm preview
 
-The development catalog contains **120 works** in **16 collections**, with playback for **110 works**. Of **368 listed movements**, **290 are playable** and all 290 meet **Tier 1** verification. The remaining **78 movements** are pending verification. The published 0.9.0 preview has 234 playable movements. The source build adds all six Keyboard Partitas (BWV 825–830) and all Six Little Preludes (BWV 933–938), plus five choruses from the Mass in B minor (BWV 232). It upgrades *Kyrie eleison II* to Tier 1 and completes Cello Suite No. 5 (BWV 1011) and Brandenburg Concerto No. 3 (BWV 1048). Compact scores use the frozen Schema v1. [Schema v1 specification](https://github.com/mokele-mbembe/js-bach/blob/main/docs/compact-score-ir.md)
+The `@mokele-mbembe/js-bach` 0.9.1 npm preview catalogues **120 works** in **16 collections**, with playback for **110 works**. Of **368 listed movements**, **290 are playable** and all 290 meet **Tier 1** verification. The remaining **78 movements** are pending verification. Version 0.9.1 adds all six Keyboard Partitas (BWV 825–830) and all Six Little Preludes (BWV 933–938), plus five choruses from the Mass in B minor (BWV 232). It upgrades *Kyrie eleison II* to Tier 1 and completes Cello Suite No. 5 (BWV 1011) and Brandenburg Concerto No. 3 (BWV 1048). Compact scores use the frozen Schema v1. [Schema v1 specification](https://github.com/mokele-mbembe/js-bach/blob/main/docs/compact-score-ir.md)
 
 The offline player requires Node.js 22 or later and a browser with Web Audio. Install the npm preview and run the player from the same directory.
 
@@ -51,7 +51,7 @@ Append one of these queries to the player address to jump to a playable movement
 
 Cello Suite coverage in BWV order is 6/6, 5/6, 6/6, 5/6, 6/6, and 2/6. Work-only links open Allemande for BWV 1010 and Prelude for BWV 1011 and 1012. The sixth suite also includes Courante. Work-only links open Grave for BWV 1003 and Largo for BWV 1005. [Suite 6 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1012-sources.md)
 
-**BWV 1011, Cello Suite No. 5 in C minor**, plays at sounding pitch with the top string tuned down from A to G. In the source build, open `?work=bwv1011&movement=gavotte` to hear both Gavottes with repeats, then Gavotte I once more without repeats. [Suite 5 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1011-sources.md)
+**BWV 1011, Cello Suite No. 5 in C minor**, plays at sounding pitch with the top string tuned down from A to G. Open `?work=bwv1011&movement=gavotte` to hear both Gavottes with repeats, then Gavotte I once more without repeats. [Suite 5 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1011-sources.md)
 
 The `@mokele-mbembe/js-bach/works/bwv988/all` export contains the opening Aria, 25 verified variations and the Aria da capo in catalogue order. Open `?work=bwv988&movement=aria-da-capo` for the return with its own tempo map and Fine. A work-only link for BWV 1004 opens Corrente. Use `?work=bwv1046&movement=menuetto` for all seven sections of the dance movement.
 
@@ -61,7 +61,7 @@ BWV 1007 includes all six movements of the cello suite. Append `?work=bwv1007&mo
 
 BWV 1043 includes Vivace, Largo ma non tanto and Allegro. Import `@mokele-mbembe/js-bach/works/bwv1043/vivace` to use Vivace in a browser app. Each part has its own mute, solo and pan controls. `getVoices()`, `getPerformance()` and `onNote` include `partId`. [BWV 1043 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1043-sources.md)
 
-**BWV 232, Mass in B minor**, has six Tier 1 choruses in the source build. All six use the CC0 score layer. Open `?work=bwv232` for *Kyrie eleison II*. The 13-part score preserves 603 lyric nodes and 284 figured-bass nodes. Enable ornaments to hear oboe d’amore 2 and violin 2 trill together in m. 12. Import a chorus by its movement ID, for example `@mokele-mbembe/js-bach/works/bwv232/credo-in-unum-deum` or `@mokele-mbembe/js-bach/works/bwv232/kyrie-eleison-ii`.
+**BWV 232, Mass in B minor**, includes six Tier 1 choruses. All six use the CC0 score layer. Open `?work=bwv232` for *Kyrie eleison II*. The 13-part score preserves 603 lyric nodes and 284 figured-bass nodes. Enable ornaments to hear oboe d’amore 2 and violin 2 trill together in m. 12. Import a chorus by its movement ID, for example `@mokele-mbembe/js-bach/works/bwv232/credo-in-unum-deum` or `@mokele-mbembe/js-bach/works/bwv232/kyrie-eleison-ii`.
 
 | Section | Player link | Listening cue |
 | --- | --- | --- |
@@ -261,6 +261,6 @@ The instrument uses the selected tuning and transposition with the same note tim
 
 ## Rebuild and licenses
 
-The installed package's `CORRESPONDING-SOURCE.md` points to the archive on the immutable `v0.9.0` GitHub Release. The archive contains the TypeScript source, locked dependencies and build instructions, the MusicXML build inputs, reference MIDI, and upstream notation and conversion recipes for locally converted scores. Extract it and follow `REBUILD.md` to reproduce the npm package byte for byte. [js-bach-0.9.0-source.tar.gz](https://github.com/mokele-mbembe/js-bach/releases/download/v0.9.0/js-bach-0.9.0-source.tar.gz)
+The installed package's `CORRESPONDING-SOURCE.md` points to the archive on the immutable `v0.9.1` GitHub Release. The archive contains the TypeScript source, locked dependencies and build instructions, the MusicXML build inputs, reference MIDI, and upstream notation and conversion recipes for locally converted scores. Extract it and follow `REBUILD.md` to reproduce the npm package byte for byte. [js-bach-0.9.1-source.tar.gz](https://github.com/mokele-mbembe/js-bach/releases/download/v0.9.1/js-bach-0.9.1-source.tar.gz)
 
 The player code is licensed under [GPL-3.0-only](LICENSE). The [score licenses and credits](SCORE-LICENSES.md) apply to the bundled score data and the original MusicXML and MIDI files.

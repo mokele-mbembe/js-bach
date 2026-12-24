@@ -3,7 +3,7 @@ A verified, music-aware compiler and JavaScript runtime for the works of J.S. Ba
 
 [Listen online](https://mokele-mbembe.github.io/js-bach/)
 
-The development catalog contains **120 works** in **16 collections**, with playback for **110 works**. Of **368 listed movements**, **290 are playable** and all 290 meet **Tier 1** verification. The remaining **78 movements** are pending verification. The published 0.9.0 preview has 234 playable movements. The source build adds all six Keyboard Partitas (BWV 825–830) and all Six Little Preludes (BWV 933–938), plus five choruses from the Mass in B minor (BWV 232). It upgrades *Kyrie eleison II* to Tier 1 and completes Cello Suite No. 5 (BWV 1011) and Brandenburg Concerto No. 3 (BWV 1048). Compact scores use the frozen Schema v1. [Schema v1 specification](docs/compact-score-ir.md) · [Stage 1 benchmark](docs/schema-v1-baseline.md)
+The `@mokele-mbembe/js-bach` 0.9.1 npm preview catalogues **120 works** in **16 collections**, with playback for **110 works**. Of **368 listed movements**, **290 are playable** and all 290 meet **Tier 1** verification. The remaining **78 movements** are pending verification. Version 0.9.1 adds all six Keyboard Partitas (BWV 825–830) and all Six Little Preludes (BWV 933–938), plus five choruses from the Mass in B minor (BWV 232). It upgrades *Kyrie eleison II* to Tier 1 and completes Cello Suite No. 5 (BWV 1011) and Brandenburg Concerto No. 3 (BWV 1048). Compact scores use the frozen Schema v1. [Schema v1 specification](docs/compact-score-ir.md) · [Stage 1 benchmark](docs/schema-v1-baseline.md)
 
 With `@mokele-mbembe/js-bach@preview` installed in your browser app, attach the B–A–C–H motif to a button.
 
@@ -82,7 +82,7 @@ Work-only links open Grave for BWV 1003, Largo for BWV 1005 and Prelude for BWV 
 
 All three movements of **BWV 1043, Concerto for Two Violins in D minor**, are playable. Open `?work=bwv1043&movement=vivace` and use the mixer to hear the two soloists and four orchestral parts together or separately. [BWV 1043 source audit](docs/bwv1043-sources.md)
 
-**BWV 232, Mass in B minor**, has six Tier 1 choruses in the source build. All six use the CC0 score layer. Open `?work=bwv232` for *Kyrie eleison II*. The 13-part score preserves 603 lyric nodes and 284 figured-bass nodes. Enable ornaments to hear oboe d’amore 2 and violin 2 trill together in m. 12.
+**BWV 232, Mass in B minor**, includes six Tier 1 choruses. All six use the CC0 score layer. Open `?work=bwv232` for *Kyrie eleison II*. The 13-part score preserves 603 lyric nodes and 284 figured-bass nodes. Enable ornaments to hear oboe d’amore 2 and violin 2 trill together in m. 12.
 
 | Section | Player link | Listening cue |
 | --- | --- | --- |
@@ -151,7 +151,7 @@ Choose **Triangle** (default), **Harpsichord**, **Piano**, **Organ**, **Violin**
 
 Run `npm run pack:preview` to build the tarball in `dist/npm/`. It includes the compact corpus, player, and per-movement licensing. Run `npm run pack:source:built` to create the corresponding source and original score archive in `dist/source/`, then run `npm run verify:source:built` to reproduce the package from that archive. After installation, run `npm exec --offline -- js-bach`. [Installed preview guide](docs/npm-preview.md)
 
-The `0.9.0` package's `CORRESPONDING-SOURCE.md` points to the archive on the immutable `v0.9.0` GitHub Release. Publish the verified archive from the exact `main` commit and confirm its public download before publishing to npm. [js-bach-0.9.0-source.tar.gz](https://github.com/mokele-mbembe/js-bach/releases/download/v0.9.0/js-bach-0.9.0-source.tar.gz)
+The `0.9.1` package's `CORRESPONDING-SOURCE.md` points to the archive on the immutable `v0.9.1` GitHub Release. Publish the verified archive from the exact `main` commit and confirm its public download before publishing to npm. [js-bach-0.9.1-source.tar.gz](https://github.com/mokele-mbembe/js-bach/releases/download/v0.9.1/js-bach-0.9.1-source.tar.gz)
 
 ### Release a preview on npm
 
