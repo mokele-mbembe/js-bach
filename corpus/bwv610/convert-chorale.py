@@ -1,11 +1,11 @@
-"""Transcribe the locked public-domain score events of Mutopia #706 into MusicXML.
-Only note/rest, tie, fermata, tempo and one written repeat are admitted. The voice
-streams remain separate (not a reconstruction of the organ's physical layout).
+"""Transcribe the locked public-domain score events of Mutopia #706 into 3-staff Organ MusicXML.
+Preserves all written pitches, note values, ties, fermatas, the Largo indication, the mm. 1-6
+repeat, and all seven explicit alto manual switches between staves 1 and 2.
 """
 from fractions import Fraction
 from pathlib import Path
 from xml.etree import ElementTree as ET
-from zipfile import ZipFile, ZipInfo, ZIP_STORED
+from zipfile import ZipFile, ZipInfo
 import re
 import argparse
 import subprocess
@@ -43,6 +43,7 @@ if args.lilypond:
         out=subprocess.run([lp,"-dno-print-pages","-o",tmp/"extract",program],check=True,capture_output=True,text=True).stdout
         snapshot="\n".join(l for l in out.splitlines() if l.startswith(("EVENT ","PART ")))+"\n"
         assert snapshot==SOURCE.read_text(), "LilyPond source events changed"
+
 PPQ=384
 ROWS={}
 PATTERN=re.compile(r"EVENT (\d+) (\w+) ([^ ]+) (\([^)]*\)) (#[tf]|\([^)]*\)) (.*)")
@@ -57,8 +58,9 @@ for line in SOURCE.read_text().splitlines():
         depth,kind,duration,pitch,written,marks=m.groups()
         ROWS[v].append((int(depth),kind,Fraction(duration),pitch,written,marks))
 assert list(ROWS)==["sopran","alt","tenor","pedal"]
+
 WRAPPERS={"RelativeOctaveMusic","ContextSpeccedMusic","SequentialMusic"}
-UNTIMED={"PropertySet","OverrideProperty","RevertProperty","ContextChange","KeyChangeEvent","ReferenceTimeSignatureMusic","BarEvent","ApplyContext"}
+UNTIMED={"PropertySet","OverrideProperty","RevertProperty","KeyChangeEvent","ReferenceTimeSignatureMusic","BarEvent","ApplyContext"}
 def walk(rows,i):
     depth,k,t,p,d,marks=rows[i]; j=i+1
     while j<len(rows) and rows[j][0]>depth: j+=1
@@ -71,8 +73,11 @@ def walk(rows,i):
             out,c=walk(rows,c); children.extend(out)
         if k=="VoltaRepeatedMusic":
             assert t==6
-            children=[("repeat-start",0,"","","")]+children+[("repeat-end",0,"","","")]
+            children=[("repeat-start",Fraction(0),"","","")]+children+[("repeat-end",Fraction(0),"","","")]
         return children,j
+    if k=="ContextChange":
+        assert not t
+        return [("staff-change",Fraction(0),"","","")],j
     if k not in UNTIMED or t: raise ValueError((k,t))
     return [],j
 
@@ -92,32 +97,42 @@ def write_score():
     ident=sub(root,"identification")
     sub(ident,"creator","Johann Sebastian Bach",type="composer")
     sub(ident,"rights","Public Domain")
-    defs=sub(root,"part-list")
-    for index,(var,rows) in enumerate(ROWS.items(),1):
-        part_id=f"P{index}"
-        sub(sub(defs,"score-part",id=part_id),"part-name",["Soprano","Alto","Tenor","Pedal"][index-1])
-        part=sub(root,"part",id=part_id)
-        measures=[sub(part,"measure",number=str(i)) for i in range(1,14)]
-        attrs=sub(measures[0],"attributes"); sub(attrs,"divisions",PPQ)
-        key=sub(attrs,"key"); sub(key,"fifths",-3); sub(key,"mode","minor")
-        meter=sub(attrs,"time"); sub(meter,"beats",4); sub(meter,"beat-type",4)
-        clef=sub(attrs,"clef"); sub(clef,"sign","G" if index<=2 else "F"); sub(clef,"line",2 if index<=2 else 4)
-        if index==1:
-            d=sub(measures[0],"direction"); sub(sub(d,"direction-type"),"words","Largo")
-            sub(d,"sound",tempo="40")
+    sub(sub(sub(root,"part-list"),"score-part",id="P1"),"part-name","Organ")
+    part=sub(root,"part",id="P1")
+    measures=[sub(part,"measure",number=str(i)) for i in range(1,14)]
+    attrs=sub(measures[0],"attributes"); sub(attrs,"divisions",PPQ)
+    key=sub(attrs,"key"); sub(key,"fifths",-3); sub(key,"mode","minor")
+    meter=sub(attrs,"time"); sub(meter,"beats",4); sub(meter,"beat-type",4)
+    sub(attrs,"staves",3)
+    for i in range(1,4):
+        clef=sub(attrs,"clef",number=str(i)); sub(clef,"sign","G" if i==1 else "F"); sub(clef,"line",2 if i==1 else 4)
+    d=sub(measures[0],"direction"); sub(sub(d,"direction-type"),"words","Largo")
+    sub(d,"sound",tempo="40")
+
+    for voice_no,(var,rows) in enumerate(ROWS.items(),1):
+        staff=1 if voice_no<=2 else voice_no-1
         stream,end=walk(rows,0); assert end==len(rows)
-        cursor=Fraction(0); tie=None; repeat_count=0; written_attacks=0
+        cursor=Fraction(0); tie=None; repeat_count=0; written_attacks=0; switches=0
         for kind,duration,p,written,marks in stream:
+            if kind=="staff-change":
+                assert var=="alt" and tie is None
+                staff=2 if staff==1 else 1
+                switches+=1
+                continue
             if kind=="repeat-start":
                 assert cursor==0
-                bar=ET.Element("barline",location="left"); sub(bar,"repeat",direction="forward")
-                measures[0].insert(0,bar); continue
+                if voice_no==1:
+                    bar=ET.Element("barline",location="left"); sub(bar,"repeat",direction="forward")
+                    measures[0].insert(0,bar)
+                continue
             if kind=="repeat-end":
-                assert cursor==6
-                sub(sub(measures[int(cursor)-1],"barline",location="right"),"repeat",direction="backward",times="2")
+                assert cursor==6 and staff==(1 if voice_no<=2 else voice_no-1)
                 repeat_count+=1; continue
-            assert cursor+duration<=int(cursor)+1, (var,cursor,duration)
-            note=sub(measures[int(cursor)],"note")
+            bar_idx=int(cursor)
+            assert cursor+duration<=bar_idx+1, (var,cursor,duration)
+            if voice_no>1 and cursor==bar_idx:
+                sub(sub(measures[bar_idx],"backup"),"duration",ticks(Fraction(1)))
+            note=sub(measures[bar_idx],"note")
             pitch=None
             if kind=="NoteEvent":
                 step,alter,octave=p.strip("()").split(); level=Fraction(alter)*2
@@ -136,26 +151,28 @@ def write_score():
             if tie is not None: tied.append("stop")
             if tie_out: tied.append("start")
             for a in tied: sub(note,"tie",type=a)
-            sub(note,"voice",1)
+            sub(note,"voice",voice_no)
             log,dots=map(int,written.strip("()").split())
             types={0:"whole",1:"half",2:"quarter",3:"eighth",4:"16th",5:"32nd",6:"64th"}
             assert log in types and Fraction(1,2**log)*sum(Fraction(1,2**d) for d in range(dots+1))==duration
             sub(note,"type",types[log])
             for _ in range(dots):sub(note,"dot")
+            sub(note,"staff",staff)
             if tied or "fermata" in marks:
                 notations=sub(note,"notations")
                 for a in tied: sub(notations,"tied",type=a)
                 if "fermata" in marks: sub(notations,"fermata")
             remaining=re.findall(r"\(([A-Z][A-Za-z]+) ",marks)
             assert not set(remaining)-{"TieEvent","ArticulationEvent","TextScriptEvent"},remaining
-            # The only TextScript is the Largo indication copied above.
             if "ArticulationEvent" in marks: assert "ArticulationEvent fermata" in marks
             tie=pitch if tie_out else None; cursor+=duration
         assert cursor==13 and tie is None and repeat_count==1
-        sub(sub(measures[-1],"barline",location="right"),"bar-style","light-heavy")
+        if var=="alt": assert switches==7
         print(var,written_attacks)
+    sub(sub(measures[5],"barline",location="right"),"repeat",direction="backward",times="2")
+    sub(sub(measures[-1],"barline",location="right"),"bar-style","light-heavy")
     c=b'<?xml version="1.0" encoding="UTF-8"?><container><rootfiles><rootfile full-path="score.xml" media-type="application/vnd.recordare.musicxml+xml"/></rootfiles></container>'
-    with ZipFile(OUTPUT,"w",compression=ZIP_STORED) as z:
+    with ZipFile(OUTPUT,"w") as z:
         for name,data in [("META-INF/container.xml",c),("score.xml",ET.tostring(root,encoding="utf-8",xml_declaration=True))]:
             info=ZipInfo(name); info.create_system=3; info.external_attr=0o100644<<16; z.writestr(info,data)
 

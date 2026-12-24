@@ -1,7 +1,7 @@
 {
   "name": "js-bach",
-  "version": "0.9.1",
-  "description": "Offline browser player and compact J.S. Bach catalogue with 120 works, 290 playable movements (all Tier 1) and 78 pending movements",
+  "version": "0.9.2",
+  "description": "Offline browser player and compact J.S. Bach catalogue with 130 works, 300 playable movements (all Tier 1) and 78 pending movements",
   "keywords": [
     "bach",
     "classical-music",
@@ -19,6 +19,8 @@
     "orchestral-suites",
     "keyboard-partitas",
     "little-preludes",
+    "orgelbuechlein",
+    "organ",
     "mass-in-b-minor",
     "art-of-fugue",
     "musical-offering"

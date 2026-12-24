@@ -1,0 +1,127 @@
+{
+  "workId": "bwv608",
+  "catalogue": {
+    "number": "608",
+    "label": "BWV 608",
+    "sortKey": 608
+  },
+  "title": "In dulci jubilo",
+  "key": "A major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Orgelbüchlein",
+  "genre": "chorale prelude",
+  "instrumentation": [
+    "organ (two manuals and pedal)"
+  ],
+  "aliases": [
+    "BWV 608"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "chorale",
+  "movements": [
+    {
+      "id": "bwv608-chorale",
+      "movementId": "chorale",
+      "kind": "chorale",
+      "title": "In dulci jubilo",
+      "availability": "playable",
+      "staffRoles": [
+        {
+          "partId": "P1",
+          "staff": 1,
+          "role": "manual"
+        },
+        {
+          "partId": "P1",
+          "staff": 2,
+          "role": "manual"
+        },
+        {
+          "partId": "P1",
+          "staff": 3,
+          "role": "pedal"
+        }
+      ],
+      "score": {
+        "file": "chorale.mxl",
+        "edition": "Henninng, MuseScore #19760464, Studio 4.7.8 three-staff organ export with BGA XXV/2 mm. 36–37 second pedal voice restored",
+        "source": "https://musescore.com/user/5391656/scores/19760464",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Henninng / MuseScore",
+        "upstream": "https://musescore.com/user/5391656/scores/19760464",
+        "sha256": "2e85cc8c5e20dc7d7b53d70d5eccb0889893bd47156ba722def825109fbebf23",
+        "licenseNotes": "The MuseScore #19760464 listing recorded CC0 1.0 on 2026-12-24. The omitted second pedal voice in mm. 36–37 is restored from BGA XXV/2, p. 13, and closing playback ritardando steps are stripped.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "original-19760464.mscz",
+              "sha256": "e9dd97c81b1bf24c835f8694a042ecd863ac7bcce1602ebdacd2e6227ea4b249",
+              "url": "https://musescore.com/user/5391656/scores/19760464"
+            },
+            {
+              "file": "studio-19760464.mxl",
+              "sha256": "184961c16df45a48a46ad518f935afa55893c1d77e2f648c6a90618511eef30f",
+              "url": "https://musescore.com/user/5391656/scores/19760464"
+            },
+            {
+              "file": "original-19760464.mid",
+              "sha256": "541cced7a3fe30e271f23e7c5b69a59284037991d6333c2e8bb0423d8cb68755",
+              "url": "https://musescore.com/user/5391656/scores/19760464"
+            },
+            {
+              "file": "revised-19760464.mscz",
+              "sha256": "dc171a4b7d0077dc0679289c501dd4a53e96d3242e720f46add5323eb239922c",
+              "url": "https://musescore.com/user/5391656/scores/19760464"
+            },
+            {
+              "file": "revised-19760464.mxl",
+              "sha256": "460c95a505bf8822ef63095745cebac0dae8ced30c6ff8fae25e885f89173fdb",
+              "url": "https://musescore.com/user/5391656/scores/19760464"
+            },
+            {
+              "file": "routed-19760464.mscz",
+              "sha256": "cee4acd350e86a7336c3fb32517246c21f04bebfd0b66c79e0296b09605ea250",
+              "url": "https://musescore.com/user/5391656/scores/19760464"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-chorale.mjs",
+            "sha256": "42f5ef81e9ee01ff267e6f4888ad53a3a794e0771986c4a825fc71930314fa5d"
+          },
+          "steps": [
+            "Keep the original MuseScore 3.6.2 project and both unchanged Studio 4.7.8 (f40e076) exports.",
+            "Run node prepare-chorale.mjs to combine the two manuals and pedal into one three-staff Organ part, restore the BGA second pedal voice in mm. 36–37 (F#3–E3–D3 | E3. under tied A3), strip m. 36 tempo steps, and emit revised-19760464.mscz, routed-19760464.mscz and chorale.mxl.",
+            "Export revised-19760464.mscz and routed-19760464.mscz (one MIDI channel per active voice) with MuseScore Studio 4.7.8 so canonic voice crossings preserve full held durations."
+          ]
+        },
+        "editionNotes": "Rust, BGA XXV/2, pp. 12–13. Canone doppio all' Ottava, A major, 3/2, 37 measures. The pedal carries the upper-octave chorale canon at written F#3–F#4 (8'/4' pitch) and divides at mm. 36–37 into tied A3 over F#3–E3–D3 resolving to E3."
+      },
+      "referenceMidi": {
+        "file": "chorale.reference.mid",
+        "edition": "Henninng, MuseScore #19760464, Studio 4.7.8 export with BGA mm. 36–37 pedal voice and separate voice channels",
+        "source": "https://musescore.com/user/5391656/scores/19760464",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Henninng / MuseScore",
+        "sha256": "b2c11076d684f6320cc080743989425781800e6ee5098e2c81e01fc3088aec1f",
+        "typesetter": "Henninng",
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 37,
+        "attacks": 687
+      },
+      "verification": {
+        "tier": 1
+      }
+    }
+  ]
+}

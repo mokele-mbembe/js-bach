@@ -1,0 +1,128 @@
+{
+  "workId": "bwv612",
+  "catalogue": {
+    "number": "612",
+    "label": "BWV 612",
+    "sortKey": 612
+  },
+  "title": "Wir Christenleut'",
+  "key": "G minor",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Orgelbüchlein",
+  "genre": "chorale prelude",
+  "instrumentation": [
+    "organ (two manuals and pedal)"
+  ],
+  "aliases": [
+    "BWV 612",
+    "Wir Christenleut"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "chorale",
+  "movements": [
+    {
+      "id": "bwv612-chorale",
+      "movementId": "chorale",
+      "kind": "chorale",
+      "title": "Wir Christenleut'",
+      "availability": "playable",
+      "staffRoles": [
+        {
+          "partId": "P1",
+          "staff": 1,
+          "role": "manual"
+        },
+        {
+          "partId": "P1",
+          "staff": 2,
+          "role": "manual"
+        },
+        {
+          "partId": "P1",
+          "staff": 3,
+          "role": "pedal"
+        }
+      ],
+      "score": {
+        "file": "chorale.mxl",
+        "edition": "Henninng, MuseScore #19789987, Studio 4.7.8 three-staff organ export restored to the 16-measure BGA XXV/2 form",
+        "source": "https://musescore.com/user/5391656/scores/19789987",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Henninng / MuseScore",
+        "upstream": "https://musescore.com/user/5391656/scores/19789987",
+        "sha256": "6bb5818f20940182f6197393a66283342358e8b12bd8fe81299c04eda6ced26e",
+        "licenseNotes": "The MuseScore #19789987 listing recorded CC0 1.0 on 2026-12-24. The unprinted repeat of mm. 9–15, its hidden m. 9 reattack note and duplicate first-ending measure, and closing playback ritardando steps are removed to match BGA XXV/2, pp. 16–17.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "original-19789987.mscz",
+              "sha256": "a9987a8c6c4daeecfeac5a3ffc6eb4cdacaa4fd56c74754756c95c9d780c8c26",
+              "url": "https://musescore.com/user/5391656/scores/19789987"
+            },
+            {
+              "file": "studio-19789987.mxl",
+              "sha256": "da1c6db6cbdd65eab074949ac78d06116be9a6b747ae4b74ac7670145a126e30",
+              "url": "https://musescore.com/user/5391656/scores/19789987"
+            },
+            {
+              "file": "original-19789987.mid",
+              "sha256": "d8ddb8de9c220091d2f32b51e084a5a8ba7e04b3377a4fd67f5b3f2861916a6e",
+              "url": "https://musescore.com/user/5391656/scores/19789987"
+            },
+            {
+              "file": "revised-19789987.mscz",
+              "sha256": "be7c0a68aa16f9ac3efa4f1a311c3958f8a323da9eaf5da87bfce4e01afb278a",
+              "url": "https://musescore.com/user/5391656/scores/19789987"
+            },
+            {
+              "file": "revised-19789987.mxl",
+              "sha256": "57a44c22d8cc940edaaa382d6157432473c2b7ecdb502eed089d6567d478d438",
+              "url": "https://musescore.com/user/5391656/scores/19789987"
+            },
+            {
+              "file": "routed-19789987.mscz",
+              "sha256": "faf4254ce4a56f5ee2f6e946ceaebc7c80de04104e34cbd1ad06ec8140d6d83b",
+              "url": "https://musescore.com/user/5391656/scores/19789987"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-chorale.mjs",
+            "sha256": "ca0f3ee55005bc820be1926eee29c95ce50f2fd363dff928de479c232e067a6c"
+          },
+          "steps": [
+            "Keep the original MuseScore 3.6.2 project and both unchanged Studio 4.7.8 (f40e076) exports.",
+            "Run node prepare-chorale.mjs to combine the two manuals and pedal into one three-staff Organ part, remove the unprinted repeat of mm. 9–15, its hidden m. 9 C4 reattack and duplicate first-ending m. 15, strip closing tempo steps, and emit revised-19789987.mscz, routed-19789987.mscz and chorale.mxl.",
+            "Export revised-19789987.mscz and routed-19789987.mscz (one MIDI channel per active voice) with MuseScore Studio 4.7.8."
+          ]
+        },
+        "editionNotes": "Rust, BGA XXV/2, pp. 16–17. G minor (one-flat Dorian signature), 12/8 (compound common time in BGA), 16 measures without repeat, closing with an 8/8 measure."
+      },
+      "referenceMidi": {
+        "file": "chorale.reference.mid",
+        "edition": "Henninng, MuseScore #19789987, Studio 4.7.8 export of the 16-measure BGA form with separate voice channels",
+        "source": "https://musescore.com/user/5391656/scores/19789987",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Henninng / MuseScore",
+        "sha256": "7baf6684824e0c96eb394f8a7c09a9013f16b60bfae65a2553c1e430f71213ab",
+        "typesetter": "Henninng",
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 16,
+        "attacks": 548
+      },
+      "verification": {
+        "tier": 1
+      }
+    }
+  ]
+}

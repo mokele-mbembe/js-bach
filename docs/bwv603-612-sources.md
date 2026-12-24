@@ -1,47 +1,43 @@
 # Christmas with Bach: Orgelbüchlein, BWV 603–612 🎄
 
-Release target: ten Christmas chorale preludes, without lowering the Tier 1 verification standard. Normal SemVer; **Christmas with Bach** is a release title, not a version suffix. This is a draft source audit, not a released ten-piece collection.
+All ten Christmas chorale preludes from Johann Sebastian Bach's *Orgelbüchlein* (`BWV 603–612`) are included in `@mokele-mbembe/js-bach` `0.9.2` (**Christmas with Bach**) at **Tier 1**. Every score uses a unified single-part three-staff Organ layout (`P1` staves 1 and 2 `manual`, staff 3 `pedal`) at 8' written pitch, checked measure by measure against Wilhelm Rust's [1878 Bach-Gesellschaft Ausgabe, Band 25.2](https://imslp.org/wiki/Das_Orgel-B%C3%BCchlein_%28Bach%2C_Johann_Sebastian%29) (pp. 6–17). No CC BY-SA 2.5/3.0 digital editions are used.
 
-The [1878 Bach-Gesellschaft edition, vol. 25](https://imslp.org/wiki/Das_Orgel-B%C3%BCchlein_%28Bach%2C_Johann_Sebastian%29) is a historical reference. The [Mutopia catalogue](https://www.mutopiaproject.org/cgibin/make-table.cgi?collection=bachorgel&preview=1) lists all ten. This branch only archives digital transcriptions expressly designated Public Domain and representing historical scores. The separate digital edition rights and exact source identity remain important.
+| BWV | Chorale | Key | Source and licence | Tier |
+| --- | --- | --- | --- | --- |
+| 603 | Puer natus in Bethlehem | G minor | Direct public-domain LilyPond 2.26.0 transcription of Rust, BGA XXV/2, pp. 6–7 (`Public Domain` / `CC0 1.0`). | Tier 1 |
+| 604 | Gelobet seist du, Jesu Christ | C major | [Mutopia #772](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=772), Urs Metzger after autograph (`Public Domain`), checked against BGA p. 8. | Tier 1 |
+| 605 | Der Tag, der ist so freudenreich | G major | [Mutopia #773](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=773), Urs Metzger after Peters / autograph (`Public Domain`), checked against BGA p. 9. | Tier 1 |
+| 606 | Vom Himmel hoch, da komm' ich her | D major | [Mutopia #704](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=704), Urs Metzger after Wolfram/Peters (`Public Domain`), checked against BGA p. 10. | Tier 1 |
+| 607 | Vom Himmel kam der Engel Schaar | G minor | [MuseScore #19759990](https://musescore.com/user/5391656/scores/19759990), Henninng (`CC0 1.0`), Studio 4.7.8 export checked against BGA pp. 10–11. | Tier 1 |
+| 608 | In dulci jubilo | A major | [MuseScore #19760464](https://musescore.com/user/5391656/scores/19760464), Henninng (`CC0 1.0`), Studio 4.7.8 export with BGA p. 13 mm. 36–37 second pedal voice restored. | Tier 1 |
+| 609 | Lobt Gott, ihr Christen allzugleich | G major | [Mutopia #705](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=705), Urs Metzger after Wolfram/Peters (`Public Domain`), normalized to BGA p. 13 8' written pedal pitch. | Tier 1 |
+| 610 | Jesu, meine Freude | C minor | [Mutopia #706](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=706), Urs Metzger after Wolfram/Peters (`Public Domain`), checked against BGA p. 14. | Tier 1 |
+| 611 | Christum wir sollen loben schon | E minor | [MuseScore #19789660](https://musescore.com/user/5391656/scores/19789660), Henninng (`CC0 1.0`), Studio 4.7.8 export checked against BGA p. 15. | Tier 1 |
+| 612 | Wir Christenleut' | G minor | [MuseScore #19789987](https://musescore.com/user/5391656/scores/19789987), Henninng (`CC0 1.0`), Studio 4.7.8 export restored to BGA pp. 16–17 16-measure form. | Tier 1 |
 
-| BWV | Chorale | Source and audit status |
-| --- | --- | --- |
-| 603 | Puer natus in Bethlehem | Historical BGA score; Mutopia listing CC BY-SA 2.5; digital candidate not imported. |
-| 604 | Gelobet seist du, Jesu Christ | [Mutopia #772](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=772), autograph. Tier 1. |
-| 605 | Der Tag, der ist so freudenreich | [Mutopia #773](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=773), Peters / autograph. Tier 1. |
-| 606 | Vom Himmel hoch, da komm ich her | [Mutopia #704](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=704), Wolfram/Peters. Tier 1. |
-| 607 | Vom Himmel kam der Engel Schaar | Historical BGA score; linked Mutopia digital edition CC BY-SA 2.5; not imported. |
-| 608 | In dulci jubilo | Historical BGA score; [Mutopia #729](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=729) CC BY-SA 2.5; not imported. |
-| 609 | Lobt Gott, ihr Christen allzugleich | [Mutopia #705](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=705), Wolfram/Peters. Tier 1. |
-| 610 | Jesu, meine Freude | [Mutopia #706](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=706), Wolfram/Peters. Tier 1. |
-| 611 | Christum wir sollen loben schon | Historical BGA score; linked Mutopia digital edition CC BY-SA 3.0; not imported. |
-| 612 | Wir Christenleut | Historical BGA score; linked Mutopia digital edition CC BY-SA 3.0; not imported. |
+## Interval and edition evidence
 
-## Native interval evidence
+| BWV | Written slots | Performed visits | Written performed note intervals | Reference MIDI intervals | Difference summary |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 603 | 17 | 17 | 426 | 426 | 0 differences (exact multi-channel LilyPond 2.26.0 intervals at 384 PPQ). |
+| 604 | 12 | 12 | 272 | 271 | 1 written unison merged into native hold (`D4` at tick `9216`). |
+| 605 | 19 | 24 | 672 | 666 | 7 written intervals covered by native holds (1 longer native hold joins 2 overlapping `C4` holds). |
+| 606 | 10 | 10 | 324 | 323 | 1 alto `F#4` reattack (`[7296, 66, 7392]`) covered by held `[6912, 66, 7680]`. |
+| 607 | 19 | 19 | 562 | 562 | 0 differences across 5 voice tracks at 480 PPQ (1-tick Studio release gap). |
+| 608 | 37 | 37 | 697 | 697 | 0 differences across 5 voice tracks at 480 PPQ, including restored BGA mm. 36–37 second pedal voice. |
+| 609 | 11 | 11 | 367 | 361 | 2 same-onset unisons and 4 reattacks covered by longer native holds; pedal normalized `+12` to 8' written pitch. |
+| 610 | 13 | 19 | 671 | 671 | 0 differences across 4 voices (57 / 215 / 213 / 186 intervals) through the mm. 1–6 repeat. |
+| 611 | 15 | 15 | 539 | 545 | 6 additional Studio ornament attacks from the 3 upper mordents in mm. 2, 3 and 10 (`start-note="main"`). |
+| 612 | 16 | 16 | 549 | 549 | 0 differences across 4 voice tracks at 480 PPQ in the restored 16-measure through-composed BGA form. |
+| **Total** | **169** | **180** | **5,079** | **5,071** | **All 5,079 written intervals verified.** |
 
-All five imported scores preserve original pitches, exact durations and written ties. The earlier LilyPond parser could not read their multi-voice structures; LilyPond 2.26.0 resolves relative pitch and duration, and a deterministic recipe emits MusicXML from the locked original written event stream. BWV 604, 605, 606 and 609 preserve the two manuals and pedal, the explicit alto staff changes, the time signature and pickup where present. BWV 610 has four independent voices instead of the printed physical staff layout; all ties, mark of Largo, fermatas and repeat remain. There are no unreviewed source features.
+### Source notes by group
 
-| BWV | Written bars | Performed visits | Written performed note intervals | Exact native intervals | Written intervals merged into native holds |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| 604 | 12 | 12 | 272 | 271 | 1 |
-| 605 | 19 | 24 | 672 | 665 | 7 (one longer native hold is the union of two written holds) |
-| 606 | 10 | 10 | 324 | 323 | 1 |
-| 609 | 11 | 11 | 367 | 361 | 6 |
-| 610 | 13 | 19 | 671 | 671 | 0 |
-| Total | 65 | 76 | 2,306 | 2,291 | 15 |
+- **BWV 603 (*Puer natus in Bethlehem*, BGA XXV/2, pp. 6–7):** Transcribed directly from Rust's 1878 public-domain BGA engraving (`3/2` with half-note pickup, one-flat Dorian signature on G). Retains the literal unflattened `E3` in the m. 2 tenor arpeggio, the cross-staff alto arpeggios in mm. 12–15 (`\staffdown` / `\staffup`), and the five-voice closing G-major cadence with divided tenor (`B♮3` over tied `G3`).
+- **BWV 604, 605, 606, 609 and 610 (Mutopia #772, #773, #704, #705, #706):** LilyPond 2.26.0 resolves relative pitches, inherited durations, ties, fermatas, repeats (`BWV 605` mm. 1–5; `BWV 610` mm. 1–6) and explicit alto switches between the upper and lower manuals (`7` switches in `BWV 610`). In `BWV 606`, `BWV 609` and `BWV 610`, Mutopia's `\clef "bass_8"` 16' pedal encoding and physical pedal MIDI track are shifted `+12` semitones to match BGA's 8' written bass-clef pitch (`G2–D4` in `BWV 609`, `C2–C4` in `BWV 610`). `BWV 604` retains its written `\prallprall` as `other-ornament`.
+- **BWV 607, 608, 611 and 612 (MuseScore #19759990, #19760464, #19789660, #19789987):** Deterministic Node recipes ([prepare-christmas-studio.mjs](../scripts/prepare-christmas-studio.mjs)) verify the unchanged CC0 1.0 `.mscz` projects and raw Studio 4.7.8 (`f40e076`) exports, merge the manuals and pedal into one three-staff `Organ` part, drop hidden registration duplicate staves (`show=0` in `BWV 607` and `BWV 611`) and closing playback ritardando tempo steps, and emit per-voice routed projects so unison crossings keep full held durations in `chorale.reference.mid`.
+  - In **BWV 608**, mm. 36–37 restore the omitted BGA p. 13 second pedal voice (`r2 r4 F#3 E3 D3 | E3.`) underneath the tied `A3`.
+  - In **BWV 611**, the three upper mordents in mm. 2, 3 and 10 carry explicit `start-note="main"`, matching both Studio's 6 extra attacks and `js-bach`'s optional ornament renderer (`+6` notes).
+  - In **BWV 612**, the unprinted repeat of mm. 9–15, its invisible m. 9 `C4` reattack voice and duplicate first-ending bar are removed to restore BGA pp. 16–17's 16-measure through-composed form (`len="8/8"` on m. 16).
 
-Here "Exact native" counts interval multiplicities, not unique attack keys. Every native note-on/off is paired. The original MIDI resolution is 384 ticks/qn.
-
-BWV 604/605: the original LilyPond midi definition contains multiple registrations using the same staff names. Preserve native time positions; verify both pedal octave tracks are exact transposed duplicates, retain tracks 0/1/3/5, then remove exactly 27 and 121 same-stream identical-interval octave copies respectively. BWV 605 has two further locked registration copies (track 1 [34368,72,34560], track 3 [23952,67,24000]); both are covered by known lower native held intervals, and their matching lower-pitch written voice intervals are explicitly checked. BWV 604 retains the written prallprall using other-ornament; the reference does not realize it. BWV 605's obsolete beaming directives are removed only for LilyPond compilation, not a change to the actual notes.
-
-BWV 606: original native pedal track is one octave below the written pitches, so only those note numbers are transposed +12. The alto F-sharp interval [7296,66,7392] is suppressed under the original longer native F-sharp [6912,66,7680].
-
-BWV 609: the native MIDI is unchanged. Two same-onset unisons (G at 0, B at 7680) and four reattacks inside a held pitch are explicitly recorded in its manifest. Full intervals and their covering holds are tested.
-
-BWV 610: native tracks 1/2 and 5/6 are identical registration intervals. Keep tracks 1,3,4,5 and transpose only written pedal comparison +12; 57/215/213/186 intervals per voice match onset, key and release exactly.
-
-Every manifest pins original LilyPond, original MIDI, event snapshot and reproducible recipes. The [interval regressions](../test/christmas-organ.test.ts) verify all remaining mismatches and the [BWV 610 test](../test/bwv610.test.ts) checks per-voice intervals and repeats. No attack/release is generated to fill a reference gap.
-
-## Release gate
-
-All ten source identities and verification records must pass before calling the set complete. Five remaining entries need a clearly usable, exact score source and an independently usable reference. No arrangement substitutions. Run full corpus/compact/browser checks, update catalogue counts and normal package version only once the release corpus is known. Do not publish an incomplete ten-piece release claim.
+Every manifest pins its original source files, checksums and deterministic recipes, verified by [christmas-organ-source.test.ts](../test/christmas-organ-source.test.ts), [christmas-organ.test.ts](../test/christmas-organ.test.ts) and [bwv610.test.ts](../test/bwv610.test.ts).

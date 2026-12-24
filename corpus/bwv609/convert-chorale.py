@@ -110,7 +110,9 @@ for v,(name,ls) in enumerate(rows.items(),1):
         p=None
         if kind=="NoteEvent":
             step,alt,octave=pitch.strip("()").split(); level=F(alt)*2;assert level.denominator==1
-            p=("CDEFGAB"[int(step)],int(level),int(octave)+4)
+            # Mutopia #705 wrote the pedal under bass_8 at 16' pitch; restore BGA 8' written pitch.
+            pedal_shift=1 if a.bwv==609 and name=="pedal" else 0
+            p=("CDEFGAB"[int(step)],int(level),int(octave)+4+pedal_shift)
             x=sub(n,"pitch");sub(x,"step",p[0])
             if p[1]:sub(x,"alter",p[1])
             sub(x,"octave",p[2])

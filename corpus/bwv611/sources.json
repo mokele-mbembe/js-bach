@@ -1,0 +1,128 @@
+{
+  "workId": "bwv611",
+  "catalogue": {
+    "number": "611",
+    "label": "BWV 611",
+    "sortKey": 611
+  },
+  "title": "Christum wir sollen loben schon",
+  "key": "E minor",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Orgelbüchlein",
+  "genre": "chorale prelude",
+  "instrumentation": [
+    "organ (two manuals and pedal)"
+  ],
+  "aliases": [
+    "BWV 611"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "chorale",
+  "movements": [
+    {
+      "id": "bwv611-chorale",
+      "movementId": "chorale",
+      "kind": "chorale",
+      "title": "Christum wir sollen loben schon",
+      "availability": "playable",
+      "staffRoles": [
+        {
+          "partId": "P1",
+          "staff": 1,
+          "role": "manual"
+        },
+        {
+          "partId": "P1",
+          "staff": 2,
+          "role": "manual"
+        },
+        {
+          "partId": "P1",
+          "staff": 3,
+          "role": "pedal"
+        }
+      ],
+      "score": {
+        "file": "chorale.mxl",
+        "edition": "Henninng, MuseScore #19789660, Studio 4.7.8 three-staff organ export checked against Rust, BGA XXV/2",
+        "source": "https://musescore.com/user/5391656/scores/19789660",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Henninng / MuseScore",
+        "upstream": "https://musescore.com/user/5391656/scores/19789660",
+        "sha256": "0c26d93842e20747ef44b87961fc4f3a5a75aa73ddadbe26ad68869d0193211e",
+        "licenseNotes": "The MuseScore #19789660 listing recorded CC0 1.0 on 2026-12-24. Hidden duplicate registration staves and m. 15 playback ritardando steps are stripped; explicit main-note starts are added to the three upper mordents in mm. 2, 3 and 10.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "original-19789660.mscz",
+              "sha256": "84ccc82e5fcd206d044ba033e647d72db9b677d8d3ea4b221a7e2dab6b0842c2",
+              "url": "https://musescore.com/user/5391656/scores/19789660"
+            },
+            {
+              "file": "studio-19789660.mxl",
+              "sha256": "2939cf2cd920e8bad7488032fc14cccc6313189512b6268e774a758d935edb0a",
+              "url": "https://musescore.com/user/5391656/scores/19789660"
+            },
+            {
+              "file": "original-19789660.mid",
+              "sha256": "5a1ef3cbac0cf7e7f924f3ff5009a7eeeac3852a9653fe3b413e5cc8fdb8382b",
+              "url": "https://musescore.com/user/5391656/scores/19789660"
+            },
+            {
+              "file": "revised-19789660.mscz",
+              "sha256": "64a573a563aeac966ae45bf5947cddcfdc981ebc4d3efe45c1d2b73cc3a463d1",
+              "url": "https://musescore.com/user/5391656/scores/19789660"
+            },
+            {
+              "file": "revised-19789660.mxl",
+              "sha256": "94b6069ca8deedbe2d2a29feb0e005b164e4d1ad629f580ae20cf1040cb52005",
+              "url": "https://musescore.com/user/5391656/scores/19789660"
+            },
+            {
+              "file": "routed-19789660.mscz",
+              "sha256": "50d128957ffa156eb6e33dd678f73726059a51f97fad2142d7ee4aa77e78c0f2",
+              "url": "https://musescore.com/user/5391656/scores/19789660"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-chorale.mjs",
+            "sha256": "29291035c4dfa26eb02e5cf5464c7f426bb37d2159a3d561ddefbdf7b7180194"
+          },
+          "steps": [
+            "Keep the original MuseScore 3.6.2 project and both unchanged Studio 4.7.8 (f40e076) exports.",
+            "Run node prepare-chorale.mjs to combine the two manuals and pedal into one three-staff Organ part, drop the hidden duplicate registration part and m. 15 tempo steps, mark start-note=main on the three inverted mordents, and emit revised-19789660.mscz, routed-19789660.mscz and chorale.mxl.",
+            "Export revised-19789660.mscz and routed-19789660.mscz (one MIDI channel per active voice) with MuseScore Studio 4.7.8 so the m. 15 B4 voice overlap preserves full held durations."
+          ]
+        },
+        "editionNotes": "Rust, BGA XXV/2, p. 15. Adagio, Corale in Alto, common time, 15 measures in E Phrygian without key signature. All notes, the three upper mordents in mm. 2, 3 and 10, and the six-note final E-major chord with double pedal E3/E2 agree with BGA."
+      },
+      "referenceMidi": {
+        "file": "chorale.reference.mid",
+        "edition": "Henninng, MuseScore #19789660, Studio 4.7.8 export with active voices on separate organ channels",
+        "source": "https://musescore.com/user/5391656/scores/19789660",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Henninng / MuseScore",
+        "sha256": "978bedaa62b13c13a060de148202643924b50622a92dee74f4cc100e4b2fa9ea",
+        "typesetter": "Henninng",
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 15,
+        "attacks": 536,
+        "realizedOrnamentAttacks": 6
+      },
+      "verification": {
+        "tier": 1
+      }
+    }
+  ]
+}

@@ -94,7 +94,7 @@
         "conversion": {
           "tool": {
             "name": "Node.js / midi-file",
-            "version": "26.13.1 / 1.2.4"
+            "version": "22.23.5 / 1.2.4"
           },
           "sources": [
             {
