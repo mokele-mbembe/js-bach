@@ -1,0 +1,131 @@
+{
+  "workId": "bwv606",
+  "catalogue": {
+    "number": "606",
+    "label": "BWV 606",
+    "sortKey": 606
+  },
+  "title": "Vom Himmel hoch, da komm' ich her",
+  "key": "D major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Orgelbüchlein",
+  "genre": "chorale prelude",
+  "instrumentation": [
+    "organ (two manuals and pedal)"
+  ],
+  "aliases": [
+    "BWV 606"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "chorale",
+  "movements": [
+    {
+      "id": "bwv606-chorale",
+      "movementId": "chorale",
+      "kind": "chorale",
+      "title": "Vom Himmel hoch, da komm' ich her",
+      "availability": "playable",
+      "staffRoles": [
+        {
+          "partId": "P1",
+          "staff": 1,
+          "role": "manual"
+        },
+        {
+          "partId": "P1",
+          "staff": 2,
+          "role": "manual"
+        },
+        {
+          "partId": "P1",
+          "staff": 3,
+          "role": "pedal"
+        }
+      ],
+      "score": {
+        "file": "chorale.mxl",
+        "sha256": "2f5f2acd1b92938de2e41aef4478d13c90ffc22bc43b361d7004f6ed302e1045",
+        "edition": "Ernst H. Wolfram (ed.), Bach-Album, C. F. Peters 6787; Mutopia #704",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Urs Metzger / Mutopia (Mutopia-2006/03/27-704)",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=704",
+        "upstream": "https://www.mutopiaproject.org/ftp/BachJS/BWV606/bwv606/bwv606.ly",
+        "conversion": {
+          "tool": {
+            "name": "LilyPond and Python",
+            "version": "2.26.0 / 3.13"
+          },
+          "sources": [
+            {
+              "file": "bwv606.ly",
+              "sha256": "4b321e4bc552a59d0383b56078d93086e631a6c6771befa6cc5a414714475d37",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV606/bwv606/bwv606.ly"
+            },
+            {
+              "file": "bwv606.events",
+              "sha256": "df12d87dd90cf87084539ba8298c31b6ed075769cfee1671870beff62fdcb550",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV606/bwv606/bwv606.ly"
+            }
+          ],
+          "recipe": {
+            "file": "convert-chorale.py",
+            "sha256": "fda10f94cc4dea5bb5305267ddbfb0a66a06456da79c91c482e51fdf26083653"
+          },
+          "steps": [
+            "Resolve LilyPond relative pitches, written note values and tie chains in four voices; retain the explicit alto switch to the lower manual.",
+            "Emit written MusicXML with three organ staves and two manual roles plus pedal. Preserve original pickup where present and fermatas."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "chorale.reference.mid",
+        "sha256": "040fb517d732a5592f7e898d7871b45d22f059767d197cd1d3284f9e05757065",
+        "edition": "Ernst H. Wolfram (ed.), Bach-Album, C. F. Peters 6787; Mutopia #704",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Urs Metzger / Mutopia (Mutopia-2006/03/27-704)",
+        "source": "https://www.mutopiaproject.org/ftp/BachJS/BWV606/bwv606/bwv606.mid",
+        "typesetter": "Urs Metzger",
+        "repeatMode": "performed",
+        "engraving": "Reference at 384 ticks/qn. Written overlapping unisons are independently anchored against the actual held interval; no time or note is added.",
+        "conversion": {
+          "tool": {
+            "name": "Node.js / midi-file",
+            "version": "22.23.5 / 1.2.4"
+          },
+          "sources": [
+            {
+              "file": "bwv606.mid",
+              "sha256": "31a52783a68c096b03476ec56a8b9fefe99a34283600f8e1c9f2b41ac720ae34",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV606/bwv606/bwv606.mid"
+            }
+          ],
+          "recipe": {
+            "file": "normalize-midi.mjs",
+            "sha256": "6d8c0a8c1d24d7da3802a6f527ffc4d02c6590c96d40c9eaf831154a6009e35a"
+          },
+          "steps": [
+            "Raise only the original physical pedal track by 12 semitones to compare at the written pitch; keep all original time positions and note-off events."
+          ]
+        }
+      },
+      "expected": {
+        "measures": 10,
+        "attacks": 321,
+        "scoreOnlyAttacks": [
+          {
+            "tick": 7296,
+            "midiPitch": 66
+          }
+        ],
+        "collapsedMidiUnisons": []
+      },
+      "verification": {
+        "tier": 1
+      }
+    }
+  ]
+}

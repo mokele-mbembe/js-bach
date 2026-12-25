@@ -204,10 +204,14 @@ function massMovement(id: keyof typeof massCases) {
   return { movements: [`${massWork}/${id}`], pitches: [massCases[id].opening] };
 }
 const organ = works.find(({ workId }) => workId === "bwv639") ?? assert.fail("BWV 639 is missing from the source catalogue");
+const orgelbuechleinWorks = works.filter(({ collection }) => collection === "Orgelbüchlein");
+assert.equal(orgelbuechleinWorks.length, 11, "Orgelbüchlein must include BWV 603–612 and BWV 639");
 assert.equal(organ.defaultMovementId, "chorale");
 const organWork = `${packageName}/works/${organ.workId}`;
 const organTarget = `${organWork}/${organ.defaultMovementId}`;
 const organOpening = [72, 56, 29];
+const christmasPuerTarget = `${packageName}/works/bwv603/chorale`;
+const christmasInDulciTarget = `${packageName}/works/bwv608/chorale`;
 const graveOpening = [76, 57, 72, 69];
 const celloSixthPreludeOpening = [50, 50, 50];
 const violinLargoOpening = [69, 65, 70];
@@ -422,6 +426,8 @@ const scenarios = {
   },
   "organ-movement": { movements: [organTarget], pitches: [organOpening] },
   "organ-all": { movements: [organTarget], pitches: [organOpening], all: `${organWork}/all` },
+  "christmas-organ-bwv603": { movements: [christmasPuerTarget], pitches: [[67, 67, 58]] },
+  "christmas-organ-bwv608": { movements: [christmasInDulciTarget], pitches: [[69]] },
 };
 type Scenario = keyof typeof scenarios;
 type Files = Map<string, string | Uint8Array>;
@@ -715,7 +721,7 @@ function checkInstalledApi(directory: string) {
     Object.defineProperty(globalThis, "AudioContext", { get() { throw new Error("Touched Web Audio during import or query"); } });
 
     const packageName = ${JSON.stringify(packageName)};
-    const nonWtcIds = new Set(${JSON.stringify([...celloSuites, goldberg, concerto, thirdConcerto, fourthConcerto, mass, organ, ...inventions, ...sinfonias]
+    const nonWtcIds = new Set(${JSON.stringify([...celloSuites, goldberg, concerto, thirdConcerto, fourthConcerto, mass, ...orgelbuechleinWorks, ...inventions, ...sinfonias]
       .map(({ workId }) => workId))});
     const root = await import(packageName);
     const { default: catalog } = await import(packageName + "/catalog");

@@ -1,6 +1,6 @@
-# js-bach 0.9.1 npm preview
+# js-bach 0.9.2 npm preview
 
-The `@mokele-mbembe/js-bach` 0.9.1 npm preview catalogues **120 works** in **16 collections**, with playback for **110 works**. Of **368 listed movements**, **290 are playable** and all 290 meet **Tier 1** verification. The remaining **78 movements** are pending verification. Version 0.9.1 adds all six Keyboard Partitas (BWV 825–830) and all Six Little Preludes (BWV 933–938), plus five choruses from the Mass in B minor (BWV 232). It upgrades *Kyrie eleison II* to Tier 1 and completes Cello Suite No. 5 (BWV 1011) and Brandenburg Concerto No. 3 (BWV 1048). Compact scores use the frozen Schema v1. [Schema v1 specification](https://github.com/mokele-mbembe/js-bach/blob/main/docs/compact-score-ir.md)
+The `@mokele-mbembe/js-bach` 0.9.2 npm preview catalogues **130 works** in **16 collections**, with playback for **120 works**. Of **378 listed movements**, **300 are playable** and all 300 meet **Tier 1** verification. The remaining **78 movements** are pending verification. Version 0.9.2 (**Christmas with Bach**) adds all ten Christmas *Orgelbüchlein* chorale preludes (BWV 603–612) at Tier 1 on unified three-staff organ scores with two manuals and pedal, alongside BWV 639. Compact scores use the frozen Schema v1. [Schema v1 specification](https://github.com/mokele-mbembe/js-bach/blob/main/docs/compact-score-ir.md)
 
 The offline player requires Node.js 22 or later and a browser with Web Audio. Install the npm preview and run the player from the same directory.
 
@@ -28,10 +28,10 @@ Append one of these queries to the player address to jump to a playable movement
 | Brandenburg Concertos · BWV 1046–1051 | 6 | 10 / 19 | `?work=bwv1046&movement=menuetto` | [1046–1048](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1046-1048-sources.md) · [1049–1051](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1049-1051-sources.md) |
 | Orchestral Suites · BWV 1066–1069 | 4 | 3 / 24 | `?work=bwv1066&movement=ouverture` | [1066–1067](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1066-1067-sources.md) · [1068–1069](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1068-1069-sources.md) |
 | Masses · BWV 232 excerpts | 1 | 6 / 6 (Tier 1) | `?work=bwv232&movement=credo-in-unum-deum` | [232](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv232-sources.md) · [Full sequence](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv232-sequence.md) |
-| Orgelbüchlein · BWV 639 excerpt | 1 | 1 / 1 | `?work=bwv639&movement=chorale` | [639](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv639-sources.md) |
+| Orgelbüchlein · BWV 603–612, 639 | 11 | 11 / 11 | `?work=bwv608&movement=chorale` | [603–612](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv603-612-sources.md) · [639](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv639-sources.md) |
 | The Musical Offering · BWV 1079 | 1 | 2 / 16 | `?work=bwv1079&movement=ricercar-a-6` | [1079](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1079-sources.md) |
 | The Art of Fugue · BWV 1080 | 1 | 17 / 22 | `?work=bwv1080&movement=contrapunctus-1` | [1080](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv1080-sources.md) |
-| **Total (16 collections)** | **120** | **290 / 368** | | |
+| **Total (16 collections)** | **130** | **300 / 378** | | |
 
 **BWV 825, Partita No. 1 in B-flat major**, opens on Praeludium. Use `?work=bwv825&movement=menuet` to hear Menuet I and II as a single movement. Both dances play their repeats, then Menuet I returns once with the second endings. [BWV 825 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv825-sources.md)
 
@@ -74,7 +74,7 @@ BWV 1043 includes Vivace, Largo ma non tanto and Allegro. Import `@mokele-mbembe
 
 [Source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv232-sources.md) · [Listening order for all four parts](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv232-sequence.md)
 
-BWV 639 is a Tier 1 organ chorale with numbered alternate endings. Open `?work=bwv639&movement=chorale` offline or import `@mokele-mbembe/js-bach/works/bwv639/chorale`. `getVoices()` identifies the two manual channels and the pedal channel by `partId`, `staff`, `scoreVoice` and `role`. `getPerformance()` and `onNote` retain the staff number alongside the part and voice IDs. [BWV 639 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv639-sources.md)
+**BWV 603–612 and BWV 639 (*Orgelbüchlein*)** are eleven Tier 1 organ chorale preludes on three staves (two manuals and pedal). Open `?work=bwv608&movement=chorale` (*In dulci jubilo*), `?work=bwv603&movement=chorale` (*Puer natus in Bethlehem*), `?work=bwv610&movement=chorale` (*Jesu, meine Freude*) or `?work=bwv639&movement=chorale` (*Ich ruf zu dir, Herr Jesu Christ*) offline, or import `@mokele-mbembe/js-bach/works/bwv608/chorale`. `getVoices()` identifies the manual and pedal channels by `partId`, `staff`, `scoreVoice` and `role`. `getPerformance()` and `onNote` retain the staff number alongside the part and voice IDs. [BWV 603–612 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv603-612-sources.md) · [BWV 639 source audit](https://github.com/mokele-mbembe/js-bach/blob/main/docs/bwv639-sources.md)
 
 ## Use the browser API
 
@@ -261,6 +261,6 @@ The instrument uses the selected tuning and transposition with the same note tim
 
 ## Rebuild and licenses
 
-The installed package's `CORRESPONDING-SOURCE.md` points to the archive on the immutable `v0.9.1` GitHub Release. The archive contains the TypeScript source, locked dependencies and build instructions, the MusicXML build inputs, reference MIDI, and upstream notation and conversion recipes for locally converted scores. Extract it and follow `REBUILD.md` to reproduce the npm package byte for byte. [js-bach-0.9.1-source.tar.gz](https://github.com/mokele-mbembe/js-bach/releases/download/v0.9.1/js-bach-0.9.1-source.tar.gz)
+The installed package's `CORRESPONDING-SOURCE.md` points to the archive on the immutable `v0.9.2` GitHub Release. The archive contains the TypeScript source, locked dependencies and build instructions, the MusicXML build inputs, reference MIDI, and upstream notation and conversion recipes for locally converted scores. Extract it and follow `REBUILD.md` to reproduce the npm package byte for byte. [js-bach-0.9.2-source.tar.gz](https://github.com/mokele-mbembe/js-bach/releases/download/v0.9.2/js-bach-0.9.2-source.tar.gz)
 
 The player code is licensed under [GPL-3.0-only](LICENSE). The [score licenses and credits](SCORE-LICENSES.md) apply to the bundled score data and the original MusicXML and MIDI files.

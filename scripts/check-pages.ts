@@ -460,6 +460,27 @@ async function checkPages(url: URL, local: boolean) {
       assert.deepEqual(externalRequests, [], "BWV 1048 playback and solos should share one local score");
     }
 
+    // Verify all ten Christmas chorales through their published-style query routes.
+    for (const [bwv, label] of [
+      [603, "Puer natus in Bethlehem"],
+      [604, "Gelobet seist du, Jesu Christ"],
+      [605, "Der Tag, der ist so freudenreich"],
+      [606, "Vom Himmel hoch, da komm' ich her"],
+      [607, "Vom Himmel kam der Engel Schaar"],
+      [608, "In dulci jubilo"],
+      [609, "Lobt Gott, ihr Christen allzugleich"],
+      [610, "Jesu, meine Freude"],
+      [611, "Christum wir sollen loben schon"],
+      [612, "Wir Christenleut'"],
+    ] as const) {
+      corpusRequests.length = 0;
+      await page.goto(new URL(`?work=bwv${bwv}&movement=chorale`, url).href);
+      await play(page, label);
+      await stop(page);
+      checkCorpus(["catalog.js", `works/bwv${bwv}/chorale.js`]);
+      assert.deepEqual(externalRequests, [], `BWV ${bwv} should play entirely from local assets`);
+    }
+
     if (local) {
       for (const path of ["corpus/catalog.json", "corpus/bwv846/bwv846-prelude.playback.json"]) {
         assert.equal((await page.request.get(new URL(path, url).href)).status(), 404);

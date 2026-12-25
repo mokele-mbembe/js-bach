@@ -497,6 +497,7 @@ async function checkDemo(address: string, packageRoot: string) {
       await checkCollectionDeepLinks(page, address, requests, "Three-Part Sinfonias"),
       await checkCollectionDeepLinks(page, address, requests, "Keyboard Partitas"),
       await checkCollectionDeepLinks(page, address, requests, "Six Little Preludes"),
+      await checkCollectionDeepLinks(page, address, requests, "Orgelbüchlein"),
       await checkCollectionDeepLinks(page, address, requests, "Cello Suites"),
       await checkCollectionDeepLinks(page, address, requests, "Goldberg Variations"),
       await checkCollectionDeepLinks(page, address, requests, "Violin Concertos"),

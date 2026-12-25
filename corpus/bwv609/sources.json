@@ -1,0 +1,160 @@
+{
+  "workId": "bwv609",
+  "catalogue": {
+    "number": "609",
+    "label": "BWV 609",
+    "sortKey": 609
+  },
+  "title": "Lobt Gott, ihr Christen allzugleich",
+  "key": "G major",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Orgelbüchlein",
+  "genre": "chorale prelude",
+  "instrumentation": [
+    "organ (two manuals and pedal)"
+  ],
+  "aliases": [
+    "BWV 609"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "chorale",
+  "movements": [
+    {
+      "id": "bwv609-chorale",
+      "movementId": "chorale",
+      "kind": "chorale",
+      "title": "Lobt Gott, ihr Christen allzugleich",
+      "availability": "playable",
+      "staffRoles": [
+        {
+          "partId": "P1",
+          "staff": 1,
+          "role": "manual"
+        },
+        {
+          "partId": "P1",
+          "staff": 2,
+          "role": "manual"
+        },
+        {
+          "partId": "P1",
+          "staff": 3,
+          "role": "pedal"
+        }
+      ],
+      "score": {
+        "file": "chorale.mxl",
+        "sha256": "fa42cf65951ca35a5bd2b9698d668a35fca4d6afd6cb1cd750a5751c3d951a1a",
+        "edition": "Ernst H. Wolfram (ed.), Bach-Album, C. F. Peters 6787, checked against Rust, BGA XXV/2; Mutopia #705",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Urs Metzger / Mutopia (Mutopia-2006/03/27-705)",
+        "source": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=705",
+        "upstream": "https://www.mutopiaproject.org/ftp/BachJS/BWV609/bwv609/bwv609.ly",
+        "conversion": {
+          "tool": {
+            "name": "LilyPond and Python",
+            "version": "2.26.0 / 3.13"
+          },
+          "sources": [
+            {
+              "file": "bwv609.ly",
+              "sha256": "4bc8e7752edbe785302f04af5b0a65a4013f9d81eb6cad47c70274b1c2681007",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV609/bwv609/bwv609.ly"
+            },
+            {
+              "file": "bwv609.events",
+              "sha256": "17d7877396fdc14a5d37d4ac75297d8dd8771b4214216969774af2c74615a780",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV609/bwv609/bwv609.ly"
+            }
+          ],
+          "recipe": {
+            "file": "convert-chorale.py",
+            "sha256": "a1279bc9527512f9608a621f4462a7ce680b116cf82588cdfb3ea22a507347ca"
+          },
+          "steps": [
+            "Resolve LilyPond relative pitches, written note values and tie chains in four voices; retain the explicit alto switch to the lower manual.",
+            "Restore the pedal line from Mutopia #705's bass_8 16' encoding to the 8' written bass-clef register of BGA XXV/2 p. 13 and emit three organ staves with two manual roles plus pedal."
+          ]
+        }
+      },
+      "referenceMidi": {
+        "file": "chorale.reference.mid",
+        "sha256": "2d412e79373b1f352937ba515edfc59721893e0eef4d5d4daa9ef8aba0bfd8d6",
+        "edition": "Ernst H. Wolfram (ed.), Bach-Album, C. F. Peters 6787; Mutopia #705",
+        "license": "Public Domain",
+        "licenseUrl": "https://www.mutopiaproject.org/legal.html",
+        "attribution": "Urs Metzger / Mutopia (Mutopia-2006/03/27-705)",
+        "source": "https://www.mutopiaproject.org/ftp/BachJS/BWV609/bwv609/bwv609.mid",
+        "typesetter": "Urs Metzger",
+        "repeatMode": "performed",
+        "engraving": "Reference at 384 ticks/qn with physical pedal track normalized +12 semitones from 16' contrabass to 8' written pitch. Written overlapping unisons are independently anchored against the actual held interval; no time or note is added.",
+        "conversion": {
+          "tool": {
+            "name": "Node.js / midi-file",
+            "version": "22.23.5 / 1.2.4"
+          },
+          "sources": [
+            {
+              "file": "bwv609.mid",
+              "sha256": "b940a739b36566521356c338cccc26466efb0d4bf09f440e4f3f3e7af6fd9937",
+              "url": "https://www.mutopiaproject.org/ftp/BachJS/BWV609/bwv609/bwv609.mid"
+            }
+          ],
+          "recipe": {
+            "file": "normalize-midi.mjs",
+            "sha256": "8f74dca60134931c2771b1e5a634e894c8a07c58e5990dfba6a0db11641e15c2"
+          },
+          "steps": [
+            "Raise only the original physical pedal track by 12 semitones to compare at the 8' written pitch; keep all original time positions and note-off events."
+          ]
+        }
+      },
+      "expected": {
+        "measures": 11,
+        "attacks": 361,
+        "scoreOnlyAttacks": [
+          {
+            "tick": 288,
+            "midiPitch": 67
+          },
+          {
+            "tick": 11232,
+            "midiPitch": 67
+          },
+          {
+            "tick": 11616,
+            "midiPitch": 71
+          },
+          {
+            "tick": 12000,
+            "midiPitch": 74
+          }
+        ],
+        "collapsedMidiUnisons": [
+          {
+            "tick": 0,
+            "midiPitch": 67,
+            "scoreVoices": [
+              "1",
+              "2"
+            ]
+          },
+          {
+            "tick": 7680,
+            "midiPitch": 71,
+            "scoreVoices": [
+              "1",
+              "2"
+            ]
+          }
+        ]
+      },
+      "verification": {
+        "tier": 1
+      }
+    }
+  ]
+}

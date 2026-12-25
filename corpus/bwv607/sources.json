@@ -1,0 +1,128 @@
+{
+  "workId": "bwv607",
+  "catalogue": {
+    "number": "607",
+    "label": "BWV 607",
+    "sortKey": 607
+  },
+  "title": "Vom Himmel kam der Engel Schaar",
+  "key": "G minor",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Orgelbüchlein",
+  "genre": "chorale prelude",
+  "instrumentation": [
+    "organ (two manuals and pedal)"
+  ],
+  "aliases": [
+    "BWV 607",
+    "Vom Himmel kam der Engel Schar"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "chorale",
+  "movements": [
+    {
+      "id": "bwv607-chorale",
+      "movementId": "chorale",
+      "kind": "chorale",
+      "title": "Vom Himmel kam der Engel Schaar",
+      "availability": "playable",
+      "staffRoles": [
+        {
+          "partId": "P1",
+          "staff": 1,
+          "role": "manual"
+        },
+        {
+          "partId": "P1",
+          "staff": 2,
+          "role": "manual"
+        },
+        {
+          "partId": "P1",
+          "staff": 3,
+          "role": "pedal"
+        }
+      ],
+      "score": {
+        "file": "chorale.mxl",
+        "edition": "Henninng, MuseScore #19759990, Studio 4.7.8 three-staff organ export checked against Rust, BGA XXV/2",
+        "source": "https://musescore.com/user/5391656/scores/19759990",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Henninng / MuseScore",
+        "upstream": "https://musescore.com/user/5391656/scores/19759990",
+        "sha256": "bba9c0b7e6055b613bd3fb871282c7a9ff74762e8530f22a911c57c983b456fb",
+        "licenseNotes": "The MuseScore #19759990 listing recorded CC0 1.0 on 2026-12-24. Hidden duplicate registration parts and final-bar playback ritardando markers are stripped; all written notes match BGA XXV/2, pp. 10–11.",
+        "conversion": {
+          "inputFormat": "musicxml",
+          "tool": {
+            "name": "Node.js with @xmldom/xmldom and fflate",
+            "version": "22.23.5 / 0.9.12 / 0.8.3"
+          },
+          "sources": [
+            {
+              "file": "original-19759990.mscz",
+              "sha256": "94d363ab10f9ce7e360d036977e4a837c60d292dc5dee4958c0d38c3a8a4e44f",
+              "url": "https://musescore.com/user/5391656/scores/19759990"
+            },
+            {
+              "file": "studio-19759990.mxl",
+              "sha256": "79a5613c364eb4261dbf41e51a61f8f386f7da780ba0d939878d30cb18f6f80f",
+              "url": "https://musescore.com/user/5391656/scores/19759990"
+            },
+            {
+              "file": "original-19759990.mid",
+              "sha256": "9645768192354c9ea7ba0713d4fd3a7aa4374a2bbac37d60cbd7a91e40c0ff63",
+              "url": "https://musescore.com/user/5391656/scores/19759990"
+            },
+            {
+              "file": "revised-19759990.mscz",
+              "sha256": "1f86007809b489a6d08b05298453def4d428fba3f7330ea2de43927ddff89381",
+              "url": "https://musescore.com/user/5391656/scores/19759990"
+            },
+            {
+              "file": "revised-19759990.mxl",
+              "sha256": "068cfc8978ebe3c06927cbb129ab83e43bca5cc935aa4615640c0c9bd50d8adf",
+              "url": "https://musescore.com/user/5391656/scores/19759990"
+            },
+            {
+              "file": "routed-19759990.mscz",
+              "sha256": "39feca7d419639831d41c46eeca4d0b405797f9d2aa1006f73b37dc5c16cf158",
+              "url": "https://musescore.com/user/5391656/scores/19759990"
+            }
+          ],
+          "recipe": {
+            "file": "prepare-chorale.mjs",
+            "sha256": "682172ec8477910fa49dd9c7d10d8b3d4b4e00265f637a79cddffa81a94f0cfc"
+          },
+          "steps": [
+            "Keep the original MuseScore 3.6.2 project and both unchanged Studio 4.7.8 (f40e076) exports.",
+            "Run node prepare-chorale.mjs to combine the two manuals and pedal into one three-staff Organ part, drop hidden registration copies and closing tempo steps, and emit revised-19759990.mscz, routed-19759990.mscz and chorale.mxl.",
+            "Export revised-19759990.mscz and routed-19759990.mscz (one MIDI channel per active voice) with MuseScore Studio 4.7.8 so overlapping unisons on the upper manual preserve full held durations."
+          ]
+        },
+        "editionNotes": "Rust, BGA XXV/2, pp. 10–11. G minor (one-flat Dorian signature), 3/2 with half-note pickup (19 measure slots). All five active voice streams (including the five-voice close in mm. 18–19) agree note for note with BGA."
+      },
+      "referenceMidi": {
+        "file": "chorale.reference.mid",
+        "edition": "Henninng, MuseScore #19759990, Studio 4.7.8 export with active voices on separate organ channels",
+        "source": "https://musescore.com/user/5391656/scores/19759990",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Henninng / MuseScore",
+        "sha256": "f357f2895e1deaaf6b5c32403167b1bb0546c92cfdb404c48adb04da3f91415b",
+        "typesetter": "Henninng",
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 19,
+        "attacks": 553
+      },
+      "verification": {
+        "tier": 1
+      }
+    }
+  ]
+}

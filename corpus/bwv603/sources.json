@@ -1,0 +1,105 @@
+{
+  "workId": "bwv603",
+  "catalogue": {
+    "number": "603",
+    "label": "BWV 603",
+    "sortKey": 603
+  },
+  "title": "Puer natus in Bethlehem",
+  "key": "G minor",
+  "composer": "Johann Sebastian Bach",
+  "collection": "Orgelbüchlein",
+  "genre": "chorale prelude",
+  "instrumentation": [
+    "organ (two manuals and pedal)"
+  ],
+  "aliases": [
+    "BWV 603"
+  ],
+  "attribution": "authentic",
+  "survival": "complete",
+  "availability": "playable",
+  "defaultMovementId": "chorale",
+  "movements": [
+    {
+      "id": "bwv603-chorale",
+      "movementId": "chorale",
+      "kind": "chorale",
+      "title": "Puer natus in Bethlehem",
+      "availability": "playable",
+      "staffRoles": [
+        {
+          "partId": "P1",
+          "staff": 1,
+          "role": "manual"
+        },
+        {
+          "partId": "P1",
+          "staff": 2,
+          "role": "manual"
+        },
+        {
+          "partId": "P1",
+          "staff": 3,
+          "role": "pedal"
+        }
+      ],
+      "score": {
+        "file": "chorale.mxl",
+        "sha256": "f6e023f8175cfcdc9605a14e7032ea832d4534526a46a650febdc920e0ea86e7",
+        "edition": "Wilhelm Rust (ed.), Bach-Gesellschaft Ausgabe, Band 25.2 (1878), pp. 6–7",
+        "license": "Public Domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Wilhelm Rust (ed.), Bach-Gesellschaft Ausgabe XXV/2 (1878); js-bach public-domain LilyPond transcription",
+        "source": "https://imslp.org/wiki/Das_Orgel-B%C3%BCchlein_(Bach,_Johann_Sebastian)",
+        "upstream": "https://imslp.org/wiki/Das_Orgel-B%C3%BCchlein_(Bach,_Johann_Sebastian)",
+        "licenseNotes": "Engraved directly from the public-domain 1878 Bach-Gesellschaft Ausgabe, Band 25.2, pp. 6–7 (PDF sha256 d2b4e20d32f755bf6f9f72769d2f8428568fb85020227e7cfbcd2c42ccc2cc86); dedicated to the public domain under CC0 1.0.",
+        "conversion": {
+          "tool": {
+            "name": "LilyPond and Python",
+            "version": "2.26.0 / 3.13"
+          },
+          "sources": [
+            {
+              "file": "bwv603.ly",
+              "sha256": "4e90b83da98095f9ff3ba2b597e340238ee8412fc4051a6afc7530d247f5cf47",
+              "url": "https://imslp.org/wiki/Das_Orgel-B%C3%BCchlein_(Bach,_Johann_Sebastian)"
+            },
+            {
+              "file": "bwv603.events",
+              "sha256": "4abc12901299f56c22d744703b2b477ae4aa9c0f28adedae16aa29151566247b",
+              "url": "https://imslp.org/wiki/Das_Orgel-B%C3%BCchlein_(Bach,_Johann_Sebastian)"
+            }
+          ],
+          "recipe": {
+            "file": "convert-chorale.py",
+            "sha256": "794e3573a978c03d68c1ce1a292f44597480e706569c0a00cecc9deca4de01c0"
+          },
+          "steps": [
+            "Resolve the public-domain LilyPond transcription of Rust, BGA XXV/2, pp. 6–7 through LilyPond 2.26.0, retaining the four-to-five written voices, ties, fermatas and cross-staff alto arpeggios in mm. 12–15.",
+            "Emit written three-staff Organ MusicXML in 3/2 with half-note pickup, one-flat Dorian key signature and two manual roles plus pedal."
+          ]
+        },
+        "editionNotes": "Rust, BGA XXV/2, pp. 6–7. G minor (one-flat Dorian signature), 3/2 with half-note pickup (17 measure slots). Follows BGA literally, including the unflattened E3 in the m. 2 tenor arpeggio, cross-staff alto figures in mm. 12–15, and the five-voice closing G-major cadence."
+      },
+      "referenceMidi": {
+        "file": "chorale.reference.mid",
+        "sha256": "3e39d70a836bdc009273ad35259d2ff2c9bce36b461163f2dd81da6982447c39",
+        "edition": "Wilhelm Rust (ed.), Bach-Gesellschaft Ausgabe, Band 25.2 (1878), pp. 6–7; LilyPond 2.26.0 multi-channel export",
+        "license": "Public Domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Wilhelm Rust (ed.), Bach-Gesellschaft Ausgabe XXV/2 (1878); js-bach public-domain LilyPond transcription",
+        "source": "https://imslp.org/wiki/Das_Orgel-B%C3%BCchlein_(Bach,_Johann_Sebastian)",
+        "typesetter": "Wilhelm Rust / js-bach",
+        "repeatMode": "performed"
+      },
+      "expected": {
+        "measures": 17,
+        "attacks": 418
+      },
+      "verification": {
+        "tier": 1
+      }
+    }
+  ]
+}

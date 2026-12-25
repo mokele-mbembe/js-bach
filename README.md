@@ -3,7 +3,7 @@ A verified, music-aware compiler and JavaScript runtime for the works of J.S. Ba
 
 [Listen online](https://mokele-mbembe.github.io/js-bach/)
 
-The `@mokele-mbembe/js-bach` 0.9.1 npm preview catalogues **120 works** in **16 collections**, with playback for **110 works**. Of **368 listed movements**, **290 are playable** and all 290 meet **Tier 1** verification. The remaining **78 movements** are pending verification. Version 0.9.1 adds all six Keyboard Partitas (BWV 825–830) and all Six Little Preludes (BWV 933–938), plus five choruses from the Mass in B minor (BWV 232). It upgrades *Kyrie eleison II* to Tier 1 and completes Cello Suite No. 5 (BWV 1011) and Brandenburg Concerto No. 3 (BWV 1048). Compact scores use the frozen Schema v1. [Schema v1 specification](docs/compact-score-ir.md) · [Stage 1 benchmark](docs/schema-v1-baseline.md)
+The `@mokele-mbembe/js-bach` 0.9.2 npm preview catalogues **130 works** in **16 collections**, with playback for **120 works**. Of **378 listed movements**, **300 are playable** and all 300 meet **Tier 1** verification. The remaining **78 movements** are pending verification. Version 0.9.2 (**Christmas with Bach**) adds all ten Christmas *Orgelbüchlein* chorale preludes (BWV 603–612) at Tier 1 on unified three-staff organ scores with two manuals and pedal, alongside BWV 639. Compact scores use the frozen Schema v1. [Schema v1 specification](docs/compact-score-ir.md) · [Stage 1 benchmark](docs/schema-v1-baseline.md)
 
 With `@mokele-mbembe/js-bach@preview` installed in your browser app, attach the B–A–C–H motif to a button.
 
@@ -47,10 +47,10 @@ Append a query to the player address to open a playable movement directly.
 | Brandenburg Concertos · BWV 1046–1051 | 6 | 10 / 19 | `?work=bwv1046&movement=menuetto` | [1046–1048](docs/bwv1046-1048-sources.md) · [1049–1051](docs/bwv1049-1051-sources.md) |
 | Orchestral Suites · BWV 1066–1069 | 4 | 3 / 24 | `?work=bwv1066&movement=ouverture` | [1066–1067](docs/bwv1066-1067-sources.md) · [1068–1069](docs/bwv1068-1069-sources.md) |
 | Masses · BWV 232 excerpts | 1 | 6 / 6 (Tier 1) | `?work=bwv232&movement=credo-in-unum-deum` | [232](docs/bwv232-sources.md) · [Full sequence](docs/bwv232-sequence.md) |
-| Orgelbüchlein · BWV 639 excerpt | 1 | 1 / 1 | `?work=bwv639&movement=chorale` | [639](docs/bwv639-sources.md) |
+| Orgelbüchlein · BWV 603–612, 639 | 11 | 11 / 11 | `?work=bwv608&movement=chorale` | [603–612](docs/bwv603-612-sources.md) · [639](docs/bwv639-sources.md) |
 | The Musical Offering · BWV 1079 | 1 | 2 / 16 | `?work=bwv1079&movement=ricercar-a-6` | [1079](docs/bwv1079-sources.md) |
 | The Art of Fugue · BWV 1080 | 1 | 17 / 22 | `?work=bwv1080&movement=contrapunctus-1` | [1080](docs/bwv1080-sources.md) |
-| **Total (16 collections)** | **120** | **290 / 368** | | |
+| **Total (16 collections)** | **130** | **300 / 378** | | |
 
 In BWV 846–849 and BWV 855, choose **Fugue → All voices** to see the parts together or choose a solo. Notes brighten while they sound. The mixer groups large ensembles into collapsible sections and **Reset mixer** unmutes and centres all channels. In BWV 846–848, the dashed markers identify the opening subject and answer entrances. [Ebenezer Prout's analysis, Fugues 1–3](https://waltercosand.com/CosandScores/Composers%20L-P/Composers_P/Prout%2C%20Ebenezer/Prout-Analysis_of_Bach%27s_48_Fugues.pdf)
 
@@ -95,7 +95,7 @@ All three movements of **BWV 1043, Concerto for Two Violins in D minor**, are pl
 
 [Source audit](docs/bwv232-sources.md) · [Listening order for all four parts](docs/bwv232-sequence.md)
 
-Open **BWV 639, Ich ruf zu dir, Herr Jesu Christ** at `?work=bwv639&movement=chorale` to hear its two manuals and pedal. Each has an independent solo, mute and pan control. The Tier 1 score includes a first and second ending. [BWV 639 source audit](docs/bwv639-sources.md)
+**BWV 603–612, Christmas *Orgelbüchlein* chorale preludes**, all play on two manuals and pedal at 8' written pitch with independent solo, mute and pan controls per organ voice. Open `?work=bwv608&movement=chorale` for the double octave canon *In dulci jubilo*, `?work=bwv603&movement=chorale` for *Puer natus in Bethlehem*, `?work=bwv610&movement=chorale` for *Jesu, meine Freude*, or `?work=bwv611&movement=chorale` with **Play ornaments** enabled to hear the three upper mordents in *Christum wir sollen loben schon*. Open **BWV 639, Ich ruf zu dir, Herr Jesu Christ** at `?work=bwv639&movement=chorale` for its first and second endings. [BWV 603–612 source audit](docs/bwv603-612-sources.md) · [BWV 639 source audit](docs/bwv639-sources.md)
 
 ### Build the static demo
 
@@ -151,7 +151,7 @@ Choose **Triangle** (default), **Harpsichord**, **Piano**, **Organ**, **Violin**
 
 Run `npm run pack:preview` to build the tarball in `dist/npm/`. It includes the compact corpus, player, and per-movement licensing. Run `npm run pack:source:built` to create the corresponding source and original score archive in `dist/source/`, then run `npm run verify:source:built` to reproduce the package from that archive. After installation, run `npm exec --offline -- js-bach`. [Installed preview guide](docs/npm-preview.md)
 
-The `0.9.1` package's `CORRESPONDING-SOURCE.md` points to the archive on the immutable `v0.9.1` GitHub Release. Publish the verified archive from the exact `main` commit and confirm its public download before publishing to npm. [js-bach-0.9.1-source.tar.gz](https://github.com/mokele-mbembe/js-bach/releases/download/v0.9.1/js-bach-0.9.1-source.tar.gz)
+The `0.9.2` package's `CORRESPONDING-SOURCE.md` points to the archive on the immutable `v0.9.2` GitHub Release. Publish the verified archive from the exact `main` commit and confirm its public download before publishing to npm. [js-bach-0.9.2-source.tar.gz](https://github.com/mokele-mbembe/js-bach/releases/download/v0.9.2/js-bach-0.9.2-source.tar.gz)
 
 ### Release a preview on npm
 

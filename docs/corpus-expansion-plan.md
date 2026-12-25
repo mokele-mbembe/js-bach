@@ -1,6 +1,6 @@
-# Corpus expansion plan · 2026-12-21
+# Corpus expansion plan · 2026-12-24
 
-**Six choruses from the [Mass in B minor](#batch-8--mass-in-b-minor-bwv-232) now meet Tier 1.** The source build has 16 collections, 120 works and 110 works with playback. Of **368 listed movements**, **290 are playable** and all 290 meet Tier 1. The next review covers the missing brass and timpani in section 11, *Patrem omnipotentem*.
+**All ten Christmas *Orgelbüchlein* chorales ([BWV 603–612](bwv603-612-sources.md)) and six choruses from the [Mass in B minor](#batch-8--mass-in-b-minor-bwv-232) now meet Tier 1.** The `0.9.2` source build has 16 collections, 130 works and 120 works with playback. Of **378 listed movements**, **300 are playable** and all 300 meet Tier 1. The next review covers the missing brass and timpani in section 11, *Patrem omnipotentem*.
 
 ## Release baseline and counting
 
@@ -25,8 +25,9 @@ The release had **83 pending movements**. Batches 5 and 6 resolved five of the 2
 | 8 · BWV 232 mapped, Credo verified | 16 / 120 | 286 / 364 | 285 | 78 |
 | 8 · BWV 232 Kyrie II verified | 16 / 120 | 286 / 364 | 286 | 78 |
 | 8 · BWV 232 sections 06, 13, 14 and 17 verified | 16 / 120 | 290 / 368 | 290 | 78 |
+| 9 · BWV 603–612 Christmas Orgelbüchlein verified | 16 / 130 | 300 / 378 | 300 | 78 |
 
-Batch 4 added six works and six playable movements in one new collection. Batch 7 added six partitas with 40 playable movements in another. Each verified movement within an existing gap reduces the backlog by one. The totals include six choruses from the Mass. The other 19 listening positions are outside the listed catalogue. Kyrie II was already playable, so its promotion changed only the Tier 1 count.
+Batch 4 added six works and six playable movements in one new collection. Batch 7 added six partitas with 40 playable movements in another. Batch 9 added the ten Christmas *Orgelbüchlein* chorale preludes (`BWV 603–612`) alongside `BWV 639`, bringing *Orgelbüchlein* to 11 works and 11 playable Tier 1 movements. Each verified movement within an existing gap reduces the backlog by one. The totals include six choruses from the Mass. The other 19 listening positions are outside the listed catalogue. Kyrie II was already playable, so its promotion changed only the Tier 1 count.
 
 ## Batch 4 · Six Little Preludes, BWV 933–938
 
@@ -140,6 +141,7 @@ The external inventories live in `~/bach-inbox/`. Pin the original files, page e
 | --- | --- | ---: | --- |
 | `intake-2026-12-14.json` | 4.7.7 `b750c43` | 168 | `cba4ba9a9d26a9e3b6ab6ef8c0fb508c9433e0d9bf7fdeca3368e79cf90f1d91` |
 | `intake-2026-12-15.json` | 4.7.8 `f40e076` | 25 | `02d3824682afc8fe540819224264db73d57856195a32be4f87b23e3daa8a62c7` |
+| `intake-2026-12-24-christmas.json` | 4.7.8 `f40e076` | 12 | `2638a0b34211bc2bd59a5612bf6b63f6c49e648a68141836deb1efc2aea369ac` |
 
 Including the earlier BWV 1008 original and counting the shared 936 and 937 projects once, **194 distinct files** passed size and SHA-256 checks (58 MSCZ, 68 MXL and 68 MIDI). ZIP integrity and XML parsing passed. All 68 MIDI counts reproduce by physical track, port, channel and pitch. Of these, 45 have clean pairing, 12 have orphan releases and 19 have zero-length notes, with eight in both groups. None leaves notes open. The 0.8.1 importer reads 61 raw MXL files before repeat expansion.
 
